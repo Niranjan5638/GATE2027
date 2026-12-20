@@ -75,6 +75,26 @@ asset URLs resolve under the project path.
 There is no backend, no database, no server-side rendering, no runtime API call, no API key and no
 analytics. All exam data is compiled into the bundle at build time.
 
+## Answers
+
+Every question row carries an `answer` field, filled only where a source can be named:
+
+- **printed on the paper** — 2015 prints the key beside each question; 2017 (Set 2), 2019, 2020 and 2021
+  print an official answer-key table at the end of the paper;
+- **official key, external mirror** — GATE 2018's key, accepted only after its MCQ/NAT pattern was checked
+  against this paper question for question (55 of 55 agree).
+
+437 of 2,206 questions carry an answer today. The rest show "no verified key found" rather than a guess,
+and `data/pyq.json` records `answer_source` on every row that has one.
+
+## How every question was tagged
+
+No question is dropped. The declared keyword rules tag most of them; anything too short or too formula
+heavy for the rules is given the topic of the most similar already-tagged question in the same paper
+(TF-IDF cosine nearest neighbour), and `topic_method` and `topic_similarity` are stored on those rows.
+General Aptitude is recorded on a declared `ga-general-aptitude` bucket — nothing is thrown away, but that
+bucket sits outside both syllabi and is excluded from every weightage, trend and priority figure.
+
 ## How the numbers were made
 
 1. The two syllabi were read from the official GATE 2027 portal and stored verbatim.
@@ -96,6 +116,8 @@ The declared criteria, the findings and the shortfalls are in `ANALYSIS.md` and 
 - the upload count is 27 and all 27 appear in `data/papers.json`
 - every row in `data/pyq.json` names a file that exists and a page inside that file
 - every question row carries a difficulty band from the declared rubric
+- every question carries a topic id, with nothing excluded
+- every published answer names its source
 - the priority ranking recomputes from the declared formula and matches the published order
 - the production build exists and every asset it references is present
 - the number of topic pages equals the number of topics in the syllabus

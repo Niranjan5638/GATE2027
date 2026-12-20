@@ -91,6 +91,35 @@ Note on sessions: the 2013 file carries four sessions (booklets CS-A to CS-D), 2
 
 These rows keep `marks: null`. The brief asks for exactly this rather than inferring a figure from a marking scheme, so no value was filled in. The largest gap is DA2024: that paper prints marks statements only for Q1-Q5, Q6-Q10 and Q11-Q35, so its 30 two-mark questions (Q36-Q65, 60 marks) carry no printed marks and DA 2024 is therefore understated in every weightage figure.
 
+## Answer keys
+
+Answers are published only where a source can be named. 437 of 2206 questions carry one.
+
+| File | Answers | Source |
+|---|---|---|
+| 2015_CS.pdf | 130 | printed on the paper: answer key embedded beside the question, page 6 |
+| 2017_CS2.pdf | 26 | printed on the paper: official answer-key table, page 26 |
+| 2018_CS.pdf | 55 | official GATE 2018 answer key (IIT Guwahati), mirrored at gatenotes.in/GATE-Paper/GATE-Paper-2018/Answer-Key/CS_Key.pdf |
+| 2019_CS.pdf | 54 | printed on the paper: official answer-key table, page 17 |
+| 2020_CS.pdf | 42 | printed on the paper: official answer-key table, page 17 |
+| 2021_CS.pdf | 130 | printed on the paper: official answer-key table, page 89 |
+
+Two kinds of source appear above:
+
+- **Printed on the paper.** Several of the uploaded papers carry their own answer key: 2015 prints the key beside each question, and 2017 (Set 2), 2019, 2020 and 2021 print an official answer-key table at the end. Those pages are part of the paper, so the answer is read straight off the page cited in each row.
+- **Official key, external mirror.** GATE 2018’s key was read from a mirror of the official IIT Guwahati key at gatenotes.in, after checking that its MCQ/NAT pattern matches this paper question for question (55 of 55 agree). A key that failed that check would have been rejected rather than used.
+
+Where no verified key was found, the answer field is left null and the site says so rather than guessing. That covers the remaining papers.
+
+## How every question was tagged
+
+No question is left untagged. Two declared rules are used, in order:
+
+1. **Keyword rules** over the question text, with the rule table and weights published in `app/../scripts` history and in ANALYSIS.md. This covers the large majority.
+2. **Nearest neighbour fallback** for questions whose text is too short or too formula-heavy for the keyword rules: the question is given the topic of the most similar already-tagged question in the same paper, by TF-IDF cosine similarity. The method and the similarity score are stored on every such row in `topic_method` and `topic_similarity`.
+
+General Aptitude questions are recorded on a declared bucket, `ga-general-aptitude`, so that no question is dropped, but that bucket is outside both syllabi and is excluded from every weightage, trend and priority figure.
+
 ## Files that could not be read or identified
 
 - Every one of the 27 files was identified from its header. No file was left unidentified, and no file was substituted from the web.
@@ -108,7 +137,7 @@ These rows keep `marks: null`. The brief asks for exactly this rather than infer
 | 2010_CS | 65 | 54 | 11 |
 | 2011_CS | 65 | 57 | 8 |
 | 2013_CS | 260 | 247 | 13 |
-| 2014_CS | 195 | 181 | 14 |
+| 2014_CS | 195 | 187 | 8 |
 | 2015_CS | 195 | 183 | 12 |
 | 2017_CS1 | 65 | 62 | 3 |
 | 2019_CS | 65 | 54 | 11 |

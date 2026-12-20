@@ -168,6 +168,7 @@ export default function TopicPage() {
                 <th>Q</th>
                 <th>Marks</th>
                 <th>Band</th>
+                <th>Answer</th>
                 <th>Source</th>
               </tr>
             </thead>
@@ -180,6 +181,14 @@ export default function TopicPage() {
                   <td>{q.marks ?? '—'}</td>
                   <td>
                     <span className={`pill b${q.difficulty}`}>{BAND_NAMES[q.difficulty]}</span>
+                  </td>
+                  <td className="mono small">
+                    {q.answer ? q.answer : <span className="muted">—</span>}
+                    {q.answer && (
+                      <span className="tiny muted" title={q.answer_source}>
+                        {q.answer_basis === 'printed on the paper' ? ' · paper' : ' · key'}
+                      </span>
+                    )}
                   </td>
                   <td className="small muted">
                     {q.file}, page {q.page}

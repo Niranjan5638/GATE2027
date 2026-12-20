@@ -175,7 +175,27 @@ for (const code of ['CS', 'DA']) {
 }
 check('Every dashboard figure traces to rows in data/pyq.json and every total recomputes', figOk, figDetail.join(' · '))
 
-/* 10. no citation markers or emoji leaked into generated files ----------- */
+/* 10. no question is left untagged ---------------------------------------- */
+const noTopic = pyq.filter((q) => !q.topic_id)
+const gaBucket = pyq.filter((q) => q.topic_id === 'ga-general-aptitude')
+const sylUntagged = pyq.filter((q) => q.in_syllabus && (!q.topic_id || q.topic_id === 'ga-general-aptitude'))
+check(
+  'Every question carries a topic id — none is excluded',
+  noTopic.length === 0 && sylUntagged.length === 0,
+  `${pyq.length} rows; without any topic id: ${noTopic.length}; syllabus questions on the GA bucket: ${sylUntagged.length}; General Aptitude rows on the declared GA bucket: ${gaBucket.length}`
+)
+
+/* 11. every published answer carries a source ---------------------------- */
+const withAnswer = pyq.filter((q) => q.answer)
+const noSource = withAnswer.filter((q) => !q.answer_source)
+check(
+  'Every published answer names its source',
+  noSource.length === 0,
+  `${withAnswer.length} of ${pyq.length} questions carry an answer; ${noSource.length} without a source; ` +
+    `${new Set(withAnswer.map((q) => q.file)).size} papers covered`
+)
+
+/* 12. no citation markers or emoji leaked into generated files ----------- */
 const files = []
 const walkAll = (d) => {
   for (const f of fs.readdirSync(d)) {

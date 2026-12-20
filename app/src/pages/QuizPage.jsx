@@ -136,14 +136,31 @@ function PyqDrill({ q }) {
         {t && <Link to={`/topic/${t.id}`}>{t.title}</Link>}
       </p>
       <p style={{ whiteSpace: 'pre-wrap' }}>{q.text}</p>
-      <button className="btn" onClick={() => setOpen((o) => !o)}>
-        {open ? 'Hide source' : 'Show source page'}
-      </button>
+      <div className="row">
+        <button className="btn" onClick={() => setOpen((o) => !o)}>
+          {open ? 'Hide answer and source' : 'Show answer and source'}
+        </button>
+        {q.answer && <span className="pill b1">answer available</span>}
+      </div>
       {open && (
-        <p className="small muted">
-          Source: {q.file}, page {q.page}. The original paper is published by the organising institute; see
-          the official portal linked in the footer.
-        </p>
+        <div className="reveal">
+          {q.answer ? (
+            <>
+              <p>
+                <strong>Answer:</strong> <span className="mono">{q.answer}</span>
+              </p>
+              <p className="small muted">Source: {q.answer_source}.</p>
+            </>
+          ) : (
+            <p className="small muted">
+              No verified key was found for this question, so no answer is shown rather than a guess.
+            </p>
+          )}
+          <p className="small muted">
+            Question source: {q.file}, page {q.page}. The original paper is published by the organising
+            institute; see the official portal linked in the footer.
+          </p>
+        </div>
       )}
     </div>
   )

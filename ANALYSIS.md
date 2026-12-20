@@ -45,76 +45,76 @@ Ties break on W(t), then on the topic title. The formula is applied unchanged to
 
 ## 4.1 CS — top topics by marks per year
 
-Years in the corpus: 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026. Total syllabus marks analysed: 2007: 130.0, 2008: 112.0, 2009: 83.0, 2010: 69.0, 2011: 73.0, 2012: 80.0, 2013: 298.0, 2014: 220.0, 2015: 229.0, 2016: 83.0, 2017: 157.0, 2018: 83.0, 2019: 73.0, 2020: 78.0, 2021: 150.0, 2022: 84.0, 2023: 81.0, 2024: 169.0, 2025: 169.0, 2026: 170.0.
+Years in the corpus: 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026. Total syllabus marks analysed: 2007: 132.0, 2008: 123.0, 2009: 92.0, 2010: 69.0, 2011: 73.0, 2012: 85.0, 2013: 314.0, 2014: 246.0, 2015: 239.0, 2016: 85.0, 2017: 175.0, 2018: 85.0, 2019: 73.0, 2020: 79.0, 2021: 150.0, 2022: 85.0, 2023: 83.0, 2024: 170.0, 2025: 170.0, 2026: 170.0.
 
 | # | Topic | Subject | Questions | Marks/yr | Share | Δ first→last | Variance | Mean band | Priority |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Computer Organization and Architecture | Computer Organization and Architecture | 220 | 18.7 | 14.1% | 0.4 | 0.0021 | 2.69 | 0.901 |
-| 2 | Computer Networks | Computer Networks | 212 | 16.6 | 12.5% | 2.5 | 0.0019 | 2.25 | 0.790 |
-| 3 | Programming and Data Structures | Programming and Data Structures | 205 | 16.1 | 12.6% | 0.4 | 0.0012 | 2.41 | 0.783 |
-| 4 | Theory of Computation | Theory of Computation | 155 | 12.6 | 10.4% | -4.3 | 0.0011 | 2.10 | 0.627 |
-| 5 | Operating System | Operating System | 137 | 10.8 | 8.4% | -1.0 | 0.0002 | 2.53 | 0.594 |
-| 6 | Databases | Databases | 123 | 10.3 | 8.0% | -0.6 | 0.0004 | 2.58 | 0.581 |
-| 7 | Digital Logic | Digital Logic | 119 | 9.3 | 6.9% | -4.3 | 0.0007 | 2.06 | 0.502 |
-| 8 | Discrete Mathematics | Engineering Mathematics | 115 | 9.1 | 6.9% | -2.4 | 0.0010 | 2.03 | 0.493 |
-| 9 | Algorithms | Algorithms | 108 | 8.6 | 6.7% | 0.2 | 0.0008 | 2.24 | 0.490 |
-| 10 | Probability and Statistics | Engineering Mathematics | 74 | 5.6 | 4.5% | 0.4 | 0.0008 | 2.08 | 0.366 |
-| 11 | Compiler Design | Compiler Design | 60 | 4.4 | 3.3% | 4.2 | 0.0003 | 1.98 | 0.314 |
-| 12 | Linear Algebra | Engineering Mathematics | 51 | 3.9 | 3.3% | 0.4 | 0.0004 | 2.04 | 0.297 |
-| 13 | Calculus | Engineering Mathematics | 54 | 3.6 | 2.4% | 3.9 | 0.0002 | 1.67 | 0.260 |
+| 1 | Computer Organization and Architecture | Computer Organization and Architecture | 211 | 17.9 | 13.4% | 0.1 | 0.0015 | 2.65 | 0.898 |
+| 2 | Computer Networks | Computer Networks | 207 | 16.3 | 11.8% | 2.7 | 0.0015 | 2.27 | 0.807 |
+| 3 | Programming and Data Structures | Programming and Data Structures | 197 | 15.4 | 11.8% | 2.2 | 0.0013 | 2.42 | 0.784 |
+| 4 | Operating System | Operating System | 155 | 12.3 | 8.8% | -0.9 | 0.0003 | 2.55 | 0.674 |
+| 5 | Theory of Computation | Theory of Computation | 155 | 12.6 | 10.1% | -4.1 | 0.0012 | 2.08 | 0.647 |
+| 6 | Databases | Databases | 124 | 10.4 | 7.7% | -0.5 | 0.0003 | 2.57 | 0.600 |
+| 7 | Digital Logic | Digital Logic | 142 | 10.9 | 7.7% | -5.5 | 0.0011 | 2.02 | 0.580 |
+| 8 | Algorithms | Algorithms | 136 | 10.7 | 7.7% | 2.1 | 0.0008 | 2.13 | 0.578 |
+| 9 | Discrete Mathematics | Engineering Mathematics | 129 | 10.2 | 7.6% | -3.5 | 0.0011 | 1.98 | 0.546 |
+| 10 | Probability and Statistics | Engineering Mathematics | 78 | 6.0 | 4.5% | -1.0 | 0.0007 | 2.10 | 0.390 |
+| 11 | Compiler Design | Compiler Design | 61 | 4.5 | 3.2% | 5.7 | 0.0003 | 2.00 | 0.324 |
+| 12 | Linear Algebra | Engineering Mathematics | 51 | 3.9 | 3.1% | 0.5 | 0.0004 | 1.98 | 0.299 |
+| 13 | Calculus | Engineering Mathematics | 59 | 4.0 | 2.5% | 2.2 | 0.0003 | 1.61 | 0.275 |
 
-**Rising:** Compiler Design (4.2 points); Calculus (3.9 points); Computer Networks (2.5 points).
+**Rising:** Compiler Design (5.7 points); Computer Networks (2.7 points); Calculus (2.2 points).
 
-**Falling:** Theory of Computation (-4.3 points); Digital Logic (-4.3 points); Discrete Mathematics (-2.4 points).
+**Falling:** Digital Logic (-5.5 points); Theory of Computation (-4.1 points); Discrete Mathematics (-3.5 points).
 
-**One-year spikes, not trends:** Computer Organization and Architecture (peak 2013), Computer Networks (peak 2015), Programming and Data Structures (peak 2015), Theory of Computation (peak 2013), Operating System (peak 2013), Databases (peak 2013), Digital Logic (peak 2014), Discrete Mathematics (peak 2014), Algorithms (peak 2013), Probability and Statistics (peak 2017), Compiler Design (peak 2013), Linear Algebra (peak 2022), Calculus (peak 2013).
+**One-year spikes, not trends:** Computer Organization and Architecture (peak 2013), Computer Networks (peak 2015), Programming and Data Structures (peak 2015), Operating System (peak 2013), Theory of Computation (peak 2013), Databases (peak 2013), Digital Logic (peak 2014), Algorithms (peak 2013), Discrete Mathematics (peak 2013), Probability and Statistics (peak 2017), Compiler Design (peak 2013), Linear Algebra (peak 2015), Calculus (peak 2015).
 
 ## 4.2 DA — top topics by marks per year
 
-Years in the corpus: 2024, 2025, 2026. Total syllabus marks analysed: 2024: 23.0, 2025: 78.0, 2026: 65.0.
+Years in the corpus: 2024, 2025, 2026. Total syllabus marks analysed: 2024: 25.0, 2025: 85.0, 2026: 85.0.
 
 | # | Topic | Subject | Questions | Marks/yr | Share | Δ first→last | Variance | Mean band | Priority |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Probability and Statistics | Probability and Statistics | 33 | 13.3 | 23.6% | 2.9 | 0.0002 | 1.76 | 0.832 |
-| 2 | Programming, Data Structures and Algorithms | Programming, Data Structures and Algorithms | 34 | 12.3 | 22.3% | 2.9 | 0.0003 | 2.15 | 0.808 |
-| 3 | Database Management and Warehousing | Database Management and Warehousing | 16 | 7.0 | 11.9% | 6.7 | 0.0007 | 2.44 | 0.550 |
-| 4 | Linear Algebra | Linear Algebra | 17 | 7.7 | 12.5% | 2.1 | 0.0016 | 1.71 | 0.530 |
-| 5 | Supervised Learning | Machine Learning | 16 | 6.3 | 11.9% | 0.8 | 0.0005 | 2.00 | 0.482 |
-| 6 | AI | AI | 10 | 3.7 | 8.1% | -6.9 | 0.0012 | 1.40 | 0.297 |
-| 7 | Calculus and Optimization | Calculus and Optimization | 9 | 3.3 | 6.3% | -8.7 | 0.0020 | 1.44 | 0.283 |
-| 8 | Unsupervised Learning | Machine Learning | 5 | 1.7 | 3.4% | 0.3 | 0.0002 | 1.40 | 0.193 |
+| 1 | Programming, Data Structures and Algorithms | Programming, Data Structures and Algorithms | 45 | 17.3 | 25.1% | 10.6 | 0.0019 | 2.02 | 0.852 |
+| 2 | Probability and Statistics | Probability and Statistics | 33 | 13.3 | 20.4% | -1.2 | 0.0002 | 1.76 | 0.670 |
+| 3 | Database Management and Warehousing | Database Management and Warehousing | 20 | 9.0 | 12.5% | 9.7 | 0.0016 | 2.40 | 0.543 |
+| 4 | Linear Algebra | Linear Algebra | 19 | 8.3 | 12.6% | -3.8 | 0.0015 | 1.63 | 0.459 |
+| 5 | Supervised Learning | Machine Learning | 18 | 7.0 | 11.1% | 0.9 | 0.0004 | 2.00 | 0.433 |
+| 6 | AI | AI | 10 | 3.7 | 7.1% | -7.3 | 0.0012 | 1.40 | 0.253 |
+| 7 | Calculus and Optimization | Calculus and Optimization | 13 | 3.7 | 6.2% | -6.8 | 0.0013 | 1.31 | 0.246 |
+| 8 | Unsupervised Learning | Machine Learning | 7 | 2.7 | 5.0% | -2.1 | 0.0008 | 1.57 | 0.226 |
 
-**Rising:** Database Management and Warehousing (6.7 points); Probability and Statistics (2.9 points); Programming, Data Structures and Algorithms (2.9 points).
+**Rising:** Programming, Data Structures and Algorithms (10.6 points); Database Management and Warehousing (9.7 points); Supervised Learning (0.9 points).
 
-**Falling:** Calculus and Optimization (-8.7 points); AI (-6.9 points); Unsupervised Learning (0.3 points).
+**Falling:** AI (-7.3 points); Calculus and Optimization (-6.8 points); Linear Algebra (-3.8 points).
 
-**One-year spikes, not trends:** Linear Algebra (peak 2025), Unsupervised Learning (peak 2026).
+**One-year spikes, not trends:** Database Management and Warehousing (peak 2026), Linear Algebra (peak 2025), Supervised Learning (peak 2026), Calculus and Optimization (peak 2025), Unsupervised Learning (peak 2026).
 
 ## 5. Difficulty distribution per topic
 
 | Topic | Band 1 | Band 2 | Band 3 | Band 4 | Mean band |
 |---|---|---|---|---|---|
-| Computer Organization and Architecture (CS) | 22% | 19% | 27% | 32% | 2.69 |
-| Computer Networks (CS) | 40% | 14% | 26% | 20% | 2.25 |
-| Programming and Data Structures (CS) | 30% | 26% | 17% | 27% | 2.41 |
-| Theory of Computation (CS) | 38% | 23% | 30% | 9% | 2.10 |
-| Operating System (CS) | 31% | 15% | 26% | 29% | 2.53 |
-| Databases (CS) | 24% | 20% | 29% | 27% | 2.58 |
-| Digital Logic (CS) | 43% | 20% | 25% | 12% | 2.06 |
-| Discrete Mathematics (CS) | 40% | 23% | 32% | 5% | 2.03 |
-| Algorithms (CS) | 38% | 17% | 29% | 17% | 2.24 |
-| Probability and Statistics (CS) | 46% | 15% | 24% | 15% | 2.08 |
-| Compiler Design (CS) | 45% | 18% | 30% | 7% | 1.98 |
-| Linear Algebra (CS) | 45% | 20% | 22% | 14% | 2.04 |
-| Calculus (CS) | 59% | 24% | 7% | 9% | 1.67 |
+| Computer Organization and Architecture (CS) | 23% | 19% | 28% | 29% | 2.65 |
+| Computer Networks (CS) | 39% | 15% | 26% | 20% | 2.27 |
+| Programming and Data Structures (CS) | 31% | 24% | 16% | 28% | 2.42 |
+| Operating System (CS) | 30% | 16% | 25% | 30% | 2.55 |
+| Theory of Computation (CS) | 39% | 23% | 29% | 9% | 2.08 |
+| Databases (CS) | 25% | 19% | 29% | 27% | 2.57 |
+| Digital Logic (CS) | 44% | 20% | 24% | 11% | 2.02 |
+| Algorithms (CS) | 40% | 19% | 27% | 13% | 2.13 |
+| Discrete Mathematics (CS) | 42% | 24% | 28% | 6% | 1.98 |
+| Probability and Statistics (CS) | 45% | 14% | 27% | 14% | 2.10 |
+| Compiler Design (CS) | 44% | 18% | 31% | 7% | 2.00 |
+| Linear Algebra (CS) | 47% | 20% | 22% | 12% | 1.98 |
+| Calculus (CS) | 59% | 27% | 7% | 7% | 1.61 |
+| Programming, Data Structures and Algorithms (DA) | 44% | 22% | 20% | 13% | 2.02 |
 | Probability and Statistics (DA) | 55% | 18% | 24% | 3% | 1.76 |
-| Programming, Data Structures and Algorithms (DA) | 41% | 21% | 21% | 18% | 2.15 |
-| Database Management and Warehousing (DA) | 31% | 19% | 25% | 25% | 2.44 |
-| Linear Algebra (DA) | 53% | 24% | 24% | 0% | 1.71 |
-| Supervised Learning (DA) | 44% | 25% | 19% | 12% | 2.00 |
+| Database Management and Warehousing (DA) | 30% | 20% | 30% | 20% | 2.40 |
+| Linear Algebra (DA) | 58% | 21% | 21% | 0% | 1.63 |
+| Supervised Learning (DA) | 44% | 22% | 22% | 11% | 2.00 |
 | AI (DA) | 70% | 20% | 10% | 0% | 1.40 |
-| Calculus and Optimization (DA) | 67% | 22% | 11% | 0% | 1.44 |
-| Unsupervised Learning (DA) | 80% | 0% | 20% | 0% | 1.40 |
+| Calculus and Optimization (DA) | 77% | 15% | 8% | 0% | 1.31 |
+| Unsupervised Learning (DA) | 71% | 0% | 29% | 0% | 1.57 |
 
 ## 6. Question-type and marks mix, year by year
 
@@ -129,7 +129,7 @@ Years in the corpus: 2024, 2025, 2026. Total syllabus marks analysed: 2024: 23.0
 | 2011 | 57 | 48 | 9 | 23 | 25 | MCQ 43, NAT 5 | 20/11/6/11 |
 | 2012 | 65 | 55 | 10 | 25 | 30 | MCQ 55 | 24/12/15/4 |
 | 2013 | 247 | 207 | 40 | 100 | 107 | MCQ 203, NAT 4 | 88/55/37/27 |
-| 2014 | 181 | 151 | 30 | 65 | 86 | MCQ 95, NAT 56 | 57/25/41/28 |
+| 2014 | 187 | 157 | 30 | 68 | 89 | MCQ 97, NAT 60 | 62/23/46/26 |
 | 2015 | 183 | 155 | 28 | 71 | 84 | MCQ 101, NAT 54 | 61/23/37/34 |
 | 2016 | 65 | 55 | 10 | 25 | 30 | MCQ 35, NAT 20 | 22/7/17/9 |
 | 2017 | 127 | 107 | 20 | 39 | 68 | MCQ 69, NAT 38 | 29/25/28/25 |
@@ -153,11 +153,11 @@ Years in the corpus: 2024, 2025, 2026. Total syllabus marks analysed: 2024: 23.0
 
 ## 7. Concepts that repeat across years
 
-**CS** — present in every year (8 of 20): Computer Organization and Architecture, Computer Networks, Programming and Data Structures, Theory of Computation, Operating System, Databases, Digital Logic, Compiler Design.
+**CS** — present in every year (8 of 20): Computer Organization and Architecture, Computer Networks, Programming and Data Structures, Operating System, Theory of Computation, Databases, Digital Logic, Compiler Design.
 
 **CS** — appeared in only one year: none.
 
-**DA** — present in every year (7 of 3): Probability and Statistics, Programming, Data Structures and Algorithms, Database Management and Warehousing, Linear Algebra, Supervised Learning, AI, Unsupervised Learning.
+**DA** — present in every year (8 of 3): Programming, Data Structures and Algorithms, Probability and Statistics, Database Management and Warehousing, Linear Algebra, Supervised Learning, AI, Calculus and Optimization, Unsupervised Learning.
 
 **DA** — appeared in only one year: none.
 
@@ -167,8 +167,8 @@ Only the topics below carry the same name in both official syllabi. Everything e
 
 | Topic | CS marks/yr | DA marks/yr | CS mean band | DA mean band |
 |---|---|---|---|---|
-| Probability and Statistics | 5.6 | 13.3 | 2.08 | 1.76 |
-| Linear Algebra | 3.9 | 7.7 | 2.04 | 1.71 |
+| Probability and Statistics | 6.0 | 13.3 | 2.10 | 1.76 |
+| Linear Algebra | 3.9 | 8.3 | 1.98 | 1.63 |
 
 Beyond the shared names, the same *concept* turns up in both papers under different headings: sorting and searching (CS Algorithms, DA Programming/DS/Algorithms), relational algebra and SQL (CS Databases, DA Database Management and Warehousing), and probability (CS Probability and Statistics inside Engineering Mathematics, DA Probability and Statistics as its own section).
 
@@ -183,7 +183,7 @@ Beyond the shared names, the same *concept* turns up in both papers under differ
 | 2011_CS | 1 | 65 | 57 | 48 | 0 |
 | 2012_CS | 1 | 65 | 65 | 55 | 0 |
 | 2013_CS | 4 | 260 | 247 | 207 | 0 |
-| 2014_CS | 3 | 195 | 181 | 151 | 8 |
+| 2014_CS | 3 | 195 | 187 | 157 | 1 |
 | 2015_CS | 3 | 195 | 183 | 155 | 0 |
 | 2016_CS | 1 | 65 | 65 | 55 | 0 |
 | 2017_CS1 | 1 | 65 | 62 | 52 | 0 |
