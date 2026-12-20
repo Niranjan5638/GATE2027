@@ -7,7 +7,8 @@ difficulty and priority analysis of 27 past question papers.
 **Live site:** https://niranjan5638.github.io/GATE2027/
 
 The reader this is built for starts from zero and learns from pictures, motion and interaction. Every topic
-page carries the same ten blocks in the same order, so the reader always knows where they are:
+page carries the same ten blocks in the same order, plus a full subtopic-by-subtopic walkthrough, so the
+reader always knows where they are:
 
 1. Why this topic matters — marks share, priority rank, trend arrow, difficulty profile, year range
 2. What the topic is, in plain language
@@ -20,6 +21,12 @@ page carries the same ten blocks in the same order, so the reader always knows w
 9. Three to five self-test questions with revealable worked solutions
 10. Every past question on the topic, by year, session and question number, with the topic's weightage chart
 
+Between blocks 6 and 7 sits the part that carries the depth: **Every subtopic, explained**. Each topic page
+lists every idea the syllabus names under it — 183 subtopics across the two papers — and gives each one its
+own explanation of 550–1,200 words, its own everyday analogy, its own worked example with real arithmetic,
+and its own formula card. That is roughly 140,000 words of teaching across the 21 pages, against the 2,000
+words a page carried before.
+
 ## What is in the repository
 
 | Path | What it holds |
@@ -31,6 +38,7 @@ page carries the same ten blocks in the same order, so the reader always knows w
 | `data/weightage.json` | Marks per topic per year, share of the paper, change, variance, difficulty distribution and priority |
 | `data/trends.json` | Question-type mix, one-mark versus two-mark mix and questions per topic per year |
 | `data/concepts.json` | Concepts repeated across years, and the CS-versus-DA overlap |
+| `data/expanded.json` | The subtopic walkthroughs: 183 subtopics, each with explanation, analogy, worked example and formulas |
 | `app/` | The React source, the data build scripts and the checks |
 | `ANALYSIS.md` | The declared weightage criterion, difficulty rubric and priority formula, with the findings |
 | `DATA_SOURCES.md` | The official syllabus URL, all 27 files as read from their headers, missing years, unreadable files |
@@ -122,7 +130,7 @@ The declared criteria, the findings and the shortfalls are in `ANALYSIS.md` and 
 - the production build exists and every asset it references is present
 - the number of topic pages equals the number of topics in the syllabus
 - every internal link and route in the source resolves to a page
-- every topic page is 1,500–2,500 words and carries every required block
+- every topic page runs to at least 5,000 words across its subtopics and carries every required block
 - every dashboard figure traces to rows in `data/pyq.json` and every total recomputes
 - no citation markers leaked into any generated file
 

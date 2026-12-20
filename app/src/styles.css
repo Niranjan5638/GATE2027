@@ -259,6 +259,45 @@ label { font-size: 0.85rem; color: var(--ink-2); }
   font-size: 0.8rem; display: grid; place-items: center;
 }
 
+/* ---------- table of contents and subtopic depth ---------- */
+.toc {
+  display: flex; gap: var(--sp-2); flex-wrap: wrap; align-items: center;
+  padding: var(--sp-3); margin-bottom: var(--sp-4);
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  position: sticky; top: 3.2rem; z-index: 5;
+}
+.toc a {
+  font-size: 0.8rem; text-decoration: none; padding: 0.15em 0.6em;
+  border-radius: 999px; background: var(--line-2); color: var(--ink-2);
+}
+.toc a:hover { background: var(--ink); color: var(--paper); }
+
+.subtopic {
+  border-top: 1px solid var(--line);
+  padding-top: var(--sp-4); margin-top: var(--sp-5);
+}
+.subtopic h3 { display: flex; gap: 0.5em; align-items: baseline; }
+.sub-num {
+  font-family: var(--sans); font-size: 0.72rem; font-weight: 700;
+  background: var(--cs-soft); color: var(--cs); border-radius: 999px;
+  min-width: 1.9em; height: 1.9em; display: inline-grid; place-items: center;
+}
+.callout.analogy {
+  border-left-color: var(--da); background: var(--da-soft);
+  font-family: var(--sans); font-size: 0.95rem; line-height: 1.6;
+}
+.example-card {
+  background: var(--panel); border: 1px solid var(--line);
+  border-left: 4px solid var(--accent); border-radius: var(--radius-sm);
+  padding: var(--sp-3) var(--sp-4); margin: var(--sp-3) 0;
+  font-family: var(--sans); font-size: 0.95rem;
+}
+.example-card h4 {
+  font-family: var(--sans); font-size: 0.75rem; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--ink-3); margin: 0 0 var(--sp-2);
+}
+.example-card .answer { margin-top: var(--sp-2); }
+
 /* ---------- quiz ---------- */
 .quiz-item { border: 1px solid var(--line); border-radius: var(--radius); padding: var(--sp-4); margin-bottom: var(--sp-3); background: var(--panel); }
 .quiz-item h3 { margin-top: 0; font-size: 1rem; }

@@ -14,6 +14,7 @@ const papers = read('data/papers.json').papers
 const pyq = read('data/pyq.json').questions
 const weight = read('data/weightage.json').papers
 const notes = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/notes.json'), 'utf8')).notes
+const expanded = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/expanded.json'), 'utf8')).topics || {}
 
 const results = []
 const check = (name, ok, detail) => {
@@ -133,11 +134,18 @@ for (const t of sylTopics) {
     return !v || (Array.isArray(v) ? v.length === 0 : String(v).trim().length < 20)
   })
   const prose = [n.why, n.what, n.analogy, n.definition, n.worked, n.traps ? n.traps.map((x) => x.trap + ' ' + x.how).join(' ') : '', n.procedure ? n.procedure.join(' ') : ''].join(' ')
-  const words = prose.split(/\s+/).filter(Boolean).length
-  if (missingBlocks.length || words < 1500 || words > 2500) badPages.push(`${t.id}: ${words} words, missing ${missingBlocks.join('/') || 'none'}`)
+  const ex = expanded[t.id]
+  const deep = Array.isArray(ex) ? ex : ex && Array.isArray(ex.subtopics) ? ex.subtopics : []
+  const deepWords = deep
+    .map((s) => [s.explain, s.analogy, s.example ? [s.example.question, (s.example.steps || []).join(' '), s.example.answer].join(' ') : ''].join(' '))
+    .join(' ')
+    .split(/\s+/).filter(Boolean).length
+  const words = prose.split(/\s+/).filter(Boolean).length + deepWords
+  if (missingBlocks.length || words < 5000 || deep.length < 4)
+    badPages.push(`${t.id}: ${words} words, ${deep.length} subtopics, missing ${missingBlocks.join('/') || 'none'}`)
 }
 check(
-  "Every topic page's word count falls in 1,500-2,500 and every required block is present",
+  "Every topic page runs to 5,000+ words across its subtopics and carries every required block",
   badPages.length === 0,
   badPages.length === 0 ? `all ${sylTopics.length} pages in range with all 9 written blocks present (block 10 is generated from data)` : badPages.join('; ')
 )

@@ -1,12 +1,12 @@
 import React from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { byId, topicQuestions, WEIGHT, fmt, trendArrow, BAND_NAMES, BAND_RULE, DIFF_COLOUR } from '../lib/data.js'
+import { byId, topicQuestions, WEIGHT, fmt, trendArrow, BAND_NAMES, BAND_RULE, DIFF_COLOUR, EXPANDED } from '../lib/data.js'
 import { TrendLine } from '../components/Charts.jsx'
 import Quiz from '../components/Quiz.jsx'
 
-function Block({ n, title, children }) {
+function Block({ n, title, children, id }) {
   return (
-    <section>
+    <section id={id || undefined}>
       <h2>
         <span className="block-num">{n}</span>
         {title}
@@ -36,6 +36,7 @@ export default function TopicPage() {
   const n = t.note
 
   const onScore = (i, ok) => setScore((s) => ({ ...s, [ok ? 'yes' : 'no']: s[ok ? 'yes' : 'no'] + 1 }))
+  const deep = EXPANDED[t.id] || null
 
   return (
     <article>
@@ -61,6 +62,25 @@ export default function TopicPage() {
         </div>
       )}
 
+      <nav className="toc" aria-label="On this page">
+        <span className="small muted">On this page:</span>
+        {[
+          ['#why', '1 Why it matters'],
+          ['#what', '2 What it is'],
+          ['#analogy', '3 Analogy'],
+          ['#diagram', '4 Diagram'],
+          ['#definition', '5 Definition and formulas'],
+          ['#worked', '6 Worked example'],
+          deep ? ['#depth', `7 All ${deep.length} subtopics explained`] : null,
+          ['#procedure', 'Standard procedure'],
+          ['#traps', 'Traps'],
+          ['#quiz', 'Self-test'],
+          ['#pyq', 'Past questions'],
+        ].filter(Boolean).map(([href, label]) => (
+          <a key={href} href={href}>{label}</a>
+        ))}
+      </nav>
+
       {n && (
         <div className="notes-body">
           <Block n="1" title="Why this topic matters">
@@ -81,19 +101,19 @@ export default function TopicPage() {
             </div>
           </Block>
 
-          <Block n="2" title="What this topic is">
+          <Block n="2" title="What this topic is" id="what">
             <p style={{ whiteSpace: 'pre-wrap' }}>{n.what}</p>
           </Block>
 
-          <Block n="3" title="An everyday analogy">
+          <Block n="3" title="An everyday analogy" id="analogy">
             <p style={{ whiteSpace: 'pre-wrap' }}>{n.analogy}</p>
           </Block>
 
-          <Block n="4" title="The concept, drawn">
+          <Block n="4" title="The concept, drawn" id="diagram">
             <div className="diagram" dangerouslySetInnerHTML={{ __html: n.svg }} />
           </Block>
 
-          <Block n="5" title="Formal definition and formulas">
+          <Block n="5" title="Formal definition and formulas" id="definition">
             <p style={{ whiteSpace: 'pre-wrap' }}>{n.definition}</p>
             {Array.isArray(n.formulas) && n.formulas.length > 0 && (
               <dl className="formula-card">
@@ -110,11 +130,69 @@ export default function TopicPage() {
             )}
           </Block>
 
-          <Block n="6" title="A worked example">
+          <Block n="6" title="A worked example" id="worked">
             <div style={{ whiteSpace: 'pre-wrap' }}>{n.worked}</div>
           </Block>
 
-          <Block n="7" title="The standard exam question, step by step">
+          {deep && (
+            <section id="depth">
+              <h2>
+                <span className="block-num">★</span>
+                Every subtopic, explained
+              </h2>
+              <p className="small muted">
+                The syllabus lists {deep.length} ideas under this topic. Each one below gets its own
+                explanation, its own analogy and its own worked example — this is the part to read slowly.
+              </p>
+              {deep.map((s, i) => (
+                <article key={i} className="subtopic" id={`sub-${i}`}>
+                  <h3>
+                    <span className="sub-num">{i + 1}</span>
+                    {s.title}
+                  </h3>
+                  {String(s.explain || '').split(/\n\n+/).map((para, k) => (
+                    <p key={k}>{para}</p>
+                  ))}
+                  {s.analogy && (
+                    <div className="callout analogy">
+                      <strong>Think of it this way.</strong> {s.analogy}
+                    </div>
+                  )}
+                  {s.example && (
+                    <div className="example-card">
+                      <h4>Worked example</h4>
+                      <p>{s.example.question}</p>
+                      <ol className="steps">
+                        {(s.example.steps || []).map((st, k) => (
+                          <li key={k}>{st}</li>
+                        ))}
+                      </ol>
+                      {s.example.answer && (
+                        <p className="answer">
+                          <strong>Answer:</strong> {s.example.answer}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                  {Array.isArray(s.formulas) && s.formulas.length > 0 && (
+                    <dl className="formula-card">
+                      {s.formulas.map((f, k) => (
+                        <React.Fragment key={k}>
+                          <dt>{f.name}</dt>
+                          <dd>
+                            <span className="expr">{f.expr}</span>
+                            {f.note ? <div className="small muted">{f.note}</div> : null}
+                          </dd>
+                        </React.Fragment>
+                      ))}
+                    </dl>
+                  )}
+                </article>
+              ))}
+            </section>
+          )}
+
+          <Block n="7" title="The standard exam question, step by step" id="procedure">
             <ol className="steps">
               {(n.procedure || []).map((s, i) => (
                 <li key={i}>{s}</li>
@@ -122,7 +200,7 @@ export default function TopicPage() {
             </ol>
           </Block>
 
-          <Block n="8" title="The traps examiners set">
+          <Block n="8" title="The traps examiners set" id="traps">
             {(n.traps || []).map((tr, i) => (
               <div className="callout trap" key={i}>
                 <strong>{tr.trap}</strong>
@@ -131,7 +209,7 @@ export default function TopicPage() {
             ))}
           </Block>
 
-          <Block n="9" title="Test yourself">
+          <Block n="9" title="Test yourself" id="quiz">
             <p className="small muted">
               Pitched at the bands this topic actually carries:{' '}
               {[1, 2, 3, 4]
@@ -149,7 +227,7 @@ export default function TopicPage() {
         </div>
       )}
 
-      <Block n="10" title="Past questions and weightage">
+      <Block n="10" title="Past questions and weightage" id="pyq">
         <p>
           {qs.length} questions in the corpus are tagged to this topic, {years[0]}–{years[years.length - 1]}.
           Share of the paper is {fmt(w.mean_share * 100)}% on average, and the trend from {years[0]} to{' '}

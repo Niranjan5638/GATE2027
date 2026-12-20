@@ -5,6 +5,7 @@ import weightage from '../data/weightage.json'
 import trends from '../data/trends.json'
 import concepts from '../data/concepts.json'
 import notes from '../data/notes.json'
+import expanded from '../data/expanded.json'
 
 export const PAPERS = syllabus.papers
 export const META = { retrieved: syllabus.retrieved, portal: syllabus.portal, index: syllabus.syllabus_index }
@@ -14,6 +15,7 @@ export const WEIGHT = weightage.papers
 export const TRENDS = trends.papers
 export const CONCEPTS = concepts
 export const NOTES = notes.notes || {}
+export const EXPANDED = expanded.topics || {}
 
 // flat topic index
 export const TOPICS = []
