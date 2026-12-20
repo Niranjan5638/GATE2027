@@ -1,0 +1,258 @@
+{
+  "id": "da.s05.t07-measures-categorization-and-computations",
+  "title": "measures: categorization and computations",
+  "whatItIs": [
+    "A measure is the number a report is actually about: the rupees taken, the items sold, the hours worked. A dimension is the label that number is grouped under: the store, the month, the product. A single fact table row carries both, one measure value and the keys of the dimensions it belongs to.",
+    "Measures are sorted into three families by one question: how much of the raw data do you need in order to combine two groups into one bigger group. The answer decides whether a warehouse can precompute a number, whether a query can be answered from a summary table, and whether an answer can be built bottom-up from small pieces.",
+    "The distributive measures can be combined using the very same function that produced them. Total sales is distributive, because the total for two regions is the sum of the two regional totals. Count, minimum and maximum are distributive in the same way. If a warehouse stores a distributive measure per month, the yearly figure is one addition away, with no need to look at any individual sale.",
+    "The algebraic measures need a small bundle of distributive quantities rather than the measure itself. An average is the classic case: the average of two groups is not the average of their averages, but if each group also reports its sum and its count, the combined average is exact. Standard deviation, variance and correlation are algebraic too, because each can be rebuilt from sums, sums of squares and counts.",
+    "The holistic measures need the whole multiset. Median, mode, percentile and rank belong here. There is no fixed-size summary that lets you combine two medians into the true median of the union, because the middle of the combined list depends on values that neither group's median records. A warehouse must either keep the raw values or accept an approximation such as a median of medians.",
+    "Alongside the three families sits additivity, which is about dimensions rather than about functions. A measure is additive if it can be summed along every dimension, semi-additive if it can be summed along some but not all, and non-additive if summing it is meaningless. Sales amount is additive. A bank balance or an inventory level is semi-additive: adding yesterday's balance to today's is nonsense, though adding across branches is fine. A ratio such as sales per employee is non-additive and must be recomputed from its parts."
+  ],
+  "analogy": {
+    "title": "The sweet shop's cash box",
+    "text": "A sweet shop closes each day with a cash box and a stack of bills. To find the day's takings the owner counts the notes and adds them: that is distributive, because two half-days' takings simply add. To find the average bill she also needs the number of customers, so she keeps the count beside the total; neither number alone gives the average, but the pair does, and that pair is what makes the average algebraic. To find the median bill she cannot use any of this — she has to lay the bills out in order and look at the middle one, because a day with two enormous bills and a day with two tiny ones can share the same average while their medians sit at opposite ends. And when she writes down the cash-in-drawer figure at closing time, she must not add it to yesterday's drawer figure: a balance is semi-additive, correct across the three counters but meaningless down the calendar."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "One measure, three families, decided by how much raw data combining needs. The three family nodes then feed the additivity row below them, and the last edge shows the practical consequence: whether the warehouse may precompute the number.",
+    "nodes": [
+      {
+        "id": "m",
+        "label": "Measure",
+        "note": "the number being reported",
+        "group": "key"
+      },
+      {
+        "id": "dist",
+        "label": "Distributive",
+        "note": "sum, count, min, max"
+      },
+      {
+        "id": "alg",
+        "label": "Algebraic",
+        "note": "average, variance"
+      },
+      {
+        "id": "hol",
+        "label": "Holistic",
+        "note": "median, mode, rank"
+      },
+      {
+        "id": "add",
+        "label": "Additive",
+        "note": "sums along every dimension"
+      },
+      {
+        "id": "semi",
+        "label": "Semi-additive",
+        "note": "balance: not across time"
+      },
+      {
+        "id": "non",
+        "label": "Non-additive",
+        "note": "ratios and percentages"
+      },
+      {
+        "id": "pre",
+        "label": "Precompute?",
+        "note": "safe only for the first two"
+      }
+    ],
+    "edges": [
+      {
+        "from": "m",
+        "to": "dist",
+        "label": "same function combines"
+      },
+      {
+        "from": "m",
+        "to": "alg",
+        "label": "needs sum and count"
+      },
+      {
+        "from": "m",
+        "to": "hol",
+        "label": "needs every value"
+      },
+      {
+        "from": "dist",
+        "to": "add"
+      },
+      {
+        "from": "alg",
+        "to": "non"
+      },
+      {
+        "from": "hol",
+        "to": "semi"
+      },
+      {
+        "from": "dist",
+        "to": "pre",
+        "label": "yes"
+      },
+      {
+        "from": "hol",
+        "to": "pre",
+        "label": "no"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "Let a dataset $D$ be partitioned into groups $D_1,\\dots,D_k$. A measure $M$ is distributive if there is a function $f$ with $M(D)=f(M(D_1),\\dots,M(D_k))$ where $f$ is the same aggregate that defines $M$; algebraic if $M(D)=f(G_1(D_1),\\dots,G_k(D_k))$ for a fixed tuple of distributive quantities $G$ such as sum and count; and holistic if no such fixed-size summary exists and $M(D)$ depends on the whole multiset. Separately, $M$ is additive over a dimension if $M$ of the union of two disjoint slices equals the sum of the two values, semi-additive if that holds for some dimensions but not others, and non-additive if it holds for none.",
+    "formulas": [
+      {
+        "name": "Distributive combination",
+        "latex": "M(D) = f\\bigl(M(D_1),\\dots,M(D_k)\\bigr), \\qquad f \\in \\{\\text{SUM},\\ \\text{COUNT},\\ \\text{MIN},\\ \\text{MAX}\\}",
+        "note": "The same $f$ on the parts and on the whole. Two months' totals add to the quarter's total with no extra information stored."
+      },
+      {
+        "name": "Algebraic combination of an average",
+        "latex": "\\bar{x} = \\frac{\\sum_{i=1}^{k} \\bar{x}_i\\, n_i}{\\sum_{i=1}^{k} n_i}",
+        "note": "Exact only when each group reports both its mean $\\bar{x}_i$ and its size $n_i$. Without the $n_i$ the average of averages is wrong whenever the groups differ in size."
+      },
+      {
+        "name": "Variance from sums",
+        "latex": "\\sigma^2 = \\frac{1}{n}\\sum_{i=1}^{n} x_i^2 \\;-\\; \\left(\\frac{1}{n}\\sum_{i=1}^{n} x_i\\right)^{2}",
+        "note": "The identity that makes variance algebraic: store $\\sum x$ and $\\sum x^2$ per group and the pooled variance follows exactly."
+      },
+      {
+        "name": "Why a median does not combine",
+        "latex": "\\operatorname{med}(D_1 \\cup D_2) \\neq g\\bigl(\\operatorname{med}(D_1), \\operatorname{med}(D_2)\\bigr)",
+        "note": "No function $g$ of two medians gives the true median in general, because the median depends on the whole ordering. For $n$ values the median sits at position $(n+1)/2$ of the sorted list."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Two stores report daily bill amounts. Store A had bills 90, 100, 110; store B had bills 200, 300. Find the combined total, the combined average, the combined median and the combined maximum. Then say which of these can be computed from the per-store summaries alone and show what the naive combination would have given.",
+    "steps": [
+      {
+        "text": "Classify each measure before computing. Total and count are distributive, average and variance are algebraic, median is holistic, and maximum is distributive.",
+        "math": "\\text{SUM},\\ \\text{COUNT},\\ \\text{MAX} \\in \\text{distributive};\\quad \\bar{x},\\ \\sigma^2 \\in \\text{algebraic};\\quad \\text{median} \\in \\text{holistic}"
+      },
+      {
+        "text": "Combine the distributive measures. The total is $300+500=800$ and the count is $3+2=5$. The maximum is $\\max(110, 300)=300$, which needs no per-store detail at all.",
+        "math": "\\text{total}=800,\\quad n=5,\\quad \\max=300"
+      },
+      {
+        "text": "Combine the average properly, weighting each store by its bill count: $(100\\cdot3 + 250\\cdot2)/5 = 800/5 = 160$.",
+        "math": "\\bar{x}=\\frac{100\\times3+250\\times2}{5}=\\frac{300+500}{5}=160"
+      },
+      {
+        "text": "Show what the naive average of averages gives, to see why the weights matter: $(100+250)/2=175$, which is 15 too high because the cheaper store has more bills.",
+        "math": "\\frac{100+250}{2}=175 \\neq 160"
+      },
+      {
+        "text": "Compute the median honestly by putting all five values in order: 90, 100, 110, 200, 300. With $n=5$ the median sits at position $(5+1)/2=3$, so it is 110.",
+        "math": "\\operatorname{med}=\\text{value at position } \\frac{5+1}{2}=3 \\Rightarrow 110"
+      },
+      {
+        "text": "Compare with the median of the two medians, $(100+250)/2=175$. The true median is 110, so the naive combination is 65 too high. The store medians carried no information about where the middle of the merged list would fall.",
+        "math": "\\frac{100+250}{2}=175 \\neq 110"
+      },
+      {
+        "text": "Recover the variance from sums, which is possible because variance is algebraic. The squares are $90^2+100^2+110^2=30200$ and $200^2+300^2=130000$, so $\\sum x^2=160200$. Then $160200/5 - 160^2 = 32040-25600=6440$, giving a standard deviation of about 80.25.",
+        "math": "\\sigma^2=\\frac{160200}{5}-160^{2}=32040-25600=6440,\\quad \\sigma \\approx 80.25"
+      }
+    ],
+    "answer": "Total 800, count 5, average 160, median 110, maximum 300, variance 6440 and standard deviation about 80.25. The total, count and maximum combine from the per-store summaries directly; the average and variance combine only because each store also reports its count and its sum of squares; the median cannot be combined at all, and the median of medians (175) is not the median of the union (110)."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Write the measure down and ask one question: can two groups be merged with the same function I used to build each group? If yes it is distributive, if it needs companion sums it is algebraic, and if it needs the full list it is holistic.",
+      "Memorise the three anchor lists rather than individual examples: distributive is sum, count, min, max; algebraic is average, variance, standard deviation, correlation; holistic is median, mode, percentile, rank, top-k.",
+      "For any average-combining question, write the weighted formula with the counts visible before substituting. A question that gives only group averages and group sizes is always testing the weights.",
+      "For a median question, list every value in sorted order, however many there are, then take position $(n+1)/2$ for odd $n$ and the average of positions $n/2$ and $n/2+1$ for even $n$.",
+      "For an additivity question, name the dimension you are summing along. Amounts sum along time and along geography; balances sum along geography but must be taken as the last value along time; ratios sum along nothing and must be recomputed.",
+      "When a query asks for a ratio at a coarser level, recompute it from the aggregated numerator and denominator. Never average the per-group ratios.",
+      "Close by stating which measures the warehouse could safely precompute and which it must compute from detail. That sentence usually earns the final part of the question."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Treating the median as if it were distributive.",
+      "engineered": "The question supplies three regional medians and their counts and offers the mean of the medians as the national median. It looks like the weighted-average trick that worked in the previous part, so the distractor is arithmetically tidy and completely wrong.",
+      "fix": "Median is holistic. Only a full sort gives the true value; a median of medians is at best an estimate. Say so explicitly and, if the question allows, report it as an approximation with the reason."
+    },
+    {
+      "trap": "Combining averages without the group sizes.",
+      "engineered": "Two groups with averages 100 and 250 and sizes 3 and 2 are given, and the options include 175 next to 160. The unweighted mean is the one you get by ignoring the counts, and it is placed first in the list.",
+      "fix": "Write $\\sum \\bar{x}_i n_i / \\sum n_i$ and put the counts under each average before adding anything. If a group size is missing, the combined average cannot be computed and the honest answer is 'not determinable'."
+    },
+    {
+      "trap": "Summing a semi-additive measure across time.",
+      "engineered": "An inventory table gives closing stock of 40, 55 and 30 units for three days, and the question asks for the total stock over the period. The options include 125, the plain sum, which is meaningless because stock is a snapshot, not a flow.",
+      "fix": "Ask whether the measure accumulates or is measured at a point. Flows such as sales sum over time; snapshots such as balance or headcount take the first, last, average or maximum value, never the sum."
+    },
+    {
+      "trap": "Calling standard deviation holistic because it is not a simple sum.",
+      "engineered": "A question asks which of median, mode, standard deviation and rank cannot be computed from group summaries, and offers standard deviation as the plausible 'complicated' answer. It is algebraic, recoverable from $\\sum x$ and $\\sum x^2$.",
+      "fix": "Use the algebraic test: can it be rebuilt from a fixed tuple of distributive quantities? Variance and standard deviation pass, because sums of squares are distributive. Only order statistics fail the test."
+    },
+    {
+      "trap": "Averaging per-group ratios at a coarser level.",
+      "engineered": "Sales per employee is given as 5, 8 and 4 for three branches, and the options include $(5+8+4)/3 = 5.67$ as the company figure. The true figure needs total sales over total employees, which the question may not even supply.",
+      "fix": "Ratios are non-additive in every dimension. Aggregate the numerator and the denominator separately, then divide once. If the components are not given, the ratio at the coarser level is not determinable."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Which of these measures is holistic?",
+      "options": [
+        "COUNT",
+        "MAX",
+        "MEDIAN",
+        "AVERAGE"
+      ],
+      "answer": 2,
+      "solution": "COUNT and MAX are distributive, and AVERAGE is algebraic because it is rebuilt from a sum and a count. MEDIAN needs the full sorted multiset, so it is the only holistic measure listed."
+    },
+    {
+      "q": "Group X has 4 orders averaging 50. Group Y has 6 orders averaging 100. What is the combined average?",
+      "options": [
+        "75",
+        "80",
+        "70",
+        "not determinable"
+      ],
+      "answer": 1,
+      "solution": "Totals are $50\\cdot4=200$ and $100\\cdot6=600$, so $800/10=80$. Option A is the unweighted mean of the two averages, which is wrong because the groups differ in size. The answer is determinable because both counts are given."
+    },
+    {
+      "q": "Closing stock is 40, 55 and 30 units on three consecutive days. Which statement is correct?",
+      "options": [
+        "The period total is 125 units",
+        "Stock is additive across time",
+        "Stock is semi-additive: it sums across branches but not across days",
+        "Stock is non-additive in every dimension"
+      ],
+      "answer": 2,
+      "solution": "Stock is a snapshot, so summing 40+55+30=125 describes nothing. Adding stock across branches is meaningful, which makes it semi-additive rather than fully non-additive. Option D overstates the case, and option A is exactly the meaningless sum."
+    },
+    {
+      "q": "Two groups report $\\sum x$ and $\\sum x^2$ as well as their sizes. Which measure can be recovered exactly from those summaries?",
+      "options": [
+        "Median",
+        "Mode",
+        "Standard deviation",
+        "90th percentile"
+      ],
+      "answer": 2,
+      "solution": "Variance and standard deviation follow from $\\sum x$, $\\sum x^2$ and $n$ by the identity $\\sigma^2=\\frac{1}{n}\\sum x^2-\\bar{x}^2$. Median, mode and percentile are all order statistics, so no fixed tuple of sums determines them."
+    },
+    {
+      "q": "A report shows sales per employee of 5, 8 and 4 for three branches with 20, 10 and 50 employees. What is sales per employee for the company?",
+      "options": [
+        "5.67",
+        "4.75",
+        "17",
+        "not determinable"
+      ],
+      "answer": 1,
+      "solution": "Sales are $5\\cdot20=100$, $8\\cdot10=80$ and $4\\cdot50=200$, totalling 380 over $20+10+50=80$ employees, so $380/80=4.75$. Option A averages the ratios, which wrongly gives the small branch the same weight as the large one. Option C sums the ratios."
+    }
+  ]
+}

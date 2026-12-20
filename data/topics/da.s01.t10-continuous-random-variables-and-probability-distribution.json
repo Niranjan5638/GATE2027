@@ -1,0 +1,185 @@
+{
+  "id": "da.s01.t10-continuous-random-variables-and-probability-distribution",
+  "title": "Continuous random variables and probability distribution function, uniform, exponential, Poisson, normal, standard normal, t-distribution, chi-squared distributions",
+  "whatItIs": [
+    "Some measurements do not come in steps. A waiting time can be 3.2 seconds or 3.21 seconds or 3.2117 seconds; a weight can be any value in a range. When the possible results fill an interval with no gaps, you cannot list them, so you cannot give each one its own probability.",
+    "The replacement is a curve. You describe how densely the probability is packed at each point, and the probability of landing in an interval becomes the area under that curve over the interval. That curve is the probability density function, or PDF, written $f(x)$.",
+    "Because probability is an area, three consequences follow immediately. The total area under the curve is 1. The area over any single point is zero, so $P(X = 3.2) = 0$ and $P(X \\le 3.2) = P(X < 3.2)$. And a density may be greater than 1, because height is not probability; only area is.",
+    "The named families differ in the shape of that curve. The continuous uniform spreads a flat slab over an interval $[a,b]$, with height $1/(b-a)$. The exponential is a decaying curve over $[0, \\infty)$ that models waiting until the next event, with density $\\lambda e^{-\\lambda x}$ and mean $1/\\lambda$. The normal is the symmetric bell, fixed by a mean $\\mu$ and a standard deviation $\\sigma$, and the standard normal is the bell with $\\mu = 0$ and $\\sigma = 1$ used as a universal lookup table.",
+    "Two further families appear because they are built from the normal. The t-distribution is a symmetric bell with heavier tails, used when the spread must be estimated from a small sample; it is indexed by degrees of freedom and approaches the normal as they grow. The chi-squared distribution is the distribution of a sum of squared standard normal variables; it lives on $[0, \\infty)$, is skewed right, and is indexed by degrees of freedom. The Poisson distribution is the odd one out: it counts events, so it is discrete, and it appears in this list because it is the natural partner of the exponential — if events arrive exponentially, the count in a fixed window is Poisson with mean $\\lambda t$.",
+    "Every calculation on this page reduces to one of two moves: standardise, by subtracting the mean and dividing by the standard deviation so that any normal becomes the standard normal, or integrate, by finding the area under the given density between two limits. The tables you are given already contain those areas for the standard normal, so standardising is usually the whole job."
+  ],
+  "analogy": {
+    "title": "Rainfall on a roof, measured by a bucket",
+    "text": "Rain does not fall in neat coins; it falls everywhere at once. So you do not ask how much rain landed exactly on one square centimetre — the answer is essentially nothing. You ask how much landed in a region, and you get it by multiplying how hard it is raining at each spot by the area of that spot, then adding up. The density is the rain rate: it can be 3 millimetres per hour in one place and 0.5 in another, and a rate above 1 is perfectly normal because a rate is not a quantity. The total water collected over the whole roof is 1 — that is the normalisation condition. The exponential is a downpour that starts heavy and fades; the normal bell is a shower that builds to a peak and tapers off symmetrically on both sides; the uniform is a steady drizzle at the same rate everywhere on the roof."
+  },
+  "diagram": {
+    "kind": "lab",
+    "component": "normal",
+    "caption": "A standard normal curve with a shaded tail. Drag the mean to slide the whole bell sideways, drag the standard deviation to make it wider and flatter, and move the cut-off to change how much area is shaded. Watch two things: the total area under the curve never changes however you drag, and the shaded area changes fast near the centre and very slowly far out in the tails.",
+    "params": {
+      "mu": 0,
+      "sigma": 1,
+      "shadeFrom": -4,
+      "shadeTo": -1,
+      "xMin": -4,
+      "xMax": 4
+    }
+  },
+  "formal": {
+    "definition": "A continuous random variable $X$ has a probability density function $f$ with $f(x) \\ge 0$ for all $x$ and $\\int_{-\\infty}^{\\infty} f(x)\\,dx = 1$, and its probabilities are given by areas: $P(a \\le X \\le b) = \\int_a^b f(x)\\,dx$. The continuous uniform on $[a,b]$ has $f(x) = 1/(b-a)$ there and 0 outside. The exponential with rate $\\lambda > 0$ has $f(x) = \\lambda e^{-\\lambda x}$ for $x \\ge 0$. The normal $N(\\mu, \\sigma^2)$ has the density below, and $Z = (X-\\mu)/\\sigma$ is standard normal. The t-distribution with $\\nu$ degrees of freedom and the chi-squared distribution with $k$ degrees of freedom are the two sampling distributions built from normal data.",
+    "formulas": [
+      {
+        "name": "Normal density and standardisation",
+        "latex": "f(x) = \\frac{1}{\\sigma\\sqrt{2\\pi}} e^{-\\frac{(x-\\mu)^2}{2\\sigma^2}}, \\qquad Z = \\frac{X - \\mu}{\\sigma}",
+        "note": "Standardising converts any normal question into a table lookup on $Z$. The density itself is almost never integrated by hand; the tables do that."
+      },
+      {
+        "name": "Exponential density and moments",
+        "latex": "f(x) = \\lambda e^{-\\lambda x}\\ (x \\ge 0), \\qquad E[X] = \\frac{1}{\\lambda}, \\qquad \\mathrm{Var}(X) = \\frac{1}{\\lambda^2}",
+        "note": "The parameter is a rate, so a mean waiting time of 4 minutes means $\\lambda = 0.25$ per minute. The standard deviation equals the mean, which is why the tail is so long."
+      },
+      {
+        "name": "Continuous uniform",
+        "latex": "f(x) = \\frac{1}{b-a}\\ \\text{on } [a,b], \\qquad E[X] = \\frac{a+b}{2}, \\qquad \\mathrm{Var}(X) = \\frac{(b-a)^2}{12}",
+        "note": "A rectangle, so every interval of the same width inside $[a,b]$ has the same probability. The height can be large: for $[0, 0.5]$ it is 2."
+      },
+      {
+        "name": "Chi-squared as a sum of squares",
+        "latex": "Q = \\sum_{i=1}^{k} Z_i^2 \\sim \\chi^2_k, \\qquad E[Q] = k, \\qquad \\mathrm{Var}(Q) = 2k",
+        "note": "The $Z_i$ must be independent standard normals. The mean equals the degrees of freedom, which is the quickest sanity check on any chi-squared computation."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Scores on a test are normally distributed with mean 70 and variance 64. Find the probability that a score is at most 78, the probability that a score lies between 62 and 86, and the score that only 5% of candidates exceed.",
+    "steps": [
+      {
+        "text": "Read off the parameters and note the standard deviation is the square root of the variance, not the variance itself. Here $\\mu = 70$ and $\\sigma = \\sqrt{64} = 8$. Using 64 in place of 8 is the single most common error on this kind of question.",
+        "math": "\\mu = 70, \\quad \\sigma^2 = 64, \\quad \\sigma = 8"
+      },
+      {
+        "text": "Standardise 78: subtract the mean and divide by the standard deviation. A score one standard deviation above the mean has $z = 1$.",
+        "math": "z = \\frac{78 - 70}{8} = \\frac{8}{8} = 1"
+      },
+      {
+        "text": "Look up the area to the left of $z = 1$ in the standard normal table, which gives 0.8413. So about 84% of candidates score at most 78.",
+        "math": "P(X \\le 78) = \\Phi(1) = 0.8413"
+      },
+      {
+        "text": "For the interval, standardise both ends. 62 is one standard deviation below the mean and 86 is two above, so the interval becomes $-1 \\le Z \\le 2$.",
+        "math": "z_1 = \\frac{62-70}{8} = -1, \\qquad z_2 = \\frac{86-70}{8} = 2"
+      },
+      {
+        "text": "Subtract the two table areas: the area up to 2 is 0.9772 and the area up to $-1$ is 0.1587. The difference is the area between them.",
+        "math": "P(62 \\le X \\le 86) = \\Phi(2) - \\Phi(-1) = 0.9772 - 0.1587 = 0.8185"
+      },
+      {
+        "text": "For the 95th percentile, work backwards: find the $z$ with area 0.95 to its left, which is 1.645, then undo the standardisation by multiplying by the standard deviation and adding the mean.",
+        "math": "z = 1.645, \\qquad x = \\mu + z\\sigma = 70 + 1.645(8)"
+      },
+      {
+        "text": "Carry out the multiplication and addition. So 5% of candidates score above about 83.16.",
+        "math": "1.645 \\times 8 = 13.16, \\qquad x = 70 + 13.16 = 83.16"
+      }
+    ],
+    "answer": "At most 78: probability 0.8413. Between 62 and 86: probability 0.8185. The score exceeded by only 5% of candidates is about 83.16. Notice that the first two answers came entirely from table areas after standardising, with no integration at all."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Decide which family you are in before doing anything: is the variable a waiting time (exponential), a flat interval (uniform), a symmetric measurement (normal), a variance-like sum of squares (chi-squared), or a sample-based mean with unknown spread (t)? The question's wording usually names the mechanism, not the distribution.",
+      "Write down the parameters in the units of the question, and convert rate to mean or mean to rate if the exponential is involved. A rate of 0.25 per minute is a mean of 4 minutes; mixing the two inverts the answer.",
+      "If a density is given as a formula with an unknown constant, normalise it: integrate over the support, set the integral to 1, solve for the constant. Check the constant is positive.",
+      "For a normal question, standardise every boundary with $z = (x - \\mu)/\\sigma$, using the standard deviation and never the variance, then read areas from the table. Convert boundary values in the other direction by $x = \\mu + z\\sigma$.",
+      "Draw the bell and shade the region you want. Convert every 'greater than' into '1 minus the area to the left', and every 'between' into a difference of two left-hand areas. This removes almost all sign errors.",
+      "For the exponential, use $P(X > x) = e^{-\\lambda x}$ directly rather than integrating, and remember the distribution has no memory: having already waited does not shorten the remaining wait.",
+      "For a chi-squared question, get the degrees of freedom first — they are the number of independent squared standard normals, which is usually the number of free cells or $n-1$ — then read the critical value from the chi-squared table.",
+      "State the answer as a probability between 0 and 1, or as a value in the original units. If you computed a probability of 1.8 or a negative variance, the error is upstream in the standardisation."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Treating a density value as a probability.",
+      "engineered": "The paper gives a uniform density with height 2 on $[0, 0.5]$ and offers 2 as the probability of some interval. A height above 1 is impossible for a probability but perfectly legal for a density, so the option looks wrong only to someone who knows the distinction.",
+      "fix": "Probability is an area, so multiply the height by the width of the interval. For that uniform, $P(0 \\le X \\le 0.25) = 2 \\times 0.25 = 0.5$."
+    },
+    {
+      "trap": "Using the variance where the standard deviation belongs.",
+      "engineered": "A normal question supplies the variance 64 and the answer key contains the result of dividing by 64 instead of 8. Both are single divisions, so both look like one step of work.",
+      "fix": "Write $\\sigma = \\sqrt{\\sigma^2}$ explicitly on your sheet as the first line of any normal problem. If the number you divide by is much larger than the spread of the data, you have used the variance."
+    },
+    {
+      "trap": "Assuming $P(X = a) > 0$ for a continuous variable.",
+      "engineered": "A distractor offers a small but positive value for the probability of an exact point, for instance 0.01 for a waiting time of exactly 4 minutes. It is engineered from the density value at that point.",
+      "fix": "For a continuous variable the probability of any single point is 0, and $P(X \\le a) = P(X < a)$. Only intervals carry probability."
+    },
+    {
+      "trap": "Forgetting that the t-distribution has heavier tails than the normal.",
+      "engineered": "A small-sample question offers the normal critical value 1.96 where the correct t critical value is 2.13 or larger. Since the arithmetic for both is identical, only the table differs, and 1.96 is the number people remember.",
+      "fix": "Use t whenever the population standard deviation is estimated from the sample, and always take the larger critical value it gives. As the degrees of freedom grow past about 30 the two tables nearly agree, which is why the mistake survives in large samples."
+    },
+    {
+      "trap": "Inverting the exponential parameter.",
+      "engineered": "The question gives a mean gap of 5 minutes between arrivals and asks for the probability of waiting more than 10 minutes. One option uses $e^{-5 \\times 10}$ instead of $e^{-(1/5) \\times 10}$, and both are small numbers that look plausible.",
+      "fix": "Write $\\lambda$ as a rate per unit time before substituting: mean 5 minutes gives $\\lambda = 1/5$ per minute, so $P(X > 10) = e^{-2} \\approx 0.135$."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "$X \\sim N(50, 25)$. What is $P(X \\le 60)$?",
+      "options": [
+        "0.6554",
+        "0.8413",
+        "0.9772",
+        "0.6827"
+      ],
+      "answer": 2,
+      "solution": "The second parameter of $N(\\mu, \\sigma^2)$ is the variance, so $\\sigma = \\sqrt{25} = 5$. Then $z = (60 - 50)/5 = 2$ and $\\Phi(2) = 0.9772$. The option 0.6554 comes from dividing by the variance 25 to get $z = 0.4$; 0.8413 is $\\Phi(1)$, obtained by using a standard deviation of 10; 0.6827 is the remembered one-sigma rule rather than a computed value."
+    },
+    {
+      "q": "For a continuous uniform variable on $[2, 10]$, what is $P(4 \\le X \\le 6)$?",
+      "options": [
+        "0.5",
+        "0.25",
+        "0.125",
+        "0.75"
+      ],
+      "answer": 1,
+      "solution": "The density is $1/(10-2) = 0.125$ everywhere on the interval. The width of the requested range is $6 - 4 = 2$, so the probability is $0.125 \\times 2 = 0.25$. The option 0.125 is the density itself, a height rather than an area."
+    },
+    {
+      "q": "Waiting times are exponential with mean 4 minutes. What is $P(X > 8)$?",
+      "options": [
+        "$e^{-2} \\approx 0.135$",
+        "$e^{-8} \\approx 0.0003$",
+        "$0.5$",
+        "$e^{-0.5} \\approx 0.607$"
+      ],
+      "answer": 0,
+      "solution": "The mean is 4, so the rate is $\\lambda = 1/4$ per minute. Then $P(X > x) = e^{-\\lambda x} = e^{-8/4} = e^{-2} \\approx 0.1353$. The option $e^{-8}$ comes from using the mean as the rate."
+    },
+    {
+      "q": "If $Z_1, Z_2, Z_3$ are independent standard normal variables, what is the mean of $Q = Z_1^2 + Z_2^2 + Z_3^2$?",
+      "options": [
+        "1",
+        "3",
+        "6",
+        "9"
+      ],
+      "answer": 1,
+      "solution": "Each $Z_i^2$ has mean 1 because a standard normal has variance 1 and mean 0, so $E[Z_i^2] = 1$. Expectations add, giving $1+1+1 = 3$, which is the degrees of freedom. The variance is $2k = 6$, which is where the option 6 comes from."
+    },
+    {
+      "q": "As the degrees of freedom of a t-distribution increase, the distribution",
+      "options": [
+        "becomes more skewed",
+        "approaches the standard normal",
+        "approaches a uniform distribution",
+        "gains heavier tails"
+      ],
+      "answer": 1,
+      "solution": "The extra variability in a t comes from estimating the standard deviation, and that penalty shrinks as the sample grows. In the limit the t converges to the standard normal, which is why the normal table is used for large samples."
+    }
+  ]
+}

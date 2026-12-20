@@ -1,0 +1,188 @@
+{
+  "id": "cs.s10.t06-tcp-flow-control-and-congestion-control",
+  "title": "TCP- flow control and congestion control, socket API",
+  "whatItIs": [
+    "Two programs on two machines need to exchange a long stream of data reliably, in the same order, without losing any of it. The transport protocol that does this is TCP, and it has to solve two separate rate problems at the same time. This topic is about those two problems, the mechanism that solves each, and the small set of function calls a program uses to get a connection.",
+    "The first problem is that the receiver may be slower than the sender. If the sender pushes data faster than the receiving program reads it, the receiver's buffer fills and data is lost even though the network is fine. TCP solves this with flow control: every acknowledgement carries a window field saying how many more bytes the receiver's buffer can currently accept. The sender may never have more unacknowledged bytes in flight than that advertised window, so the receiver's buffer is protected by the receiver's own promise.",
+    "The second problem is that the network in the middle may be slower than the sender, or may be shared with many other flows. If every sender pushes as fast as its receiver allows, queues build at routers, buffers overflow, and throughput collapses for everyone. TCP solves this with congestion control: the sender keeps a second limit called the congestion window, estimates how much the network can take, and grows that estimate cautiously while it sees no loss and cuts it sharply when it sees loss. Flow control protects the receiver; congestion control protects the network.",
+    "The two limits combine into one rule. The amount of unacknowledged data the sender may have outstanding is the smaller of the receiver's advertised window and the sender's congestion window. As long as that value divided by the round-trip time is below the path's capacity, throughput rises with the window; once the window is large enough to fill the pipe, extra window does not help, because the bottleneck link is already busy.",
+    "Congestion control has two phases in the standard description. Below the slow-start threshold the window doubles every round trip, which is called slow start even though it is exponential. At or above the threshold the window grows by about one maximum segment size per round trip, which is additive increase. When a segment is lost, the response depends on how the loss was detected: three duplicate acknowledgements indicate a lost segment but a working path, so the threshold is halved and the window drops to it; a timeout indicates something worse, so the window falls to one segment and slow start begins again. The sawtooth this produces is the signature of TCP.",
+    "The socket API is the programmer's side of the same story. A server creates a socket, binds it to a local address and port, and listens; a client creates a socket and connects. The server's accept returns a new socket for that particular client, and from then on both sides read and write bytes and finally close. The three-way handshake and the four-step teardown happen inside connect and accept, which is why a program never has to write them."
+  ],
+  "analogy": {
+    "title": "A tap, a bucket, and a narrow corridor",
+    "text": "You are filling a bucket held by a friend at the other end of a corridor, using a tap you control. The bucket has a fixed capacity, so your friend shouts back how much room is left each time she empties some of it; you never pour more than she says will fit. That shout is the advertised window, and it protects the bucket, which is the receiver. The corridor itself has a limit that nobody tells you about: if you pour too fast, water backs up, the corridor floods, and everyone using it is slowed down. So you also start cautiously, double your rate while the corridor stays clear, and the moment you see water spilling at the far end you cut your rate hard and then creep back up. That is congestion control, and it protects the corridor, which is the network. You obey whichever limit is tighter, the bucket's remaining room or the corridor's capacity, and that is why your actual rate is the minimum of the two windows. When you finally stop pouring, you do not slam the tap shut: you close it in an orderly way and wait for confirmation, which is the teardown."
+  },
+  "diagram": {
+    "kind": "sim",
+    "component": "tcp",
+    "caption": "Run the simulation and watch two lines move: the congestion window and the advertised receive window. The sender's actual limit is always the lower of the two. Set the loss rate to zero and watch the window climb exponentially then linearly; then raise the loss rate and watch the sawtooth appear. Change the round-trip time and the same window produces a different throughput, which is the point of the window-over-RTT formula.",
+    "params": {
+      "mss": 1000,
+      "rttMs": 100,
+      "initialSsthresh": 8000,
+      "receiveWindow": 65535,
+      "lossRate": 0.01
+    }
+  },
+  "formal": {
+    "definition": "TCP provides a reliable, ordered byte stream over an unreliable network using a sliding window with cumulative acknowledgements. Each endpoint advertises a receive window $rwnd$, the number of bytes it can currently buffer. The sender maintains a congestion window $cwnd$ estimated from observed loss, and may have at most $\\min(rwnd, cwnd)$ unacknowledged bytes outstanding. While $cwnd < ssthresh$ the sender is in slow start and increases $cwnd$ by one maximum segment size per acknowledgement, doubling it each round trip; at or above $ssthresh$ it is in congestion avoidance and increases $cwnd$ by roughly one maximum segment size per round trip. On three duplicate acknowledgements it sets $ssthresh = cwnd/2$ and $cwnd = ssthresh$; on a retransmission timeout it sets $ssthresh = cwnd/2$ and $cwnd$ to one maximum segment size, restarting slow start.",
+    "formulas": [
+      {
+        "name": "Effective window",
+        "latex": "W = \\min(rwnd,\\, cwnd)",
+        "note": "Bytes allowed in flight. Whichever of the two limits is smaller is the one that binds, so a large receive window cannot rescue a congested path and a large congestion window cannot overrun a slow receiver."
+      },
+      {
+        "name": "Window-limited throughput",
+        "latex": "\\text{throughput} \\le \\frac{W}{\\text{RTT}}",
+        "note": "Valid when the window, not the link, is the limit. If $W/\\text{RTT}$ exceeds the bottleneck rate, the link is the limit and adding window does nothing."
+      },
+      {
+        "name": "Slow start growth",
+        "latex": "cwnd_k = 2^{k} \\cdot \\text{MSS}",
+        "note": "$cwnd$ after $k$ round trips starting from one segment, as long as $cwnd < ssthresh$. Doubling per round trip means one extra segment acknowledged per segment acknowledged."
+      },
+      {
+        "name": "Additive increase",
+        "latex": "cwnd \\leftarrow cwnd + \\frac{\\text{MSS}^2}{cwnd} \\text{ per ACK} \\;\\Rightarrow\\; +\\text{MSS per RTT}",
+        "note": "In congestion avoidance the window grows by about one segment per round trip, which is the linear climb of the sawtooth."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A TCP connection has maximum segment size 1000 bytes, round-trip time 100 ms, initial slow-start threshold 8000 bytes and an advertised receive window of 65535 bytes. Starting from a congestion window of one segment with no loss, trace the congestion window for six round trips, find the total data sent in that time, and compute the throughput. Then state the maximum throughput the receive window would ever allow.",
+    "steps": [
+      {
+        "text": "Round 1. The window is 1000 bytes, which is below the threshold of 8000, so the connection is in slow start. One segment is sent, one acknowledgement returns, and the window grows to 2000 bytes.",
+        "math": "cwnd: 1000 \\to 2000"
+      },
+      {
+        "text": "Round 2. Slow start again: 2000 bytes sent, window doubles to 4000.",
+        "math": "cwnd: 2000 \\to 4000"
+      },
+      {
+        "text": "Round 3. Slow start again: 4000 bytes sent, window doubles to 8000, which equals the threshold. From here the connection switches to congestion avoidance.",
+        "math": "cwnd: 4000 \\to 8000 = ssthresh"
+      },
+      {
+        "text": "Rounds 4, 5 and 6. In congestion avoidance the window grows by one segment per round trip: 9000, then 10000, then 11000 bytes.",
+        "math": "cwnd: 8000 \\to 9000 \\to 10000 \\to 11000"
+      },
+      {
+        "text": "Total data sent is the sum of the windows actually used, that is the window at the start of each round: 1000 + 2000 + 4000 + 8000 + 9000 + 10000 = 34000 bytes.",
+        "math": "1000+2000+4000+8000+9000+10000 = 34000"
+      },
+      {
+        "text": "Six round trips at 100 ms each is 0.6 s, so the average throughput is 34000 bytes times 8 bits divided by 0.6 s = 453.3 kbps.",
+        "math": "\\frac{34000 \\times 8}{0.6} = 453333\\ \\text{bit/s}"
+      },
+      {
+        "text": "The instantaneous rate at the end is the window in force then divided by the round trip: 10000 bytes times 8 divided by 0.1 s = 800 kbps.",
+        "math": "\\frac{10000 \\times 8}{0.1} = 800\\ \\text{kbps}"
+      },
+      {
+        "text": "The receive window ceiling is 65535 bytes, so the best this connection could ever do at this round trip is 65535 times 8 divided by 0.1 s = 5.24 Mbps, and it would reach that only if the congestion window also grew to 65535 bytes without loss.",
+        "math": "\\frac{65535 \\times 8}{0.1} = 5242800\\ \\text{bit/s}"
+      }
+    ],
+    "answer": "The congestion window runs 1000, 2000, 4000, 8000, 9000, 10000 and 11000 bytes over six round trips. 34000 bytes are sent in 0.6 s, an average of 453.3 kbps, with an instantaneous rate of 800 kbps at the end. The receive window alone would cap throughput at 5.24 Mbps, so here the congestion window is the binding limit, not the receiver."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on TCP",
+    "steps": [
+      "Identify which limit the question is about. If it mentions a receiver buffer, a window field in an acknowledgement, or a slow reader, it is flow control. If it mentions loss, a threshold, or a doubling, it is congestion control. If it asks for a rate, it is both, and you need the minimum.",
+      "Write the two windows on separate lines and take the smaller. Never add them, and never use the receive window alone when a congestion window is given.",
+      "For a slow-start trace, tabulate round number, window at the start of the round, and window at the end. Double the window at each step while it stays below the threshold; the step in which it reaches or passes the threshold is the last doubling.",
+      "For congestion avoidance, add one maximum segment size per round trip, not per acknowledgement, when the question is phrased in round trips. Convert only if the question counts acknowledgements.",
+      "For a rate, divide the window in bits by the round-trip time in seconds, and keep the unit consistent: bytes times eight divided by seconds gives bits per second.",
+      "For a loss event, apply the rule to the current window: three duplicate acknowledgements halve it and set the threshold to the halved value; a timeout drops it to one segment and restarts slow start.",
+      "For a socket question, write the calls in order for each side. Server: socket, bind, listen, accept, read, write, close. Client: socket, connect, write, read, close. The accept call returns a new socket, which is the detail most often asked.",
+      "Check the answer against the bandwidth-delay product. A window smaller than the product cannot fill the pipe, and a window much larger than it wastes nothing but gains nothing either."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Using the receive window as the sending limit when the congestion window is smaller.",
+      "engineered": "A question gives a 64 kB receive window and a 16 kB congestion window, and offers a throughput computed from 64 kB. The sender is limited to the smaller value.",
+      "fix": "Write $W = \\min(rwnd, cwnd)$ as its own line. If the two numbers differ by a factor of four, the wrong option is exactly four times the right one, which makes the mistake easy to spot."
+    },
+    {
+      "trap": "Halving the congestion window on a timeout.",
+      "engineered": "Options offer the window halved and the window reset to one segment. A timeout is treated as severe congestion, so the window collapses to one segment.",
+      "fix": "Separate the two loss signals: three duplicate acknowledgements mean halve; a timeout means go back to one segment and re-enter slow start."
+    },
+    {
+      "trap": "Confusing a window measured in segments with one measured in bytes.",
+      "engineered": "The threshold is given as 8 MSS in one question and as 8000 bytes in another, and options mix them. With MSS = 1000 the two are the same number but different units, and a different MSS makes them diverge.",
+      "fix": "Convert everything to bytes at the top of your working, and write 'MSS = ... bytes' explicitly before converting any count of segments."
+    },
+    {
+      "trap": "Assuming slow start is slow.",
+      "engineered": "A statement claims slow start increases the window linearly. The name misleads: the window doubles each round trip, which is exponential.",
+      "fix": "Remember the reason for the name: it starts from a small window, not from a slow growth rate. Exponential until the threshold, linear after."
+    },
+    {
+      "trap": "Thinking accept returns the listening socket.",
+      "engineered": "Options say the server continues to read from the socket returned by accept for all future clients. That socket is specific to one connection.",
+      "fix": "Keep the two roles apart: the listening socket stays open and keeps accepting; each accept produces a fresh connected socket used for that client alone."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A connection has a receive window of 24000 bytes, a congestion window of 16000 bytes and a round-trip time of 200 ms. What is the maximum throughput?",
+      "options": [
+        "960 kbps",
+        "640 kbps",
+        "1.92 Mbps",
+        "320 kbps"
+      ],
+      "answer": 1,
+      "solution": "The effective window is the smaller value, 16000 bytes. Then 16000 times 8 divided by 0.2 s = 640 kbps. Option A uses the receive window instead, and option C uses both added together."
+    },
+    {
+      "q": "With an initial threshold of 16 segments and a congestion window of 1 segment, how many round trips of slow start pass before congestion avoidance begins?",
+      "options": [
+        "3",
+        "4",
+        "5",
+        "16"
+      ],
+      "answer": 1,
+      "solution": "The window goes 1, 2, 4, 8, 16, so it reaches the threshold at the end of the fourth round trip. Option A stops at 8, one doubling short."
+    },
+    {
+      "q": "Three duplicate acknowledgements arrive for the same segment, with the congestion window currently at 20 segments. What happens?",
+      "options": [
+        "Window becomes 1 segment and slow start restarts",
+        "Window becomes 10 segments and the threshold becomes 10",
+        "Window becomes 19 segments",
+        "Window stays at 20 and only a retransmission occurs"
+      ],
+      "answer": 1,
+      "solution": "Duplicate acknowledgements indicate a single lost segment with a working path, so the threshold is set to half the window and the window drops to that threshold, giving 10 segments. Option A is the timeout response."
+    },
+    {
+      "q": "Which socket call on the server side returns a new socket dedicated to one accepted client?",
+      "options": [
+        "socket",
+        "bind",
+        "listen",
+        "accept"
+      ],
+      "answer": 3,
+      "solution": "accept blocks until a connection request arrives and returns a new connected socket for that client, leaving the listening socket free to accept more. bind only attaches a local address and listen only marks the socket ready to receive requests."
+    },
+    {
+      "q": "A sender's window is 32000 bytes and the round trip is 40 ms. What window would be needed to fill a 100 Mbps path, and is the current window enough?",
+      "options": [
+        "500000 bytes, so no",
+        "400000 bytes, so no",
+        "40000 bytes, so yes",
+        "500000 bytes, so yes"
+      ],
+      "answer": 0,
+      "solution": "The bandwidth-delay product is $10^{8}$ bits per second times 0.04 s = 4000000 bits = 500000 bytes. The current 32000-byte window is far below it, so the connection cannot fill the path and throughput is window limited at 6.4 Mbps."
+    }
+  ]
+}

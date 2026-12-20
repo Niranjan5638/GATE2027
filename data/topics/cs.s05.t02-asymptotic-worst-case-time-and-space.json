@@ -1,0 +1,188 @@
+{
+  "id": "cs.s05.t02-asymptotic-worst-case-time-and-space",
+  "title": "Asymptotic worst case time and space complexity",
+  "whatItIs": [
+    "Some programs take twice as long when you double the amount of data, some take four times as long, and some take so much longer that doubling the data puts the answer out of reach. Complexity is the study of that pattern rather than of the exact number of seconds.",
+    "A complexity claim is a statement about how the cost grows as the input grows, not about any particular input. Saying that a routine is quadratic means that multiplying the input size by ten multiplies the work by about a hundred, once the input is large enough.",
+    "The worst case is the input shape that makes the algorithm do the most work, and it is the default reading in the exam because it is a guarantee: an algorithm with a quadratic worst case will finish within that budget whatever it is fed. The best case and the average case are also studied, but a claim about them must be labelled, and swapping one for another is the most common way to be caught out.",
+    "Space is counted the same way, but with a twist. An algorithm's space is the extra memory it uses beyond the input it was given, and the input itself is normally excluded. Recursion counts, because every unfinished call keeps a frame; a routine that uses no array at all can still need memory proportional to its depth.",
+    "Three notations do the describing. Big-$O$ gives an upper bound, big-$\\Omega$ a lower bound, and big-$\\Theta$ a matching pair, meaning the cost grows at exactly that rate. The exam uses all three, and it is careful about the difference: '$O(n^2)$' allows an algorithm that is really linear, while '$\\Theta(n^2)$' does not.",
+    "What the exam asks: the order of a piece of pseudocode with nested loops, the solution of a recurrence, the worst-case time of a standard algorithm, the extra space used by a recursive routine, and comparisons between growth rates such as $n \\log n$ against $n^{1.5}$. Almost all of it reduces to counting how many times the innermost statement runs and then discarding everything except the fastest-growing term."
+  ],
+  "analogy": {
+    "title": "Folding a sheet of paper, and cutting one in half",
+    "text": "Take an ordinary sheet of paper and fold it in half. Its thickness doubles. Fold again and it is four times the original, then eight, then sixteen. After ten folds it is over a thousand sheets thick and after twenty it is over a million, which is why the folding record is so low: the cost of folding is exponential in the number of folds, and each extra fold doubles everything you have already done. Now do the opposite. Take a sheet and tear it in half, keep one half, tear that in half, and repeat. After ten tears you have a piece about a thousandth of the original size and after twenty, a millionth. The number of tears needed to get down to a single fibre is only about the logarithm of the original width, so a job that halves its problem at every step stays cheap even when the problem is enormous. These two habits, doubling and halving, are the whole content of growth rates. Everything else in this topic is a way of asking which of the two a given piece of code is doing, and how many times."
+  },
+  "diagram": {
+    "kind": "lab",
+    "component": "bigo",
+    "caption": "A growth-rate plot. Set the largest input size to 64 first and watch how the curves separate: at small sizes they are almost on top of each other, and the ranking only becomes visible as the size grows, which is exactly why asymptotics describe large inputs. Then switch individual curves on and off, and slide the size down towards 8 to see why a quadratic routine can beat a logarithmic one on tiny inputs. The numbers along the vertical axis are the operation counts, so read them as a ratio rather than as seconds.",
+    "params": {
+      "maxN": 64,
+      "functions": [
+        "1",
+        "log n",
+        "n",
+        "n log n",
+        "n^2",
+        "2^n"
+      ]
+    }
+  },
+  "formal": {
+    "definition": "For functions of a non-negative integer $n$, $f(n) = O(g(n))$ means there exist constants $c > 0$ and $n_0$ such that $f(n) \\le c\\,g(n)$ for all $n \\ge n_0$; $f(n) = \\Omega(g(n))$ means $f(n) \\ge c\\,g(n)$ for all large $n$; and $f(n) = \\Theta(g(n))$ means both hold, so $c_1 g(n) \\le f(n) \\le c_2 g(n)$ for all $n \\ge n_0$. The worst-case time complexity of an algorithm is the function $T(n)$ giving the maximum number of basic operations over all inputs of size $n$, and its space complexity is the maximum number of extra memory cells in use at any moment, excluding the input. Because constants and lower-order terms are absorbed by these definitions, the base of a logarithm is irrelevant inside a $\\Theta$, but it matters when an exact count such as the number of comparisons is requested.",
+    "formulas": [
+      {
+        "name": "The three bounds",
+        "latex": "f = O(g) \\iff \\exists c, n_0 > 0:\\; f(n) \\le c\\,g(n)\\;\\forall n \\ge n_0, \\qquad f = \\Theta(g) \\iff f = O(g) \\text{ and } f = \\Omega(g)",
+        "note": "$O$ is an upper bound and need not be tight: $n = O(n^2)$ is true. $\\Theta$ is a tight bound and is what 'the complexity is' should mean."
+      },
+      {
+        "name": "Master theorem",
+        "latex": "T(n) = a\\,T\\!\\left(\\frac{n}{b}\\right) + f(n), \\quad T(n) = \\begin{cases} \\Theta\\!\\left(n^{\\log_b a}\\right) & f(n) = O\\!\\left(n^{\\log_b a - \\varepsilon}\\right) \\\\ \\Theta\\!\\left(n^{\\log_b a} \\log n\\right) & f(n) = \\Theta\\!\\left(n^{\\log_b a}\\right) \\\\ \\Theta(f(n)) & f(n) = \\Omega\\!\\left(n^{\\log_b a + \\varepsilon}\\right) \\end{cases}",
+        "note": "$a \\ge 1$ subproblems, each of size $n/b$, with $f(n)$ work to split and combine. Case 2 is the one that produces the extra $\\log n$ factor, as in merge sort with $a = b = 2$ and $f(n) = n$."
+      },
+      {
+        "name": "Cost of a triangular double loop",
+        "latex": "\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2} = \\Theta(n^{2}), \\qquad \\sum_{i=0}^{\\log_2 n} 2^{i} = 2^{\\log_2 n + 1} - 1 = \\Theta(n)",
+        "note": "The first is a loop whose inner counter runs to the outer one; the second is the number of nodes in a recursion tree that doubles per level, which is linear because the last level dominates."
+      },
+      {
+        "name": "Space of a recursion",
+        "latex": "S(n) = S(n-1) + c \\;\\Rightarrow\\; S(n) = \\Theta(n), \\qquad T(n) = 2T(n-1) + c \\;\\Rightarrow\\; T(n) = \\Theta(2^{n})",
+        "note": "The same recursion shape gives exponential time and linear space. Only the frames alive on one root-to-leaf chain count towards space."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "An algorithm obeys $T(n) = 2T(n/2) + n$ with $T(1) = 1$. Find its order using the master theorem, then verify the exact value at $n = 16$ by unrolling the recursion tree, and say how much the work grows when $n$ is doubled to 32.",
+    "steps": [
+      {
+        "text": "Match the recurrence to the master theorem form. Here $a = 2$ subproblems, each of size $n/b = n/2$, so $b = 2$, and the work outside the recursive calls is $f(n) = n$.",
+        "math": "a = 2, \\quad b = 2, \\quad f(n) = n"
+      },
+      {
+        "text": "Compute the critical exponent: $\\log_b a = \\log_2 2 = 1$, so $n^{\\log_b a} = n^{1} = n$. Compare $f(n)$ with it: $f(n) = n = \\Theta(n^{1})$, which is case 2 with the same power.",
+        "math": "n^{\\log_2 2} = n^{1} = n, \\quad f(n) = \\Theta(n)"
+      },
+      {
+        "text": "Case 2 gives an extra logarithmic factor, so the order is $n$ times $\\log n$.",
+        "math": "T(n) = \\Theta\\!\\left(n^{\\log_2 2}\\log n\\right) = \\Theta(n \\log n)"
+      },
+      {
+        "text": "Verify by drawing the recursion tree for $n = 16$. The root does 16 units of work. It has two children of size 8, doing $2 \\times 8 = 16$ between them. Their four children of size 4 do $4 \\times 4 = 16$. The eight children of size 2 do $8 \\times 2 = 16$, and the sixteen leaves of size 1 do $16 \\times 1 = 16$. Every level costs 16.",
+        "math": "16,\\; 2(8)=16,\\; 4(4)=16,\\; 8(2)=16,\\; 16(1)=16"
+      },
+      {
+        "text": "Count the levels. Halving 16 to 1 takes $\\log_2 16 = 4$ steps, and there are 5 levels counting the root as level 0. The total work is therefore $5 \\times 16 = 80$.",
+        "math": "\\text{levels} = \\log_2 16 + 1 = 5, \\qquad T(16) = 5 \\times 16 = 80"
+      },
+      {
+        "text": "Cross-check against the closed form $T(n) = n\\log_2 n + n$: for $n = 16$ that is $16 \\times 4 + 16 = 64 + 16 = 80$, which matches.",
+        "math": "16 \\times 4 + 16 = 80"
+      },
+      {
+        "text": "Repeat for $n = 32$: the level cost is 32 and the number of levels is $\\log_2 32 + 1 = 6$, so the total is $6 \\times 32 = 192$. The ratio $192/80 = 2.4$, so doubling the input multiplies the work by 2.4, not by 2 — the $n \\log n$ term grows slightly faster than linear.",
+        "math": "T(32) = 6 \\times 32 = 192, \\qquad \\frac{192}{80} = 2.4"
+      }
+    ],
+    "answer": "The order is $\\Theta(n \\log n)$ by case 2 of the master theorem, and the unrolled tree confirms it exactly: $T(16) = 5 \\times 16 = 80$ and $T(32) = 6 \\times 32 = 192$, a factor of 2.4 for a doubled input. The $+1$ in the level count is what the extra $\\log n$ factor is made of: every level costs the same $n$, and there are $\\log_2 n + 1$ of them."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on complexity",
+    "steps": [
+      "Write down what is being counted: a loop body, a comparison, a multiplication, a swap. Complexity questions always name the operation, and the count is of that operation only.",
+      "For straight-line code with nested loops, count the innermost statement. Multiply the bounds of the loops it sits inside, then add the separate blocks rather than multiplying them. Keep only the fastest-growing term and drop the constants.",
+      "For a loop whose bound depends on the outer loop, sum instead of multiplying: $\\sum_{i=1}^{n} i = n(n+1)/2$, which is $\\Theta(n^2)$, and $\\sum_{i=1}^{n} 1/i$ is $\\Theta(\\log n)$.",
+      "For a recurrence, identify $a$, $b$ and $f(n)$, compute $\\log_b a$, and compare $f(n)$ with $n^{\\log_b a}$. If they match in power, the answer carries an extra $\\log n$. If the recurrence does not fit the form, draw the tree and sum the level costs instead.",
+      "Always check the tree's level count: it is $\\log_b n + 1$ levels, and forgetting the $+1$ is how an exact count goes wrong even when the order is right.",
+      "For space, count only what is alive at one moment: the recursion depth times the frame size, plus any array the algorithm allocates itself. Do not count the input unless the question explicitly asks for total memory.",
+      "Read the question's qualifier and answer in the same one: worst case, average case or best case; time or space; exact count or order. A correct formula attached to the wrong qualifier scores nothing.",
+      "Sanity-check the answer against a familiar algorithm. If your working says sorting takes linear time or that a single loop is quadratic, the slip is in the bounds, not in the arithmetic."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Using big-$O$ as if it meant 'exactly'.",
+      "engineered": "The options offer both $O(n \\log n)$ and $\\Theta(n \\log n)$ for merge sort, and both are true statements about its worst case, so the question is decided by wording. Where the stem says 'the tight bound' or 'exactly', $O$ is the weaker and therefore wrong choice.",
+      "fix": "Read the quantifier. 'Is $O$ of', 'upper bound' and 'at most' take big-$O$; 'is $\\Theta$ of' and 'exactly' take $\\Theta$. If both appear as options, the tight one is the intended answer unless the stem says otherwise."
+    },
+    {
+      "trap": "Answering with the best case when the stem says worst case.",
+      "engineered": "A question about quick sort offers $O(n \\log n)$ beside $O(n^2)$, and the balanced-split figure is the one most people remember. The worst case of quick sort is quadratic, reached when the pivot is always extreme.",
+      "fix": "Underline the words 'worst case' in the stem before choosing. Keep the pair in mind for every standard algorithm: quick sort $n \\log n$ average and $n^2$ worst; insertion sort $n$ best and $n^2$ worst; hash search $O(1)$ expected and $O(n)$ worst."
+    },
+    {
+      "trap": "Reporting the time of a recursion as its space.",
+      "engineered": "With $T(n) = 2T(n-1) + c$ the options include $O(2^n)$ and $O(n)$ and the stem asks for space. The exponential figure is the time, and it is the number the student has just computed.",
+      "fix": "Space is the depth of the deepest chain of frames, not the number of calls. Write 'time = nodes, space = height' on the page, then answer the one asked for."
+    },
+    {
+      "trap": "Adding loop bounds instead of multiplying them.",
+      "engineered": "Two nested loops each running to $n$ are offered as $O(n)$ beside $O(n^2)$, and a reader who has just seen a sum of two separate loops adds them by habit. Separate loops add; nested loops multiply.",
+      "fix": "Ask whether the loops are nested or sequential. Nested: multiply the bounds. Sequential: add the bounds and keep the larger term."
+    },
+    {
+      "trap": "Treating the logarithm's base as a constant that must be preserved.",
+      "engineered": "The options include $\\Theta(\\log_2 n)$ and $\\Theta(\\log_{10} n)$ as if they differed in order. Inside a $\\Theta$ all bases differ only by a constant factor, since $\\log_b n = \\log_2 n / \\log_2 b$.",
+      "fix": "For order questions, drop the base. For an exact count of comparisons, keep it: binary search on $n$ items takes $\\lfloor \\log_2 n \\rfloor + 1$ comparisons, and a base-10 count would be wrong there."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "An algorithm satisfies $T(n) = 2T(n/2) + n^2$. What is its order?",
+      "options": [
+        "$\\Theta(n \\log n)$",
+        "$\\Theta(n^2)$",
+        "$\\Theta(n^2 \\log n)$",
+        "$\\Theta(n^3)$"
+      ],
+      "answer": 1,
+      "solution": "Here $a = 2$, $b = 2$, so $n^{\\log_b a} = n^1 = n$, while $f(n) = n^2$ is polynomially larger. That is case 3, giving $\\Theta(f(n)) = \\Theta(n^2)$. Option A is the case-2 answer for $f(n) = n$, which is the neighbouring problem."
+    },
+    {
+      "q": "What is the worst-case extra space used by a correctly written recursive binary search on an array of $n$ elements?",
+      "options": [
+        "$\\Theta(1)$",
+        "$\\Theta(\\log n)$",
+        "$\\Theta(n)$",
+        "$\\Theta(n \\log n)$"
+      ],
+      "answer": 1,
+      "solution": "Each recursive call halves the range, so the deepest chain has $\\lfloor \\log_2 n \\rfloor + 1$ frames and each frame is constant size: $\\Theta(\\log n)$. Option A is right only for the iterative version, which keeps two indices."
+    },
+    {
+      "q": "What is the worst-case time of the following loop nest? for $i = 1$ to $n$: for $j = 1$ to $i$: one constant-time step.",
+      "options": [
+        "$\\Theta(n)$",
+        "$\\Theta(n \\log n)$",
+        "$\\Theta(n^2)$",
+        "$\\Theta(2^n)$"
+      ],
+      "answer": 2,
+      "solution": "The inner loop runs $i$ times, so the total is $1 + 2 + \\dots + n = n(n+1)/2 = (n^2 + n)/2$, which is $\\Theta(n^2)$. Option A would be right only if the inner bound were a constant."
+    },
+    {
+      "q": "Which statement about a function that makes $n$ nested calls, each using constant space, is correct?",
+      "options": [
+        "Time $\\Theta(n)$, space $\\Theta(n)$",
+        "Time $\\Theta(n)$, space $\\Theta(1)$",
+        "Time $\\Theta(n^2)$, space $\\Theta(n)$",
+        "Time $\\Theta(n \\log n)$, space $\\Theta(\\log n)$"
+      ],
+      "answer": 0,
+      "solution": "$n$ calls in a chain means linear time, and the stack holds $n$ frames at the deepest point, so the space is also linear. Option B is the tempting error: constant space per call is not constant total space."
+    },
+    {
+      "q": "Which of these grows fastest as $n$ becomes large: $n \\\\log n$, $n^{1.5}$, $1000n$, $2^{\\\\sqrt{n}}$?",
+      "options": [
+        "$n \\log n$",
+        "$n^{1.5}$",
+        "$1000n$",
+        "$2^{\\sqrt{n}}$"
+      ],
+      "answer": 3,
+      "solution": "For large $n$, $2^{\\sqrt{n}}$ beats every fixed power of $n$: at $n = 100$ it is $2^{10} = 1024$ but at $n = 10{,}000$ it is $2^{100} \\\\approx 1.27 \\\\times 10^{30}$. The polynomial order is $1000n < n \\log n < n^{1.5}$, and the exponential-in-$\\sqrt n$ term overtakes all of them."
+    }
+  ]
+}

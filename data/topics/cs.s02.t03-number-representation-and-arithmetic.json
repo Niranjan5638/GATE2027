@@ -1,0 +1,182 @@
+{
+  "id": "cs.s02.t03-number-representation-and-arithmetic",
+  "title": "Number representation and arithmetic (fixed and floating point)",
+  "whatItIs": [
+    "A computer stores a number as a fixed row of bits, and the same row can stand for different values depending on the convention in use. Eight bits give exactly 256 patterns, so every convention must decide which 256 numbers those patterns will mean. That decision fixes the range you can store, the accuracy you can keep, and how much work addition and multiplication cost.",
+    "With no sign, the patterns count 0 to 255 and addition is plain binary arithmetic with a carry out of the top. To store negatives you must give up part of that range. Sign-magnitude spends the top bit on the sign and keeps the rest as size, which gives two patterns for zero and makes subtraction need a comparison first. Ones' complement inverts every bit of the positive form and still has two zeros. Two's complement inverts and adds one, which leaves a single zero and, crucially, makes subtraction identical to addition: $A - B$ becomes $A + (-B)$ with the same adder and the carry out simply discarded.",
+    "Fixed point keeps the binary point in a fixed place. If the point sits $f$ bits from the right in a word of $n$ bits, the stored integer is scaled by $2^{-f}$, so the step between neighbouring values is $2^{-f}$ and the range is that step times the integer range. This is how signal processors work: the point never moves, so addition is integer addition and the hardware stays cheap, but you must choose the split between whole bits and fraction bits before you start, and a badly chosen split either overflows or loses precision.",
+    "Floating point lets the point move by storing a scale factor beside the digits. A number is written as a sign, an exponent and a fraction, in the same shape as scientific notation, and normalisation forces the fraction into a standard form so that each value has one encoding. IEEE 754 single precision spends 1 bit on the sign, 8 on a biased exponent and 23 on the fraction; double precision spends 1, 11 and 52. The exponent is stored with a bias of 127 (single) or 1023 (double) so that negative exponents need no sign bit, and for normal numbers the leading 1 of the fraction is not stored at all, which buys one extra bit of precision for free.",
+    "Arithmetic on these formats is where errors creep in. Integer addition overflows when the true sum leaves the range, and the hardware detects it by comparing the carry into and out of the sign bit rather than by looking at the carry out. Floating point addition is a four-stage process: align the smaller exponent to the larger, add the fractions, normalise the result, then round. Because rounding happens after every operation, floating point addition is not associative, so $(a+b)+c$ need not equal $a+(b+c)$ and a running total depends on the order of the terms.",
+    "Questions here ask you to convert a decimal value into a bit pattern, read a pattern back, state a range, perform a subtraction in two's complement and check the flags, or say how many bits of precision a format has. Every one of them is a small amount of arithmetic done exactly, so the danger is a single slipped carry, not a misunderstanding of the idea."
+  ],
+  "analogy": {
+    "title": "A car odometer that rolls over",
+    "text": "A four-digit mechanical odometer cannot show more than 9999; one more kilometre and it rolls to 0000. That roll-over is not a bug, it is the definition of the range. Now use it to subtract: to go back 3 kilometres, wind the wheels forward by 9997 instead, because 9997 and minus 3 are the same instruction to a mechanism that only counts forward. In two's complement the same trick works with bits, and the range is lopsided for the same reason the odometer has a lopsided reach: there is one pattern for zero and no separate pattern for minus zero, so the negative side gets one more value than the positive side."
+  },
+  "diagram": {
+    "kind": "lab",
+    "component": "numrep",
+    "caption": "Set the width to 8 bits and the format to two's complement, then type 52 and press the negate control. Watch the bit pattern change from 0011 0100 to 1100 1100 and the decimal reading change to -52, and notice that the top bit alone decides the sign. Then drop the width to 4 bits and try to store 9: the value cannot fit, and the lab shows the wrap that overflow causes. Finally switch the format to sign-magnitude and to ones' complement and compare the encodings of -52 and of zero.",
+    "params": {
+      "bits": 8,
+      "format": "twos-complement",
+      "signed": true
+    }
+  },
+  "formal": {
+    "definition": "In an $n$-bit two's complement word the bits $b_{n-1}\\dots b_0$ denote the integer $-b_{n-1}2^{n-1} + \\sum_{i=0}^{n-2} b_i 2^i$, so the leading bit carries a negative weight and the representable range is $-2^{n-1}$ to $2^{n-1}-1$. In IEEE 754 binary32 the 32 bits split into a sign bit $S$, an 8-bit biased exponent $E$ and a 23-bit fraction field $M$; the value is $(-1)^S (1 + M/2^{23}) 2^{E-127}$ for $1 \\le E \\le 254$, a subnormal $(-1)^S (M/2^{23}) 2^{-126}$ when $E = 0$, and infinity or NaN when $E = 255$. Overflow in two's complement addition means the result is outside the representable range, which happens only when two operands of the same sign produce a result of the other sign.",
+    "formulas": [
+      {
+        "name": "Two's complement value",
+        "latex": "v = -b_{n-1}2^{n-1} + \\sum_{i=0}^{n-2} b_i 2^i",
+        "note": "Equivalently $v = U - 2^n$ when the leading bit is 1, where $U$ is the unsigned reading. For 8 bits, $1100\\,1100$ reads as $204 - 256 = -52$."
+      },
+      {
+        "name": "Ranges and step",
+        "latex": "\\text{two's complement}: \\left[-2^{n-1},\\, 2^{n-1}-1\\right], \\qquad \\text{fixed point } Q(n-f, f): \\text{ step } 2^{-f}",
+        "note": "For $n = 8$ that is $-128$ to $127$. The range is asymmetric, which is why negating $-128$ in 8 bits overflows."
+      },
+      {
+        "name": "Overflow flag",
+        "latex": "V = c_{n} \\oplus c_{n-1}",
+        "note": "$c_n$ is the carry out of the sign bit and $c_{n-1}$ the carry into it. A carry out with no carry in is not overflow for signed numbers."
+      },
+      {
+        "name": "IEEE 754 single precision",
+        "latex": "x = (-1)^S \\left(1 + \\frac{M}{2^{23}}\\right) 2^{E-127}, \\qquad \\text{bias} = 127, \\; \\text{step} = 2^{-23}",
+        "note": "The stored exponent is $E = e + 127$. Smallest normal is $2^{-126}$, smallest subnormal $2^{-149}$, and the precision is 24 significant bits including the hidden 1."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Compute $37 - 52$ in 8-bit two's complement. Show the encoding of both operands, the addition, the reading of the result, and the values of the carry-out and overflow flags.",
+    "steps": [
+      {
+        "text": "Encode 37 and 52 as unsigned 8-bit patterns. $37 = 32 + 4 + 1$, so bits 5, 2 and 0 are set: 0010 0101. $52 = 32 + 16 + 4$, so bits 5, 4 and 2 are set: 0011 0100. Both are positive, so their leading bit is 0 and these patterns are also their two's complement forms.",
+        "math": "37 = 0010\\,0101, \\qquad 52 = 0011\\,0100"
+      },
+      {
+        "text": "Form minus 52: invert every bit of 0011 0100 to get 1100 1011, then add 1 to get 1100 1100. Check the encoding by its weights: $-128 + 64 + 8 + 4 = -52$, which is correct.",
+        "math": "\\overline{0011\\,0100} = 1100\\,1011, \\quad +1 \\Rightarrow 1100\\,1100"
+      },
+      {
+        "text": "Add 37 to minus 52, bit by bit from the right. Bit 0: $1+0=1$. Bit 1: $0+0=0$. Bit 2: $1+1=0$ carry 1. Bit 3: $0+1+1=0$ carry 1. Bit 4: $0+0+1=1$. Bits 5, 6, 7: $1+0=1$, $0+1=1$, $0+1=1$.",
+        "math": "\\begin{aligned} &0010\\,0101 \\\\ +\\;&1100\\,1100 \\\\ \\hline &1111\\,0001 \\end{aligned}"
+      },
+      {
+        "text": "Check the raw sum in decimal. The unsigned readings are 37 and 204, and $37 + 204 = 241$, which is 1111 0001 as an 8-bit pattern, so the bits are right.",
+        "math": "37 + 204 = 241 = 1111\\,0001_2"
+      },
+      {
+        "text": "Read the result back as two's complement. The leading bit is 1, so the value is negative. Take the two's complement of 1111 0001: invert to 0000 1110, add 1 to get 0000 1111, which is 15. Hence the result is $-15$.",
+        "math": "1111\\,0001 \\to 0000\\,1110 \\to 0000\\,1111 = 15 \\Rightarrow -15"
+      },
+      {
+        "text": "Read the flags. The carry out of the sign bit is $c_8 = 0$, because nothing propagated past bit 7. The carry into the sign bit is $c_7 = 0$, because bit 6 produced no carry. So $V = 0 \\oplus 0 = 0$: no overflow, which is what we expect when the operands have opposite signs. The sum $-15$ lies inside $-128$ to $127$, confirming it.",
+        "math": "c_8 = 0,\\; c_7 = 0,\\; V = c_8 \\oplus c_7 = 0"
+      },
+      {
+        "text": "Verify by ordinary arithmetic: $37 - 52 = -15$, which matches. Note also that the same hardware would report a carry out and still be correct for unsigned input, which is why the carry flag and the overflow flag must not be confused.",
+        "math": "37 - 52 = -15"
+      }
+    ],
+    "answer": "$37 - 52 = -15$, held as the pattern 1111 0001. The carry out of the sign bit is 0, the carry into it is 0, so the overflow flag is 0 and the negative flag is 1."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on number representation",
+    "steps": [
+      "Write the word width before anything else, then the range it allows: $-2^{n-1}$ to $2^{n-1}-1$ for signed, 0 to $2^n-1$ for unsigned. Most errors here come from working in a width the question did not give.",
+      "To encode a negative number, write the positive pattern in exactly $n$ bits, invert all $n$ of them, and add 1. Padding with the wrong number of leading zeros is the single most common arithmetic error, so count the bits out loud.",
+      "To read a pattern back, look at the leading bit first. If it is 0, read it as unsigned. If it is 1, apply the two's complement operation again to get the magnitude, then attach the minus sign.",
+      "To subtract, convert the subtrahend to its negative form and add. Do the column addition with explicit carries, and keep the carry out of the top bit separate from the overflow condition.",
+      "Set the flags from the arithmetic, not from the decimal answer. Overflow is $c_n \\oplus c_{n-1}$, carry is $c_n$, zero is the NOR of the result bits, and negative is the top bit of the result.",
+      "For floating point, split the 32 bits into 1, 8 and 23 before touching any value. Convert the decimal to binary scientific form, add 127 to the exponent to get the stored field, drop the leading 1, and pad the fraction to 23 bits on the right.",
+      "For a floating point addition, align by shifting the smaller operand right until the exponents match, add, normalise, and round once at the end. If the question asks about accuracy, remember the gap between neighbours near a value is about $2^{-23}$ times that value.",
+      "Sanity-check the answer's magnitude against the range. A result of 200 from 8-bit signed arithmetic is impossible, so if you get one, the bits are right but the interpretation is wrong."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Reporting overflow whenever there is a carry out of the top bit.",
+      "engineered": "A sum like $200 + 100$ in 8 bits produces a carry out and the option 'overflow, carry' sits next to 'carry, no overflow'. For signed 8-bit input, 200 and 100 are both negative numbers, so the case is quite different from what the digits suggest.",
+      "fix": "Overflow for signed values is $c_n \\oplus c_{n-1}$, and it can only happen when both operands share a sign. Carry out alone is a statement about unsigned arithmetic."
+    },
+    {
+      "trap": "Negating the most negative value and expecting a representable result.",
+      "engineered": "The question asks for the two's complement of $-128$ in 8 bits, and the options include $+128$. The pattern 1000 0000 negates to itself, so the answer is that it is unrepresentable.",
+      "fix": "The range is asymmetric: $-128$ exists but $+128$ does not. Any operation whose true result falls outside the range wraps silently, and you should say so."
+    },
+    {
+      "trap": "Assuming sign-magnitude, ones' complement and two's complement have the same range and the same zero.",
+      "engineered": "A question about the number of distinct values representable in 8 bits offers 256 for all three formats. Sign-magnitude and ones' complement each waste a pattern on negative zero, so they hold only 255 distinct values.",
+      "fix": "Write the three encodings of $-5$ and of zero side by side once and keep them. Two's complement has one zero; the other two have two."
+    },
+    {
+      "trap": "Reading the stored exponent of an IEEE 754 number as the true exponent.",
+      "engineered": "The bit pattern 0 1000 0010 ... has stored exponent 130, and both 130 and 3 appear in the options. The stored field is biased, so the true exponent is $130 - 127 = 3$.",
+      "fix": "Always subtract the bias: 127 for single precision, 1023 for double. Also remember the hidden leading 1 applies only to normal numbers, not to subnormals where $E = 0$."
+    },
+    {
+      "trap": "Assuming floating point addition is associative and that a sum is order-independent.",
+      "engineered": "A question gives three values of very different magnitude and asks whether the sum is the same in two orders. It is not, and the option saying 'identical, since addition is associative' is offered first.",
+      "fix": "Every addition rounds to 24 significant bits, so adding a tiny number to a huge one can lose it entirely. Order matters whenever the magnitudes differ by more than the precision."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "What is the range of values representable in 8-bit two's complement?",
+      "options": [
+        "-127 to 127",
+        "-128 to 127",
+        "-128 to 128",
+        "0 to 255"
+      ],
+      "answer": 1,
+      "solution": "The range is $-2^{n-1}$ to $2^{n-1}-1$, so for $n = 8$ it is $-128$ to $127$. Option A is the sign-magnitude range, and option C wrongly assumes symmetry, but $+128$ has no 8-bit pattern."
+    },
+    {
+      "q": "The 8-bit pattern 1111 0110 read as two's complement is:",
+      "options": [
+        "-10",
+        "-9",
+        "-246",
+        "246"
+      ],
+      "answer": 0,
+      "solution": "The leading bit is 1, so the value is negative. Invert to 0000 1001 and add 1 to get 0000 1010, which is 10, so the value is $-10$. Option C is the unsigned reading minus 256 computed wrongly, and 246 is the plain unsigned reading."
+    },
+    {
+      "q": "What is the 8-bit two's complement result of $45 - 78$?",
+      "options": [
+        "1101 1111",
+        "1101 1110",
+        "0010 0001",
+        "1010 0001"
+      ],
+      "answer": 0,
+      "solution": "$45 = 0010\\,1101$ and $78 = 0100\\,1110$, so $-78 = 1011\\,0010$. Adding: $0010\\,1101 + 1011\\,0010 = 1101\\,1111$, which reads as $-33$ because inverting gives 0010 0000 and adding 1 gives 0010 0001 $= 33$. Option B is the answer to an off-by-one in the negation."
+    },
+    {
+      "q": "What is the smallest positive value representable in IEEE 754 single precision?",
+      "options": [
+        "$2^{-126}$",
+        "$2^{-149}$",
+        "$2^{-127}$",
+        "$2^{-150}$"
+      ],
+      "answer": 1,
+      "solution": "The smallest normal value is $2^{-126}$, but subnormals go further: with $E = 0$ and only the last fraction bit set, the value is $2^{-23} \\times 2^{-126} = 2^{-149}$. Option A is the smallest normal, which is the standard distractor."
+    },
+    {
+      "q": "Which value cannot be stored exactly in IEEE 754 single precision?",
+      "options": [
+        "0.5",
+        "0.25",
+        "0.1",
+        "3.0"
+      ],
+      "answer": 2,
+      "solution": "Single precision stores binary fractions exactly when the value is a sum of powers of two with at most 24 significant bits. $0.5 = 2^{-1}$, $0.25 = 2^{-2}$ and $3.0 = 1.5 \\times 2^1$ all qualify. $0.1$ has an infinite repeating binary expansion, so it is rounded."
+    }
+  ]
+}

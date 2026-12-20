@@ -1,0 +1,265 @@
+{
+  "id": "da.s01.t09-uniform-bernoulli-binomial-distribution",
+  "title": "uniform, Bernoulli, binomial distribution",
+  "whatItIs": [
+    "Three shapes cover most of the counting questions you meet in a first course. One is a list of outcomes that are all equally likely, such as the six faces of a fair die. One is a single yes-or-no trial, such as whether a light bulb works. One is a fixed number of those yes-or-no trials added together, such as how many of twelve bulbs work.",
+    "The first shape is the uniform distribution: every value in a list gets the same probability. The second is the Bernoulli distribution: exactly one trial, two possible results, one probability $p$ and its complement $1-p$. The third is the binomial distribution: $n$ independent trials of the same yes-or-no kind, where the random variable is the count of successes.",
+    "The uniform distribution on $\\{1, 2, \\dots, n\\}$ gives each value probability $1/n$. Its mean is the middle of the list, $(n+1)/2$, and its variance is $(n^2-1)/12$. For a fair die, $n = 6$, so the mean is 3.5 and the variance is $35/12 \\approx 2.917$. Notice that the mean is not a possible outcome: a centre of mass can sit between the lumps.",
+    "The Bernoulli distribution is the atom from which the binomial is built. A single trial with success probability $p$ has mean $p$ and variance $p(1-p)$. The variance is largest at $p = 0.5$, where the outcome is most uncertain, and zero at $p = 0$ or $p = 1$, where there is nothing left to be uncertain about.",
+    "The binomial counts successes in $n$ independent Bernoulli trials with the same $p$. Its PMF multiplies three things: the number of ways to choose which $k$ trials succeeded, the probability that those $k$ succeeded, and the probability that the other $n-k$ failed. That gives $\\binom{n}{k} p^k (1-p)^{n-k}$. Its mean is $np$ and its variance is $np(1-p)$, which is the single-trial variance multiplied by $n$.",
+    "The word independent is not decoration. If trials influence each other, the count is not binomial: drawing without replacement from a small batch is the standard counterexample, where success on the first draw lowers the chance on the second. The exam tests exactly this by offering a binomial formula for a sampling-without-replacement question, and the arithmetic looks right until you check the assumption."
+  ],
+  "analogy": {
+    "title": "Twelve bulbs from a crate, tested one by one",
+    "text": "A crate holds bulbs, and each bulb works with probability 0.25. You pick twelve, test each one, and count the failures. Every single test is a yes-or-no moment — that is one Bernoulli trial. The count of the twelve is what the binomial describes. Now look at the formula's three pieces. First, which of the twelve failed? There are $\\binom{12}{3} = 220$ ways to choose three positions out of twelve, because the order in which you tested them does not matter. Second, those three positions each contribute a factor 0.25. Third, the nine that worked each contribute a factor 0.75. Multiply the three pieces and you have the probability of exactly three failures. The uniform case is different and simpler: a fair die, where no face is favoured, so each of the six gets the same slice of probability."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The left column is the ladder from one trial to many. Bernoulli is a single trial; the binomial is $n$ of them added. The right column shows the uniform family, which is a separate idea: equally likely values with no success or failure at all.",
+    "nodes": [
+      {
+        "id": "trial",
+        "label": "One trial",
+        "note": "success or failure",
+        "group": "key"
+      },
+      {
+        "id": "bern",
+        "label": "Bernoulli(p)",
+        "note": "mean p, var p(1-p)",
+        "group": "key"
+      },
+      {
+        "id": "n",
+        "label": "Repeat n times",
+        "note": "independent, same p",
+        "group": "key"
+      },
+      {
+        "id": "binom",
+        "label": "Binomial(n, p)",
+        "note": "count of successes",
+        "group": "key"
+      },
+      {
+        "id": "count",
+        "label": "Ways to choose",
+        "note": "C(n,k)"
+      },
+      {
+        "id": "mean",
+        "label": "np and np(1-p)",
+        "note": "mean and variance"
+      },
+      {
+        "id": "uni",
+        "label": "Uniform on 1..n",
+        "note": "each value 1/n",
+        "group": "key"
+      },
+      {
+        "id": "die",
+        "label": "Fair die",
+        "note": "mean 3.5, var 35/12"
+      },
+      {
+        "id": "indep",
+        "label": "Independence",
+        "note": "required, and tested"
+      }
+    ],
+    "edges": [
+      {
+        "from": "trial",
+        "to": "bern",
+        "label": "two outcomes"
+      },
+      {
+        "from": "bern",
+        "to": "n",
+        "label": "copy n times"
+      },
+      {
+        "from": "n",
+        "to": "binom",
+        "label": "add them"
+      },
+      {
+        "from": "binom",
+        "to": "count",
+        "label": "the multiplier"
+      },
+      {
+        "from": "binom",
+        "to": "mean"
+      },
+      {
+        "from": "indep",
+        "to": "binom",
+        "label": "must hold"
+      },
+      {
+        "from": "uni",
+        "to": "die",
+        "label": "n = 6"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A discrete uniform random variable on $\\{1, \\dots, n\\}$ has $P(X=k) = 1/n$ for each $k$ in the list. A Bernoulli random variable with parameter $p \\in [0,1]$ takes only the values 1 and 0, with $P(X=1) = p$ and $P(X=0) = 1-p$. A binomial random variable $X \\sim \\mathrm{Bin}(n,p)$ counts successes in $n$ independent Bernoulli trials, each with success probability $p$, and has $P(X=k) = \\binom{n}{k} p^k (1-p)^{n-k}$ for $k = 0, 1, \\dots, n$. A binomial with $n = 1$ is exactly a Bernoulli.",
+    "formulas": [
+      {
+        "name": "Binomial probability mass function",
+        "latex": "P(X = k) = \\binom{n}{k} p^k (1-p)^{n-k}, \\qquad \\binom{n}{k} = \\frac{n!}{k!\\,(n-k)!}",
+        "note": "Read it as ways to choose $\\times$ success factors $\\times$ failure factors. The three pieces multiply because choosing positions, succeeding, and failing are separate decisions."
+      },
+      {
+        "name": "Binomial mean and variance",
+        "latex": "E[X] = np, \\qquad \\mathrm{Var}(X) = np(1-p)",
+        "note": "Additivity of expectation gives the mean for free; independence is what makes the variances add too. For $n=12$, $p=0.25$: mean 3, variance 2.25."
+      },
+      {
+        "name": "Bernoulli moments",
+        "latex": "E[X] = p, \\qquad \\mathrm{Var}(X) = p(1-p)",
+        "note": "The binomial formulas with $n=1$. The variance peaks at $p=0.5$ with value 0.25."
+      },
+      {
+        "name": "Discrete uniform moments",
+        "latex": "E[X] = \\frac{n+1}{2}, \\qquad \\mathrm{Var}(X) = \\frac{n^2 - 1}{12}",
+        "note": "For a fair die, $n=6$: mean 3.5, variance $35/12 \\approx 2.917$. The same formula holds for any equally likely list of $n$ consecutive integers, after shifting."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A machine produces items of which 25% are defective, independently of one another. Twelve items are inspected. Let $X$ be the number of defectives. Find $P(X = 3)$, the probability that at least one item is defective, and the mean and standard deviation of $X$.",
+    "steps": [
+      {
+        "text": "Identify the model. There are $n = 12$ items, each is defective or not, the probability $p = 0.25$ is the same for each, and the items are independent. That is exactly $X \\sim \\mathrm{Bin}(12, 0.25)$, so the PMF applies with no adjustment.",
+        "math": "X \\sim \\mathrm{Bin}(n=12,\\; p=0.25)"
+      },
+      {
+        "text": "For $P(X = 3)$, the combinatorial factor counts the ways to choose which 3 of the 12 items are defective. It is 12 times 11 times 10 divided by 3 times 2 times 1, which is 220.",
+        "math": "\\binom{12}{3} = \\frac{12 \\times 11 \\times 10}{3 \\times 2 \\times 1} = \\frac{1320}{6} = 220"
+      },
+      {
+        "text": "The success factor is 0.25 raised to the number of defectives, and the failure factor is 0.75 raised to the remaining nine items. Compute the powers first: $0.25^3 = 0.015625$ and $0.75^9 \\approx 0.075085$.",
+        "math": "0.25^3 = 0.015625, \\qquad 0.75^9 \\approx 0.075085"
+      },
+      {
+        "text": "Multiply the three pieces together. The order does not matter, so multiply the two powers first to keep the numbers small, then bring in 220.",
+        "math": "P(X=3) = 220 \\times 0.015625 \\times 0.075085 \\approx 220 \\times 0.0011732 \\approx 0.2581"
+      },
+      {
+        "text": "For 'at least one defective' use the complement, because the direct sum would need eleven separate terms. The complement is 'no defectives', which means all twelve items are good, each with probability 0.75.",
+        "math": "P(X \\ge 1) = 1 - P(X=0) = 1 - 0.75^{12}"
+      },
+      {
+        "text": "Compute the power and subtract. So the chance of finding at least one defective in twelve items is about 96.8%.",
+        "math": "0.75^{12} \\approx 0.031676, \\qquad P(X \\ge 1) \\approx 1 - 0.031676 = 0.968324"
+      },
+      {
+        "text": "The mean and variance come from the closed forms, not from the table. Take the square root of the variance for the standard deviation.",
+        "math": "E[X] = 12(0.25) = 3, \\quad \\mathrm{Var}(X) = 12(0.25)(0.75) = 2.25, \\quad \\sigma = \\sqrt{2.25} = 1.5"
+      }
+    ],
+    "answer": "Exactly three defectives occurs with probability about 0.2581, at least one defective with probability about 0.9683, and the count has mean 3 with standard deviation 1.5. The mean 3 equals the most likely count here, which happens whenever $np$ lands on a whole number."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Name the model before computing. Fixed number of trials, two outcomes, constant probability, independence: binomial. One trial: Bernoulli. Equally likely values with no success or failure: uniform. If any of the four binomial conditions fails, do not use the binomial formula.",
+      "Write down $n$ and $p$ explicitly. Most errors are a wrong $n$ — for example counting the trials as the number of failures instead of the total number of attempts.",
+      "Compute $\\binom{n}{k}$ from the factorials, cancelling before multiplying. Write out the numerator as a descending product of $k$ terms and divide by $k!$; this avoids overflow on large $n$.",
+      "For an exact count, multiply the three pieces: ways, $p^k$, and $(1-p)^{n-k}$. Round only at the end.",
+      "For 'at least one', 'at most one', or 'not all', switch to the complement whenever it has fewer terms. $P(X \\ge 1) = 1 - (1-p)^n$ is the most common shortcut and it is exact, not an approximation.",
+      "For the mean and variance, never rebuild the sum. Use $np$ and $np(1-p)$, and remember that the standard deviation is the square root of the variance, so it scales with $\\sqrt{n}$ while the variance scales with $n$.",
+      "Check the answer is inside $[0,1]$ and that the probabilities over all $k$ would sum to 1. A quick check: the sum of the PMF for $k = 0$ to $n$ is $(p + (1-p))^n = 1$ by the binomial theorem.",
+      "If the question asks for a comparison between two binomial counts or a conditional probability, compute the two probabilities separately from the PMF and divide, rather than inventing a combined formula."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Using the binomial when sampling is without replacement.",
+      "engineered": "The question says a batch of 20 contains 5 defective items and 4 are drawn without replacement, then offers the answer from $\\mathrm{Bin}(4, 0.25)$. The numbers are identical, so the arithmetic checks out and the assumption is the only thing wrong.",
+      "fix": "Independence is a premise, not a detail. Without replacement from a small batch the trials are dependent; the count follows the hypergeometric distribution, not the binomial."
+    },
+    {
+      "trap": "Reading $n$ as the number of successes or the number of failures.",
+      "engineered": "A distractor uses $n = 9$ because nine items were good, or $k = 12$ because twelve items were inspected. The resulting probability is a valid number, which is what makes the option tempting.",
+      "fix": "Write '$n$ = total number of trials' on your rough sheet and fill it in before substituting anything. Then check that $k$ is between 0 and $n$."
+    },
+    {
+      "trap": "Forgetting the combinatorial factor.",
+      "engineered": "Computing only $p^k(1-p)^{n-k}$ gives the probability of one specific pattern of successes and failures — three named items defective and nine named items good — not the probability of exactly three defectives in any positions. The distractor is that smaller number.",
+      "fix": "Ask whether the question names which trials succeeded. If it does not, multiply by $\\binom{n}{k}$; if it does, do not."
+    },
+    {
+      "trap": "Adding variances of dependent variables.",
+      "engineered": "A question gives two binomial counts that share trials and asks for the variance of the difference. Options include $\\mathrm{Var}(X) + \\mathrm{Var}(Y)$, which is correct only when the two are independent.",
+      "fix": "Variances add only under independence. For a difference, $\\mathrm{Var}(X-Y) = \\mathrm{Var}(X) + \\mathrm{Var}(Y) - 2\\,\\mathrm{Cov}(X,Y)$; if the variables are dependent you must supply the covariance term."
+    },
+    {
+      "trap": "Believing the mean of a uniform variable must be an outcome.",
+      "engineered": "For a fair die the mean is 3.5, and the option list includes both '3' and '4' as traps for readers who round to a face.",
+      "fix": "For the uniform list $1$ to $n$ the mean is $(n+1)/2$, which is a half-integer whenever $n$ is even. Leave it as a fraction or a decimal."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "How many ways are there to choose 3 items out of 8?",
+      "options": [
+        "24",
+        "56",
+        "336",
+        "512"
+      ],
+      "answer": 1,
+      "solution": "$\\binom{8}{3} = (8 \\times 7 \\times 6)/(3 \\times 2 \\times 1) = 336/6 = 56$. The option 336 is the number of ordered arrangements, which overcounts by the $3! = 6$ orderings; 512 is $8^3/1$ style confusion with replacement."
+    },
+    {
+      "q": "$X \\sim \\mathrm{Bin}(10, 0.4)$. What is $\\mathrm{Var}(X)$?",
+      "options": [
+        "4",
+        "2.4",
+        "6",
+        "1.55"
+      ],
+      "answer": 1,
+      "solution": "$\\mathrm{Var}(X) = np(1-p) = 10(0.4)(0.6) = 2.4$. The option 4 is the mean $np$; 6 is $n(1-p)$; 1.55 is $\\sqrt{2.4}$ rounded, which is the standard deviation, not the variance."
+    },
+    {
+      "q": "A fair die is rolled. What is the variance of the face shown?",
+      "options": [
+        "2.917",
+        "3.5",
+        "2.5",
+        "1.708"
+      ],
+      "answer": 0,
+      "solution": "$\\mathrm{Var}(X) = (n^2-1)/12$ with $n=6$, giving $35/12 = 2.9167$. The option 3.5 is the mean; 1.708 is $\\sqrt{2.917}$, the standard deviation; 2.5 is the variance of a fair coin scaled wrongly."
+    },
+    {
+      "q": "Items are produced with defect probability 0.1, independently. What is the probability that all of 5 items are good?",
+      "options": [
+        "0.5",
+        "0.59049",
+        "0.40951",
+        "0.1"
+      ],
+      "answer": 1,
+      "solution": "Each item is good with probability $0.9$, and independence lets you multiply: $0.9^5 = 0.59049$. The option 0.40951 is $1 - 0.59049$, the probability of at least one defective."
+    },
+    {
+      "q": "In a binomial setting, the variance is largest when",
+      "options": [
+        "p = 0",
+        "p = 1",
+        "p = 0.5",
+        "it does not depend on p"
+      ],
+      "answer": 2,
+      "solution": "$\\mathrm{Var}(X) = np(1-p)$ is a downward parabola in $p$ with its peak at $p = 0.5$, where the value is $n/4$. At $p=0$ and $p=1$ the outcome is certain and the variance is 0."
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "id": "da.s01.t04-bayes-theorem",
+  "title": "Bayes Theorem",
+  "whatItIs": [
+    "Bayes Theorem is a way of updating a belief when new evidence arrives. You start with a guess about how likely something is, you see something that is more likely under one explanation than another, and you revise the guess by exactly the right amount. The arithmetic is one division, but the idea underneath is the whole of how evidence should change an opinion.",
+    "The reason it needs a formula at all is that people update in the wrong direction. A medical test that catches 95 per cent of diseases sounds like it should mean a positive result gives you a 95 per cent chance of disease. It does not, because the test also fires on healthy people, and healthy people are far more numerous. Bayes Theorem is the bookkeeping that accounts for both the sensitivity of the evidence and how common the explanations were to begin with.",
+    "The theorem has three ingredients, and each has a plain name. The prior is what you believed before the evidence: how common the condition is in the population. The likelihood is how probable the evidence would be under each hypothesis: the chance of a positive test if you are ill, and separately if you are healthy. The posterior is the updated belief: the chance you are ill given the positive test. Bayes Theorem says the posterior is proportional to prior times likelihood.",
+    "The denominator is where most of the work happens. To get a proper probability rather than just a ranking, you divide by the total probability of the evidence, which you compute with the law of total probability: sum the likelihoods over all the hypotheses, each weighted by its prior. If you skip the denominator you still get the right ordering of hypotheses, which is why machine-learning classifiers can ignore it, but you do not get a probability.",
+    "Two structural facts make the formula easy to remember. The joint probability of a hypothesis and the evidence is symmetric, so $P(H \\cap E) = P(H)P(E \\mid H) = P(E)P(H \\mid E)$. Dividing by $P(E)$ gives Bayes. And when the evidence is a sequence of independent observations, you can update one observation at a time, feeding yesterday's posterior in as today's prior, and the answer is identical to updating once on everything together.",
+    "In the exam the question is nearly always a two-hypothesis computation with numbers that look like they belong to a test: a disease, a defective machine, a spam filter, a loaded die. The danger is not the algebra. It is dropping one of the two likelihood terms, or dividing by the prior instead of the total evidence. Both errors produce numbers that are on the option list."
+  ],
+  "analogy": {
+    "title": "The smoke alarm in an office block",
+    "text": "An office block has 100 rooms. In one room there is a real fire, in the other 99 there is a person who has just burnt toast. The alarm is good: it goes off in 95 out of 100 real fires. It is also not perfect: it goes off in 10 out of 100 toast incidents, because toast makes smoke. You arrive, the alarm is screaming, and you want the chance there is an actual fire. Count the alarms rather than reason about them. Out of 100 rooms with a fire, 95 raise the alarm. Out of 100 rooms with toast, 10 raise the alarm. If you walk into a room at random, the chance of a fire is 1 in 100, so the expected real alarms are 0.95 per 100 rooms, and the expected false alarms are 99 x 0.10 = 9.9 per 100 rooms. Almost all alarms come from toast. Given an alarm, the chance of fire is 0.95/(0.95 + 9.9) = 0.0876, under 9 per cent. The alarm is loud and the fire is rare, and the rarity wins."
+  },
+  "diagram": {
+    "kind": "lab",
+    "component": "bayes",
+    "caption": "A live Bayes calculator. Set the prior (how common the condition is), the sensitivity (chance of a positive signal when the condition is present) and the false-positive rate (chance of a positive signal when it is absent). Press the update and watch the posterior bar. Then do two things in order. First raise the prior from a small number to 0.5 and watch the posterior jump towards the sensitivity, which shows that the base rate, not the test, was driving the answer. Second, with the prior back at a small value, cut the false-positive rate in half and watch the posterior roughly double, which shows that the denominator is where the leverage is.",
+    "params": {
+      "prior": 0.02,
+      "sensitivity": 0.95,
+      "falsePositiveRate": 0.1,
+      "labels": {
+        "prior": "Prior P(D)",
+        "sensitivity": "P(+ | D)",
+        "falsePositiveRate": "P(+ | not D)",
+        "posterior": "Posterior P(D | +)"
+      }
+    }
+  },
+  "formal": {
+    "definition": "Let $H_1, \\ldots, H_k$ be mutually exclusive and exhaustive hypotheses, so that they partition the sample space, and let $E$ be an observed event with $P(E) > 0$. Bayes Theorem states that for each hypothesis, $P(H_i \\mid E) = P(H_i)\\,P(E \\mid H_i) / \\sum_{j=1}^{k} P(H_j)\\,P(E \\mid H_j)$. The numerator is the joint probability of the hypothesis and the evidence, and the denominator is the total probability of the evidence, computed by the law of total probability over the partition. Because the denominator is the same for every $i$, the posterior is proportional to the prior times the likelihood, and the posteriors over all $i$ sum to one.",
+    "formulas": [
+      {
+        "name": "Bayes Theorem, two hypotheses",
+        "latex": "P(D \\mid +) = \\frac{P(D)\\,P(+ \\mid D)}{P(D)\\,P(+ \\mid D) + P(D^{c})\\,P(+ \\mid D^{c})}",
+        "note": "The form used in almost every test-and-disease question. The first term of the denominator is the true-positive mass and the second is the false-positive mass."
+      },
+      {
+        "name": "Law of total probability",
+        "latex": "P(E) = \\sum_{j} P(H_j)\\,P(E \\mid H_j)",
+        "note": "Valid when the hypotheses partition the space. It supplies the denominator of Bayes and is worth computing on its own line before the division."
+      },
+      {
+        "name": "Odds form",
+        "latex": "\\underbrace{\\frac{P(D \\mid +)}{P(D^{c} \\mid +)}}_{\\text{posterior odds}} = \\underbrace{\\frac{P(D)}{P(D^{c})}}_{\\text{prior odds}} \\times \\underbrace{\\frac{P(+ \\mid D)}{P(+ \\mid D^{c})}}_{\\text{likelihood ratio}}",
+        "note": "The likelihood ratio is a property of the test alone, so it can be quoted without knowing the population. A ratio of 1 means the evidence is worthless and the posterior odds equal the prior odds."
+      },
+      {
+        "name": "Sequential updating",
+        "latex": "P(H \\mid E_1 \\cap E_2) = \\frac{P(H \\mid E_1)\\,P(E_2 \\mid H, E_1)}{P(E_1 \\cap E_2) \\big/ P(E_1)}",
+        "note": "Update in stages when observations arrive one at a time: yesterday's posterior becomes today's prior. For conditionally independent observations the order of updating cannot change the final posterior."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A disease affects 2 per cent of a population. A test detects it in 95 per cent of people who have it, and wrongly reports positive in 10 per cent of people who do not. A person chosen at random tests positive. What is the probability that the person actually has the disease?",
+    "steps": [
+      {
+        "text": "Name the hypotheses and the evidence. The hypotheses are $D$ (has the disease) and $D^{c}$ (does not). The evidence is $+$ (tests positive). Write the three given numbers as probabilities: the prior $P(D) = 0.02$, so $P(D^{c}) = 0.98$; the sensitivity $P(+ \\mid D) = 0.95$; the false-positive rate $P(+ \\mid D^{c}) = 0.10$.",
+        "math": "P(D)=0.02,\\; P(D^{c})=0.98,\\; P(+\\mid D)=0.95,\\; P(+\\mid D^{c})=0.10"
+      },
+      {
+        "text": "Compute the true-positive mass, the share of the whole population that is both diseased and positive: 0.02 x 0.95 = 0.019. Think of it as 1.9 people per 100 tested.",
+        "math": "P(D)\\,P(+ \\mid D) = 0.02 \\times 0.95 = 0.019"
+      },
+      {
+        "text": "Compute the false-positive mass, the share that is healthy and yet positive: 0.98 x 0.10 = 0.098. That is 9.8 people per 100 tested.",
+        "math": "P(D^{c})\\,P(+ \\mid D^{c}) = 0.98 \\times 0.10 = 0.098"
+      },
+      {
+        "text": "Add them to get the total probability of a positive test: 0.019 + 0.098 = 0.117. About 11.7 people per 100 test positive, which is the denominator of Bayes.",
+        "math": "P(+) = 0.019 + 0.098 = 0.117"
+      },
+      {
+        "text": "Divide the true-positive mass by the total: 0.019/0.117. Multiply both by 1000 to clear the decimals: 19/117. Since 117 x 0.16 = 18.72, the quotient is slightly more than 0.16, namely 0.162393.",
+        "math": "P(D \\mid +) = \\frac{0.019}{0.117} = \\frac{19}{117} \\approx 0.1624"
+      },
+      {
+        "text": "Check with the odds form. Prior odds are 0.02/0.98 = 1/49 ≈ 0.02041. The likelihood ratio is 0.95/0.10 = 9.5. Posterior odds are 0.02041 x 9.5 = 0.19388, and converting odds back to a probability gives 0.19388/1.19388 = 0.16239. The two routes agree to four decimals.",
+        "math": "\\frac{1}{49} \\times 9.5 = 0.19388, \\quad \\frac{0.19388}{1.19388} = 0.1624"
+      }
+    ],
+    "answer": "About 0.1624, or 16.2 per cent. Even though the test catches 95 per cent of true cases, a positive result leaves only a 16 per cent chance of disease, because the disease is rare and the false-positive mass (0.098) is more than five times the true-positive mass (0.019). If the same test were used on a population where 50 per cent were diseased, the posterior would be 0.475/(0.475+0.05) = 0.905, which shows how much the prior is doing."
+  },
+  "procedure": {
+    "title": "How to answer the standard Bayes question",
+    "steps": [
+      "Write the two hypotheses as named events with their complements, and write the evidence as a single event. Label which conditional in the question is the sensitivity, which is the false-positive rate, and which is the prior. Underline the word 'given' in the question and note which side of the bar it puts each quantity.",
+      "Draw a probability tree with the hypotheses on the first branch and the evidence on the second. The prior sits on the first branches and the two likelihoods sit on the second. The four leaf probabilities are the two joints you need and two you do not.",
+      "Compute the numerator first: prior of the target hypothesis times the likelihood of the evidence under it. Write it on its own line with the multiplication shown.",
+      "Compute the denominator as the sum of the leaf probabilities that produce the observed evidence. Both leaves on the evidence branch are included; forgetting the false-positive leaf is the single most common error.",
+      "Divide and simplify as an exact fraction before converting to a decimal, so that the arithmetic can be checked. If the numbers are awkward, scale both by a power of ten first.",
+      "Sanity-check the posterior against the prior. The posterior must lie between 0 and 1, and it should move in the direction the likelihood ratio points: a likelihood ratio above 1 raises the probability, below 1 lowers it, exactly 1 leaves it unchanged.",
+      "If the question gives counts rather than probabilities, convert to a natural frequency of 10,000 people and fill the four cells of a two-by-two table. This avoids decimals entirely and is usually faster under time pressure."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Confusing the sensitivity with the posterior.",
+      "engineered": "The question gives a test with 95 per cent sensitivity, and the options include 0.95 as the probability of disease given a positive test. The number is in the question, it is the largest number there, and it answers a sentence that reads almost identically.",
+      "fix": "The sensitivity is $P(+ \\mid D)$, with the disease on the right of the bar. The question asks for $P(D \\mid +)$, with the disease on the left. Whenever the two differ, the prior is involved, and the prior drags the answer far from the sensitivity."
+    },
+    {
+      "trap": "Forgetting the false-positive term in the denominator.",
+      "engineered": "Computing 0.019/(0.019 + 0) is a division by the numerator, which yields 1, so the option 1.0 or 'certainly has the disease' appears. A slightly subtler version adds the false-negative term 0.98 x 0.90 instead of the false-positive term, giving 0.019/(0.019+0.882) = 0.0211.",
+      "fix": "The denominator is the probability of the evidence you actually observed, so it sums the leaves where the evidence occurs. For a positive test that means positive-and-diseased plus positive-and-healthy, never the negatives."
+    },
+    {
+      "trap": "Using the population rate as the denominator instead of the evidence rate.",
+      "engineered": "Dividing the true-positive mass by the prior, 0.019/0.02 = 0.95, returns the sensitivity and looks reassuringly like a clean answer. It is the ratio of joint to prior, which is the wrong conditional entirely.",
+      "fix": "Ask 'what is my whole world now?' After a positive test the world is the people who tested positive, 0.117 of the population. That number goes in the denominator, always."
+    },
+    {
+      "trap": "Ignoring the base rate when the test sounds accurate.",
+      "engineered": "Options cluster around 0.90 and 0.95 because both are large, memorable numbers from the question, while the true answer 0.16 is the smallest option and looks like a mistake. The distractor set is built to reward the intuition that a good test gives a confident answer.",
+      "fix": "Always compute the two leaf masses and compare them. If the false-positive mass exceeds the true-positive mass, the posterior is below one half, however good the sensitivity looks."
+    },
+    {
+      "trap": "Swapping the two conditionals when the question is phrased passively.",
+      "engineered": "A question says '10 per cent of those testing positive do not have the disease' and readers take that as a false-positive rate. It is actually the complement of the posterior, $1 - P(D \\mid +)$, and using it as $P(+ \\mid D^{c})$ reverses the whole calculation.",
+      "fix": "Rewrite every sentence in the form 'the chance of X given Y' before assigning a symbol. If a statement describes people who tested positive, then testing positive is the given, and it belongs on the right of the bar."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Machine A makes 60 per cent of a factory's output and 2 per cent of its items are defective. Machine B makes the other 40 per cent and 5 per cent of its items are defective. An item is picked at random and is defective. What is the probability it came from machine A?",
+      "options": [
+        "0.375",
+        "0.60",
+        "0.02",
+        "0.012"
+      ],
+      "answer": 0,
+      "solution": "The defective mass from A is $0.60 \\times 0.02 = 0.012$ and from B is $0.40 \\times 0.05 = 0.020$, so $P(\\text{defective}) = 0.032$. Then $0.012/0.032 = 0.375$. Option B is the prior, which ignores the evidence; the defect rate from A is lower, so the defective item is more likely from B despite A making more items."
+    },
+    {
+      "q": "A test has sensitivity 0.90 and specificity 0.80, and the disease prevalence is 0.10. What is $P(D \\mid +)$?",
+      "options": [
+        "0.90",
+        "0.333",
+        "0.10",
+        "0.72"
+      ],
+      "answer": 1,
+      "solution": "True-positive mass $0.10 \\times 0.90 = 0.09$; false-positive mass $0.90 \\times 0.20 = 0.18$, using $1 - 0.80$ for the false-positive rate. Total $0.27$, so $0.09/0.27 = 1/3 = 0.333$. Option A is the sensitivity and option D is $0.90 \\times 0.80$, a product with no meaning here."
+    },
+    {
+      "q": "Two urns: urn 1 holds 3 red and 7 blue balls, urn 2 holds 6 red and 4 blue. An urn is chosen at random and a red ball is drawn. What is the probability urn 1 was chosen?",
+      "options": [
+        "0.5",
+        "0.3",
+        "0.333",
+        "0.6"
+      ],
+      "answer": 2,
+      "solution": "Red mass from urn 1 is $0.5 \\times 0.3 = 0.15$ and from urn 2 is $0.5 \\times 0.6 = 0.30$, giving $P(\\text{red}) = 0.45$. Then $0.15/0.45 = 1/3 = 0.333$. Option A is the prior, and the answer is below it because urn 2 is the redder urn."
+    },
+    {
+      "q": "A spam filter flags 8 per cent of genuine mail and 92 per cent of spam. Half of all mail is spam. A message is flagged. What is the probability it is spam?",
+      "options": [
+        "0.92",
+        "0.50",
+        "0.46",
+        "0.08"
+      ],
+      "answer": 0,
+      "solution": "Spam-and-flagged mass $0.50 \\times 0.92 = 0.46$; genuine-and-flagged mass $0.50 \\times 0.08 = 0.04$. Total $0.50$, so $0.46/0.50 = 0.92$. The symmetric priors and the near-complementary rates make the posterior equal the sensitivity here, which is a coincidence of these numbers and not a rule."
+    }
+  ]
+}

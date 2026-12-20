@@ -1,0 +1,274 @@
+{
+  "id": "da.s01.t13-confidence-interval",
+  "title": "confidence interval",
+  "whatItIs": [
+    "A single number from a sample is almost never exactly right. You weigh 25 packets, get an average of 52.4 grams, and you know that a different 25 packets would have given a slightly different average. Reporting only 52.4 pretends to a precision you do not have.",
+    "A confidence interval fixes this by reporting a range instead of a point: 'the true average is plausibly somewhere between 49.7 and 55.1 grams'. The range is built from the estimate plus and minus a margin of error, and the margin of error is a critical value multiplied by the standard error.",
+    "The structure is always the same three pieces. Start from the sample estimate. Compute the standard error of that estimate, which measures how much it would wobble from sample to sample. Multiply by a critical value that comes from the sampling distribution — the normal for large samples with a known spread, the t for small samples with an estimated spread — and add and subtract.",
+    "The percentage attached to the interval is the confidence level, usually 95%. It describes the procedure, not the particular interval. If you repeated the whole exercise many times, about 95% of the intervals you built would contain the true value. It is not true that there is a 95% chance the true value lies in the one interval in front of you: the true value is fixed, and the interval either covers it or does not.",
+    "Three levers control the width. A larger sample narrows the interval, because the standard error shrinks like one over root $n$. A higher confidence level widens it, because a larger critical value is needed to be safer. A more variable population widens it. Exam questions usually fix two of the three and ask you to solve for the third, most often the sample size needed for a stated margin.",
+    "Two practical details decide most answers. First, choose the right critical value: if the population standard deviation is known, use $z$; if it is estimated from the same small sample, use $t$ with $n-1$ degrees of freedom, which is always a little wider. Second, remember that the margin of error is half the width of the interval, so a question that gives the full width is giving you twice the margin."
+  ],
+  "analogy": {
+    "title": "The ring around a dart landing",
+    "text": "You throw one dart at a board and it lands somewhere. Reporting the landing point alone would be arrogant, so you draw a circle around it and say 'the true centre is somewhere in here'. The size of that circle depends on how much your throws scatter and on how sure you want to be. If you want to be very sure, you draw a big circle; if you want a tight answer, you accept a smaller one. The 95% figure describes the circles, not the throw: it means that if you threw many darts and drew a circle the same way each time, 95 of every 100 circles would contain the centre. And a bigger set of throws — a bigger sample — makes every circle smaller, which is why more data buys precision."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The top row is the estimate and its wobble. The middle row is the critical value, chosen by whether the population spread is known and how large the sample is. The bottom row is the interval itself, and the three arrows show what makes it wider or narrower.",
+    "nodes": [
+      {
+        "id": "est",
+        "label": "Sample estimate",
+        "note": "x-bar",
+        "group": "key"
+      },
+      {
+        "id": "se",
+        "label": "Standard error",
+        "note": "s over root n",
+        "group": "key"
+      },
+      {
+        "id": "level",
+        "label": "Confidence level",
+        "note": "usually 95%"
+      },
+      {
+        "id": "crit",
+        "label": "Critical value",
+        "note": "z or t",
+        "group": "key"
+      },
+      {
+        "id": "margin",
+        "label": "Margin of error",
+        "note": "crit times SE",
+        "group": "key"
+      },
+      {
+        "id": "ci",
+        "label": "Interval",
+        "note": "estimate plus/minus margin",
+        "group": "key"
+      },
+      {
+        "id": "bigger",
+        "label": "Bigger n",
+        "note": "narrower"
+      },
+      {
+        "id": "higher",
+        "label": "Higher confidence",
+        "note": "wider"
+      },
+      {
+        "id": "known",
+        "label": "Sigma known?",
+        "note": "z if known, t if not"
+      }
+    ],
+    "edges": [
+      {
+        "from": "est",
+        "to": "ci"
+      },
+      {
+        "from": "se",
+        "to": "margin",
+        "label": "multiply"
+      },
+      {
+        "from": "crit",
+        "to": "margin",
+        "label": "multiply"
+      },
+      {
+        "from": "margin",
+        "to": "ci",
+        "label": "add and subtract"
+      },
+      {
+        "from": "level",
+        "to": "crit",
+        "label": "sets it"
+      },
+      {
+        "from": "known",
+        "to": "crit",
+        "label": "which table"
+      },
+      {
+        "from": "bigger",
+        "to": "se",
+        "label": "shrinks it"
+      },
+      {
+        "from": "higher",
+        "to": "crit",
+        "label": "raises it"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A $100(1-\\alpha)\\%$ confidence interval for a population mean $\\mu$ is an interval computed from the sample that, over repeated sampling, covers $\\mu$ with probability $1-\\alpha$. When the population standard deviation $\\sigma$ is known, or the sample is large, the interval is $\\bar{x} \\pm z_{1-\\alpha/2}\\,\\sigma/\\sqrt{n}$. When $\\sigma$ is unknown and estimated by the sample standard deviation $s$ from a sample of size $n$, the interval is $\\bar{x} \\pm t_{1-\\alpha/2,\\,n-1}\\,s/\\sqrt{n}$, using the t-distribution with $n-1$ degrees of freedom. The quantity after the plus-or-minus sign is the margin of error.",
+    "formulas": [
+      {
+        "name": "Confidence interval for a mean, sigma known",
+        "latex": "\\bar{x} \\pm z_{1-\\alpha/2}\\,\\frac{\\sigma}{\\sqrt{n}}",
+        "note": "For 95% confidence $z = 1.96$, for 90% $z = 1.645$, for 99% $z = 2.576$. The subscript means the value with area $1-\\alpha/2$ to its left, which is why 95% uses 0.975 and not 0.95."
+      },
+      {
+        "name": "Confidence interval for a mean, sigma estimated",
+        "latex": "\\bar{x} \\pm t_{1-\\alpha/2,\\,n-1}\\,\\frac{s}{\\sqrt{n}}",
+        "note": "Use this whenever $s$ comes from the same sample. The t critical value exceeds the z value at the same confidence level and falls towards it as the degrees of freedom grow."
+      },
+      {
+        "name": "Margin of error and sample size",
+        "latex": "E = z_{1-\\alpha/2}\\,\\frac{\\sigma}{\\sqrt{n}} \\;\\Rightarrow\\; n = \\left(\\frac{z_{1-\\alpha/2}\\,\\sigma}{E}\\right)^{2}",
+        "note": "Always round $n$ up, never down, because a smaller sample gives a larger margin than requested. Rounding 83.7 down to 83 would miss the target."
+      },
+      {
+        "name": "Proportion, large sample",
+        "latex": "\\hat{p} \\pm z_{1-\\alpha/2}\\sqrt{\\frac{\\hat{p}(1-\\hat{p})}{n}}",
+        "note": "The same structure with the standard error of a proportion. When planning a sample size with no prior estimate, use $\\hat{p} = 0.5$, which maximises the required $n$."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A sample of 25 packets has mean weight 52.4 grams. The population standard deviation is known to be 7 grams. Build a 95% confidence interval for the mean. Then rebuild it assuming the 7 grams was instead the sample standard deviation, and finally find the sample size needed for a margin of error of 1.5 grams at 95% confidence.",
+    "steps": [
+      {
+        "text": "Identify the pieces. The estimate is $\\bar{x} = 52.4$, the sample size is $n = 25$, and the population standard deviation is $\\sigma = 7$, which is known, so the normal critical value 1.96 applies.",
+        "math": "\\bar{x} = 52.4, \\quad n = 25, \\quad \\sigma = 7, \\quad z_{0.975} = 1.96"
+      },
+      {
+        "text": "Compute the standard error: 7 divided by the square root of 25, which is 5. The standard error is 1.4 grams.",
+        "math": "\\frac{\\sigma}{\\sqrt{n}} = \\frac{7}{5} = 1.4"
+      },
+      {
+        "text": "Multiply the standard error by the critical value to get the margin of error. That is 1.96 times 1.4, which is 2.744 grams.",
+        "math": "E = 1.96 \\times 1.4 = 2.744"
+      },
+      {
+        "text": "Add and subtract the margin from the estimate to get the two ends of the interval.",
+        "math": "52.4 - 2.744 = 49.656, \\qquad 52.4 + 2.744 = 55.144"
+      },
+      {
+        "text": "Now treat 7 as the sample standard deviation $s$ instead. The standard error is unchanged at 1.4, but the critical value changes to the t value with $25 - 1 = 24$ degrees of freedom, which is 2.064 at 95%.",
+        "math": "t_{0.975,\\,24} = 2.064"
+      },
+      {
+        "text": "Recompute the margin with the larger critical value: 2.064 times 1.4 is 2.8896, so the interval widens by about 0.15 grams on each side.",
+        "math": "E_t = 2.064 \\times 1.4 = 2.8896, \\quad (49.510,\\; 55.290)"
+      },
+      {
+        "text": "For the required sample size, rearrange the margin formula: $n$ is the square of the critical value times the standard deviation, divided by the target margin. That gives 9.1467 squared.",
+        "math": "n = \\left(\\frac{1.96 \\times 7}{1.5}\\right)^{2} = \\left(\\frac{13.72}{1.5}\\right)^{2} = (9.1467)^{2}"
+      },
+      {
+        "text": "Evaluate the square to get about 83.66, then round up to the next whole number, since a sample of 83 gives a margin slightly larger than 1.5 and only 84 guarantees the target.",
+        "math": "(9.1467)^{2} \\approx 83.66 \\;\\Rightarrow\\; n = 84"
+      }
+    ],
+    "answer": "With a known standard deviation the 95% interval is $(49.656,\\, 55.144)$. With the same number treated as a sample standard deviation the interval is $(49.510,\\, 55.290)$, slightly wider because the t critical value is larger than 1.96. Reaching a margin of error of 1.5 grams at 95% confidence needs a sample of 84 packets."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Classify the parameter: a mean or a proportion. The structure is identical, but the standard error formula differs.",
+      "Decide whether the population standard deviation is known. If the question supplies $\\sigma$, use $z$. If it supplies $s$ from the sample, use $t$ with $n-1$ degrees of freedom.",
+      "Get the critical value from the confidence level: 90% gives 1.645, 95% gives 1.96, 99% gives 2.576 for the normal, and the corresponding t values are larger. Read the t value with the right degrees of freedom, not with $n$.",
+      "Compute the standard error on its own line, then multiply by the critical value to get the margin of error.",
+      "Add and subtract the margin from the estimate and write the interval as a pair of numbers in the original units, smallest first.",
+      "If the question gives the interval and asks for the estimate, take the midpoint; if it asks for the margin, take half the width. Do not confuse the width with the margin.",
+      "For a required sample size, substitute into $n = (z\\sigma/E)^2$ and round up. If $\\sigma$ is not given but a previous interval is, recover the standard error from that interval first.",
+      "Check the answer: the interval must contain the estimate, both ends must be in the units of the data, and a higher confidence level must have produced a wider interval than a lower one in the same problem."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Using the t critical value with $n$ degrees of freedom instead of $n-1$.",
+      "engineered": "For $n = 25$ the two tables differ only in the third decimal place, so the wrong option is close to the right one and survives a rough mental check. The error grows as $n$ gets smaller, which is exactly where t is used.",
+      "fix": "One estimated quantity — the mean — costs one degree of freedom. For a single mean the degrees of freedom are always $n-1$."
+    },
+    {
+      "trap": "Reading the interval as a probability statement about the parameter.",
+      "engineered": "An option says 'there is a 95% probability that $\\mu$ lies between 49.656 and 55.144'. It sounds like the definition and is the standard conceptual distractor.",
+      "fix": "The confidence level describes the long-run behaviour of the procedure. Once computed, this particular interval either contains $\\mu$ or does not."
+    },
+    {
+      "trap": "Halving the confidence level to halve the width.",
+      "engineered": "A question asks what happens to the interval when the level drops from 95% to 90%, and an option claims the width halves. In fact the critical value only falls from 1.96 to 1.645, a reduction of about 16%.",
+      "fix": "Width scales linearly with the critical value, not with the confidence level. Compare the two critical values directly."
+    },
+    {
+      "trap": "Rounding a required sample size down.",
+      "engineered": "The calculation gives 83.66 and an option says 83, because 83.66 is closer to 84 but the decimal invites truncation. Truncating gives a margin slightly larger than requested.",
+      "fix": "Sample sizes round up, always. The requirement is a maximum margin, so any smaller sample violates it."
+    },
+    {
+      "trap": "Mixing the z formula with a sample standard deviation.",
+      "engineered": "The question gives $s = 7$ from a sample of 25 and offers the interval built with 1.96. The arithmetic is identical and the answer looks tidy, but the wrong table was used.",
+      "fix": "If the spread had to be estimated from the same data, the extra uncertainty must be paid for with the heavier-tailed t distribution."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A sample of 100 has mean 40 and known population standard deviation 10. What is the 95% confidence interval?",
+      "options": [
+        "(38.04, 41.96)",
+        "(39.61, 40.39)",
+        "(30.4, 49.6)",
+        "(38.00, 42.00)"
+      ],
+      "answer": 0,
+      "solution": "The standard error is $10/\\sqrt{100} = 1$, so the margin is $1.96 \\times 1 = 1.96$ and the interval is $40 \\pm 1.96$, giving $(38.04, 41.96)$. The option $(39.61, 40.39)$ comes from $z = 1.645$, the 90% value."
+    },
+    {
+      "q": "For a fixed sample and confidence level, doubling the sample size changes the margin of error by a factor of",
+      "options": [
+        "1/2",
+        "1/4",
+        "1 over root 2",
+        "2"
+      ],
+      "answer": 2,
+      "solution": "The margin is proportional to $1/\\sqrt{n}$, and $\\sqrt{2n} = \\sqrt{2}\\sqrt{n}$, so the margin shrinks by $\\sqrt{2} \\approx 1.414$. To halve it you need four times the sample."
+    },
+    {
+      "q": "Which change widens a confidence interval?",
+      "options": [
+        "Increasing the sample size",
+        "Raising the confidence level from 90% to 99%",
+        "Reducing the sample standard deviation",
+        "Using z instead of t for the same data"
+      ],
+      "answer": 1,
+      "solution": "Raising the level raises the critical value from 1.645 to 2.576, so the interval widens. A larger sample, a smaller spread, or the lighter-tailed z distribution all narrow it."
+    },
+    {
+      "q": "A 95% interval for a mean is $(12, 20)$. What are the sample mean and the margin of error?",
+      "options": [
+        "16 and 4",
+        "16 and 8",
+        "12 and 4",
+        "32 and 8"
+      ],
+      "answer": 0,
+      "solution": "The estimate is the midpoint, $(12+20)/2 = 16$. The margin is half the width, $(20-12)/2 = 4$. The option 16 and 8 confuses the full width with the margin."
+    },
+    {
+      "q": "If the population standard deviation is unknown and the sample has 16 observations, which distribution supplies the critical value?",
+      "options": [
+        "Standard normal",
+        "t with 15 degrees of freedom",
+        "t with 16 degrees of freedom",
+        "Chi-squared with 15 degrees of freedom"
+      ],
+      "answer": 1,
+      "solution": "An estimated standard deviation from a small sample calls for t, with $n-1 = 15$ degrees of freedom. The chi-squared distribution is used for variances and goodness of fit, not for a mean."
+    }
+  ]
+}

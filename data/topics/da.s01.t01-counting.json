@@ -1,0 +1,265 @@
+{
+  "id": "da.s01.t01-counting",
+  "title": "Counting (permutation and combinations)",
+  "whatItIs": [
+    "Counting is how you work out how many different ways something can happen, without listing every way out on paper. If you can pick a shirt in 4 ways and trousers in 3 ways, there are 12 different outfits, and you know that without drawing any of them. Every question on this topic is asking for a number of that kind.",
+    "Counting sits underneath all of probability, because probability is just a ratio of two counts. When you say a fair die shows a six with probability $1/6$, you have counted one favourable outcome and six equally likely outcomes. Get the counting wrong and every later probability in the paper inherits the error.",
+    "Two words do most of the work here. An arrangement in which order matters is a permutation. A selection in which order does not matter is a combination. Choosing a captain and a vice-captain from five players is a permutation, because swapping who is captain gives a different result. Choosing two players for a doubles match is a combination, because the pair is the same pair either way.",
+    "The other structural idea is the multiplication principle: if a job breaks into stages, multiply the number of choices at each stage. Adding comes in only when you split the cases into separate groups that cannot overlap, and then you add the counts of the groups. Most errors in this topic are someone adding where they should have multiplied, or multiplying two choices that were never independent of each other.",
+    "The paper rarely asks for a raw $n!$. It asks for a count under a restriction: at least two women on a committee, no two vowels together, a code that must contain exactly one repeated digit. The technique is always the same: count the unrestricted total, then either subtract the forbidden cases or build the object stage by stage under the restriction. This page trains both routes, and the worked example uses the subtraction route because it is the one that is easiest to check.",
+    "Finally, note what the exam is testing. It is not testing whether you can recall a formula. It is testing whether you can read a sentence, decide whether order matters, decide whether repetition is allowed, and then pick the matching count. Those three decisions, made explicitly and written down before any arithmetic, are worth more than any formula card on this page."
+  ],
+  "analogy": {
+    "title": "The thali counter",
+    "text": "Picture a thali counter where you build your own plate. You must pick one of 3 rice options, one of 4 curries and one of 2 desserts, and the server assembles the plate in that order. The number of distinct plates is 3 x 4 x 2 = 24, and you can see why by picturing the grid: each of the 3 rices pairs with each of the 4 curries, giving 12, and each of those 12 pairs takes either dessert, giving 24. Now change the question. Suppose the counter instead says: pick any 2 of the 4 curries, and the server will not care which you name first. You now have 6 plates, not 12, because curry A with curry B is the same plate as curry B with curry A. That single change, from ordered to unordered, is the whole difference between a permutation and a combination. And if the counter says pick a rice and a curry but you may take the same curry twice, the count goes back up, because repetition is now allowed."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "How the counting formulas relate. Start at the top with the two decisions the question forces on you, follow the branch to the matching formula, and read the note on each node for the condition that must hold.",
+    "nodes": [
+      {
+        "id": "q",
+        "label": "What is being counted?",
+        "note": "Read the sentence and name the object",
+        "group": "key"
+      },
+      {
+        "id": "order",
+        "label": "Does order matter?",
+        "note": "Captain/vice-captain: yes. Committee: no",
+        "group": "key"
+      },
+      {
+        "id": "rep",
+        "label": "Is repetition allowed?",
+        "note": "Digits in a code can repeat unless banned",
+        "group": "key"
+      },
+      {
+        "id": "mult",
+        "label": "Multiplication principle",
+        "note": "Stages multiply; use it for codes and sequences",
+        "group": "rule"
+      },
+      {
+        "id": "perm",
+        "label": "Permutation nPr",
+        "note": "Ordered, no repetition",
+        "group": "rule"
+      },
+      {
+        "id": "permr",
+        "label": "n^r with repetition",
+        "note": "Ordered, repetition allowed",
+        "group": "rule"
+      },
+      {
+        "id": "comb",
+        "label": "Combination nCr",
+        "note": "Unordered, no repetition",
+        "group": "rule"
+      },
+      {
+        "id": "restrict",
+        "label": "Restriction",
+        "note": "At least / exactly / together: subtract or fix",
+        "group": "rule"
+      },
+      {
+        "id": "check",
+        "label": "Sanity check",
+        "note": "nCr must be at most nPr; both are integers",
+        "group": "check"
+      }
+    ],
+    "edges": [
+      {
+        "from": "q",
+        "to": "order",
+        "label": "first decision"
+      },
+      {
+        "from": "order",
+        "to": "rep",
+        "label": "then this"
+      },
+      {
+        "from": "rep",
+        "to": "perm",
+        "label": "no repetition"
+      },
+      {
+        "from": "rep",
+        "to": "permr",
+        "label": "repetition ok"
+      },
+      {
+        "from": "order",
+        "to": "comb",
+        "label": "order irrelevant"
+      },
+      {
+        "from": "q",
+        "to": "mult",
+        "label": "staged job"
+      },
+      {
+        "from": "mult",
+        "to": "restrict",
+        "label": "with a condition"
+      },
+      {
+        "from": "comb",
+        "to": "restrict",
+        "label": "with a condition"
+      },
+      {
+        "from": "restrict",
+        "to": "check",
+        "label": "before answering"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "Let $A$ be a finite set with $|A| = n$. An ordered arrangement of $r$ distinct elements of $A$ is a permutation, and the number of them is ${}^{n}P_{r} = n(n-1)\\cdots(n-r+1)$. An unordered selection of $r$ distinct elements is a combination, counted by ${}^{n}C_{r} = \\binom{n}{r}$. The multiplication principle states that if a construction proceeds in stages with $m_1, m_2, \\ldots, m_k$ choices at the successive stages independently of one another, then the total number of constructions is the product $m_1 m_2 \\cdots m_k$. The addition principle states that if a set splits into disjoint cases $S_1, \\ldots, S_k$, then $|S_1 \\cup \\cdots \\cup S_k| = \\sum_i |S_i|$.",
+    "formulas": [
+      {
+        "name": "Multiplication principle",
+        "latex": "N = m_1 \\times m_2 \\times \\cdots \\times m_k",
+        "note": "Use when the object is built in stages and each stage's choice count does not depend on the earlier choices. A 4-digit PIN with digits 0-9 gives $10^4 = 10000$."
+      },
+      {
+        "name": "Permutations without repetition",
+        "latex": "{}^{n}P_{r} = \\frac{n!}{(n-r)!}",
+        "note": "Ordered, all $r$ chosen items distinct. For $n=10$, $r=3$ this is $10 \\times 9 \\times 8 = 720$. Set $r=n$ to get $n!$ arrangements of the whole set."
+      },
+      {
+        "name": "Combinations",
+        "latex": "\\binom{n}{r} = \\frac{n!}{r!\\,(n-r)!}",
+        "note": "Unordered selection, no repetition. It equals ${}^{n}P_{r}/r!$, because each unordered set of $r$ items has $r!$ orderings that the permutation count treats as different."
+      },
+      {
+        "name": "Permutations with repetition",
+        "latex": "\\frac{n!}{n_1!\\,n_2! \\cdots n_k!}",
+        "note": "Arrangements of a multiset in which item $i$ appears $n_i$ times and $\\sum n_i = n$. The word BANANA has $6!/(3!\\,2!\\,1!) = 60$ distinct arrangements."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A department has 5 men and 4 women available. A committee of 4 people is to be formed. How many committees contain at least 2 women?",
+    "steps": [
+      {
+        "text": "Decide whether order matters. A committee is a set of people, so swapping two members gives the same committee. Order does not matter, so we use combinations and not permutations.",
+        "math": "\\text{count} = \\binom{9}{4} \\text{ for the unrestricted total}"
+      },
+      {
+        "text": "List the cases that satisfy 'at least 2 women'. With a committee of size 4 drawn from 4 women and 5 men, the number of women can be 2, 3 or 4. There is no other option, and the three cases cannot overlap, so we will add them.",
+        "math": "w = 2,\\; 3,\\; 4"
+      },
+      {
+        "text": "Case of exactly 2 women and 2 men: choose 2 of the 4 women in 6 ways, and 2 of the 5 men in 10 ways. Multiply, because each choice of women pairs with each choice of men: 6 x 10 = 60.",
+        "math": "\\binom{4}{2}\\binom{5}{2} = 6 \\times 10 = 60"
+      },
+      {
+        "text": "Case of exactly 3 women and 1 man: choose 3 of the 4 women in 4 ways, and 1 of the 5 men in 5 ways. 4 x 5 = 20.",
+        "math": "\\binom{4}{3}\\binom{5}{1} = 4 \\times 5 = 20"
+      },
+      {
+        "text": "Case of exactly 4 women: choose all 4 women in 1 way, and no men in 1 way. 1 x 1 = 1.",
+        "math": "\\binom{4}{4}\\binom{5}{0} = 1 \\times 1 = 1"
+      },
+      {
+        "text": "Add the disjoint cases: 60 + 20 + 1 = 81. Now check against the unrestricted total, which is $\\binom{9}{4} = 9 \\times 8 \\times 7 \\times 6 / 24 = 3024/24 = 126$. Since 81 is less than 126, the answer is plausible. The complement route agrees: the forbidden committees have 0 women (1 way, all 5 men give $\\binom{5}{4}=5$) or 1 woman ($\\binom{4}{1}\\binom{5}{3} = 4 \\times 10 = 40$), so $126 - 5 - 40 = 81$.",
+        "math": "60 + 20 + 1 = 81, \\qquad 126 - 5 - 40 = 81"
+      }
+    ],
+    "answer": "81 committees. The complement check is worth doing every time: 126 total minus 5 with no women minus 40 with exactly one woman returns the same 81, which means neither the case split nor the arithmetic slipped."
+  },
+  "procedure": {
+    "title": "How to answer the standard counting question",
+    "steps": [
+      "Read the sentence twice and name the object being counted in your own words: a committee, a code, a seating row, a word arrangement. Write that noun at the top of your rough work.",
+      "Answer the order question explicitly. If swapping two chosen items changes the object, order matters and you want a permutation. If it does not, order does not matter and you want a combination. Write 'ordered' or 'unordered' on the page, because the rest of the calculation depends on it.",
+      "Answer the repetition question. Digits, letters and people usually cannot repeat; a code with a stated rule may allow repeats. If repetition is allowed, the count is a power or a multiset factorial, not ${}^{n}P_{r}$.",
+      "If there is a restriction ('at least', 'exactly', 'no two together', 'must include'), split the problem into disjoint cases by the restricted quantity and multiply within each case, then add across cases. Write each case on its own line so you can see whether you have covered them all.",
+      "If the cases are many, count the complement instead and subtract from the unrestricted total. This is faster whenever the restriction says 'at least k' and k is small, because the complement is 'at most k-1'.",
+      "For 'no two together' restrictions, glue the items that must stay apart as a block in the opposite problem, or seat the unrestricted items first and count the gaps available for the restricted ones.",
+      "Do the arithmetic in exact integers, keeping factorials unsimplified until the last step so that cancellation is visible. Then verify that the answer is an integer and that a combination is at most the corresponding permutation.",
+      "Check the magnitude against the unrestricted total. A sub-count can never exceed the total, and it should not be a large fraction of it unless the restriction is mild."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Using a permutation when the object is a set.",
+      "engineered": "The question says 'a team of 3 is selected from 8 players' and the options include 336 and 56 side by side. 336 is ${}^{8}P_{3}$, the ordered count, and it is placed first so that anyone who multiplies 8 x 7 x 6 stops there.",
+      "fix": "Say the word 'team' or 'committee' or 'group' and treat it as unordered unless the question hands out distinct roles. Only roles (captain, secretary, first prize) make order matter."
+    },
+    {
+      "trap": "Adding the stages instead of multiplying them.",
+      "engineered": "A menu offers 3 starters, 4 mains and 2 desserts, and the options include 9 (= 3 + 4 + 2) next to 24. The sum is the count of single-dish choices, not of full meals, and it is the number a reader produces when they skim the word 'or'.",
+      "fix": "Multiply when the object uses one item from every stage. Add only when the object uses one item from one stage, or when you are combining disjoint cases of the same object."
+    },
+    {
+      "trap": "Forgetting to divide by the factorial in a combination.",
+      "engineered": "Choosing 2 curries from 4 is offered as 12 and 6. The 12 is $4 \\times 3$, which counts curry A then curry B as different from B then A. The paper lists 12 first because it is the number you get by stopping early.",
+      "fix": "Write $\\binom{n}{r} = {}^{n}P_{r}/r!$ every time, and ask how many orderings the permutation count just created for a single set. If $r = 2$ that divisor is 2, if $r = 3$ it is 6."
+    },
+    {
+      "trap": "Double counting when a restriction is applied to overlapping groups.",
+      "engineered": "For 'at least 2 women' on a 4-person committee from 5 men and 4 women, the options include 336, obtained as $\\binom{4}{2}\\binom{7}{2} = 6 \\times 21$. That counts each committee several times, once for each way of designating which two women were the 'chosen two'.",
+      "fix": "Never pre-select the restricted group and then fill the rest from everyone. Split by the exact number of restricted members, as in the worked example, so that every committee is counted once."
+    },
+    {
+      "trap": "Treating a 'no two together' restriction as a simple subtraction.",
+      "engineered": "For arranging 5 letters with 2 vowels never adjacent, the options include $5! - 2! \\cdot 4! = 120 - 48 = 72$. The subtraction is the right idea but the glued block must be counted as one object plus its internal order, and the total must be the arrangements of the multiset, not of 5 distinct letters.",
+      "fix": "Build the complement properly: glue the two restricted items into one block, arrange the block with the others, then multiply by the internal arrangements of the block. Subtract that from the unrestricted total."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "How many 4-letter codes can be formed from the letters of the word PROBLEM if no letter repeats and the first letter must be a vowel (O or E)?",
+      "options": [
+        "120",
+        "240",
+        "360",
+        "840"
+      ],
+      "answer": 1,
+      "solution": "PROBLEM has 7 distinct letters, of which 2 are vowels. Choose the first letter in 2 ways, then fill the remaining 3 positions from the 6 unused letters in $6 \\times 5 \\times 4 = 120$ ways. Total $2 \\times 120 = 240$. Option D is ${}^{7}P_{4} = 840$, the unrestricted count."
+    },
+    {
+      "q": "A bag has 5 red and 4 blue balls, all distinct. In how many ways can 3 balls be drawn so that all three are the same colour?",
+      "options": [
+        "10",
+        "14",
+        "84",
+        "20"
+      ],
+      "answer": 1,
+      "solution": "Either all red: $\\binom{5}{3} = 10$, or all blue: $\\binom{4}{3} = 4$. These cases are disjoint, so add: 10 + 4 = 14. Option C is $\\binom{9}{3} = 84$, the unrestricted total, and option A forgets the all-blue case."
+    },
+    {
+      "q": "In how many distinct ways can the letters of the word STATISTICS be arranged?",
+      "options": [
+        "50400",
+        "25200",
+        "3628800",
+        "12600"
+      ],
+      "answer": 0,
+      "solution": "STATISTICS has 10 letters: S appears 3 times, T 3 times, I 2 times, A once, C once. The count is $10!/(3!\\,3!\\,2!) = 3628800/(6 \\times 6 \\times 2) = 3628800/72 = 50400$. Option B divides by an extra 2, and option C is $10!$ with no division at all."
+    },
+    {
+      "q": "Six people sit in a row. In how many arrangements are two particular people, P and Q, sitting next to each other?",
+      "options": [
+        "120",
+        "240",
+        "480",
+        "720"
+      ],
+      "answer": 1,
+      "solution": "Glue P and Q into one block. The block plus the other 4 people gives 5 objects, arranged in $5! = 120$ ways, and the block has 2 internal orders. Total $120 \\times 2 = 240$. Option A forgets the internal order and option D is the unrestricted $6!$."
+    }
+  ]
+}

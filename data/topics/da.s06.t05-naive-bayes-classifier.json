@@ -1,0 +1,257 @@
+{
+  "id": "da.s06.t05-naive-bayes-classifier",
+  "title": "naive Bayes classifier",
+  "whatItIs": [
+    "The naive Bayes classifier picks the answer that makes what you have just seen look least surprising. You show it a new case, it asks how often each possible answer produced cases like this one in the past, and it settles on the answer for which the case is most ordinary.",
+    "It is built from one rule of probability: how often something happens given a label, turned around to give the chance of the label given what you have seen. The turning around is the whole trick, because the second quantity is what you want and the first is what the training data can actually count.",
+    "The difficulty is that counting needs combinations, and combinations run out fast. With ten yes-or-no features there are $2^{10} = 1024$ patterns, so a training set of a few hundred cases leaves most patterns empty and every count is zero or one. The naive step is to pretend the features are independent given the label. Then the joint count factors into one count per feature, each estimated from all the cases of that label.",
+    "That assumption is usually false — words in an email are obviously not independent — and the method is called naive for exactly this reason. What is surprising is how well it still works. It rarely gets the probability values right, but it often gets the ranking of the labels right, and for a decision that is enough.",
+    "Two practical details decide most exam questions. First, a single zero count makes the whole product zero, so unseen combinations wipe out a label. The cure is Laplace smoothing: add one to every count before dividing, which no longer leaves any probability at exactly zero. Second, the multiplication of many small numbers underflows in practice, so the product is computed as a sum of logarithms, which turns it into arithmetic you can do by hand.",
+    "Naive Bayes is fast, needs little data, works with many features and handles more than two labels without any change in the recipe. In exchange it is confidently wrong when the independence assumption is badly violated and two features say the same thing twice, because the duplicated evidence is counted twice."
+  ],
+  "analogy": {
+    "title": "Two doctors and a symptom",
+    "text": "A patient walks in with a cough. Doctor A knows that nine out of ten of her flu patients cough, and that flu is common in the winter. Doctor B knows that only one in twenty of her patients with a cold cough. To choose between flu and cold, each doctor multiplies how common the illness is by how often that illness produces this symptom: flu scores a high prior times a high likelihood, cold scores a high prior times a low one. That multiplication is Bayes' rule, and the doctor with the better score wins the diagnosis. Now the patient mentions a second symptom, a headache. The naive part is that each doctor treats the headache as fresh, independent evidence and multiplies it in, ignoring the fact that a cough and a headache often travel together in the same illness. The doctors overcount the evidence a little, and their confidence numbers come out too sharp, but they almost always still name the right illness — which is why the method is used at all."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "Trace the top path to see how a prior and the per-feature likelihoods combine into a score, then follow the two side branches for the two things that keep it working in practice: smoothing and logarithms.",
+    "nodes": [
+      {
+        "id": "prior",
+        "label": "Class prior from counts",
+        "group": "key"
+      },
+      {
+        "id": "likes",
+        "label": "Per-feature likelihoods",
+        "note": "one count per feature",
+        "group": "key"
+      },
+      {
+        "id": "naive",
+        "label": "Assume features independent given class",
+        "group": "key"
+      },
+      {
+        "id": "score",
+        "label": "Multiply prior by likelihoods",
+        "group": "key"
+      },
+      {
+        "id": "argmax",
+        "label": "Pick the largest score",
+        "group": "key"
+      },
+      {
+        "id": "laplace",
+        "label": "Laplace smoothing",
+        "note": "no zero probabilities",
+        "group": "detail"
+      },
+      {
+        "id": "log",
+        "label": "Sum of logs instead of product",
+        "group": "detail"
+      },
+      {
+        "id": "dup",
+        "label": "Correlated features double-count",
+        "group": "detail"
+      }
+    ],
+    "edges": [
+      {
+        "from": "prior",
+        "to": "score",
+        "label": "base rate"
+      },
+      {
+        "from": "naive",
+        "to": "likes",
+        "label": "makes counting possible"
+      },
+      {
+        "from": "likes",
+        "to": "score",
+        "label": "multiplied in"
+      },
+      {
+        "from": "score",
+        "to": "argmax",
+        "label": "compare classes"
+      },
+      {
+        "from": "laplace",
+        "to": "likes",
+        "label": "fixes zeros"
+      },
+      {
+        "from": "log",
+        "to": "score",
+        "label": "numerical form"
+      },
+      {
+        "from": "dup",
+        "to": "score",
+        "label": "distorts"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "For a label $y$ and features $x_1,\\dots,x_p$, the naive Bayes classifier predicts $\\hat{y} = \\arg\\max_{y} P(y)\\prod_{j=1}^{p}P(x_j \\mid y)$, using the assumption that the features are conditionally independent given the label. Each factor is estimated from frequency counts in the training data, usually with Laplace smoothing $P(x_j = v \\mid y) = (N_{jv} + 1)/(N_y + V_j)$, where $N_{jv}$ counts cases of label $y$ with feature $j$ equal to $v$, $N_y$ is the number of cases of label $y$, and $V_j$ is the number of possible values of feature $j$. The product is proportional to the posterior and is not itself a probability until it is normalised over the labels.",
+    "formulas": [
+      {
+        "name": "Bayes' rule",
+        "latex": "P(y \\mid x_1,\\dots,x_p) = \\frac{P(y)\\,P(x_1,\\dots,x_p \\mid y)}{P(x_1,\\dots,x_p)}",
+        "note": "The denominator is the same for every label, so it never changes which label wins. It matters only if an actual probability is asked for."
+      },
+      {
+        "name": "The naive factorisation",
+        "latex": "P(x_1,\\dots,x_p \\mid y) \\approx \\prod_{j=1}^{p} P(x_j \\mid y)",
+        "note": "This single line is the assumption. It replaces one table with $\\prod_j V_j$ cells by $p$ small tables, which is why the method needs so little data."
+      },
+      {
+        "name": "Laplace (add-one) smoothing",
+        "latex": "\\hat{P}(x_j = v \\mid y) = \\frac{N_{jv} + 1}{N_y + V_j}",
+        "note": "Every cell gains one, so no likelihood is exactly zero. Without it a single unseen feature value sets the whole product to zero."
+      },
+      {
+        "name": "Log-space decision rule",
+        "latex": "\\hat{y} = \\arg\\max_{y}\\Big[\\log P(y) + \\sum_{j=1}^{p}\\log \\hat{P}(x_j \\mid y)\\Big]",
+        "note": "All terms are negative logs of numbers below one, so the score is a sum of penalties. The largest score, that is the smallest total penalty, wins."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Eight labelled messages, four spam and four not spam. Two word features, 'free' and 'meeting'. Among the four spam messages, 'free' appears in 4 and 'meeting' in 1. Among the four not-spam messages, 'free' appears in 1 and 'meeting' in 3. A new message contains both words. Classify it with Laplace smoothing.",
+    "steps": [
+      {
+        "text": "Write the priors. Each class has 4 of the 8 messages, so $P(\\text{spam}) = 4/8 = 0.5$ and $P(\\text{ham}) = 4/8 = 0.5$.",
+        "math": "P(\\text{spam}) = P(\\text{ham}) = 0.5"
+      },
+      {
+        "text": "Smooth the likelihoods. The vocabulary has $V = 2$ words, so each denominator is $4 + 2 = 6$. For spam: 'free' gives $(4+1)/6 = 5/6 \\approx 0.8333$ and 'meeting' gives $(1+1)/6 = 2/6 = 1/3 \\approx 0.3333$.",
+        "math": "\\hat{P}(\\text{free}\\mid\\text{spam}) = \\tfrac{5}{6},\\quad \\hat{P}(\\text{meeting}\\mid\\text{spam}) = \\tfrac{1}{3}"
+      },
+      {
+        "text": "Do the same for the other class: 'free' gives $(1+1)/6 = 2/6 = 1/3$ and 'meeting' gives $(3+1)/6 = 4/6 = 2/3$.",
+        "math": "\\hat{P}(\\text{free}\\mid\\text{ham}) = \\tfrac{1}{3},\\quad \\hat{P}(\\text{meeting}\\mid\\text{ham}) = \\tfrac{2}{3}"
+      },
+      {
+        "text": "Multiply for the spam score, treating the two words as independent given the class: $0.5 \\times (5/6) \\times (1/3) = 5/36 \\approx 0.13889$.",
+        "math": "S_{\\text{spam}} = \\tfrac{1}{2}\\cdot\\tfrac{5}{6}\\cdot\\tfrac{1}{3} = \\tfrac{5}{36} \\approx 0.1389"
+      },
+      {
+        "text": "Multiply for the ham score: $0.5 \\times (1/3) \\times (2/3) = 2/18 = 1/9 = 4/36 \\approx 0.11111$. Spam scores higher, so the raw decision is spam.",
+        "math": "S_{\\text{ham}} = \\tfrac{1}{2}\\cdot\\tfrac{1}{3}\\cdot\\tfrac{2}{3} = \\tfrac{4}{36} \\approx 0.1111"
+      },
+      {
+        "text": "Normalise if a probability is wanted: the two scores add to $9/36 = 0.25$, so $P(\\text{spam} \\mid \\text{both words}) = (5/36)/(9/36) = 5/9 \\approx 0.5556$.",
+        "math": "\\hat{P}(\\text{spam}\\mid\\text{both}) = \\frac{5/36}{9/36} = \\frac{5}{9}"
+      },
+      {
+        "text": "Check in log space: $\\log(5/36) \\approx -1.974$ and $\\log(4/36) \\approx -2.197$. The difference is about $0.223$, which is $\\log(5/4) \\approx 0.223$, the same as the ratio of the two raw scores, so the arithmetic is consistent.",
+        "math": "\\log\\tfrac{5}{36} - \\log\\tfrac{4}{36} = \\log\\tfrac{5}{4} \\approx 0.223"
+      }
+    ],
+    "answer": "The message is classified as spam, with raw score $5/36 \\approx 0.1389$ against $4/36 \\approx 0.1111$, that is a normalised probability of about $0.556$ for spam. The margin is thin because the word 'meeting' pulls hard the other way; the decision is driven by the prior and by the very high likelihood of 'free' inside spam."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Build a count table before touching any formula: one row per class, one column per feature value, plus a column for the number of cases of that class. Every later number comes from this table, and errors in it cannot be repaired later.",
+      "Write the priors as counts over the total number of training cases, not as decimals. Fractions stay exact through the multiplication and can be checked at the end.",
+      "Apply smoothing if the question mentions it, or if any cell in the table is zero. Use $(\\text{count}+1)/(\\text{cases} + V)$, where $V$ is the number of distinct values the feature can take, and be careful to use $V$ for that feature, not for the whole vocabulary.",
+      "Multiply the prior by one likelihood per observed feature. Only the features present in the test case contribute; features absent from it are usually ignored, and the question will say if absence is itself a feature.",
+      "Compare the scores, or their logs. The class with the largest score wins. If the scores are close, say so, because the answer is then sensitive to the smoothing constant.",
+      "If the question asks for a probability, divide each score by the sum of the scores. If it asks only for a label, skip the division; the normalisation cannot change the winner.",
+      "Check the direction against intuition: if a feature is much more common in one class, the prediction should move towards that class. A result that contradicts an obviously informative word means the count table has a transposed row."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Letting a zero count annihilate a class.",
+      "engineered": "The test case contains a word that never appeared with one class, so the unsmoothed product is zero, and the paper offers 'that class is impossible'. A single missing observation is not proof of impossibility.",
+      "fix": "Use Laplace smoothing whenever a cell is zero, and say in one line that an unsmoothed product of zero cannot be rescued by any other evidence."
+    },
+    {
+      "trap": "Using the wrong denominator in the smoothed likelihood.",
+      "engineered": "The options differ only in the denominator: number of cases of the class, or that number plus the number of feature values, or plus the total vocabulary. The last is the usual distractor.",
+      "fix": "Match the smoothing to the feature: for a categorical feature with $V$ values, add $V$ to the class count. Do not add the size of a different feature's alphabet."
+    },
+    {
+      "trap": "Reporting the raw product as a probability.",
+      "engineered": "A question asks for the posterior probability and offers the raw product, which is smaller than the true posterior. The product is only proportional to the posterior.",
+      "fix": "Divide by the sum over classes. If the question asks for a label rather than a probability, say explicitly that no normalisation is needed."
+    },
+    {
+      "trap": "Treating two copies of the same feature as two independent pieces of evidence.",
+      "engineered": "The dataset contains a word and its plural, or a feature and a near-duplicate of it. Naive Bayes counts both, and the paper offers the doubled-confidence answer.",
+      "fix": "Remember the independence assumption is what makes duplication dangerous: correlated features multiply the same evidence twice, so the probability becomes overconfident even though the label is often still right. Say 'overconfident, not necessarily wrong'."
+    },
+    {
+      "trap": "Assuming the independence assumption must hold for the classifier to be usable.",
+      "engineered": "A question states that the features are strongly correlated and offers 'the classifier cannot be applied'. The assumption is about the estimate, not a precondition for use.",
+      "fix": "Separate the two claims: the probability estimates are biased when features are dependent, but the ranking of classes and therefore the predicted label often survives. Naive Bayes is a classifier first and a probability model second."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Using the worked example's smoothed estimates, what is the raw spam score for a message containing both words?",
+      "options": [
+        "$5/36$",
+        "$4/36$",
+        "$5/9$",
+        "$1/4$"
+      ],
+      "answer": 0,
+      "solution": "$0.5 \\times (5/6) \\times (1/3) = 5/36$. Option C is the normalised posterior, and option D is the sum of the two raw scores."
+    },
+    {
+      "q": "Why is Laplace smoothing used in naive Bayes?",
+      "options": [
+        "To make the features independent",
+        "To stop an unseen feature value from making a class probability zero",
+        "To make the scores sum to one",
+        "To reduce the number of parameters"
+      ],
+      "answer": 1,
+      "solution": "Adding one to every count keeps every likelihood positive, so no single unseen value can zero out an entire product. Normalisation, not smoothing, is what makes scores sum to one."
+    },
+    {
+      "q": "A feature has 3 possible values and one class has 10 training cases. With add-one smoothing, what is the estimated probability of a value seen in 2 of those cases?",
+      "options": [
+        "$2/10$",
+        "$3/13$",
+        "$3/11$",
+        "$2/13$"
+      ],
+      "answer": 1,
+      "solution": "$(2+1)/(10+3) = 3/13$. Option A is unsmoothed, option C adds only one to the denominator instead of the three values."
+    },
+    {
+      "q": "Which statement best describes the effect of the naive independence assumption?",
+      "options": [
+        "It makes the classifier unusable when features are correlated",
+        "It makes probability estimates overconfident but often leaves the predicted label correct",
+        "It guarantees the posterior probabilities are exact",
+        "It removes the need for a prior"
+      ],
+      "answer": 1,
+      "solution": "Correlated features are counted more than once, so the scores become extreme. The ranking of classes usually survives, which is why the method remains a strong baseline."
+    },
+    {
+      "q": "In the worked example the two raw scores were $5/36$ and $4/36$. What is the normalised posterior for spam?",
+      "options": [
+        "$0.556$",
+        "0.500",
+        "0.139",
+        "0.800"
+      ],
+      "answer": 0,
+      "solution": "$(5/36)/((5/36)+(4/36)) = 5/9 \\approx 0.556$. Option C is the unnormalised score, which is not a probability."
+    }
+  ]
+}

@@ -1,0 +1,270 @@
+{
+  "id": "da.s04.t03-search-algorithms-linear-search-and-binary",
+  "title": "Search algorithms: linear search and binary search",
+  "whatItIs": [
+    "Looking for a name in a list means checking entries until you find it. How many entries you must check is the whole question, and the answer depends on one thing only: whether the list is already in order.",
+    "In a list with no order you have nothing to go on. You start at the first item and compare until you meet the target or run out of items. That is linear search. It costs one comparison in the best case, $n$ in the worst case when the target is last or absent, and about $(n+1)/2$ on average when the target is equally likely to be anywhere. It needs no preparation at all, which is why it is the only option for an unordered collection.",
+    "In a sorted list you can use the order as information. Look at the middle item. If it is the target you are done; if the target is smaller, everything to the right is larger still and can be discarded; if it is larger, everything to the left can be discarded. Each comparison throws away half of what remains, so the number of comparisons grows like the logarithm of the size, not like the size. That is binary search, and it needs the sorted order to be valid at all.",
+    "The halving is worth counting precisely. With $n$ items the remaining size goes $n, \\lfloor n/2 \\rfloor, \\lfloor n/4 \\rfloor, \\dots$ down to 1, and the number of halvings needed to reach 1 is $\\lfloor \\log_2 n \\rfloor$. Adding the final comparison that either finds the item or proves it absent gives $\\lfloor \\log_2 n \\rfloor + 1$ comparisons in the worst case. For $n = 1000$ that is 10; for $n = 10^6$ it is 20. Linear search would need a million.",
+    "The same halving argument gives a lower bound. Any method that learns about the data only by comparing it against a target follows a path of yes-or-no answers, so with $k$ comparisons it can distinguish at most $2^k$ outcomes. To locate a target among $n$ sorted positions you need at least $\\lceil \\log_2(n+1) \\rceil$ comparisons, and binary search achieves that order. No comparison-based search of a sorted array can be asymptotically faster.",
+    "Sorting is the price of admission. If you will search once, linear search at cost $n$ beats sorting at cost $n \\log_2 n$ and then searching. If you will search many times, the sorting cost is paid once and each later search costs $\\log_2 n$ instead of $n/2$; for $n = 1024$ the break-even is about 20 searches. Binary search also needs random access, so on a linked list, where reaching the middle means walking half the list, it degenerates and linear search is the better choice."
+  ],
+  "analogy": {
+    "title": "A printed directory versus a heap of bills",
+    "text": "Your electricity bills arrive through the year in no particular order, and you want the one from March. You have no choice but to flip through the heap, one bill at a time, until you see March: that is linear search, and the bill you want may be the last one you touch. Now suppose the same bills are in a bound ledger with the months in order. You open it in the middle, at June or July. March is earlier, so you ignore the whole right half and open the left half in the middle. Three or four such openings and you are there, even though the ledger holds hundreds of pages. The order is what let you throw pages away without reading them. If somebody hands you the same ledger with the months shuffled, the trick stops working completely — that is why the exam always says 'sorted' before it says 'binary'."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "Two searches side by side. The left branch needs no order and pays with linear time; the right branch needs sorted input and pays with halving. The lower nodes are the counts you are asked for, and the arrow from sorting shows where the sorted order comes from and what it costs.",
+    "nodes": [
+      {
+        "id": "prob",
+        "label": "Find a target",
+        "note": "in a collection of n items",
+        "group": "key"
+      },
+      {
+        "id": "unsorted",
+        "label": "Unsorted input",
+        "note": "only one option"
+      },
+      {
+        "id": "sorted",
+        "label": "Sorted input",
+        "note": "order is usable",
+        "group": "key"
+      },
+      {
+        "id": "lin",
+        "label": "Linear search",
+        "note": "scan from the start",
+        "group": "key"
+      },
+      {
+        "id": "bin",
+        "label": "Binary search",
+        "note": "compare the middle, halve",
+        "group": "key"
+      },
+      {
+        "id": "lincost",
+        "label": "n worst, (n+1)/2 average",
+        "note": "best case 1"
+      },
+      {
+        "id": "bincost",
+        "label": "floor(log2 n) + 1",
+        "note": "worst case"
+      },
+      {
+        "id": "sortcost",
+        "label": "Sort first: n log n",
+        "note": "paid once"
+      },
+      {
+        "id": "bound",
+        "label": "Lower bound",
+        "note": "ceil(log2(n+1)) comparisons"
+      }
+    ],
+    "edges": [
+      {
+        "from": "prob",
+        "to": "unsorted",
+        "label": "no order"
+      },
+      {
+        "from": "prob",
+        "to": "sorted",
+        "label": "order given"
+      },
+      {
+        "from": "unsorted",
+        "to": "lin",
+        "label": "use"
+      },
+      {
+        "from": "sorted",
+        "to": "bin",
+        "label": "use"
+      },
+      {
+        "from": "lin",
+        "to": "lincost",
+        "label": "costs"
+      },
+      {
+        "from": "bin",
+        "to": "bincost",
+        "label": "costs"
+      },
+      {
+        "from": "sortcost",
+        "to": "sorted",
+        "label": "produces"
+      },
+      {
+        "from": "bin",
+        "to": "bound",
+        "label": "cannot beat"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "Linear search examines the elements of a sequence one at a time from the first until the target is found or the sequence ends; it makes at most $n$ comparisons and requires no ordering. Binary search works on a sequence sorted in non-decreasing order and maintains an interval of candidate indices $[\\text{lo}, \\text{hi}]$. It compares the target with the element at $\\text{mid} = \\lfloor (\\text{lo} + \\text{hi})/2 \\rfloor$ and then discards the half that cannot contain the target by setting $\\text{hi} = \\text{mid} - 1$ or $\\text{lo} = \\text{mid} + 1$. It terminates when the target is found or when $\\text{lo} > \\text{hi}$, which certifies that the target is absent.",
+    "formulas": [
+      {
+        "name": "Binary search recurrence",
+        "latex": "T(n) = T\\!\\left(\\left\\lfloor n/2 \\right\\rfloor\\right) + 1, \\quad T(1) = 1 \\;\\Rightarrow\\; T(n) = \\left\\lfloor \\log_2 n \\right\\rfloor + 1",
+        "note": "The exact worst-case comparison count. For $n = 1000$ it is $9 + 1 = 10$; for $n = 10^6$ it is 20."
+      },
+      {
+        "name": "Linear search counts",
+        "latex": "\\text{best } 1, \\qquad \\text{worst } n, \\qquad \\text{average } \\frac{n+1}{2}",
+        "note": "The average assumes the target is present and equally likely at each position. An unsuccessful search always costs the full $n$."
+      },
+      {
+        "name": "Search lower bound",
+        "latex": "k \\text{ comparisons distinguish at most } 2^k \\text{ outcomes} \\;\\Rightarrow\\; k \\ge \\left\\lceil \\log_2 (n+1) \\right\\rceil",
+        "note": "The $n+1$ counts the $n$ possible positions plus the outcome 'absent'. Binary search matches this order, so it is optimal up to constants."
+      },
+      {
+        "name": "Break-even with sorting",
+        "latex": "k \\cdot \\frac{n}{2} > n \\log_2 n + k \\log_2 n \\;\\Rightarrow\\; k \\gtrsim 2 \\log_2 n",
+        "note": "For $n = 1024$ that is about 20 searches. Fewer than that and linear search wins."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "The sorted array is $A = [3, 8, 12, 17, 21, 29, 34, 41, 55, 62, 78]$ with 11 elements. Trace binary search for the target 78, counting comparisons. Then trace it for the target 60, which is absent, and compare both with linear search.",
+    "steps": [
+      {
+        "text": "Set up the interval. The indices run from 0 to 10, so $\\text{lo} = 0$ and $\\text{hi} = 10$. The first midpoint is $\\lfloor (0+10)/2 \\rfloor = 5$, and $A[5] = 29$.",
+        "math": "\\text{mid} = 5, \\quad A[5] = 29"
+      },
+      {
+        "text": "Comparison 1: $29 < 78$, so the target lies to the right. Discard indices 0 to 5 by setting $\\text{lo} = 6$. The interval is now $[6, 10]$, five elements.",
+        "math": "\\text{lo} = 6, \\; \\text{hi} = 10"
+      },
+      {
+        "text": "Comparison 2: $\\text{mid} = \\lfloor (6+10)/2 \\rfloor = 8$, and $A[8] = 55 < 78$, so $\\text{lo} = 9$. The interval is $[9, 10]$.",
+        "math": "A[8] = 55 \\Rightarrow \\text{lo} = 9"
+      },
+      {
+        "text": "Comparison 3: $\\text{mid} = \\lfloor (9+10)/2 \\rfloor = 9$, and $A[9] = 62 < 78$, so $\\text{lo} = 10$. The interval is a single index, $[10, 10]$.",
+        "math": "A[9] = 62 \\Rightarrow \\text{lo} = 10"
+      },
+      {
+        "text": "Comparison 4: $\\text{mid} = 10$ and $A[10] = 78$, which equals the target. Found in 4 comparisons, and the formula agrees: $\\lfloor \\log_2 11 \\rfloor + 1 = 3 + 1 = 4$.",
+        "math": "A[10] = 78, \\quad \\text{found in } 4"
+      },
+      {
+        "text": "Now the absent target 60. Comparisons 1 and 2 are unchanged, giving $\\text{lo} = 9$ after $A[8] = 55 < 60$. Comparison 3: $A[9] = 62 > 60$, so $\\text{hi} = 8$. Now $\\text{lo} = 9 > \\text{hi} = 8$, so the search stops and reports that 60 is absent, after 3 comparisons.",
+        "math": "A[9] = 62 > 60 \\Rightarrow \\text{hi} = 8, \\quad \\text{lo} > \\text{hi}"
+      },
+      {
+        "text": "Linear search for 78 would compare 3, 8, 12, 17, 21, 29, 34, 41, 55, 62, 78: eleven comparisons. For the absent 60 it would also make eleven, since it must reach the end to be sure. Binary search used 4 and 3.",
+        "math": "11 \\text{ versus } 4 \\text{ and } 3"
+      }
+    ],
+    "answer": "Binary search finds 78 in 4 comparisons, matching $\\lfloor \\log_2 11 \\rfloor + 1 = 4$, and proves that 60 is absent in 3 comparisons. Linear search needs 11 comparisons in both cases. The saving comes entirely from the sorted order: every comparison discarded at least half of the remaining candidates."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Check the precondition. If the array is not sorted, binary search is invalid and the question is a trap; linear search is the answer unless the question also allows a sort.",
+      "Write lo and hi explicitly, and use the convention the question implies: indices from 0 to $n-1$ is the usual case. State the midpoint rule $\\text{mid} = \\lfloor (\\text{lo} + \\text{hi})/2 \\rfloor$ once and apply it mechanically.",
+      "For each comparison, write three things on one line: the midpoint index, the value there, and the new interval. Three columns prevent the interval from drifting.",
+      "Count a comparison every time the target is compared with an array element, including the successful final one and the one that triggers termination.",
+      "Stop when $\\text{lo} > \\text{hi}$; that condition, not an empty check inside the loop, is the certificate that the target is absent.",
+      "If the question asks for a count without a specific array, use $\\lfloor \\log_2 n \\rfloor + 1$ for binary search and $n$ for the worst case of linear search; use $(n+1)/2$ only when the question says 'average' or 'expected' and the target is present.",
+      "For a variant — first occurrence, last occurrence, smallest element greater than the target — keep the same skeleton but record the candidate before continuing into the half that may hold a better one, and state the invariant you are maintaining.",
+      "Sanity-check the answer against the halving: an 11-element array cannot need more than 4 comparisons, and a 4-element array cannot need 3."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Using binary search on an unsorted array.",
+      "engineered": "The question gives an unsorted array, asks for the number of comparisons to find an element 'by binary search', and offers a small number. Binary search on unsorted data can miss an element that is present, so the honest answer is that the method does not apply.",
+      "fix": "Test the sortedness of the first few pairs before doing anything. If it fails, say so, or say that sorting must come first at a cost of $\\Theta(n \\log n)$."
+    },
+    {
+      "trap": "Off-by-one in the comparison count.",
+      "engineered": "For $n = 8$ both 3 and 4 appear among the options. Three is the number of halvings; the fourth comparison is the one that confirms the element at the final single-element interval.",
+      "fix": "Memorise the pair: $\\lfloor \\log_2 n \\rfloor$ halvings plus one confirmation. For $n = 8$ that is $3 + 1 = 4$, and for $n = 15$ it is $3 + 1 = 4$ as well."
+    },
+    {
+      "trap": "Updating the interval with mid instead of mid ± 1.",
+      "engineered": "Setting $\\text{lo} = \\text{mid}$ when $A[\\text{mid}] < $ target looks harmless, and the trace still finds the element in many cases, so the option with the same answer appears correct. On some inputs the loop then never shrinks and runs forever.",
+      "fix": "Always exclude the tested index: $\\text{lo} = \\text{mid} + 1$ or $\\text{hi} = \\text{mid} - 1$. The invariant is that the target, if present, is inside $[\\text{lo}, \\text{hi}]$ and the tested index is outside it."
+    },
+    {
+      "trap": "Quoting the average case when the worst case was asked for.",
+      "engineered": "Linear search on 1000 items is offered as 500, the average, alongside 1000, the worst case. Both are true statements about different quantities.",
+      "fix": "Underline 'worst', 'best' or 'average' in the question. Worst is $n$, best is 1, average is $(n+1)/2$; only the first and the last are ever close enough to confuse."
+    },
+    {
+      "trap": "Assuming binary search is always the better choice.",
+      "engineered": "A question about a sorted linked list offers $\\Theta(\\log n)$ for binary search. Reaching the middle of a linked list costs a traversal, so the halving argument collapses and the real cost is $\\Theta(n)$ per probe, worse than a single linear scan.",
+      "fix": "Ask whether random access is available. Binary search needs it; on a linked list, linear search with $\\Theta(n)$ total is the right answer."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A sorted array holds 1000 elements. What is the maximum number of comparisons binary search needs?",
+      "options": [
+        "9",
+        "10",
+        "11",
+        "500"
+      ],
+      "answer": 1,
+      "solution": "$\\lfloor \\log_2 1000 \\rfloor = 9$ halvings, plus one comparison to confirm the final candidate, giving 10. Option A counts the halvings alone; option D is the linear-search average."
+    },
+    {
+      "q": "Binary search is run on a sorted array of 15 elements and the target is absent. What is the maximum number of comparisons made?",
+      "options": [
+        "3",
+        "4",
+        "5",
+        "15"
+      ],
+      "answer": 1,
+      "solution": "The interval sizes go 15, 7, 3, 1 and then empty, which is $\\lfloor \\log_2 15 \\rfloor + 1 = 4$ comparisons. Option A is the number of halvings before the interval becomes empty, forgetting the comparison that empties it."
+    },
+    {
+      "q": "Which statement about searching is correct?",
+      "options": [
+        "Binary search works on any array and is always faster",
+        "Binary search needs sorted input and costs $\\Theta(\\log n)$ worst case",
+        "Linear search costs $\\Theta(\\log n)$ on average",
+        "Binary search on a linked list costs $\\Theta(\\log n)$"
+      ],
+      "answer": 1,
+      "solution": "Binary search requires sorted input and its worst case is $\\lfloor \\log_2 n \\rfloor + 1$ comparisons. Option A ignores the sorting precondition, option C misstates linear search (it is $\\Theta(n)$), and option D fails because a linked list has no random access, so reaching the midpoint costs a traversal."
+    },
+    {
+      "q": "Linear search is used on 1000 items with the target known to be present and equally likely to be at any position. What is the expected number of comparisons?",
+      "options": [
+        "500",
+        "500.5",
+        "1000",
+        "10"
+      ],
+      "answer": 1,
+      "solution": "The positions 1 to 1000 each take that many comparisons, so the sum is $1000 \\cdot 1001/2 = 500500$ and the average is $500500/1000 = 500.5$. Option A is the common rounding slip; the exact value is $(n+1)/2 = 500.5$."
+    },
+    {
+      "q": "In an array of 4096 sorted elements, how many comparisons does binary search need in the worst case?",
+      "options": [
+        "12",
+        "13",
+        "4096",
+        "1024"
+      ],
+      "answer": 1,
+      "solution": "$4096 = 2^{12}$, so $\\lfloor \\log_2 4096 \\rfloor = 12$ halvings and the count is $12 + 1 = 13$. Option A is the halving count without the confirming comparison; option D is a quarter of the array, a figure that comes from halving twice by mistake."
+    }
+  ]
+}

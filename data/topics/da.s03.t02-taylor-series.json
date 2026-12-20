@@ -1,0 +1,271 @@
+{
+  "id": "da.s03.t02-taylor-series",
+  "title": "Taylor series",
+  "whatItIs": [
+    "Look closely at any gently bending line and it begins to look like a straight line. Allow the copy one extra bend and it looks like a shallow bowl. The idea here is to build a curve out of the simplest pieces we own — a level, then a slope, then a bend, then a sharper bend — so that close to one chosen point the copy sits exactly on top of the original curve.",
+    "The construction is pure bookkeeping. The copy must agree with the original at the chosen point, and also in its slope, its bend, its rate of change of bend, and so on for as many orders as we keep. Matching $k$ of these quantities pins down $k+1$ numbers, and it turns out the number multiplying $(x-a)^k$ is forced to be the $k$-th derivative of $f$ at $a$, divided by $k!$. That factorial is not decoration: it is exactly what cancels the factors that repeated differentiation produces.",
+    "When the chosen point is $a = 0$ the expansion is called a Maclaurin series, and it is the version printed in every table: $e^x = 1 + x + x^2/2 + x^3/6 + \\cdots$, $\\sin x = x - x^3/6 + x^5/120 - \\cdots$, $\\cos x = 1 - x^2/2 + x^4/24 - \\cdots$, and $\\ln(1+x) = x - x^2/2 + x^3/3 - \\cdots$. Each one is valid only inside a certain distance from the centre, its radius of convergence, and for $\\ln(1+x)$ that radius is 1 because the series blows up at $x = -1$.",
+    "A truncated series is an approximation, so it needs an error term. The Taylor polynomial of order $n$ is the copy; the remainder $R_n(x)$ is the gap between copy and original. The Lagrange form of the remainder says the gap equals the next derivative, evaluated at some unknown point between $a$ and $x$, times $(x-a)^{n+1}/(n+1)!$. Because the unknown point is unknown, we bound it: replace that derivative by the largest value it takes on the interval, and the result is a guaranteed ceiling on the error.",
+    "In data science the series is everywhere. The first-order version is the linearisation used to justify one gradient step, the second-order version is what the second-derivative test measures, and Newton's method is nothing but following a second-order Taylor model to its minimum. When a question asks how accurate an approximation is, or how many terms are needed to reach a given tolerance, it is asking you to bound a remainder.",
+    "One habit keeps the arithmetic safe: write the general term before substituting. State the centre, list the derivatives at the centre in a column, divide the $k$-th entry by $k!$, then substitute. Almost every error in this topic is a missing factorial or a power of $x$ where a power of $(x-a)$ belongs."
+  ],
+  "analogy": {
+    "title": "Copying a signature stroke by stroke",
+    "text": "Suppose you must copy a friend's signature and you cannot trace it. You start by placing your pen at the same spot where the signature begins: that fixes the position. Then you set off in the same direction as the first stroke, matching its slope. Then you match how quickly that stroke curls, then how quickly the curl itself changes, and so on. Each extra piece of information you match buys you a little more accuracy over a little more of the paper, but all of it is won at the starting point. That is why a Taylor series is superb near its centre and poor far from it: you fitted everything at one place and hoped the rest of the curve would behave. The leftover, the part of the signature you still cannot reproduce, is the remainder."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "How a Taylor expansion is assembled. The centre feeds the derivative column, the derivatives feed the coefficients through a factorial, and the truncation leaves a remainder that controls the error. Follow the left branch to build the approximation, the right branch to justify it.",
+    "nodes": [
+      {
+        "id": "f",
+        "label": "f(x) and a centre a",
+        "note": "all matching happens at a",
+        "group": "key"
+      },
+      {
+        "id": "derivs",
+        "label": "Derivatives f^(k)(a)",
+        "note": "value, slope, bend, ...",
+        "group": "key"
+      },
+      {
+        "id": "fact",
+        "label": "Divide by k!",
+        "note": "cancels repeated factors",
+        "group": "key"
+      },
+      {
+        "id": "poly",
+        "label": "Taylor polynomial",
+        "note": "powers of (x - a)",
+        "group": "key"
+      },
+      {
+        "id": "trunc",
+        "label": "Truncate at order n",
+        "note": "n+1 terms kept"
+      },
+      {
+        "id": "rem",
+        "label": "Remainder R_n",
+        "note": "the part thrown away",
+        "group": "key"
+      },
+      {
+        "id": "lag",
+        "label": "Lagrange bound",
+        "note": "max of next derivative"
+      },
+      {
+        "id": "conv",
+        "label": "Radius of convergence",
+        "note": "where the series is valid"
+      },
+      {
+        "id": "mac",
+        "label": "Maclaurin case",
+        "note": "centre at a = 0"
+      }
+    ],
+    "edges": [
+      {
+        "from": "f",
+        "to": "derivs",
+        "label": "differentiate"
+      },
+      {
+        "from": "derivs",
+        "to": "fact",
+        "label": "divide"
+      },
+      {
+        "from": "fact",
+        "to": "poly",
+        "label": "assemble"
+      },
+      {
+        "from": "poly",
+        "to": "trunc",
+        "label": "stop at n"
+      },
+      {
+        "from": "trunc",
+        "to": "rem",
+        "label": "leaves"
+      },
+      {
+        "from": "rem",
+        "to": "lag",
+        "label": "bounded by"
+      },
+      {
+        "from": "poly",
+        "to": "conv",
+        "label": "valid inside"
+      },
+      {
+        "from": "f",
+        "to": "mac",
+        "label": "special case"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "Let $f$ have $n$ derivatives at the point $a$. The Taylor polynomial of order $n$ for $f$ about $a$ is $P_n(x) = \\sum_{k=0}^{n} \\frac{f^{(k)}(a)}{k!}(x-a)^k$, where $f^{(0)}$ means $f$ itself and $k! = 1 \\cdot 2 \\cdots k$ with $0! = 1$. It is the unique polynomial of degree at most $n$ satisfying $P_n^{(k)}(a) = f^{(k)}(a)$ for every $k \\le n$. The remainder is $R_n(x) = f(x) - P_n(x)$; the series converges to $f$ exactly at those $x$ where $R_n(x) \\to 0$ as $n \\to \\infty$.",
+    "formulas": [
+      {
+        "name": "Taylor expansion with remainder",
+        "latex": "f(x) = \\sum_{k=0}^{n} \\frac{f^{(k)}(a)}{k!}(x-a)^k + R_n(x)",
+        "note": "Order $n$ keeps $n+1$ terms, from $k = 0$ to $k = n$. The factorial in the denominator is part of the definition."
+      },
+      {
+        "name": "Lagrange form of the remainder",
+        "latex": "R_n(x) = \\frac{f^{(n+1)}(\\xi)}{(n+1)!}(x-a)^{n+1}, \\quad \\xi \\text{ between } a \\text{ and } x",
+        "note": "Bound it by replacing $f^{(n+1)}(\\xi)$ with the largest absolute value it takes on the interval."
+      },
+      {
+        "name": "Matching property",
+        "latex": "P_n^{(k)}(a) = f^{(k)}(a) \\quad \\text{for } k = 0, 1, \\dots, n",
+        "note": "This is what fixes the coefficients. It is also the fastest way to read a coefficient off: coefficient of $(x-a)^k$ is $f^{(k)}(a)/k!$."
+      },
+      {
+        "name": "Maclaurin series to know",
+        "latex": "e^x = \\sum_{k \\ge 0} \\frac{x^k}{k!}, \\quad \\sin x = \\sum_{k \\ge 0} \\frac{(-1)^k x^{2k+1}}{(2k+1)!}, \\quad \\ln(1+x) = \\sum_{k \\ge 1} \\frac{(-1)^{k+1} x^k}{k}",
+        "note": "The first holds for all $x$; $\\sin$ for all $x$; $\\ln(1+x)$ only for $-1 < x \\le 1$."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Use the third-order Maclaurin polynomial of $f(x) = \\ln(1+x)$ to estimate $\\ln(1.1)$, and bound the error of the estimate.",
+    "steps": [
+      {
+        "text": "List the derivatives and evaluate them at the centre $a = 0$. With $f(x) = \\ln(1+x)$ we get $f(0) = \\ln 1 = 0$; $f'(x) = 1/(1+x)$ gives $f'(0) = 1$; $f''(x) = -1/(1+x)^2$ gives $f''(0) = -1$; $f'''(x) = 2/(1+x)^3$ gives $f'''(0) = 2$.",
+        "math": "f(0)=0,\\; f'(0)=1,\\; f''(0)=-1,\\; f'''(0)=2"
+      },
+      {
+        "text": "Divide each derivative by the matching factorial: $0/0! = 0$, $1/1! = 1$, $-1/2! = -0.5$, $2/3! = 2/6 = 0.3333\\ldots$. So the polynomial is $P_3(x) = x - x^2/2 + x^3/3$.",
+        "math": "P_3(x) = x - \\frac{x^2}{2} + \\frac{x^3}{3}"
+      },
+      {
+        "text": "Substitute $x = 0.1$, since $\\ln(1.1) = \\ln(1 + 0.1)$. The three terms are $0.1$, then $0.01/2 = 0.005$, then $0.001/3 = 0.0003333\\ldots$",
+        "math": "0.1 - 0.005 + 0.0003333"
+      },
+      {
+        "text": "Add them up with the signs given: $0.1 - 0.005 = 0.095$, and $0.095 + 0.0003333 = 0.0953333$.",
+        "math": "P_3(0.1) = 0.0953333"
+      },
+      {
+        "text": "Bound the error. The next term of the series is $-x^4/4 = -0.0001/4 = -0.000025$, and because the series alternates with terms that shrink in size for $|x| < 1$, the error is at most the size of the first omitted term, $2.5 \\times 10^{-5}$.",
+        "math": "|R_3(0.1)| \\le \\frac{0.1^4}{4} = 2.5 \\times 10^{-5}"
+      },
+      {
+        "text": "Check with the Lagrange form. The fourth derivative is $f^{(4)}(x) = -6/(1+x)^4$, whose size is largest at $x = 0$, giving $6$. Then $|R_3| \\le 6 \\cdot 0.1^4 / 4! = 6 \\cdot 0.0001 / 24 = 0.000025$, the same bound.",
+        "math": "\\frac{6 \\cdot 10^{-4}}{24} = 2.5 \\times 10^{-5}"
+      },
+      {
+        "text": "Compare with the true value $\\ln 1.1 = 0.0953102$ (to seven places). The estimate $0.0953333$ is too large by $0.0000231$, which is inside the promised ceiling of $0.000025$, and the sign is right: the first omitted term is negative.",
+        "math": "0.0953333 - 0.0953102 = 0.0000231"
+      }
+    ],
+    "answer": "$\\ln(1.1) \\approx 0.095333$, with a guaranteed error of at most $2.5 \\times 10^{-5}$. The true value is $0.0953102$, so the estimate is correct to four decimal places. Note that $P_3$ overestimates here, because the first dropped term is negative."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Read off the centre $a$ and the order $n$ the question wants. If the question says 'about $x = 1$', every power must be $(x-1)$; a power of plain $x$ is a Maclaurin expansion and the wrong answer.",
+      "Build a column of derivatives at $a$: $f(a)$, $f'(a)$, $f''(a)$, and so on up to $f^{(n)}(a)$. Differentiate carefully; one sign slip ruins every later term.",
+      "Divide the $k$-th entry by $k!$. Write the factorials as numbers ($0!=1$, $1!=1$, $2!=2$, $3!=6$, $4!=24$, $5!=120$) before substituting, so the pattern is visible.",
+      "Assemble $P_n(x)$ in ascending powers of $(x-a)$ and check that the number of terms is $n+1$, not $n$.",
+      "If a coefficient is asked for rather than the whole polynomial, do not expand: the coefficient of $(x-a)^k$ is simply $f^{(k)}(a)/k!$.",
+      "For an error or accuracy question, use the first omitted term for an alternating series, or the Lagrange bound otherwise: take the largest absolute value of the next derivative on the interval and multiply by $|x-a|^{n+1}/(n+1)!$.",
+      "If the question asks how many terms are needed for a given tolerance, set the bound below the tolerance and solve for $n$. Factorials grow fast, so the answer is usually small.",
+      "Sanity-check the direction: for $e^x$ and $\\cos x$ the truncated Maclaurin polynomial brackets the truth in a predictable way, and an estimate that is wildly off almost always has a missing factorial."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Dropping the factorial from the denominator.",
+      "engineered": "The option list for $\\ln(1+x)$ includes $x - x^2 + x^3$, which is what you get if you divide by 1, 1, 1 instead of $1, 2, 6$. It looks like the familiar alternating pattern, so it feels right.",
+      "fix": "Write the denominators as factorials every time: $0!, 1!, 2!, 3! = 1, 1, 2, 6$. Then convert to decimals only at the end."
+    },
+    {
+      "trap": "Expanding about the wrong centre.",
+      "engineered": "A question that asks for the expansion about $x = 1$ is answered with the Maclaurin series, and the option is printed because both start with the same leading terms.",
+      "fix": "Circle the centre in the question. Every bracket must read $(x-a)$. If the option contains a bare $x^2$, it cannot be the expansion about $a = 1$."
+    },
+    {
+      "trap": "Confusing the order of the polynomial with the number of terms.",
+      "engineered": "The options 'third-order' and 'three terms' are offered together, and the coefficients differ by one position. A third-order polynomial has four terms, from $k = 0$ to $k = 3$.",
+      "fix": "Count terms as $n+1$. Write the range of $k$ explicitly above the sum before substituting anything."
+    },
+    {
+      "trap": "Claiming the remainder equals the next term exactly.",
+      "engineered": "For alternating series the error bound is the size of the first omitted term, and the paper offers 'error equals $x^4/4$' as an option. That is a ceiling, not an equality; the true error is smaller.",
+      "fix": "Say 'at most'. The alternating-series estimate is an upper bound on the magnitude, and it applies only when the terms alternate and shrink monotonically, which needs $|x| < 1$ here."
+    },
+    {
+      "trap": "Using a series outside its radius of convergence.",
+      "engineered": "For $\\ln(1+x)$ at $x = 2$ the series gives $2 - 2 + 2.667 - \\cdots$, which diverges, yet partial sums look like plausible numbers and one of them is printed as an option.",
+      "fix": "Check the radius first: $\\ln(1+x)$ needs $-1 < x \\le 1$, and $1/(1-x)$ needs $|x| < 1$. Outside that range the polynomial is not an approximation of anything."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "What is the coefficient of $x^3$ in the Maclaurin series of $e^x$?",
+      "options": [
+        "$1/6$",
+        "$1/3$",
+        "$1/2$",
+        "$1$"
+      ],
+      "answer": 0,
+      "solution": "Every derivative of $e^x$ is $e^x$, so $f^{(3)}(0) = 1$ and the coefficient is $1/3! = 1/6$. Option C is $1/2!$, the coefficient of $x^2$, and option D forgets the factorial altogether."
+    },
+    {
+      "q": "For $f(x) = x^3$ expanded about $a = 1$, what is the coefficient of $(x-1)^2$?",
+      "options": [
+        "$1$",
+        "$3$",
+        "$6$",
+        "$9$"
+      ],
+      "answer": 1,
+      "solution": "The coefficient is $f''(1)/2!$. Now $f''(x) = 6x$, so $f''(1) = 6$, and $6/2 = 3$. Option C is $f''(1)$ without dividing by the factorial. The full expansion is $1 + 3(x-1) + 3(x-1)^2 + (x-1)^3$."
+    },
+    {
+      "q": "How many terms of the Maclaurin series of $e^x$ are needed to estimate $e^1$ with error below $10^{-3}$?",
+      "options": [
+        "$5$",
+        "$6$",
+        "$7$",
+        "$8$"
+      ],
+      "answer": 2,
+      "solution": "Keeping terms up to $x^n/n!$ leaves a remainder bounded by $e/(n+1)!$ on $[0,1]$. With $n = 5$ that is $2.718/720 \\approx 0.0038$, too big; with $n = 6$ it is $2.718/5040 \\approx 0.00054$, below $10^{-3}$. Degree 6 means $7$ terms, $k = 0$ through $k = 6$."
+    },
+    {
+      "q": "The linear approximation of $\\sqrt{1+x}$ near $x = 0$ is $1 + x/2$. What does it give at $x = 0.04$, and how does that compare with the true value $1.019804$?",
+      "options": [
+        "$1.02$, an overestimate by about $0.0002$",
+        "$1.02$, an underestimate by about $0.0002$",
+        "$1.04$, an overestimate",
+        "$1.0198$, exact"
+      ],
+      "answer": 0,
+      "solution": "$1 + 0.04/2 = 1.02$. The next term of the expansion is $-x^2/8 = -0.0016/8 = -0.0002$, so the true value is about $1.0198$ and the line sits above it by roughly $0.0002$. Option B has the direction wrong: for a concave function the tangent lies above the curve."
+    },
+    {
+      "q": "The Taylor polynomial of order $2$ for a function about $a = 0$ is $P_2(x) = 3 - 2x + 5x^2$. What are $f(0)$, $f'(0)$ and $f''(0)$?",
+      "options": [
+        "$3$, $-2$, $5$",
+        "$3$, $-2$, $10$",
+        "$3$, $-4$, $10$",
+        "$-2$, $5$, $10$"
+      ],
+      "answer": 1,
+      "solution": "The coefficient of $x^k$ is $f^{(k)}(0)/k!$. So $f(0) = 3$, $f'(0)/1! = -2$ gives $f'(0) = -2$, and $f''(0)/2! = 5$ gives $f''(0) = 10$. Option A forgets to multiply by $2!$."
+    }
+  ]
+}

@@ -1,0 +1,266 @@
+{
+  "id": "cs.s10.t02-basics-of-switching-and-performance-metrics",
+  "title": "Basics of switching (circuit, packet and virtual circuit) and performance metrics",
+  "whatItIs": [
+    "Two computers that need to talk are almost never joined by one continuous wire. The message has to travel across a chain of links joined by boxes in the middle, and every link is shared with other traffic. The question this topic answers is who gets to use a link, and when. There are three standard answers, and they are called circuit switching, packet switching and virtual-circuit switching.",
+    "Circuit switching reserves a whole path before any data moves. A setup phase claims a fixed slice of bandwidth on every link along the route, that slice stays idle if you go quiet, and a teardown phase releases it. The telephone network is the classic example. Once the circuit exists, data flows with a constant delay and no queuing, because nobody else can use your slice.",
+    "Packet switching reserves nothing. Each message is cut into packets, and each packet carries the destination address and is forwarded independently, hop by hop, sharing every link with everyone else's packets. Because the links are shared only when there is something to send, packet switching packs far more conversations onto the same wire; because nothing is reserved, packets queue in router buffers and delay becomes variable. The Internet is built this way.",
+    "Virtual-circuit switching sits between the two. Before data flows, a short identifier is set up along a path and recorded in every switch, so each packet carries only a small label rather than a full destination address. Unlike a circuit, the bandwidth is not reserved, so other traffic can still use the link; unlike pure datagram packet switching, every packet of a flow follows the same path and arrives in order. Frame Relay and ATM are the standard examples.",
+    "The performance metrics are the second half of the topic, and they are what the questions actually compute. Four delays make up the time a packet spends getting from one host to another: transmission delay, which is the time to push the bits onto the link; propagation delay, which is the time for a signal to travel the length of the link; processing delay at each switch; and queuing delay in buffers. Only the first two are predictable from the numbers you are given, and both are needed in almost every question.",
+    "Two derived quantities finish the picture. Throughput is the rate at which useful data actually arrives, and it can never exceed the slowest link on the path. The bandwidth-delay product is the number of bits that fit on the link at any instant, and it tells you how much data must be in flight to keep the pipe full. Once you can compute these four numbers you can answer nearly every question on this topic."
+  ],
+  "analogy": {
+    "title": "A private lane, a shared road, and a numbered convoy",
+    "text": "Circuit switching is booking a private lane on a highway for the whole day: the lane is yours from the moment you pay until you cancel, it stays empty when you are not driving, and nobody can overtake you into it. Packet switching is the ordinary shared road: every car just drives, cars merge and queue at junctions, the trip time varies with traffic, and the same road carries thousands of journeys at once. Virtual-circuit switching is a numbered convoy: every vehicle in the convoy is given a number and told to follow the same route through every junction, so the marshals only need to read the number instead of the full destination, but the road is still shared with everyone else. The performance metrics are simply the two clocks in the car: how long it takes to get onto the road, and how long the road itself is."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The top row is the three switching choices; the bottom row is the four quantities every question computes. Notice that packet switching is the only branch with a queueing delay node, and that bandwidth-delay product is built from exactly two of the delay nodes.",
+    "nodes": [
+      {
+        "id": "circuit",
+        "label": "Circuit switching",
+        "note": "reserve, then send; constant delay",
+        "group": "key"
+      },
+      {
+        "id": "packet",
+        "label": "Packet switching",
+        "note": "store and forward, share every link",
+        "group": "key"
+      },
+      {
+        "id": "vc",
+        "label": "Virtual circuit",
+        "note": "label instead of full address",
+        "group": "key"
+      },
+      {
+        "id": "ttx",
+        "label": "Transmission delay",
+        "note": "L/R",
+        "group": "key"
+      },
+      {
+        "id": "tprop",
+        "label": "Propagation delay",
+        "note": "d/v",
+        "group": "key"
+      },
+      {
+        "id": "queue",
+        "label": "Queueing delay",
+        "note": "unpredictable, buffer dependent"
+      },
+      {
+        "id": "bdp",
+        "label": "Bandwidth-delay product",
+        "note": "R times T_prop"
+      },
+      {
+        "id": "thr",
+        "label": "Throughput",
+        "note": "set by the slowest link"
+      }
+    ],
+    "edges": [
+      {
+        "from": "circuit",
+        "to": "tprop",
+        "label": "only travel time"
+      },
+      {
+        "from": "packet",
+        "to": "queue",
+        "label": "contention"
+      },
+      {
+        "from": "packet",
+        "to": "ttx",
+        "label": "per hop, per packet"
+      },
+      {
+        "from": "vc",
+        "to": "packet",
+        "label": "adds a fixed path"
+      },
+      {
+        "from": "ttx",
+        "to": "bdp",
+        "label": "with R"
+      },
+      {
+        "from": "tprop",
+        "to": "bdp",
+        "label": "with R"
+      },
+      {
+        "from": "bdp",
+        "to": "thr",
+        "label": "window limits rate"
+      },
+      {
+        "from": "queue",
+        "to": "thr",
+        "label": "loss and jitter"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "Switching is the function performed by an intermediate node that accepts data on an incoming link and selects an outgoing link for it. In circuit switching a dedicated path with reserved capacity is established before transfer and held for the duration. In packet switching each packet is forwarded independently using its destination address, with store-and-forward buffering at every node. In virtual-circuit switching a path is established first and each packet carries a per-link label identifying that path, without reserved capacity. The end-to-end delay for one packet crossing $k$ store-and-forward links with negligible processing and queuing delay is $k(L/R) + k(d/v)$, where $L$ is the packet length in bits, $R$ the link rate in bits per second, $d$ the length of one link in metres and $v$ the propagation speed in the medium.",
+    "formulas": [
+      {
+        "name": "Transmission delay",
+        "latex": "T_{tx} = \\frac{L}{R}",
+        "note": "Time to place all $L$ bits of a packet onto a link of rate $R$. Depends on packet size and link speed, not on distance."
+      },
+      {
+        "name": "Propagation delay",
+        "latex": "T_{prop} = \\frac{d}{v}",
+        "note": "Time for one bit to cross a link of length $d$ at speed $v$. For copper and fibre, $v$ is about $2 \\times 10^{8}$ m/s, so 1000 km costs about 5 ms."
+      },
+      {
+        "name": "Bandwidth-delay product",
+        "latex": "\\text{BDP} = R \\times T_{prop} = R \\cdot \\frac{d}{v}",
+        "note": "The number of bits that fill the link at any instant, and hence the window a sender needs to keep it busy. Reported in bits or bytes."
+      },
+      {
+        "name": "Store-and-forward delay over k links",
+        "latex": "T = k\\frac{L}{R} + k\\frac{d}{v}",
+        "note": "For one packet crossing $k$ equal links with no queuing or processing delay. With $N$ back-to-back packets the transmission part becomes $(k + N - 1)L/R$."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A 1500-byte packet crosses a path of three identical links. Each link runs at 2 Mbps and is 1000 km long, with a propagation speed of $2 \\times 10^{8}$ m/s. Find the transmission delay per link, the propagation delay per link, the total end-to-end delay under packet switching with store-and-forward, the bandwidth-delay product, and compare with a circuit-switched path whose setup takes 200 ms.",
+    "steps": [
+      {
+        "text": "Convert the packet to bits. 1500 bytes times 8 = 12000 bits. Every delay formula below works in bits and seconds, so do this conversion first.",
+        "math": "L = 1500 \\times 8 = 12000\\ \\text{bits}"
+      },
+      {
+        "text": "Transmission delay on one link: 12000 bits divided by 2 Mbps = 6 ms. Because the packet must be fully received before being forwarded, this is paid once per link.",
+        "math": "T_{tx} = \\frac{12000}{2 \\times 10^{6}} = 6\\ \\text{ms}"
+      },
+      {
+        "text": "Propagation delay on one link: 1000 km = $10^{6}$ m, divided by $2 \\times 10^{8}$ m/s = 5 ms. This is independent of packet size.",
+        "math": "T_{prop} = \\frac{10^{6}}{2 \\times 10^{8}} = 5\\ \\text{ms}"
+      },
+      {
+        "text": "Store-and-forward over three links charges both delays three times: 3 times 6 ms plus 3 times 5 ms = 18 + 15 = 33 ms. The packet is fully stored at the two intermediate nodes, which is why the transmission delay is paid three times rather than once.",
+        "math": "T = 3(6) + 3(5) = 33\\ \\text{ms}"
+      },
+      {
+        "text": "Bandwidth-delay product for one link: 2 Mbps times 5 ms = 10000 bits, which is 1250 bytes. That is the amount of data in flight when the link is full, and it is a useful sanity figure: our 1500-byte packet slightly exceeds it.",
+        "math": "\\text{BDP} = 2 \\times 10^{6} \\times 5 \\times 10^{-3} = 10000\\ \\text{bits}"
+      },
+      {
+        "text": "Circuit switching pays the setup of 200 ms, but after that the path is cut through, so the packet pays transmission once and propagation three times: 6 + 15 = 21 ms, giving 221 ms in total. For this single packet, packet switching at 33 ms wins easily.",
+        "math": "T_{\\text{circuit}} = 200 + 6 + 15 = 221\\ \\text{ms}"
+      },
+      {
+        "text": "Now imagine a long transfer of 10000 such packets. Packet switching pays 33 ms for the first packet and 6 ms for each of the remaining 9999, giving 33 + 59994 = 60027 ms. Circuit switching pays 221 ms plus 10000 times 6 ms of transmission plus 15 ms of propagation, giving 60236 ms. The two are now close, which is the honest lesson: circuit switching's disadvantage is idle reserved capacity, not the setup cost.",
+        "math": "T_{\\text{packet}} = 33 + 9999(6) = 60027\\ \\text{ms}"
+      }
+    ],
+    "answer": "Transmission delay is 6 ms per link and propagation delay is 5 ms per link. One packet takes 33 ms end to end under packet switching, against 221 ms on a circuit-switched path with 200 ms of setup, and the bandwidth-delay product of one link is 10000 bits or 1250 bytes."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on switching and performance",
+    "steps": [
+      "Read the question and label every given quantity with its symbol: $L$ for packet size in bits, $R$ for link rate, $d$ for distance, $v$ for speed, $k$ for the number of links. Write the symbols above the numbers before computing anything.",
+      "Convert all sizes to bits and all rates to bits per second. A packet given as 1500 bytes is 12000 bits; a rate given as 1 Gbps is $10^{9}$ bits per second.",
+      "Compute the two delays separately and keep their units visible. Transmission delay uses $L/R$ and propagation delay uses $d/v$; mixing them up is the single most common error on this topic.",
+      "Decide whether the question is about one packet or a stream. For one packet across $k$ links the store-and-forward cost is $k(L/R) + k(d/v)$; for $N$ back-to-back packets it becomes $(k + N - 1)(L/R) + k(d/v)$.",
+      "If the question mentions a switch that cuts through rather than storing the whole packet, transmission delay is paid once at the source only, so the answer drops to $L/R + k(d/v)$.",
+      "For a bandwidth-delay product, multiply rate by propagation delay only. Never multiply by round-trip time unless the question explicitly asks for the round-trip amount.",
+      "For a throughput question, find the smallest rate on the path and report that; a chain is limited by its narrowest link, and adding faster links elsewhere changes nothing.",
+      "Close by checking plausibility: propagation delay for 1000 km is a few milliseconds, transmission delay for a small packet on a fast link is microseconds, and if your propagation delay exceeds a second you have probably used metres per second instead of $2 \\times 10^{8}$."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Swapping transmission delay and propagation delay.",
+      "engineered": "With a 12000-bit packet on a 2 Mbps link over 1000 km, options offer 6 ms and 5 ms in both orders. Both numbers are real, so the distractor looks completely plausible.",
+      "fix": "Anchor the meaning: transmission delay is about how big the packet is, propagation delay is about how long the cable is. If the packet size changes and your number does not, you computed propagation."
+    },
+    {
+      "trap": "Charging propagation delay once per packet in a multi-packet question.",
+      "engineered": "For 100 packets over 3 links the paper offers 3 times 6 ms plus 3 times 5 ms, and also 300 times 6 ms plus 3 times 5 ms. Propagation is a pipeline: packets travel nose to tail, so it is paid $k$ times, not once per packet.",
+      "fix": "Write the pipeline form $(k + N - 1)(L/R) + k(d/v)$ and substitute. The $k$ multiplies the propagation term only."
+    },
+    {
+      "trap": "Multiplying by round-trip time when the question asks for a one-way bandwidth-delay product.",
+      "engineered": "The paper gives a 100 ms RTT and expects 50 ms of one-way propagation; the option with 100 ms is the round-trip value, double the right answer.",
+      "fix": "Ask which direction the question measures. Throughput windows are usually quoted for a round trip; the bits physically on one link are a one-way quantity."
+    },
+    {
+      "trap": "Assuming a virtual circuit reserves bandwidth like a circuit.",
+      "engineered": "A statement such as 'virtual circuits guarantee constant delay because capacity is reserved' is offered as true. Only the path is fixed; capacity is not reserved, so queuing still occurs.",
+      "fix": "Separate the two ideas: a virtual circuit fixes the route and the label, a circuit fixes the route and the capacity. Only the second guarantees delay."
+    },
+    {
+      "trap": "Taking the throughput of a path to be its average or maximum link rate.",
+      "engineered": "With links of 100 Mbps, 10 Mbps and 1 Gbps, options offer 370 Mbps and 10 Mbps. The correct answer is the minimum.",
+      "fix": "Circle the smallest number on the path and stop. Extra capacity on other links cannot be used by this flow."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A 1000-byte packet is sent on a 1 Mbps link that is 2000 km long, with $v = 2 \\times 10^{8}$ m/s. What are the transmission and propagation delays?",
+      "options": [
+        "8 ms and 10 ms",
+        "10 ms and 8 ms",
+        "8 ms and 1 ms",
+        "1 ms and 10 ms"
+      ],
+      "answer": 0,
+      "solution": "Transmission is 8000 bits divided by $10^{6}$ bits per second = 8 ms. Propagation is $2 \\times 10^{6}$ m divided by $2 \\times 10^{8}$ m/s = 10 ms. Option B swaps them; option C uses 200 km by mistake."
+    },
+    {
+      "q": "Three links of 2 Mbps, 8 Mbps and 4 Mbps connect two hosts. What is the maximum achievable throughput?",
+      "options": [
+        "14 Mbps",
+        "4 Mbps",
+        "8 Mbps",
+        "2 Mbps"
+      ],
+      "answer": 3,
+      "solution": "A path is limited by its narrowest link, which is 2 Mbps. Option A adds the rates, which no single flow can do; option B takes the middle link."
+    },
+    {
+      "q": "A link runs at 10 Mbps with a one-way propagation delay of 20 ms. How many bits are in flight when the link is fully utilised?",
+      "options": [
+        "200000 bits",
+        "50000 bits",
+        "20000 bits",
+        "2000 bits"
+      ],
+      "answer": 0,
+      "solution": "Bandwidth-delay product is $10 \\times 10^{6}$ times $20 \\times 10^{-3}$ = 200000 bits, which is 25000 bytes. Option B uses a 5 ms delay, and option D drops three factors of ten."
+    },
+    {
+      "q": "Which switching method forwards each packet using a short label that is looked up in a table built during a setup phase, without reserving bandwidth?",
+      "options": [
+        "Circuit switching",
+        "Datagram packet switching",
+        "Virtual-circuit switching",
+        "Message switching"
+      ],
+      "answer": 2,
+      "solution": "A per-link label established at setup and no reserved capacity is the definition of a virtual circuit. Datagram switching uses the full destination address and no setup; circuit switching does reserve capacity."
+    },
+    {
+      "q": "A 500-byte packet crosses four store-and-forward links, each of 1 Mbps and each 500 km long with $v = 2 \\times 10^{8}$ m/s. Ignoring queuing and processing, what is the end-to-end delay?",
+      "options": [
+        "20 ms",
+        "26 ms",
+        "14 ms",
+        "10 ms"
+      ],
+      "answer": 1,
+      "solution": "Transmission is 4000 bits divided by $10^{6}$ = 4 ms per link, so 16 ms over four links. Propagation is $5 \\times 10^{5}$ divided by $2 \\times 10^{8}$ = 2.5 ms per link, so 10 ms over four links. Total 16 + 10 = 26 ms. Option A forgets propagation entirely."
+    }
+  ]
+}

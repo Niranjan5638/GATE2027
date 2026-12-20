@@ -1,0 +1,253 @@
+{
+ "id": "da.s07.t08-approximate-inference-through-sampling",
+ "title": "approximate inference through sampling",
+ "whatItIs": [
+  "Sometimes the exact sum is too large to finish. There are too many combinations to add up, and no rearrangement makes the work small enough, yet a number is still needed. The fallback is to generate random cases that follow the model and count what happens in them, which gives an answer that is close rather than exact.",
+  "Generating a case is easy when the model is a directed graph. Walk the nodes in an order that respects the arrows: for a node with no parents, draw its value from its prior; for a node with parents, draw from its conditional table using the values just drawn for the parents. One pass gives one complete assignment of every variable, and repeating the pass $N$ times gives $N$ independent assignments whose long-run frequencies match the joint distribution. An estimate of any probability is then the fraction of cases in which the event happened.",
+  "The difficulty is evidence. If the model is sampled without looking at what was observed, most cases will disagree with the observation and must be thrown away. That is rejection sampling: draw a full assignment, keep it only if it matches the evidence, and compute frequencies from the survivors. It is unbiased and simple, and it collapses exactly when the evidence is unlikely, because the fraction of kept cases is $P(e)$ and the number of draws needed grows like $1/P(e)$.",
+  "Likelihood weighting keeps every case instead of throwing cases away. The evidence variables are clamped to their observed values and never sampled; each case is given a weight equal to the probability that the observed values would have occurred given the values sampled for their parents. A case that fits the evidence badly gets a small weight and a case that fits it well gets a large one, so the weighting does the work that rejection was doing by discarding. The price is that when many evidence variables are observed, almost every case ends up with a tiny weight and the effective number of cases is far below $N$.",
+  "Markov chain Monte Carlo takes a different route. Gibbs sampling fixes the evidence, starts from some complete assignment of the hidden variables, and then repeatedly picks one hidden variable and resamples it from its conditional distribution given every other variable's current value. Each step changes one variable and leaves the rest alone. After enough steps the chain visits assignments with the frequency of the posterior, so counting visits estimates the answer. Nothing is rejected and no weights are needed, but consecutive states are correlated, so $N$ steps buy less information than $N$ independent samples.",
+  "All three methods share one error law. The estimate is a proportion computed from $N$ cases, so its standard deviation falls as $1/\\sqrt{N}$: a hundredfold reduction in error needs ten thousand times the samples. That is the sentence an exam question is usually testing, and it is also why sampling is the practical answer only when a rough posterior, or a posterior over a very large network, is acceptable."
+ ],
+ "analogy": {
+  "title": "Three spoonfuls from one pot",
+  "text": "A cook has a pot of soup far too large to count the grains of salt in, and the only tool is a spoon. Stir well, take a spoonful, taste, write down the result, repeat: after enough spoonfuls the fraction of salty ones estimates the fraction in the pot, and the estimate tightens only as the square root of the number of spoonfuls, so four times the work halves the error. Now suppose the cook cares only about spoonfuls containing a particular spice. Tasting and discarding every spoonful without it is honest but wasteful, and if the spice is rare the pot is finished long before ten useful spoonfuls appear. A better method is to taste every spoonful and record not a vote but a weight saying how likely that spoonful was to contain the spice given what was actually in it: nothing is wasted, but each spoonful counts differently. The third method stops taking fresh spoonfuls altogether. Take one, change a single ingredient, stir, taste again, and keep changing one thing at a time, so the pot walks slowly through nearby states rather than jumping at random. That walk is cheap and never wastes a taste, but it lingers near where it started for a long while, which is exactly why a Gibbs run is thrown away at the beginning."
+ },
+ "diagram": {
+  "kind": "concept-map",
+  "component": "concept-map",
+  "caption": "Three routes from the same random draws. Direct sampling produces cases; evidence either discards them (rejection) or weights them (likelihood weighting); Gibbs walks between cases instead. All three end in a proportion, and all three shrink their error as the square root of the sample count.",
+  "nodes": [
+   {
+    "id": "draws",
+    "label": "Random draws in topological order",
+    "group": "core"
+   },
+   {
+    "id": "direct",
+    "label": "Direct sampling",
+    "note": "count full assignments",
+    "group": "methods"
+   },
+   {
+    "id": "reject",
+    "label": "Rejection sampling",
+    "note": "keep only cases matching e",
+    "group": "methods"
+   },
+   {
+    "id": "lw",
+    "label": "Likelihood weighting",
+    "note": "clamp e, weight each case",
+    "group": "methods"
+   },
+   {
+    "id": "gibbs",
+    "label": "Gibbs sampling",
+    "note": "resample one variable at a time",
+    "group": "methods"
+   },
+   {
+    "id": "weight",
+    "label": "Weight w = product over evidence",
+    "group": "detail"
+   },
+   {
+    "id": "estimate",
+    "label": "Weighted proportion",
+    "group": "result"
+   },
+   {
+    "id": "error",
+    "label": "Error falls as 1 over root N",
+    "group": "result"
+   }
+  ],
+  "edges": [
+   {
+    "from": "draws",
+    "to": "direct"
+   },
+   {
+    "from": "draws",
+    "to": "reject",
+    "label": "discard mismatches"
+   },
+   {
+    "from": "draws",
+    "to": "lw",
+    "label": "no discards"
+   },
+   {
+    "from": "lw",
+    "to": "weight"
+   },
+   {
+    "from": "weight",
+    "to": "estimate"
+   },
+   {
+    "from": "reject",
+    "to": "estimate"
+   },
+   {
+    "from": "direct",
+    "to": "estimate"
+   },
+   {
+    "from": "gibbs",
+    "to": "estimate",
+    "label": "count visits"
+   },
+   {
+    "from": "estimate",
+    "to": "error"
+   }
+  ]
+ },
+ "formal": {
+  "definition": "Approximate inference estimates a posterior $P(Q \\mid E = e)$ from $N$ random cases instead of summing over all hidden assignments. Direct sampling draws each variable from its conditional table given its sampled parents, in topological order, and estimates $P(x) \\approx N(x)/N$. Rejection sampling draws complete assignments and keeps only those consistent with $e$, estimating $P(x \\mid e) \\approx N(x,e)/N(e)$, where $N(e)/N \\to P(e)$. Likelihood weighting clamps the evidence variables to $e$, samples the rest as usual, and attaches to each case the weight $w = \\prod_{i \\in E} P(e_i \\mid \\mathrm{pa}(E_i))$ computed from the sampled parents; the estimate is the weighted proportion $\\sum_{s: Q=x} w_s \\big/ \\sum_s w_s$. Gibbs sampling holds the evidence fixed, initialises the hidden variables, and repeatedly resamples one hidden variable $X_i$ from $P(X_i \\mid x_{-i}, e)$, the full conditional; the chain's stationary distribution is the posterior, so visit frequencies estimate it.",
+  "formulas": [
+   {
+    "name": "Likelihood weight of one case",
+    "latex": "w_s = \\prod_{i \\in E} P\\big(e_i \\mid \\mathrm{Pa}(E_i) = \\text{values sampled in } s\\big)",
+    "note": "The product runs over evidence variables only, and each factor uses the sampled values of that variable's parents. Non-evidence variables contribute nothing because they were drawn, not observed."
+   },
+   {
+    "name": "Weighted estimate",
+    "latex": "\\hat{P}(x \\mid e) = \\frac{\\sum_{s=1}^{N} w_s \\,\\mathbf{1}[Q_s = x]}{\\sum_{s=1}^{N} w_s}",
+    "note": "The denominator is the sum of all weights, not $N$. Dividing by $N$ is the classic wrong answer, because weights are not counts."
+   },
+   {
+    "name": "Rejection sampling estimate",
+    "latex": "\\hat{P}(x \\mid e) = \\frac{N(x,e)}{N(e)}, \\qquad \\frac{N(e)}{N} \\to P(e)",
+    "note": "Only the fraction $P(e)$ of draws survives, so the number of draws needed for a fixed number of usable cases grows like $1/P(e)$."
+   },
+   {
+    "name": "Error of a sampled proportion",
+    "latex": "\\sigma_{\\hat{p}} = \\sqrt{\\frac{p(1-p)}{N}} = O\\!\\left(\\frac{1}{\\sqrt{N}}\\right)",
+    "note": "For $p = 0.5$ and $N = 10{,}000$ the standard deviation is $0.005$. Quadrupling $N$ only halves the error, which is the cost of every sampling method here."
+   }
+  ]
+ },
+ "worked": {
+  "prompt": "The network has $C \\to S$, $C \\to R$ and $S,R \\to W$ with $P(C{=}1) = 0.5$, $P(S{=}1 \\mid C{=}1) = 0.1$, $P(S{=}1 \\mid C{=}0) = 0.5$, $P(R{=}1 \\mid C{=}1) = 0.8$, $P(R{=}1 \\mid C{=}0) = 0.2$, and $P(W{=}1 \\mid S,R)$ equal to $0.99$ for $(1,1)$, $0.9$ for $(1,0)$, $0.9$ for $(0,1)$ and $0.0$ for $(0,0)$. The evidence is $W{=}1$ and the query is $P(R{=}1 \\mid W{=}1)$. Weight three cases by likelihood weighting and form the estimate.",
+  "steps": [
+   {
+    "text": "Fix the sampling order as $C$, then $S$, then $R$, then $W$. The evidence variable $W$ is clamped to $1$ and never drawn; the other three are drawn in that order because each depends only on variables already fixed.",
+    "math": "C \\to S,\\; C \\to R,\\; (S,R) \\to W"
+   },
+   {
+    "text": "Case 1. Draw $C$ with a random number $0.70$: since $0.70 > 0.5$, $C{=}0$. Draw $S$ with $0.30$ against $P(S{=}1 \\mid C{=}0) = 0.5$: $S{=}1$. Draw $R$ with $0.90$ against $P(R{=}1 \\mid C{=}0) = 0.2$: $R{=}0$. The weight uses the evidence $W{=}1$ given $S{=}1, R{=}0$, which is $P(W{=}1 \\mid S{=}1,R{=}0) = 0.9$.",
+    "math": "w_1 = P(W{=}1 \\mid S{=}1, R{=}0) = 0.9"
+   },
+   {
+    "text": "Case 2. Draw $C$ with $0.20$: $C{=}1$. Draw $S$ with $0.60$ against $P(S{=}1 \\mid C{=}1) = 0.1$: $S{=}0$. Draw $R$ with $0.90$ against $P(R{=}1 \\mid C{=}1) = 0.8$: $R{=}0$. Now the evidence $W{=}1$ has probability $P(W{=}1 \\mid S{=}0,R{=}0) = 0.0$, so this case carries zero weight and contributes nothing.",
+    "math": "w_2 = P(W{=}1 \\mid S{=}0, R{=}0) = 0.0"
+   },
+   {
+    "text": "Case 3. Draw $C$ with $0.90$: $C{=}0$. Draw $S$ with $0.20$ against $0.5$: $S{=}1$. Draw $R$ with $0.10$ against $P(R{=}1 \\mid C{=}0) = 0.2$: $R{=}1$. The weight is $P(W{=}1 \\mid S{=}1,R{=}1) = 0.99$.",
+    "math": "w_3 = P(W{=}1 \\mid S{=}1, R{=}1) = 0.99"
+   },
+   {
+    "text": "Group the weights by the query value. Cases with $R{=}1$: only case 3, weight $0.99$. Cases with $R{=}0$: cases 1 and 2, weights $0.9 + 0.0 = 0.9$. The total weight is $0.99 + 0.9 = 1.89$.",
+    "math": "W(R{=}1) = 0.99, \\quad W(R{=}0) = 0.9, \\quad W_{\\text{total}} = 1.89"
+   },
+   {
+    "text": "Form the weighted proportion: $\\hat{P}(R{=}1 \\mid W{=}1) = 0.99/1.89 = 0.5238$. Dividing by $N = 3$ instead would give $0.33$, and counting cases rather than weights would give $1/3$, both of which are the standard wrong answers.",
+    "math": "\\hat{P} = \\frac{0.99}{1.89} = 0.5238"
+   },
+   {
+    "text": "Compare with the exact answer, which is $P(R{=}1 \\mid W{=}1) = 0.4581/0.6471 = 0.7079$. Three cases give a poor estimate, as expected: the standard deviation of a proportion near $0.7$ at $N = 3$ is about $0.26$, so an error of $0.18$ is entirely ordinary and disappears as $N$ grows.",
+    "math": "\\sqrt{\\frac{0.7 \\times 0.3}{3}} \\approx 0.26"
+   }
+  ],
+  "answer": "The three weighted cases give $\\hat{P}(R{=}1 \\mid W{=}1) = 0.99/1.89 = 0.5238$ against an exact value of $0.7079$. Note that the middle case contributed nothing: its sampled parents made the observed evidence impossible, so its weight was zero. Zero weights are not errors, they are the mechanism by which likelihood weighting penalises implausible cases, and the arithmetic must carry them in the denominator only through their (zero) weight."
+ },
+ "procedure": {
+  "title": "How to answer the standard exam question on sampling inference",
+  "steps": [
+   "Separate the variables into evidence, query and hidden, and write the sampling order as a topological order of the graph. Any order in which parents come before children is valid, but you must use one order consistently.",
+   "For a direct-sampling question, draw each variable in turn and compare the given random number with the conditional probability of the value $1$. Record the full assignment, then count how many assignments match the query.",
+   "For rejection sampling, state the rule first: keep a case only if every evidence variable matches. The acceptance probability is $P(e)$, so the expected number of draws for $k$ usable cases is $k/P(e)$; use that to answer cost questions.",
+   "For likelihood weighting, clamp the evidence and never draw those variables. After each case is complete, compute the weight as a product of $P(e_i \\mid \\text{sampled parents})$ over evidence variables only.",
+   "Accumulate two running totals, one per value of the query variable, each being the sum of weights. Divide one total by the sum of both. Never divide by the number of cases.",
+   "If a case has weight zero, keep it in the tally: it adds nothing to either numerator but it is part of the sample you drew. Reporting it as a discarded case is a different algorithm.",
+   "For Gibbs sampling, write the full conditional $P(X_i \\mid x_{-i}, e)$ for the variable being resampled, substitute the current values of all other variables, and normalise the two entries so they sum to one.",
+   "Finish with the error statement: the standard deviation is $\\sqrt{p(1-p)/N}$, so to halve the error you need four times the samples. Say which method you used and why it wastes or does not waste samples."
+  ]
+ },
+ "traps": [
+  {
+   "trap": "Dividing by the number of samples in likelihood weighting.",
+   "engineered": "The option reports $0.99/3 = 0.33$ or the plain count $1/3$. Both look like proportions and both ignore the weights, which are the entire point of the method.",
+   "fix": "Write the estimate as a fraction with $\\sum w_s$ underneath, every time. If the weights were all equal the two denominators would agree, and that only happens by accident."
+  },
+  {
+   "trap": "Including non-evidence variables in the weight product.",
+   "engineered": "The distractor multiplies all four conditional probabilities, including the sampled $P(S \\mid C)$ and $P(R \\mid C)$, and gets a weight smaller than $1$ that still looks reasonable. Those factors were already used to generate the case, so counting them twice tilts the estimate.",
+   "fix": "Ask of each factor: was this variable observed or drawn? Only observed ones go into the weight. For one evidence variable there is exactly one factor."
+  },
+  {
+   "trap": "Claiming rejection sampling and likelihood weighting cost the same when the evidence is unlikely.",
+   "engineered": "An option states that both need the same number of draws. With evidence of probability $0.001$ rejection keeps roughly one case in a thousand, while likelihood weighting keeps every case, so the gap is three orders of magnitude.",
+   "fix": "Quote the acceptance rate $P(e)$ for rejection and say that likelihood weighting's cost shows up as tiny weights instead, which shrinks the effective sample size."
+  },
+  {
+   "trap": "Resampling the evidence variables in Gibbs sampling.",
+   "engineered": "The option says 'resample every variable from its full conditional', which would destroy the evidence. The correct step samples hidden variables only, with the evidence clamped throughout.",
+   "fix": "Write 'clamp $E = e$' above the Gibbs loop before starting. The full conditional is over hidden variables, conditioned on the evidence and on the current values of the rest."
+  },
+  {
+   "trap": "Expecting the error to fall linearly in the number of samples.",
+   "engineered": "The option says that ten times the samples give ten times the accuracy, or quotes $O(1/N)$. The correct statement is $O(1/\\sqrt{N})$, which is much slower and is the reason sampling is not a free substitute for exact inference.",
+   "fix": "Memorise $\\sqrt{p(1-p)/N}$ and substitute numbers. For $p = 0.5$, $N = 100$ gives $0.05$ and $N = 10{,}000$ gives $0.005$."
+  }
+ ],
+ "quiz": [
+  {
+   "q": "In likelihood weighting over a network with one evidence variable $W$ whose parents are $S$ and $R$, the weight of a case is which of the following?",
+   "options": [
+    "$1$ for every case",
+    "$P(W{=}1 \\mid S,R)$ evaluated at the sampled $S$ and $R$",
+    "$P(S \\mid C)\\,P(R \\mid C)\\,P(W{=}1 \\mid S,R)$",
+    "$P(W{=}1)$ averaged over all cases"
+   ],
+   "answer": 1,
+   "solution": "The weight is the likelihood of the observed evidence given the sampled parents of the evidence variable, so it is exactly $P(W{=}1 \\mid S,R)$ for each case. Option C double-counts the factors already used to generate $S$ and $R$, and option D is a constant that would make every case count equally."
+  },
+  {
+   "q": "Evidence has probability $P(e) = 0.002$. Roughly how many rejection-sampling draws are needed for $1{,}000$ usable cases?",
+   "options": [
+    "about $1{,}000$",
+    "about $2{,}000$",
+    "about $500{,}000$",
+    "about $10^6$"
+   ],
+   "answer": 2,
+   "solution": "Each draw survives with probability $0.002$, so $1{,}000$ survivors need about $1{,}000/0.002 = 500{,}000$ draws. Options A and B ignore the acceptance rate, and option D overshoots by a factor of two."
+  },
+  {
+   "q": "Which statement about Gibbs sampling is correct?",
+   "options": [
+    "It rejects cases that contradict the evidence",
+    "It produces independent samples from the posterior",
+    "It resamples one hidden variable at a time from its conditional given all others",
+    "It needs the exact posterior before it can start"
+   ],
+   "answer": 2,
+   "solution": "Gibbs holds the evidence fixed and updates a single hidden variable from its full conditional. It never rejects, and its consecutive states are correlated, which rules out options A and B; it needs only the full conditionals, which are read off the network, not the posterior itself."
+  },
+  {
+   "q": "A sampling estimate uses $N = 400$ cases and the true probability is $p = 0.5$. What is the standard deviation of the estimate?",
+   "options": [
+    "$0.025$",
+    "$0.05$",
+    "$0.5$",
+    "$0.0025$"
+   ],
+   "answer": 0,
+   "solution": "$\\sqrt{p(1-p)/N} = \\sqrt{0.25/400} = \\sqrt{0.000625} = 0.025$. Option B is the value for $N = 100$, and option D forgets the square root entirely."
+  }
+ ]
+}

@@ -1,0 +1,278 @@
+{
+  "id": "cs.s05.t08-shortest-paths",
+  "title": "shortest paths",
+  "whatItIs": [
+    "A shortest path is the cheapest way to get from one place to another when every road between two places has a price. You are handed a list of places, a list of direct connections between them, and the cost of each connection, and the job is to find the route that spends the smallest total. The route need not be short in kilometres: the cost can be fuel, time, money or effort, and the answer changes if the cost changes.",
+    "Written as a graph, the places are vertices, the direct connections are edges, and the price on an edge is its weight. A path is a sequence of edges that chains one vertex to the next, and the length of a path is the sum of its edge weights, not the number of edges it uses. The shortest-path distance from $s$ to $t$, written $\\delta(s,t)$, is the smallest path weight over all paths from $s$ to $t$, and a shortest path is any path that achieves it.",
+    "Three algorithms cover this syllabus, and they differ in what they assume and what they return. Dijkstra answers from one source to all vertices and demands that no edge weight be negative. Bellman-Ford answers the same question but tolerates negative weights, is slower, and additionally reports whether a negative cycle exists. Floyd-Warshall answers from every vertex to every vertex in one pass and also tolerates negative edges, provided no negative cycle exists.",
+    "All three rest on a single operation called relaxation. Each vertex keeps a number $d[v]$, its best known distance from the source, starting at $0$ for the source and infinity for everything else. Relaxing an edge $(u,v)$ asks one question: is going to $u$ and then taking this edge cheaper than the best route to $v$ found so far? If it is, $d[v]$ is lowered. Every shortest-path algorithm is nothing more than a different schedule for relaxing edges.",
+    "The schedule is where they part company. Dijkstra repeatedly pulls out the unsettled vertex with the smallest $d$, settles it for good, and relaxes its outgoing edges; that is safe only because a non-negative edge can never make an already-small distance smaller. Bellman-Ford simply relaxes every edge $V-1$ times, which is enough for distance information to travel along any simple path, and one extra round that still changes something proves a negative cycle. Floyd-Warshall relaxes through an intermediate vertex $k$, one $k$ at a time, over a table of all pairs.",
+    "Negative cycles destroy the question itself. If a cycle has negative total weight and is reachable from the source, you can loop it forever and drive the cost to minus infinity, so no finite shortest path exists and $\\delta$ is written as $-\\infty$. A graph with a negative edge but no negative cycle is perfectly well behaved and Bellman-Ford handles it. That distinction, negative edge versus negative cycle, is the most examined single point on this topic."
+  ],
+  "analogy": {
+    "title": "Toll booths on a road map",
+    "text": "You are driving to a wedding and every stretch of road between two towns has a toll. You keep a card per town with the best cost found so far, and at each junction you read the card for the town you just left, add the toll of the next stretch, and if that beats the number already written ahead you cross it out and write the smaller one. Dijkstra is the driver who always continues from the town with the smallest number on its card, on the reasoning that no later detour can beat a toll that is already the cheapest, a reasoning that collapses the moment some road pays you to use it. Bellman-Ford is the cautious driver who sweeps the whole map again and again until no card changes. Floyd-Warshall is the planner who, for each town in turn, asks of every pair of towns: is it cheaper to route through this one?"
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The family tree of shortest-path algorithms. Everything hangs off relaxation in the middle; the two outer branches are the assumptions that decide which algorithm you are allowed to use.",
+    "nodes": [
+      {
+        "id": "sp",
+        "label": "Shortest paths",
+        "note": "cheapest route between vertices",
+        "group": "key"
+      },
+      {
+        "id": "relax",
+        "label": "Relaxation",
+        "note": "lower d[v] when a better route is found",
+        "group": "key"
+      },
+      {
+        "id": "dij",
+        "label": "Dijkstra",
+        "note": "settle the smallest d, once",
+        "group": "algorithm"
+      },
+      {
+        "id": "bf",
+        "label": "Bellman-Ford",
+        "note": "relax every edge V-1 times",
+        "group": "algorithm"
+      },
+      {
+        "id": "fw",
+        "label": "Floyd-Warshall",
+        "note": "all pairs, one k at a time",
+        "group": "algorithm"
+      },
+      {
+        "id": "nn",
+        "label": "No negative edges",
+        "note": "Dijkstra's licence to settle",
+        "group": "assumption"
+      },
+      {
+        "id": "neg",
+        "label": "Negative edge, no negative cycle",
+        "note": "still has finite answers",
+        "group": "assumption"
+      },
+      {
+        "id": "cyc",
+        "label": "Negative cycle",
+        "note": "distance is minus infinity",
+        "group": "assumption"
+      }
+    ],
+    "edges": [
+      {
+        "from": "sp",
+        "to": "relax",
+        "label": "built on"
+      },
+      {
+        "from": "relax",
+        "to": "dij",
+        "label": "once per edge"
+      },
+      {
+        "from": "relax",
+        "to": "bf",
+        "label": "repeated"
+      },
+      {
+        "from": "relax",
+        "to": "fw",
+        "label": "through k"
+      },
+      {
+        "from": "nn",
+        "to": "dij",
+        "label": "required by"
+      },
+      {
+        "from": "neg",
+        "to": "bf",
+        "label": "allowed by"
+      },
+      {
+        "from": "neg",
+        "to": "fw",
+        "label": "allowed by"
+      },
+      {
+        "from": "bf",
+        "to": "cyc",
+        "label": "detects"
+      },
+      {
+        "from": "cyc",
+        "to": "dij",
+        "label": "breaks"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A weighted directed graph is a pair $G=(V,E)$ with a weight function $w:E\\to\\mathbb{R}$. The weight of a path is the sum of the weights of its edges. The shortest-path distance $\\delta(s,v)$ is the infimum of the weights of all paths from $s$ to $v$, equal to $-\\infty$ when a negative cycle is reachable from $s$ and to $+\\infty$ when no path exists. An algorithm maintains a label $d[v]$ for each vertex, initially $0$ at the source and $+\\infty$ elsewhere, and relaxes edges: whenever $d[u]+w(u,v) < d[v]$, the label $d[v]$ is replaced by $d[u]+w(u,v)$. Dijkstra keeps a settled set $S$ and a priority queue keyed by $d$; Bellman-Ford keeps only the label array and sweeps all edges; Floyd-Warshall keeps a matrix $D^{(k)}[i][j]$ holding the best distance from $i$ to $j$ using only intermediate vertices drawn from $\\{1,\\dots,k\\}$.",
+    "formulas": [
+      {
+        "name": "Relaxation step and its invariant",
+        "latex": "d[v] \\leftarrow \\min\\left(d[v],\\; d[u]+w(u,v)\\right), \\qquad d[v] \\ge \\delta(s,v)\\ \\text{always}",
+        "note": "The label never drops below the true distance, so any label that is finite is the weight of some real path. Equality holds once every edge leaving a settled vertex has been relaxed."
+      },
+      {
+        "name": "Dijkstra's running time",
+        "latex": "T = O\\left((V+E)\\log V\\right) \\text{ with a binary heap}, \\qquad O(V^{2}) \\text{ with an array}",
+        "note": "Valid only when every weight is non-negative. With a Fibonacci heap it becomes $O(E + V\\log V)$, which matters only when the graph is dense enough for the heap cost to dominate."
+      },
+      {
+        "name": "Bellman-Ford rounds",
+        "latex": "\\text{repeat } V-1 \\text{ times: relax every } (u,v)\\in E \\;\\Rightarrow\\; O(VE)",
+        "note": "A $V$-th round that still lowers some label means a negative cycle is reachable from the source. If nothing changes in a round you may stop early."
+      },
+      {
+        "name": "Floyd-Warshall recurrence",
+        "latex": "D^{(k)}[i][j] = \\min\\left(D^{(k-1)}[i][j],\\; D^{(k-1)}[i][k] + D^{(k-1)}[k][j]\\right), \\quad \\Theta(V^{3})",
+        "note": "The intermediate vertex $k$ must be the outermost loop. If $k$ is innermost the recurrence is no longer over completed subproblems and the table can come out wrong."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A directed graph has six vertices $s,a,b,c,d,e$ and nine weighted edges: $s\\to a$ weight 4, $s\\to b$ weight 2, $b\\to a$ weight 1, $b\\to c$ weight 8, $b\\to d$ weight 10, $a\\to c$ weight 5, $c\\to d$ weight 2, $c\\to e$ weight 3, $d\\to e$ weight 6. Run Dijkstra from $s$, give the distance array after each extraction, and name the shortest path to $e$.",
+    "steps": [
+      {
+        "text": "Initialise. The source gets 0 and the other five vertices get infinity, so the array is $s=0$, $a=\\infty$, $b=\\infty$, $c=\\infty$, $d=\\infty$, $e=\\infty$.",
+        "math": "d = (0,\\ \\infty,\\ \\infty,\\ \\infty,\\ \\infty,\\ \\infty)"
+      },
+      {
+        "text": "Extract $s$ at distance 0 and settle it. Relax its two edges: $s\\to a$ gives $0+4=4$, which is below infinity, so $d[a]=4$; $s\\to b$ gives $0+2=2$, so $d[b]=2$. Nothing else is reachable yet.",
+        "math": "d = (0,\\ 4,\\ 2,\\ \\infty,\\ \\infty,\\ \\infty)"
+      },
+      {
+        "text": "Extract $b$ at distance 2, the smallest unsettled label. Three edges leave $b$. $b\\to a$: $2+1=3 < 4$, so $d[a]=3$. $b\\to c$: $2+8=10 < \\infty$, so $d[c]=10$. $b\\to d$: $2+10=12 < \\infty$, so $d[d]=12$.",
+        "math": "d = (0,\\ 3,\\ 2,\\ 10,\\ 12,\\ \\infty)"
+      },
+      {
+        "text": "Extract $a$ at distance 3. Its only edge is $a\\to c$: $3+5=8 < 10$, so $d[c]$ drops from 10 to 8. Note that the label of $c$ improved after $b$ was already settled, which is allowed because only the settled vertex itself is frozen.",
+        "math": "d = (0,\\ 3,\\ 2,\\ 8,\\ 12,\\ \\infty)"
+      },
+      {
+        "text": "Extract $c$ at distance 8. $c\\to d$: $8+2=10 < 12$, so $d[d]=10$. $c\\to e$: $8+3=11 < \\infty$, so $d[e]=11$.",
+        "math": "d = (0,\\ 3,\\ 2,\\ 8,\\ 10,\\ 11)"
+      },
+      {
+        "text": "Extract $d$ at distance 10. $d\\to e$: $10+6=16$, which is not less than 11, so $d[e]$ stays at 11. That non-update is the point of the step: a longer route is rejected, not written.",
+        "math": "d = (0,\\ 3,\\ 2,\\ 8,\\ 10,\\ 11)"
+      },
+      {
+        "text": "Extract $e$ at distance 11. It has no outgoing edges, so no relaxation happens. All six vertices are now settled and the labels are final.",
+        "math": "\\text{order of extraction: } s,\\ b,\\ a,\\ c,\\ d,\\ e"
+      },
+      {
+        "text": "Check the answer by brute force over the three plausible routes to $e$: $s\\to b\\to a\\to c\\to e$ costs $2+1+5+3=11$, $s\\to a\\to c\\to e$ costs $4+5+3=12$, and $s\\to b\\to d\\to e$ costs $2+10+6=18$. The smallest is 11, matching the label.",
+        "math": "2+1+5+3=11 < 4+5+3=12 < 2+10+6=18"
+      }
+    ],
+    "answer": "Distances from $s$ are $s=0$, $b=2$, $a=3$, $c=8$, $d=10$, $e=11$, in the extraction order $s,b,a,c,d,e$. The shortest path to $e$ is $s\\to b\\to a\\to c\\to e$ with total weight 11."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on shortest paths",
+    "steps": [
+      "Read the assumptions before the numbers. Are the weights all non-negative? Is one source named, or all pairs? Is there any chance of a negative cycle? The answer to those three questions picks the algorithm, and picking the wrong one is the most common way to lose the question outright.",
+      "If Dijkstra is allowed, draw the graph and a column of labels. Write infinity on every vertex except the source, and never write a label without being able to name the path that produces it.",
+      "Extract in order of smallest label, and after each extraction show the array. Examiners award the intermediate arrays, so a bare final answer throws away most of the credit even when it is right.",
+      "Relax every outgoing edge of the extracted vertex and cross out old labels rather than erasing them, so you can see which vertex caused which improvement.",
+      "If a negative edge is present and Dijkstra is still used, look for the moment the algorithm settles a vertex at a distance that a later negative edge would have beaten. If such a moment exists, the answer is wrong and the question wants Bellman-Ford.",
+      "For Bellman-Ford, tabulate the labels after each of the $V-1$ rounds. If a round leaves everything unchanged, stop and say so; the remaining rounds are wasted work.",
+      "For a negative cycle question, run one extra round and check whether any label still decreases. A decrease means a negative cycle reachable from the source, and then every distance downstream is minus infinity.",
+      "For Floyd-Warshall, draw the matrix and update it once per intermediate vertex $k$, reading row $k$ and column $k$ from the previous matrix only. State the answer as a matrix, not as a list of paths."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Running Dijkstra on a graph with a negative edge.",
+      "engineered": "The graph has one edge of weight $-3$ and the options include the correct Bellman-Ford distances alongside Dijkstra's wrong ones. Dijkstra settles a vertex as soon as it is the smallest unsettled label, and a negative edge discovered afterwards can beat that label, so the settled value is already printed in the answer.",
+      "fix": "Check the sign of every weight before choosing. If any weight is negative, Dijkstra is off the table no matter how small the graph is; use Bellman-Ford, or Floyd-Warshall for all pairs."
+    },
+    {
+      "trap": "Believing the greedy choice is always the optimal one.",
+      "engineered": "A question offers 'Dijkstra always finds the shortest path' as a true statement, and a second option 'Dijkstra finds it because it never revisits a vertex'. The second sounds like the same claim and is the one that fails: Dijkstra does revisit labels, it just never revisits a settled vertex.",
+      "fix": "Say precisely what is proved: with non-negative weights, the smallest unsettled label is already final. Greedy is correct here because of that argument, not because greedy is correct in general."
+    },
+    {
+      "trap": "Putting the intermediate loop innermost in Floyd-Warshall.",
+      "engineered": "The pseudocode in the options is identical except for the order of the three loops, and the innermost-$k$ version still returns the right answer on many small examples, so it looks safe. It fails when a cheapest route needs two intermediates discovered in the same pass.",
+      "fix": "Write $k$ outermost every time, and remember why: $D^{(k)}$ must be finished before $D^{(k+1)}$ is built. Any other order reads a cell that has not yet been computed for this $k$."
+    },
+    {
+      "trap": "Counting edges instead of adding weights.",
+      "engineered": "The graph has a two-edge route and a one-edge route, and the two-edge route is cheaper. The options list the one-edge weight as 'the shortest path' because it has fewer hops, and BFS thinking produces exactly that distractor.",
+      "fix": "In a weighted graph, shortest means smallest weight sum. BFS gives the fewest edges and is correct only when every weight equals 1."
+    },
+    {
+      "trap": "Using $V$ rounds instead of $V-1$ for Bellman-Ford, or stopping at $V-1$ without a check round.",
+      "engineered": "For a graph with 5 vertices the options include 4, 5 and 6 rounds. Both the off-by-one and the missing verification round are represented, and neither statement is the complete answer.",
+      "fix": "A simple path has at most $V-1$ edges, so $V-1$ rounds settle all finite distances. The $V$-th round is not for the answer, it is the negative-cycle test."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A directed graph reachable from a chosen source has exactly one negative edge, weight $-2$, and no negative cycle. Which method still returns the correct shortest distances from that source?",
+      "options": [
+        "Dijkstra with a binary heap",
+        "Bellman-Ford run for $V-1$ rounds",
+        "Breadth-first search from the source",
+        "Dijkstra after adding 2 to every edge weight"
+      ],
+      "answer": 1,
+      "solution": "Bellman-Ford tolerates negative edges as long as no negative cycle exists. Dijkstra's settle-once argument needs non-negative weights. BFS ignores weights entirely. Adding a constant to every edge is not safe either, because paths with different edge counts get different total increases, which can reorder them."
+    },
+    {
+      "q": "A graph has 6 vertices and 9 edges and no negative cycle. Bellman-Ford runs from a source. What is the smallest number of full edge-sweeping rounds that guarantees all finite distances are final?",
+      "options": [
+        "4",
+        "5",
+        "6",
+        "9"
+      ],
+      "answer": 1,
+      "solution": "A shortest path that is simple has at most $V-1 = 5$ edges, and each round extends reliable information by one edge. So 5 rounds suffice. 6 would be the extra round used only to test for a negative cycle, and 9 is the number of edges."
+    },
+    {
+      "q": "In Floyd-Warshall's triple loop over $i$, $j$ and $k$, which loop must be outermost for the recurrence to be correct?",
+      "options": [
+        "$i$",
+        "$j$",
+        "$k$",
+        "Any order gives the same matrix"
+      ],
+      "answer": 2,
+      "solution": "The recurrence defines $D^{(k)}$ from $D^{(k-1)}$, so all pairs must be updated for intermediate set $\\{1..k-1\\}$ before $k$ is used. Making $k$ outermost gives exactly that. Other orders can read a partially updated cell and produce too-large entries."
+    },
+    {
+      "q": "In the graph of the worked example, what is $d[d]$ immediately after $b$ is settled and before $a$ is settled?",
+      "options": [
+        "8",
+        "10",
+        "12",
+        "$\\infty$"
+      ],
+      "answer": 2,
+      "solution": "Settling $b$ at distance 2 relaxes $b\\to d$ with $2+10=12$, so $d[d]=12$. It only falls to 10 later, when $c$ is settled at 8 and $8+2=10$. 8 is $d[c]$ at that moment, and 10 is the final value, not the value at that stage."
+    },
+    {
+      "q": "A vertex $v$ is reachable from the source only through a negative cycle. What is $\\delta(s,v)$?",
+      "options": [
+        "0",
+        "A finite negative number",
+        "$-\\infty$",
+        "Undefined only for vertices on the cycle itself"
+      ],
+      "answer": 2,
+      "solution": "You can loop the negative cycle any number of times before continuing to $v$, so the cost can be driven arbitrarily low and no finite minimum exists. Vertices downstream of the cycle, not just the cycle's own vertices, are affected."
+    }
+  ]
+}

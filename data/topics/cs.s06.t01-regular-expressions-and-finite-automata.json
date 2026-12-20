@@ -1,0 +1,186 @@
+{
+  "id": "cs.s06.t01-regular-expressions-and-finite-automata",
+  "title": "Regular expressions and finite automata",
+  "whatItIs": [
+    "A regular expression is a short pattern that stands for a whole family of strings at once. The pattern that says 'an a, then any number of b's, then an a' describes the strings aba, abba, abbba and so on, without you writing any of them down. The pattern is a description; the strings it describes are what it means.",
+    "A finite automaton is the machine that reads such strings and says yes or no. It has a handful of states, it sits in exactly one of them at a time, and it moves to a new state for each symbol it reads. Some states are accepting, and a string is accepted if reading it ends in one of those.",
+    "Both notions describe the same family of languages, called the regular languages. Over an alphabet $\\Sigma$, a regular expression is built from the empty set, the empty string, the single symbols, and three operations: union, concatenation and Kleene star. A deterministic finite automaton, DFA, is a five-tuple with a transition function that returns exactly one state per symbol. A nondeterministic finite automaton, NFA, may return a set of states and may also move on the empty string.",
+    "The three views are interchangeable, and the translations are examinable objects in their own right. Thompson's construction turns a regular expression into an NFA with at most twice as many states as the expression has symbols. The subset construction turns an NFA into a DFA by making each DFA state a set of NFA states. State elimination runs the other way, turning an automaton back into a regular expression. Every step is mechanical, which is why these questions are judged right or wrong rather than partly right.",
+    "The interesting part is size. The subset construction can produce up to $2^{n}$ DFA states from an $n$-state NFA, and that bound is achieved: the language of strings over $\\{a,b\\}$ whose $n$-th symbol from the end is an $a$ needs exactly $2^{n}$ DFA states but only $n+1$ NFA states. A minimal DFA is unique up to renaming, so questions that ask for 'the minimum number of states' have a single correct number, found by merging states that cannot be told apart by any continuation.",
+    "The exam asks four things: build the automaton for a described language, count its states, convert between the three representations, and decide whether a closure property holds. Almost every question is decided by drawing carefully rather than by remembering a theorem, so the drawing is where the answer is decided."
+  ],
+  "analogy": {
+    "title": "A combination padlock with no memory",
+    "text": "Picture a padlock with a dial that clicks to a new position every time you press a key. It opens only if the sequence of presses leaves the dial on one of a few marked positions. The padlock has no memory of how it got there, no notebook of past presses, only its current position, and that is exactly what a finite automaton is: the whole of its knowledge is which state it is in. A regular expression is the written recipe for which sequences open it, and the same padlock can be described by several different recipes. An NFA is the same padlock with a friendly cheat: at some presses it is allowed to sit in several positions at once and to open if any one of them ends up marked. The subset construction is how you replace the cheat with a single position that tracks the whole set of positions the cheat could have been in."
+  },
+  "diagram": {
+    "kind": "sim",
+    "component": "automaton",
+    "caption": "An automaton reading a string one symbol at a time. Type a string into the input box and step the reader forward; watch which state the marker lands on and whether it is marked accepting. Then edit the pattern and try the same string again: the interesting question is which strings change their answer, not just whether yours was accepted.",
+    "params": {
+      "regex": "(a|b)*abb",
+      "alphabet": "ab",
+      "sample": "aababb"
+    }
+  },
+  "formal": {
+    "definition": "Let $\\Sigma$ be a finite alphabet. The regular expressions over $\\Sigma$ are the smallest set containing $\\emptyset$, $\\varepsilon$ and each $a \\in \\Sigma$, and closed under union $(r_1 \\mid r_2)$, concatenation $(r_1 r_2)$ and Kleene star $(r^{*})$. Each expression denotes a language by the rules $L(r_1 \\mid r_2) = L(r_1) \\cup L(r_2)$, $L(r_1 r_2) = L(r_1)L(r_2)$ and $L(r^{*}) = L(r)^{*}$. A deterministic finite automaton is a five-tuple $M = (Q, \\Sigma, \\delta, q_0, F)$ where $Q$ is a finite set of states, $q_0 \\in Q$ is the start state, $F \\subseteq Q$ are the accepting states, and $\\delta : Q \\times \\Sigma \\to Q$ is total. A nondeterministic finite automaton relaxes this to $\\delta : Q \\times (\\Sigma \\cup \\{\\varepsilon\\}) \\to 2^{Q}$. A string $w$ is accepted when some run labelled $w$ ends in $F$; the set of accepted strings is the language of the machine. A language is regular if some DFA, or equivalently some NFA, or equivalently some regular expression, describes it.",
+    "formulas": [
+      {
+        "name": "Regular expression grammar",
+        "latex": "r \\;::=\\; \\emptyset \\;\\mid\\; \\varepsilon \\;\\mid\\; a \\;\\mid\\; (r_1 \\mid r_2) \\;\\mid\\; (r_1 r_2) \\;\\mid\\; r^{*}, \\qquad a \\in \\Sigma",
+        "note": "Precedence runs star, then concatenation, then union, so $ab^{*} \\mid c$ means $(a(b^{*})) \\mid c$. Over the alphabet $\\{a,b\\}$, the expression $(a \\mid b)^{*}$ denotes every string including the empty one."
+      },
+      {
+        "name": "DFA acceptance",
+        "latex": "L(M) = \\{\\, w \\in \\Sigma^{*} : \\hat{\\delta}(q_0, w) \\in F \\,\\}",
+        "note": "$\\hat{\\delta}$ is $\\delta$ extended to whole strings. For the padlock analogy, $\\hat{\\delta}(q_0,w)$ is simply the position the dial ends on."
+      },
+      {
+        "name": "Subset construction bound",
+        "latex": "n \\text{ NFA states} \\;\\Rightarrow\\; |Q_{DFA}| \\le 2^{n}, \\quad \\text{and the bound is tight}",
+        "note": "The tight example is 'the $n$-th symbol from the end is $a$', which needs $2^{n}$ DFA states and only $n+1$ NFA states. The exponential gap is the reason NFAs are the convenient notation."
+      },
+      {
+        "name": "Arden's rule for state elimination",
+        "latex": "X = A\\,X \\mid B \\;\\Longrightarrow\\; X = A^{*}B",
+        "note": "Used to peel one state at a time off an automaton and read the regular expression off the remaining edges. It is the algebraic form of 'the only way out of $X$ loops through $A$ first'."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Convert the regular expression $(a \\mid b)^{*}abb$ to an NFA by Thompson's construction, then to a DFA by the subset construction, and give the number of states at each stage.",
+    "steps": [
+      {
+        "text": "Thompson's construction gives 11 states, numbered 0 to 10. State 0 is the start and 10 is the only accepting state. The star part is the loop $0 \\to 1$, $0 \\to 7$, with $1 \\to 2$, $1 \\to 4$, $2 \\xrightarrow{a} 3$, $4 \\xrightarrow{b} 5$, $3 \\to 6$, $5 \\to 6$, and $6$ looping back to $1$ or forward to $7$. The suffix is $7 \\xrightarrow{a} 8 \\xrightarrow{b} 9 \\xrightarrow{b} 10$.",
+        "math": "|Q_{NFA}| = 11"
+      },
+      {
+        "text": "Start the subset construction with the epsilon-closure of the start state. From 0 the empty moves reach 1 and 7, from 1 they reach 2 and 4, so the first DFA state is the set $A = \\{0,1,2,4,7\\}$. It contains no accepting state, so $A$ is not final.",
+        "math": "A = \\varepsilon\\text{-closure}(0) = \\{0,1,2,4,7\\}"
+      },
+      {
+        "text": "Move $A$ on $a$. The only $a$-moves from inside $A$ are $2 \\xrightarrow{a} 3$ and $7 \\xrightarrow{a} 8$, giving $\\{3,8\\}$; closing under empty moves adds 6, 1, 7, 2, 4. That is the new set $B = \\{1,2,3,4,6,7,8\\}$.",
+        "math": "\\delta(A,a) = \\varepsilon\\text{-closure}(\\{3,8\\}) = B"
+      },
+      {
+        "text": "Move $A$ on $b$. The only $b$-move is $4 \\xrightarrow{b} 5$, and the closure of $\\{5\\}$ adds 6, 1, 2, 4, 7. So $C = \\{1,2,4,5,6,7\\}$.",
+        "math": "\\delta(A,b) = C = \\{1,2,4,5,6,7\\}"
+      },
+      {
+        "text": "Continue with $B$. On $a$ the moves are $2 \\to 3$ and $7 \\to 8$, whose closure is exactly $B$ again, so $B$ loops to itself on $a$. On $b$ the moves are $4 \\to 5$ and $8 \\to 9$, giving $D = \\{1,2,4,5,6,7,9\\}$.",
+        "math": "\\delta(B,a) = B, \\quad \\delta(B,b) = D"
+      },
+      {
+        "text": "Continue with $C$. On $a$ it reaches $B$, and on $b$ the only move $4 \\to 5$ closes back to $C$, so $C$ loops to itself on $b$. Continue with $D$: on $a$ it reaches $B$, and on $b$ the moves $4 \\to 5$ and $9 \\xrightarrow{b} 10$ give a set containing 10, so $E = \\{1,2,4,5,6,7,10\\}$ is accepting.",
+        "math": "\\delta(D,b) = E,\\quad 10 \\in E \\Rightarrow E \\in F"
+      },
+      {
+        "text": "Finish with $E$: on $a$ it reaches $B$, on $b$ only $4 \\to 5$ applies because 10 has no outgoing edge, so it reaches $C$. No new sets appear, and the construction closes with five DFA states $A,B,C,D,E$ and $E$ accepting.",
+        "math": "\\delta(E,a) = B, \\quad \\delta(E,b) = C"
+      },
+      {
+        "text": "Count and compare. The NFA had 11 states and the DFA has 5. Minimising further, $A$ and $C$ both go to $B$ on $a$ and to $C$ on $b$ and neither is accepting, so they are indistinguishable and merge; the minimal DFA has 4 states.",
+        "math": "11 \\to 5 \\to 4 \\text{ states}"
+      }
+    ],
+    "answer": "The Thompson NFA has 11 states. The subset construction yields a 5-state DFA with states $A=\\{0,1,2,4,7\\}$, $B=\\{1,2,3,4,6,7,8\\}$, $C=\\{1,2,4,5,6,7\\}$, $D=\\{1,2,4,5,6,7,9\\}$ and the accepting $E=\\{1,2,4,5,6,7,10\\}$. Merging the equivalent pair $A$ and $C$ gives the minimal DFA with 4 states."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on regular expressions and finite automata",
+    "steps": [
+      "Write the alphabet down first and note what the language excludes. Most errors in automaton questions come from forgetting that the machine must still consume symbols it does not care about, so every state needs an outgoing edge for every symbol.",
+      "If the question describes a language in words, build the DFA by asking what the machine must remember. The memory is the state: 'how many b's since the last a', 'is the count of a's even', 'have I already seen abb'. Then draw one state per memory value.",
+      "If the question gives a regular expression, apply Thompson's construction bottom-up, giving each subexpression its own start and accept state and one new state per operator, and add empty moves rather than merging states.",
+      "If the question asks for a DFA from an NFA, build the subset table systematically: a row per set, a column per symbol, and always take the epsilon-closure of the result. Treat a set as accepting as soon as it contains any accepting NFA state.",
+      "To find the minimum number of states, use the table-filling method: flag pairs of states as distinguishable, starting with pairs where exactly one is accepting, then propagate through matching transitions until nothing changes. The number of unmarked equivalence classes is the answer.",
+      "If the question asks for the regular expression of a small automaton, eliminate one state at a time and use Arden's rule to remove self-loops. Keep the expressions parenthesised so that precedence does not silently change the language.",
+      "For a closure question, ask whether the operation needs the machine to remember something unbounded. Union, intersection, complement, concatenation and star all preserve regularity because the product construction or the epsilon trick gives a finite machine; anything requiring a count does not.",
+      "Sanity-check the final machine on three strings: one short accepted string, one short rejected string, and the empty string. A single counterexample to the empty string catches most missing-start-state and missing-accept errors."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Assuming the DFA needs the same number of states as the NFA.",
+      "engineered": "A question gives an $n$-state NFA and offers $n$ as the number of DFA states, because the subset construction is often described as 'just a relabelling'. The true worst case is $2^{n}$, and for the 'n-th symbol from the end' language it is exactly $2^{n}$.",
+      "fix": "Separate the two questions. The upper bound is always $2^{n}$; the exact count comes from running the subset construction and counting distinct sets that actually appear."
+    },
+    {
+      "trap": "Dropping the epsilon-closure from subset construction.",
+      "engineered": "The options show two DFA tables that differ only in whether empty moves were followed, and both look plausible. Without the closure the machine misses states reachable for free, so it rejects strings the NFA accepts, typically ones containing the empty string.",
+      "fix": "Every set you write down, including the start set, must be closed under empty moves. Write the closure step explicitly in the working; it also earns method credit."
+    },
+    {
+      "trap": "Confusing the empty string with the empty language.",
+      "engineered": "The question asks for an automaton accepting $\\varepsilon$ and offers a one-state machine with no accepting states, which accepts nothing. Both look like 'the empty one'.",
+      "fix": "The empty string is a string of length zero and is a member of $\\{\\varepsilon\\}$; the empty language contains no strings at all. A machine for $\\{\\varepsilon\\}$ has its start state accepting; a machine for $\\emptyset$ has no accepting state."
+    },
+    {
+      "trap": "Getting the precedence of union and concatenation wrong when reading a regular expression.",
+      "engineered": "The expression $ab \\mid c$ is offered with the reading 'a followed by b or c', which gives the language $\\{ab, ac\\}$. The correct reading is $(ab) \\mid c$, giving $\\{ab, c\\}$.",
+      "fix": "Star binds tightest, then concatenation, then union. When in doubt, fully parenthesise the expression before drawing anything."
+    },
+    {
+      "trap": "Believing a regular expression can count.",
+      "engineered": "A question asks for a regular expression for 'a's followed by the same number of b's', and one option looks like $a^{*}b^{*}$ with a condition. No regular expression and no finite automaton can enforce equal counts, because equality needs unbounded memory.",
+      "fix": "Ask what the machine must remember. A finite automaton can track a fixed number of possibilities, never an unbounded count. Equal counts need a stack, which is the next topic."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "How many states does the minimal DFA need for the language of strings over $\\{a,b\\}$ whose 3rd symbol from the end is $a$?",
+      "options": [
+        "4",
+        "6",
+        "8",
+        "3"
+      ],
+      "answer": 2,
+      "solution": "This is the tight case for the subset construction: an $n+1$ state NFA (remember the last three symbols) converts to a DFA needing $2^{n}$ states, here $2^{3} = 8$. The NFA has 4 states, so 4 is the NFA count, not the DFA's."
+    },
+    {
+      "q": "Which of these languages is NOT regular?",
+      "options": [
+        "Strings over $\\{a,b\\}$ with an even number of $a$'s",
+        "$\\{a^{n}b^{n} : n \\ge 0\\}$",
+        "Strings over $\\{a,b\\}$ that do not contain $abb$",
+        "$\\{a^{n}b^{m} : n,m \\ge 0\\}$"
+      ],
+      "answer": 1,
+      "solution": "Equal counts of two symbols require unbounded memory, which no finite automaton has, and the pumping lemma confirms it. Even parity needs one bit of memory, forbidding a fixed pattern needs a few states, and independent counts need two, so those three are all regular."
+    },
+    {
+      "q": "A Thompson construction is applied to a regular expression containing 6 symbols of the alphabet. What is the largest number of NFA states it can produce?",
+      "options": [
+        "6",
+        "12",
+        "13",
+        "18"
+      ],
+      "answer": 1,
+      "solution": "Each alphabet symbol contributes a two-state fragment, so 6 symbols give 12 states. Operators add at most two states each but never increase the symbol count, and the usual bound quoted is at most twice the number of symbols in the expression."
+    },
+    {
+      "q": "For the DFA built from $(a \\mid b)^{*}abb$ in the worked example, which set is the accepting state?",
+      "options": [
+        "$\\{1,2,4,5,6,7,9\\}$",
+        "$\\{1,2,3,4,6,7,8\\}$",
+        "$\\{1,2,4,5,6,7,10\\}$",
+        "$\\{0,1,2,4,7\\}$"
+      ],
+      "answer": 2,
+      "solution": "The accepting DFA state is the one whose NFA set contains state 10, the only accepting NFA state. That set is reached after reading abb from the start, and it is the fourth listed transition target in the construction."
+    },
+    {
+      "q": "The class of regular languages is closed under which of the following?",
+      "options": [
+        "Intersection and complement",
+        "Intersection only",
+        "Neither intersection nor complement",
+        "Complement only, but not intersection"
+      ],
+      "answer": 0,
+      "solution": "Regular languages are closed under both. Complement comes from swapping accepting and non-accepting states in a DFA, and intersection from the product construction on two DFAs. Closure under union plus complement also yields intersection by De Morgan, which is a useful cross-check."
+    }
+  ]
+}

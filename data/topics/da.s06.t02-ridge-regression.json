@@ -1,0 +1,267 @@
+{
+  "id": "da.s06.t02-ridge-regression",
+  "title": "ridge regression",
+  "whatItIs": [
+    "Ridge regression is ordinary least squares with one extra rule: keep the coefficients small. It still fits a straight line or a plane through the data, and it still uses squared error, but it also pays a price for every unit of size in the coefficients. The fit that wins is the one with the best trade between the two costs.",
+    "You reach for it when the ordinary fit becomes unstable. That happens when two inputs carry almost the same information, or when there are more inputs than observations. The ordinary fit then either refuses to give a unique answer or gives one whose numbers swing wildly when a single data point changes. Ridge makes the answer small, smooth and unique.",
+    "The mechanism is a penalty term added to the objective: minimise $SSE + \\lambda \\sum_j b_j^2$, where $\\lambda \\ge 0$ is a knob you set before fitting. At $\\lambda = 0$ you get back ordinary least squares exactly. As $\\lambda$ grows, the coefficients shrink towards zero, so the model becomes simpler and its predictions become less sensitive to noise.",
+    "Two details are worth holding on to from the start. First, the intercept is normally not penalised, because shrinking the intercept would mean shrinking the prediction towards zero rather than towards the mean of $y$. Second, the penalty only makes sense if the inputs are on comparable scales, so the inputs are standardised first; otherwise the size of a coefficient depends on the units of its input rather than on its importance.",
+    "Ridge changes the shape of the solution rather than just its size. Ordinary least squares inverts $X^{\\top}X$, and the trouble comes from its smallest eigenvalues: near-zero eigenvalues blow up when inverted. Adding $\\lambda I$ before inverting lifts every eigenvalue by $\\lambda$, so the smallest one is lifted the most in relative terms. That is why ridge cures the instability that near-collinearity creates.",
+    "Ridge never sets a coefficient exactly to zero. It shrinks all of them, keeping every input in the model with a smaller weight. If the goal is to throw inputs away, that is a different penalty and a different topic. Ridge is the tool for when you want every input present but under control."
+  ],
+  "analogy": {
+    "title": "A rubber band on the dials",
+    "text": "Picture an old mixing desk with a row of dials, one per input. Fitting by least squares alone is like turning each dial to wherever the data pull hardest: the desk does exactly what the last recording demanded, and if two dials control nearly the same thing, they end up fighting and swinging between extremes. Ridge ties a rubber band from every dial back to the zero mark, all with the same stiffness. The data can still pull a dial away from zero, but the further it goes the harder the band pulls back, so the dials settle at modest settings that satisfy the data as well as they can at that stiffness. Turning $\\lambda$ up is choosing a stiffer band: the dials come closer to zero, the desk reacts more calmly to a new recording, and it also stops chasing detail that was only noise. Turning $\\lambda$ down to nothing removes the band and gives you back the twitchy desk you started with."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "Follow the arrows from the objective to the closed form. The two branches into the objective are the two costs, and the branch through the eigenvalues explains why the added term fixes collinearity.",
+    "nodes": [
+      {
+        "id": "obj",
+        "label": "Ridge objective",
+        "note": "SSE plus penalty",
+        "group": "key"
+      },
+      {
+        "id": "sse",
+        "label": "Squared error",
+        "note": "same as least squares",
+        "group": "key"
+      },
+      {
+        "id": "pen",
+        "label": "Penalty lambda times sum of squares",
+        "note": "shrinkage force",
+        "group": "key"
+      },
+      {
+        "id": "closed",
+        "label": "Ridge closed form",
+        "group": "key",
+        "note": "inverse of X'X plus lambda I"
+      },
+      {
+        "id": "eig",
+        "label": "Eigenvalues lifted by lambda",
+        "note": "cures near-collinearity",
+        "group": "detail"
+      },
+      {
+        "id": "scale",
+        "label": "Standardise inputs first",
+        "group": "detail"
+      },
+      {
+        "id": "bias",
+        "label": "More bias, less variance",
+        "group": "detail"
+      },
+      {
+        "id": "never",
+        "label": "No coefficient becomes exactly zero",
+        "note": "contrast with lasso",
+        "group": "detail"
+      },
+      {
+        "id": "lambda",
+        "label": "lambda chosen by cross-validation",
+        "group": "detail"
+      }
+    ],
+    "edges": [
+      {
+        "from": "sse",
+        "to": "obj",
+        "label": "data fit"
+      },
+      {
+        "from": "pen",
+        "to": "obj",
+        "label": "size cost"
+      },
+      {
+        "from": "obj",
+        "to": "closed",
+        "label": "minimise"
+      },
+      {
+        "from": "closed",
+        "to": "eig",
+        "label": "why it works"
+      },
+      {
+        "from": "scale",
+        "to": "pen",
+        "label": "makes penalty fair"
+      },
+      {
+        "from": "closed",
+        "to": "bias",
+        "label": "effect on error"
+      },
+      {
+        "from": "bias",
+        "to": "lambda",
+        "label": "tuned by"
+      },
+      {
+        "from": "closed",
+        "to": "never",
+        "label": "side effect"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "Ridge regression estimates $\\hat{\\beta}^{\\text{ridge}} = \\arg\\min_{\\beta} \\lVert y - X\\beta \\rVert_2^2 + \\lambda \\lVert \\beta \\rVert_2^2$ for a fixed $\\lambda \\ge 0$, where $\\beta$ collects the slopes and the intercept is usually excluded from the penalty. For $\\lambda > 0$ the solution is unique even when $X^{\\top}X$ is singular, because $X^{\\top}X + \\lambda I$ is positive definite. The estimator is biased for every $\\lambda > 0$ but has smaller variance than least squares, so it can have smaller mean squared error.",
+    "formulas": [
+      {
+        "name": "Ridge closed form",
+        "latex": "\\hat{\\beta}^{\\text{ridge}} = (X^{\\top}X + \\lambda I)^{-1} X^{\\top}y",
+        "note": "The identity matrix is added before inverting, not after. Excluding the intercept means replacing the first diagonal entry of $\\lambda I$ by zero."
+      },
+      {
+        "name": "Ridge objective",
+        "latex": "J(\\beta) = \\sum_{i=1}^{n}\\left(y_i - x_i^{\\top}\\beta\\right)^2 + \\lambda\\sum_{j=1}^{p}\\beta_j^2",
+        "note": "At $\\lambda = 0$ this is ordinary least squares; as $\\lambda \\to \\infty$ every slope tends to zero and the prediction collapses to $\\bar{y}$."
+      },
+      {
+        "name": "Simple ridge with one input (centred)",
+        "latex": "\\hat{b}_1^{\\text{ridge}} = \\frac{S_{xy}}{S_{xx} + \\lambda}, \\qquad \\hat{b}_0 = \\bar{y} - \\hat{b}_1\\bar{x}",
+        "note": "Useful for hand calculation: the penalty simply adds $\\lambda$ to the denominator. The slope shrinks towards zero but never reaches it for finite $\\lambda$."
+      },
+      {
+        "name": "Shrinkage on the eigenvalues",
+        "latex": "X^{\\top}X = V\\Lambda V^{\\top} \\;\\Longrightarrow\\; \\hat{\\beta}^{\\text{ridge}} = \\sum_{j} \\frac{\\lambda_j}{\\lambda_j + \\lambda}\\, v_j v_j^{\\top} X^{\\top}y",
+        "note": "Each direction is damped by the factor $\\lambda_j/(\\lambda_j+\\lambda)$. Small eigenvalues, the unstable directions, are damped hardest."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Use the same five points as before, $x = (1,2,3,4,5)$ and $y = (2,4,5,4,5)$, so that $S_{xx} = 10$, $S_{xy} = 6$, $\\bar{x} = 3$, $\\bar{y} = 4$. Fit ridge regression with $\\lambda = 4$ and compare its penalised objective with that of the least-squares line.",
+    "steps": [
+      {
+        "text": "Write the ridge slope for one input: $\\hat{b}_1 = S_{xy}/(S_{xx}+\\lambda) = 6/(10+4) = 6/14 = 3/7 \\approx 0.4286$. The least-squares slope was $6/10 = 0.6$, so the penalty has cut it by about 29 per cent.",
+        "math": "\\hat{b}_1 = \\frac{6}{10+4} = \\frac{3}{7} \\approx 0.4286"
+      },
+      {
+        "text": "Recover the intercept from the mean point: $\\hat{b}_0 = \\bar{y} - \\hat{b}_1\\bar{x} = 4 - (3/7)(3) = 4 - 9/7 = 19/7 \\approx 2.7143$. The line is $\\hat{y} = 19/7 + (3/7)x$.",
+        "math": "\\hat{b}_0 = 4 - \\frac{9}{7} = \\frac{19}{7} \\approx 2.714"
+      },
+      {
+        "text": "Predict at each $x$ using the centred form $\\hat{y} = 4 + (3/7)(x-3)$: for $x = 1,2,3,4,5$ the deviations are $-2,-1,0,1,2$, giving predictions $22/7,\\ 25/7,\\ 4,\\ 31/7,\\ 34/7$, that is about $3.143,\\ 3.571,\\ 4.000,\\ 4.429,\\ 4.857$.",
+        "math": "\\hat{y} = \\left(\\tfrac{22}{7},\\tfrac{25}{7},4,\\tfrac{31}{7},\\tfrac{34}{7}\\right)"
+      },
+      {
+        "text": "Form the residuals $y - \\hat{y}$: $-8/7,\\ 3/7,\\ 1,\\ -3/7,\\ 1/7$. Squaring gives $64/49,\\ 9/49,\\ 49/49,\\ 9/49,\\ 1/49$, and their sum is $132/49 \\approx 2.694$. Ridge has made the fit worse on the data alone, as it must: the least-squares $SSE$ was $2.40$.",
+        "math": "SSE_{\\text{ridge}} = \\frac{132}{49} \\approx 2.694"
+      },
+      {
+        "text": "Add the penalty: $\\lambda \\hat{b}_1^2 = 4 \\times (3/7)^2 = 4 \\times 9/49 = 36/49 \\approx 0.735$. The penalised objective is therefore $132/49 + 36/49 = 168/49 \\approx 3.429$.",
+        "math": "J_{\\text{ridge}} = \\frac{168}{49} \\approx 3.429"
+      },
+      {
+        "text": "Compare with least squares at its own optimum: $SSE = 2.40$ and $\\lambda b_1^2 = 4 \\times 0.36 = 1.44$, so $J = 3.84$. Since $3.429 < 3.84$, the ridge solution does minimise the penalised objective, which is the check that the arithmetic is consistent.",
+        "math": "J_{\\text{OLS}} = 2.40 + 1.44 = 3.84 > 3.429"
+      }
+    ],
+    "answer": "With $\\lambda = 4$ the ridge line is $\\hat{y} = 19/7 + (3/7)x \\approx 2.714 + 0.429x$. Its slope is $3/7 \\approx 0.429$ against the least-squares $0.6$, its data-only error rises from $2.40$ to about $2.694$, and its penalised objective falls from $3.84$ to about $3.429$. The fit has been made deliberately worse on the sample in exchange for smaller, steadier coefficients."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Read whether the question wants the ridge coefficients or a statement about their behaviour. If it gives numbers, you are computing; if it gives only $\\lambda$ and a claim, you are reasoning about shrinkage and you should not compute anything.",
+      "For a one-input problem, use $\\hat{b}_1 = S_{xy}/(S_{xx}+\\lambda)$ and then $\\hat{b}_0 = \\bar{y} - \\hat{b}_1\\bar{x}$. Write the two lines separately, exactly as in least squares, so the only difference you see is the extra $\\lambda$ in the denominator.",
+      "Check the two limiting cases before you answer: at $\\lambda = 0$ your formula must reproduce the ordinary slope, and as $\\lambda \\to \\infty$ the slope must tend to zero while the intercept tends to $\\bar{y}$. If either limit fails, the formula has been misapplied.",
+      "For a matrix question, write $\\hat{\\beta} = (X^{\\top}X + \\lambda I)^{-1}X^{\\top}y$ and count dimensions: $X^{\\top}X$ is $(p+1) \\times (p+1)$, so the identity must be the same size. Adding $\\lambda I$ makes the matrix positive definite, which is the standard justification for uniqueness.",
+      "If the question asks why ridge helps with collinearity, use the eigenvalue sentence: the small eigenvalues of $X^{\\top}X$ are exactly the directions where the fit is unstable, and adding $\\lambda$ lifts them by $\\lambda$, damping those directions hardest.",
+      "If the question asks whether a coefficient became exactly zero, the answer is no for any finite $\\lambda$. Only an $L_1$ penalty sets coefficients to zero, and that is a separate method.",
+      "If the question asks how $\\lambda$ is chosen, say by cross-validation on held-out folds, and note that the inputs must be standardised inside each fold. The value of $\\lambda$ that minimises training error is always zero, which is the trap."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Thinking ridge can be tuned to reduce training error.",
+      "engineered": "The options show training error falling as $\\lambda$ rises, because 'less complex means fewer errors'. The training error is smallest at $\\lambda = 0$ and rises from there; only the held-out error is U-shaped in $\\lambda$.",
+      "fix": "State the shape explicitly: training error increases with $\\lambda$, validation error is U-shaped, and $\\lambda$ is chosen at the bottom of the U. Nothing about ridge improves the fit to the data it was fitted on."
+    },
+    {
+      "trap": "Penalising the intercept along with the slopes.",
+      "engineered": "A question shifts every $y$ value up by 100 and asks what happens to the ridge fit. If the intercept were penalised, the answer would be a visibly shrunk intercept; the correct answer is that only the intercept absorbs the shift.",
+      "fix": "Ridge penalises slopes only, so the fitted line still passes through $(\\bar{x},\\bar{y})$. Check that property after any hand computation."
+    },
+    {
+      "trap": "Applying ridge to inputs measured in wildly different units without standardising.",
+      "engineered": "One input is in metres and another in millimetres, and the paper offers the raw-unit ridge answer. A penalty on $b_j$ punishes a coefficient for its unit as much as for its size, so the metre input is penalised far less.",
+      "fix": "Standardise each input to zero mean and unit variance first, fit, then convert back if raw units are needed. Say in one line that the penalty is only meaningful on a common scale."
+    },
+    {
+      "trap": "Claiming ridge performs variable selection.",
+      "engineered": "A question asks which inputs ridge drops when $\\lambda$ is large, and offers a list of dropped inputs. Ridge drops none: every slope shrinks towards zero without reaching it.",
+      "fix": "Remember the geometry: the ridge constraint is a sphere, so the solution touches it on a smooth surface and coordinates stay non-zero. The diamond-shaped $L_1$ constraint is what produces exact zeros."
+    },
+    {
+      "trap": "Forgetting that the ridge estimator is biased.",
+      "engineered": "The paper asks whether ridge gives an unbiased estimate with lower variance, and offers 'yes, it is unbiased'. Adding a penalty always introduces bias; that is the point of the trade.",
+      "fix": "Say it in the standard order: ridge is biased, its variance is lower, and the total mean squared error can be lower than least squares for a well-chosen $\\lambda$. Unbiasedness is lost on purpose."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "With $S_{xx} = 10$, $S_{xy} = 6$, $\\bar{x} = 3$, $\\bar{y} = 4$ and $\\lambda = 4$, what is the ridge slope?",
+      "options": [
+        "0.600",
+        "0.429",
+        "1.500",
+        "0.286"
+      ],
+      "answer": 1,
+      "solution": "$\\hat{b}_1 = 6/(10+4) = 6/14 = 0.4286$. Option A forgets the penalty, option C subtracts $\\lambda$ instead of adding it, and option D uses $6/(10+4 \\times 3)$."
+    },
+    {
+      "q": "As $\\lambda \\to \\infty$ in ridge regression with an unpenalised intercept, the predictions tend to which value?",
+      "options": [
+        "Zero",
+        "$\\bar{y}$",
+        "$\\bar{x}$",
+        "The largest observed $y$"
+      ],
+      "answer": 1,
+      "solution": "All slopes go to zero, so $\\hat{y} = \\hat{b}_0 = \\bar{y} - 0 \\cdot \\bar{x} = \\bar{y}$. Option A is what happens if the intercept is penalised too."
+    },
+    {
+      "q": "Which statement about the ridge solution for $\\lambda > 0$ is true when two inputs are perfectly collinear?",
+      "options": [
+        "No solution exists, as in least squares",
+        "The fitted values are unique but the individual coefficients are not",
+        "The fitted values and the coefficients are both unique",
+        "The coefficients are unique but the fitted values are not"
+      ],
+      "answer": 2,
+      "solution": "Adding $\\lambda I$ makes $X^{\\top}X + \\lambda I$ positive definite, so its inverse exists and the coefficient vector is unique. Under least squares alone only the fitted values are unique, which is option B's description."
+    },
+    {
+      "q": "Ridge regression with $\\lambda = 3$ is applied to a single standardised input whose least-squares slope is $1.2$ and whose $S_{xx} = 6$. What is the ridge slope?",
+      "options": [
+        "0.80",
+        "0.90",
+        "1.20",
+        "0.40"
+      ],
+      "answer": 0,
+      "solution": "$S_{xy} = b_1 S_{xx} = 1.2 \\times 6 = 7.2$, so the ridge slope is $7.2/(6+3) = 0.80$. Option C ignores the penalty and option B divides by $6+2$."
+    },
+    {
+      "q": "Which of these is NOT a reason to prefer ridge over least squares?",
+      "options": [
+        "It gives a unique fit when there are more inputs than observations",
+        "It reduces the variance of the fitted coefficients",
+        "It removes uninformative inputs from the model",
+        "It stabilises the fit when inputs are highly correlated"
+      ],
+      "answer": 2,
+      "solution": "Ridge shrinks every coefficient but never sets one to zero, so it does not remove inputs. The other three are exactly what ridge is for."
+    }
+  ]
+}

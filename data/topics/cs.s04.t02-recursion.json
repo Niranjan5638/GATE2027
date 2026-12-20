@@ -1,0 +1,261 @@
+{
+  "id": "cs.s04.t02-recursion",
+  "title": "Recursion",
+  "whatItIs": [
+    "Recursion is a way of finishing a big job by handing a smaller copy of the same job to somebody else and then waiting for their answer. What stops the handover going on forever is a smallest version of the job that needs no help at all.",
+    "In programming, a recursive function is a function that calls itself. The smallest version of the job, written out directly with no further call, is the base case; the step that hands over a smaller copy is the recursive case. Every correct recursive function has both, and almost every exam question on the topic is really about one of three things: what the function returns, how many calls it makes, or how deep the chain of unfinished calls gets before the base case is reached.",
+    "Those last two are different costs and the paper asks for them separately. Time is the total number of calls made over the whole run. Space is the largest number of calls that are alive at the same moment, because each unfinished call keeps its own variables on the runtime call stack. A function that makes $2^n$ calls but never nests deeper than $n$ levels uses exponential time and only linear space; confusing the two is the single most common way to lose a mark here.",
+    "The shape of the recursion decides both costs. A chain, where each call hands over to exactly one smaller call, costs time linear in the depth. A tree, where one call splits into two or more smaller calls, costs time proportional to the number of nodes in the whole recursion tree, which grows much faster than the depth. Reading three lines of pseudocode and saying which shape it draws is the core skill, and it is a skill of pattern matching rather than of programming.",
+    "To read a recursive routine by hand, evaluate it for the smallest input, then the next smallest, and look for the pattern. If the body mentions $f(n-1)$ once, the pattern is a chain and the count is linear. If it mentions $f(n-1)$ twice, or $f(n/2)$ twice, the pattern is a tree and the count multiplies at every level. If it mentions $f(n/2)$ once, the pattern is a halving chain and the count is logarithmic, which is the reason binary search is cheap.",
+    "Recursion also shows up disguised. A definition given in words, such as the number of ways to climb a staircase taking one or two steps at a time, is a recursive definition with no code in sight. The exam expects you to turn the words into a recurrence, solve it, and state the answer in the unit the question used: calls, moves, levels, frames or bytes."
+  ],
+  "analogy": {
+    "title": "Counting a dark cinema row without leaving your seat",
+    "text": "You are in seat 1 of a long row in a darkened cinema and you want to know how many people are sitting to your right. You cannot see past the person next to you, so you tap them and ask the same question: how many people are sitting to your right? They tap the person next to them, and so on down the row. The last person in the row is sitting at the end with nobody to their right, so they answer zero immediately, with no further tapping. That answer travels back: the second-last person adds one to zero and says one, the next adds one and says two, and each answer comes back one larger until your own neighbour tells you a number and you add one for them. The person at the end who answers without asking anyone is the base case. The tapping that travels rightwards is the chain of calls, and its length is the depth, which is also the number of people you disturbed. The answers travelling leftwards are the returns. Notice that the total work is the length of the row, while the deepest point of the whole business is also the length of the row; if each person instead asked both neighbours on either side, the number of questions would explode while the depth stayed the same, which is exactly the difference between a linear chain and an exponential tree of calls."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "A map of how one recursive call works. Start at the top with the original problem, follow the self-call down to the base case, then follow the returns back up. The left branch is the shape of a chain; the right branch shows the same idea when a call splits into two, which is where the cost multiplies.",
+    "nodes": [
+      {
+        "id": "problem",
+        "label": "Problem of size n",
+        "group": "key"
+      },
+      {
+        "id": "base",
+        "label": "Base case",
+        "note": "smallest n, no further call",
+        "group": "key"
+      },
+      {
+        "id": "recur",
+        "label": "Recursive case",
+        "note": "call on smaller input"
+      },
+      {
+        "id": "self",
+        "label": "Self-call",
+        "note": "same function, smaller n"
+      },
+      {
+        "id": "stack",
+        "label": "Call stack",
+        "note": "one frame per unfinished call"
+      },
+      {
+        "id": "depth",
+        "label": "Depth",
+        "note": "frames alive at once = space"
+      },
+      {
+        "id": "tree",
+        "label": "Recursion tree",
+        "note": "one node per call made"
+      },
+      {
+        "id": "count",
+        "label": "Total calls",
+        "note": "nodes in the tree = time"
+      },
+      {
+        "id": "ret",
+        "label": "Return values",
+        "note": "combined on the way back up"
+      }
+    ],
+    "edges": [
+      {
+        "from": "problem",
+        "to": "base",
+        "label": "small enough?"
+      },
+      {
+        "from": "problem",
+        "to": "recur",
+        "label": "otherwise"
+      },
+      {
+        "from": "recur",
+        "to": "self"
+      },
+      {
+        "from": "self",
+        "to": "stack",
+        "label": "pushes a frame"
+      },
+      {
+        "from": "stack",
+        "to": "depth",
+        "label": "deepest point"
+      },
+      {
+        "from": "self",
+        "to": "tree",
+        "label": "splits or not"
+      },
+      {
+        "from": "tree",
+        "to": "count",
+        "label": "count nodes"
+      },
+      {
+        "from": "base",
+        "to": "ret"
+      },
+      {
+        "from": "ret",
+        "to": "recur",
+        "label": "unwinds"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A recursive definition of a function $f$ specifies $f(n)$ partly in terms of $f$ applied to strictly smaller arguments, together with one or more base values for which $f$ is given outright. It is well defined when every chain of smaller arguments reaches a base value in finitely many steps, which for a natural-number argument means the argument strictly decreases and is bounded below. The cost of evaluating it is described by a recurrence: $T(n)$ equals the cost of the non-recursive work plus the sum of $T$ over the recursive calls. The depth of the recursion is the maximum number of nested unfinished calls, and it equals the maximum length of a root-to-leaf path in the recursion tree; the space used is the depth times the size of one frame, plus the space the function allocates itself.",
+    "formulas": [
+      {
+        "name": "Chain recursion: depth and time are both linear",
+        "latex": "T(n) = T(n-1) + \\Theta(1), \\quad T(1) = \\Theta(1) \\;\\Rightarrow\\; T(n) = \\Theta(n)",
+        "note": "This is the recurrence for the depth of a one-call-per-level recursion such as factorial or a linear search written recursively. Depth $= n-1$ nested calls, so space is $\\Theta(n)$ frames."
+      },
+      {
+        "name": "Stack space of a chain",
+        "latex": "S(n) = S(n-1) + c \\;\\Rightarrow\\; S(n) = c\\,n = \\Theta(n)",
+        "note": "$c$ is the bytes of one frame. Recursion is never free in space: a routine with no arrays at all still costs linear space when it recurses $n$ deep."
+      },
+      {
+        "name": "Two-way recursion: exponential time, linear depth",
+        "latex": "T(n) = 2T(n-1) + \\Theta(1), \\quad T(1) = 1 \\;\\Rightarrow\\; T(n) = 2^{n} - 1",
+        "note": "Tower of Hanoi and the naive Fibonacci routine have this shape. The count doubles per level, so it is exponential in time but only $n$ frames deep in space."
+      },
+      {
+        "name": "Halving recursion: logarithmic depth",
+        "latex": "T(n) = T(\\lfloor n/2 \\rfloor) + \\Theta(1) \\;\\Rightarrow\\; T(n) = \\Theta(\\log n)",
+        "note": "After $k$ calls the size is about $n/2^{k}$; it reaches 1 when $k = \\log_2 n$. Depth is $\\lfloor \\log_2 n \\rfloor + 1$ frames."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A recursive procedure $\\text{move}(n, A, C, B)$ moves $n$ disks from peg $A$ to peg $C$ using peg $B$ as a spare. It moves $n-1$ disks to the spare, moves the largest disk once, then moves $n-1$ disks from the spare onto the largest. For $n = 4$ find the total number of calls, the number of disk moves, and the maximum number of frames alive at once. Then estimate the run time for $n = 20$ if one disk move costs $1\\,\\mu s$.",
+    "steps": [
+      {
+        "text": "Write the recurrence from the description. Each call makes two smaller calls plus one disk move, and a call with $n = 1$ makes no further call at all, so it is one move and one call.",
+        "math": "T(1) = 1, \\qquad T(n) = 2\\,T(n-1) + 1"
+      },
+      {
+        "text": "Evaluate upwards. $T(2) = 2 \\times 1 + 1 = 3$. $T(3) = 2 \\times 3 + 1 = 7$. $T(4) = 2 \\times 7 + 1 = 15$.",
+        "math": "T(2)=3,\\quad T(3)=7,\\quad T(4)=15"
+      },
+      {
+        "text": "Check against the closed form. Unrolling gives $T(n) = 2^{n} - 1$, and for $n = 4$ that is $16 - 1 = 15$, which matches the step-by-step count. Since every call performs exactly one disk move, the number of disk moves is also 15.",
+        "math": "T(4) = 2^{4} - 1 = 16 - 1 = 15"
+      },
+      {
+        "text": "Now the depth. The chain of nested calls is $\\text{move}(4)$, then $\\text{move}(3)$ inside it, then $\\text{move}(2)$, then $\\text{move}(1)$. That is 4 frames alive at the deepest point, and $\\text{move}(1)$ calls nothing further, so the depth is exactly $n = 4$.",
+        "math": "\\text{depth} = n = 4,\\qquad \\text{space} = \\Theta(n)"
+      },
+      {
+        "text": "Extrapolate. For $n = 20$ the count is $2^{20} - 1 = 1{,}048{,}576 - 1 = 1{,}048{,}575$ moves. At one microsecond each that is about $1.05$ seconds. Depth is only 20 frames, so the space is negligible while the time is not.",
+        "math": "T(20) = 2^{20} - 1 = 1{,}048{,}575 \\approx 1.05\\ \\text{s}"
+      }
+    ],
+    "answer": "15 calls and 15 disk moves for $n = 4$, with a maximum of 4 frames alive at once. The general count is $2^{n} - 1$ moves in $n$ frames, so time is exponential and space is linear: for $n = 20$ that is $1{,}048{,}575$ moves, roughly one second at a microsecond per move."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on recursion",
+    "steps": [
+      "Find the base case first and write down what it returns. If you cannot find one, or the argument does not shrink, the correct answer is that the routine never terminates or overflows the stack, and that is often the intended option.",
+      "Write the recurrence directly from the body. Count how many times the function names itself: once gives a chain, twice gives a tree with two branches per level, and a call on $n/2$ or $n/4$ gives a halving chain.",
+      "Decide which quantity is being asked for. Calls made is time; deepest nesting is space. Write the two symbols on your rough sheet before computing so you do not answer the wrong one.",
+      "Evaluate the recurrence for small $n$ in a table: $n = 1, 2, 3, 4$. The differences between successive values tell you the pattern, and the table also gives you a check on any closed form you later quote.",
+      "Convert the table into a closed form. Linear chains give $n$, halving chains give $\\log_2 n$, and doubling chains give $2^{n} - 1$. State the depth separately as the exponent or the log, whichever applies.",
+      "If the question gives pseudocode with an array or string, trace the actual arguments rather than only counting calls, because the return value is usually what is being marked. Write the arguments inside each call on the page.",
+      "Check the units and the constants. A question asking for the number of multiplications, the number of additions or the number of comparisons needs an exact integer, not a $\\Theta$ class; a question asking for the order needs only the class."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Reporting the depth of the recursion as the number of calls.",
+      "engineered": "The paper prints a routine that calls itself twice per level and offers both $2^{n} - 1$ and $n$ as answers, with the wording 'space used'. Students who have just counted the calls pick the exponential value, but the stack only ever holds one root-to-leaf chain, so the space is linear.",
+      "fix": "Ask which of the two you are computing before you start. Time is the number of nodes in the recursion tree; space is its height. Write 'nodes = time, height = space' at the top of your rough work."
+    },
+    {
+      "trap": "Assuming a missing base case makes the function return zero.",
+      "engineered": "The distractor is a small tidy number such as 0 or 1, which looks like a sensible default return. With no base case the recursion keeps calling with a smaller argument until the argument goes past the smallest value and the stack is exhausted, so the real outcome is a crash, not a value.",
+      "fix": "Check termination explicitly: does the argument strictly decrease, and does some value stop the descent? If either answer is no, the answer is non-termination or stack overflow."
+    },
+    {
+      "trap": "Treating a recursive definition of a count as if it were a loop that runs $n$ times.",
+      "engineered": "A staircase problem that allows one or two steps at a time has $f(n) = f(n-1) + f(n-2)$, whose naive evaluation is exponential, yet the options include a linear count that matches the number of distinct routes. The linear figure is the count of routes after memoising, not the count of calls.",
+      "fix": "Separate the number of distinct subproblems from the number of calls made without reuse. Naive recursion recomputes the same subproblem many times; only with memoisation does the cost drop to the number of distinct subproblems."
+    },
+    {
+      "trap": "Forgetting that the halving count is a logarithm of the input, not of the recursion depth alone.",
+      "engineered": "For $n = 1000$ the options list 10 and 1000 side by side. Halving 1000 gives 500, 250, 125, 62, 31, 15, 7, 3, 1 — nine halvings, so ten calls including the first, and 10 is right while 1000 is the trap for readers who think each element is visited once.",
+      "fix": "Write the chain of sizes on the page: $1000 \\to 500 \\to 250 \\to 125 \\to 62 \\to 31 \\to 15 \\to 7 \\to 3 \\to 1$. Count the arrows, then add one for the first call."
+    },
+    {
+      "trap": "Mixing up what the recursion returns with what it prints.",
+      "engineered": "A routine that prints before it recurses and another that prints after it recurses produce the same set of numbers in opposite orders, and the options list both orders. The printed order depends only on where the print statement sits relative to the call.",
+      "fix": "Mark the print position on the code: above the call means the order of descent, below the call means the order of return, which for a chain is the reverse. Trace the first three calls by hand and check which of the two orders your trace produces."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A function is defined by $T(1) = 1$ and $T(n) = 2T(n-1) + 1$ for $n > 1$. How many calls in total, including the outermost one, are made when it is invoked with $n = 5$?",
+      "options": [
+        "11",
+        "16",
+        "31",
+        "32"
+      ],
+      "answer": 2,
+      "solution": "Evaluate upwards: $T(1)=1$, $T(2)=2(1)+1=3$, $T(3)=2(3)+1=7$, $T(4)=2(7)+1=15$, $T(5)=2(15)+1=31$. The closed form $2^{5}-1=31$ agrees. Option D is $2^{5}$ without subtracting the one, and option B is $2^{4}$, which is the answer for $n=4$."
+    },
+    {
+      "q": "A recursive routine on $n$ items makes one call on $n-1$ items, then loops once over all $n$ items before returning. Which pair gives its worst-case time and space?",
+      "options": [
+        "time $\\Theta(n)$, space $\\Theta(1)$",
+        "time $\\Theta(n^2)$, space $\\Theta(n)$",
+        "time $\\Theta(n \\log n)$, space $\\Theta(n)$",
+        "time $\\Theta(2^n)$, space $\\Theta(n)$"
+      ],
+      "answer": 1,
+      "solution": "The recurrence is $T(n)=T(n-1)+n$, which unrolls to $n + (n-1) + \\dots + 1 = n(n+1)/2 = \\Theta(n^2)$. The depth is $n$ frames, so space is $\\Theta(n)$. Option A ignores the loop; option D assumes two calls per level, which the description does not give."
+    },
+    {
+      "q": "Binary search is written recursively on a sorted array of 1024 elements. What is the maximum number of nested calls alive at any moment?",
+      "options": [
+        "10",
+        "11",
+        "12",
+        "1024"
+      ],
+      "answer": 1,
+      "solution": "Sizes go $1024 \\to 512 \\to 256 \\to 128 \\to 64 \\to 32 \\to 16 \\to 8 \\to 4 \\to 2 \\to 1$: that is 10 halvings and 11 calls, counting the call on the whole array. Depth is therefore 11 frames, so $\\Theta(\\log n)$ but with the $+1$ that the exam likes to test."
+    },
+    {
+      "q": "Which statement about a recursion that makes two calls per level, each on an input one smaller than its parent, is correct?",
+      "options": [
+        "It uses exponential time and exponential space",
+        "It uses exponential time and linear space",
+        "It uses linear time and linear space",
+        "It uses quadratic time and logarithmic space"
+      ],
+      "answer": 1,
+      "solution": "The number of calls doubles per level, giving $2^n-1$ calls, so time is exponential. But at any instant only one root-to-leaf chain of $n$ frames is alive, so space is linear. Option A is the standard pairing error."
+    },
+    {
+      "q": "$f(n)$ is defined for $n \\ge 1$ by $f(1)=2$ and $f(n)=f(\\lfloor n/2 \\rfloor)+3$. What is the number of additions performed when $f(16)$ is evaluated?",
+      "options": [
+        "4",
+        "5",
+        "15",
+        "16"
+      ],
+      "answer": 0,
+      "solution": "The chain of arguments is $16 \\to 8 \\to 4 \\to 2 \\to 1$, so there are four calls above the base case, each performing one addition: $16, 8, 4, 2$. The base call on 1 performs none. Hence 4 additions, which is $\\log_2 16 = 4$."
+    }
+  ]
+}

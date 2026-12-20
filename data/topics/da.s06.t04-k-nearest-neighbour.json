@@ -1,0 +1,268 @@
+{
+  "id": "da.s06.t04-k-nearest-neighbour",
+  "title": "k-nearest neighbour",
+  "whatItIs": [
+    "The nearest-neighbour rule keeps every past case and answers a new question by looking at the most similar past cases it has. Nothing is learned in advance: the whole model is the stored data itself.",
+    "To classify a new point you measure how far it is from each stored point, keep the $k$ closest, and let them vote. The label with the most votes wins. To predict a number instead of a label, you average the values of the $k$ closest points rather than voting.",
+    "Everything depends on the word 'close', so the distance measure is part of the model. The default is Euclidean distance, the straight-line gap $\\sqrt{(a_1-b_1)^2 + \\dots + (a_p-b_p)^2}$ in $p$ dimensions. Manhattan distance, which adds the gaps without squaring, is also common, and it behaves differently when the data have many dimensions or outliers.",
+    "Because distances compare coordinates directly, the units of the inputs matter. An input measured in thousands will dominate one measured in single digits even if it is the less informative of the two. So the inputs are usually standardised before a nearest-neighbour method is used, exactly as for ridge regression.",
+    "The parameter $k$ is the whole tuning problem. With $k = 1$ the answer is decided by a single neighbour, so a mislabelled point creates a wrong answer in its own neighbourhood; the model is flexible and its variance is high. As $k$ grows the vote is smoothed over a wider region, the boundary becomes simpler and the bias rises. Somewhere in between is the best value, found by cross-validation.",
+    "There is no training phase at all, which makes the method 'lazy'. All the cost is paid at prediction time: to classify one new point you compare it with all $n$ stored points, so the cost is proportional to $n$ times the number of dimensions. That is the trade the method makes — instant fitting, expensive answering, and a decision boundary that can be as wiggly as the data require."
+  ],
+  "analogy": {
+    "title": "Asking the neighbours on your street",
+    "text": "You move into a new house and want to guess the electricity bill for the coming summer. You do not build a theory of electricity prices. You knock on the doors of the five houses most like yours — same size, same number of people, same orientation to the sun — and you average what they paid. That is nearest neighbour with $k = 5$. If you asked only the one house next door, your guess would swing wildly, because that family might have been away all summer; asking five smooths the guess out. If you asked fifty houses, you would start including houses that are not really like yours, and your average would drift towards the street's overall bill, which is not what you wanted. So there is a best number of doors to knock on. Two details make it work: you must compare like with like, so a house with a swimming pool should not be matched to one without just because they are the same distance away; and the comparison has to be in the same units, otherwise a house's floor area in square feet would drown out its number of occupants."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The loop at the left is the whole method: store, measure, pick, vote. Follow the right-hand branches to see what changes the answer — the distance measure, the value of $k$, and the scale of the inputs.",
+    "nodes": [
+      {
+        "id": "train",
+        "label": "Store all training points",
+        "note": "no fitting step",
+        "group": "key"
+      },
+      {
+        "id": "query",
+        "label": "New point arrives",
+        "group": "key"
+      },
+      {
+        "id": "dist",
+        "label": "Measure distance to every point",
+        "group": "key"
+      },
+      {
+        "id": "pick",
+        "label": "Keep k smallest distances",
+        "group": "key"
+      },
+      {
+        "id": "vote",
+        "label": "Majority vote or average",
+        "group": "key"
+      },
+      {
+        "id": "metric",
+        "label": "Choice of distance measure",
+        "note": "Euclidean, Manhattan",
+        "group": "detail"
+      },
+      {
+        "id": "k",
+        "label": "Choice of k",
+        "note": "small k: variance, large k: bias",
+        "group": "detail"
+      },
+      {
+        "id": "scale",
+        "label": "Standardise inputs first",
+        "group": "detail"
+      },
+      {
+        "id": "curse",
+        "label": "Many dimensions weaken distances",
+        "group": "detail"
+      }
+    ],
+    "edges": [
+      {
+        "from": "train",
+        "to": "dist",
+        "label": "compared against"
+      },
+      {
+        "from": "query",
+        "to": "dist"
+      },
+      {
+        "from": "dist",
+        "to": "pick",
+        "label": "sort"
+      },
+      {
+        "from": "pick",
+        "to": "vote",
+        "label": "aggregate"
+      },
+      {
+        "from": "metric",
+        "to": "dist",
+        "label": "defines"
+      },
+      {
+        "from": "k",
+        "to": "pick",
+        "label": "how many"
+      },
+      {
+        "from": "scale",
+        "to": "dist",
+        "label": "keeps it fair"
+      },
+      {
+        "from": "curse",
+        "to": "dist",
+        "label": "degrades"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "Given a training set $\\{(x_i, y_i)\\}_{i=1}^{n}$ and a query point $x_0$, let $N_k(x_0)$ be the set of the $k$ training points with smallest distance $d(x_0, x_i)$. The $k$-nearest-neighbour classifier predicts the label $\\hat{y}_0 = \\arg\\max_{c} \\sum_{i \\in N_k(x_0)} \\mathbf{1}[y_i = c]$, breaking ties by a stated rule. The regressor predicts the mean of the $y_i$ in $N_k(x_0)$. The method is non-parametric: no parameters are estimated at fit time, and the whole training set is retained.",
+    "formulas": [
+      {
+        "name": "Euclidean and Manhattan distance",
+        "latex": "d_2(a,b) = \\sqrt{\\sum_{j=1}^{p}(a_j-b_j)^2}, \\qquad d_1(a,b) = \\sum_{j=1}^{p}|a_j-b_j|",
+        "note": "Distances are compared by their squares when only the ordering matters, since squaring is monotone and avoids square roots."
+      },
+      {
+        "name": "Majority vote",
+        "latex": "\\hat{y}_0 = \\arg\\max_{c\\in\\{1,\\dots,C\\}} \\sum_{i\\in N_k(x_0)} \\mathbf{1}[y_i = c]",
+        "note": "With an odd $k$ and two classes, a tie is impossible. With an even $k$ the question must state a tie-break rule; the usual one is the smallest distance."
+      },
+      {
+        "name": "Distance-weighted vote",
+        "latex": "w_i = \\frac{1}{d(x_0,x_i)}, \\qquad \\hat{y}_0 = \\arg\\max_c \\sum_{i\\in N_k(x_0)} w_i\\,\\mathbf{1}[y_i = c]",
+        "note": "Close neighbours get more say, which reduces the damage from a far-off member of the $k$ set. A zero distance needs a small floor to avoid dividing by zero."
+      },
+      {
+        "name": "Nearest-neighbour error bound",
+        "latex": "R^{*} \\le R_{1\\text{-NN}} \\le 2R^{*} \\quad (n \\to \\infty)",
+        "note": "$R^{*}$ is the error of the best possible classifier. The one-neighbour rule is never worse than twice that in the limit, which explains why such a simple rule works."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Seven training points in two dimensions, with class $0$ for $A(1,1)$, $B(2,2)$, $C(1,3)$ and class $1$ for $D(5,4)$, $E(6,5)$, $F(7,4)$, $G(4,6)$. Classify the query point $Q(3,3)$ for $k = 3$ and for $k = 7$.",
+    "steps": [
+      {
+        "text": "Compute the squared distance from $Q(3,3)$ to each point, using $(\\Delta x)^2 + (\\Delta y)^2$. For $A$: $2^2+2^2 = 8$. For $B$: $1^2+1^2 = 2$. For $C$: $2^2+0^2 = 4$. For $D$: $2^2+1^2 = 5$.",
+        "math": "d^2(A)=8,\\; d^2(B)=2,\\; d^2(C)=4,\\; d^2(D)=5"
+      },
+      {
+        "text": "Continue for the rest. For $E$: $3^2+2^2 = 13$. For $F$: $4^2+1^2 = 17$. For $G$: $1^2+3^2 = 10$.",
+        "math": "d^2(E)=13,\\; d^2(F)=17,\\; d^2(G)=10"
+      },
+      {
+        "text": "Take square roots and sort: $B$ at $\\sqrt2 \\approx 1.414$, $C$ at $2$, $D$ at $\\sqrt5 \\approx 2.236$, $A$ at $\\sqrt8 \\approx 2.828$, $G$ at $\\sqrt{10} \\approx 3.162$, $E$ at $\\sqrt{13} \\approx 3.606$, $F$ at $\\sqrt{17} \\approx 4.123$.",
+        "math": "1.414 < 2 < 2.236 < 2.828 < 3.162 < 3.606 < 4.123"
+      },
+      {
+        "text": "For $k = 3$, the neighbours are $B$ (class 0), $C$ (class 0) and $D$ (class 1). The vote is two to one, so the prediction is class $0$.",
+        "math": "\\text{votes}:\\; 0 \\to 2,\\; 1 \\to 1"
+      },
+      {
+        "text": "For $k = 5$, add $A$ (class 0) and $G$ (class 1): the vote is three to two, still class $0$. The decision is stable between $k = 3$ and $k = 5$.",
+        "math": "\\text{votes}:\\; 0 \\to 3,\\; 1 \\to 2"
+      },
+      {
+        "text": "For $k = 7$, every point votes. Class $0$ has $A, B, C$ — three points. Class $1$ has $D, E, F, G$ — four points. The prediction flips to class $1$.",
+        "math": "\\text{votes}:\\; 0 \\to 3,\\; 1 \\to 4"
+      },
+      {
+        "text": "Check with a distance-weighted vote at $k = 3$: weights are $1/1.414 = 0.707$ for $B$, $1/2 = 0.500$ for $C$, $1/2.236 = 0.447$ for $D$. Class $0$ scores $1.207$ against $0.447$ for class $1$, so the answer is unchanged and the margin is wider.",
+        "math": "0 \\to 1.207,\\qquad 1 \\to 0.447"
+      }
+    ],
+    "answer": "At $k = 3$ the query point is classified as class $0$ by a vote of two to one, and $k = 5$ gives the same answer by three to two. At $k = 7$ every training point votes and the answer flips to class $1$, by four to three. The example shows that $k$ is a real decision and not a detail: a large $k$ drags the answer towards the global majority."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Write the query point and the training points in a table with one row per training point. Leave columns for the squared distance and the rank; you will fill them in one pass.",
+      "Compute squared distances rather than distances. Squaring is monotone, so the ordering is identical and you avoid seven square roots; only convert to actual distances if the question asks for a distance value.",
+      "Sort the rows by distance and write the rank number beside each. Do this before selecting neighbours, because the selection step is where answers go wrong when two points are nearly tied.",
+      "Take the first $k$ rows, read off their labels, and count. State the counts explicitly — 'two of class 0, one of class 1' — rather than jumping to the label, so a slip in the count is visible.",
+      "If the question gives an even $k$ and the counts tie, look for the stated tie-break rule. If none is stated, say the answer is not determined and use the closest neighbour, which is the standard convention.",
+      "If the question asks for a regression prediction, average the $y$ values of the $k$ neighbours and keep the arithmetic visible; do not round before the final line.",
+      "If the question asks how the answer changes with $k$, state the direction: increasing $k$ smooths the boundary and moves the prediction towards the majority in the region. Small $k$ follows local detail, including label noise.",
+      "If the question asks about cost, give both parts: fitting is $O(1)$ in the sense that nothing is computed, while predicting one point is $O(np)$ distance computations, or $O(np + n\\log n)$ if you sort."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Using the distance instead of the squared distance in a comparison, then making an arithmetic error under time pressure.",
+      "engineered": "The options list rankings that differ only by a rounding of the square roots, so a small approximation error changes the selected neighbour and the vote.",
+      "fix": "Rank on squared distances, which are exact integers when the coordinates are integers. Convert to distances only in the final line if the question asks for one."
+    },
+    {
+      "trap": "Forgetting to standardise, so one input silently dominates the distance.",
+      "engineered": "The paper gives an input in the range 1 to 10 and another in the range 100 to 1000, and offers the answer obtained from raw distances. In raw units the second input decides everything.",
+      "fix": "Check the ranges before computing any distance. If they differ by an order of magnitude, standardise and say so; a nearest-neighbour answer without scale information is not well defined."
+    },
+    {
+      "trap": "Believing the nearest-neighbour method has a training phase whose cost grows with $k$.",
+      "engineered": "The options offer training costs such as $O(n\\log n)$ and $O(nk)$. Training is storage only; all the cost is at prediction time.",
+      "fix": "Describe the method as lazy: fit is $O(nd)$ to store, predict is $O(nd)$ to compare. Say which of the two the question is asking about."
+    },
+    {
+      "trap": "Assuming larger $k$ is always better because it uses more information.",
+      "engineered": "A question shows accuracy rising from $k = 1$ to $k = 5$ and offers $k = n$ as the best setting. At $k = n$ the answer is the global majority class for every query, which is the worst possible classifier on a balanced problem.",
+      "fix": "Remember the two ends: $k = 1$ is high variance, $k = n$ is maximum bias. The useful value is in between and must be chosen by cross-validation, not by monotone reasoning."
+    },
+    {
+      "trap": "Ignoring the curse of dimensionality when the question asks about many inputs.",
+      "engineered": "A question describes 100 inputs and asks whether nearest neighbour will perform well, offering 'yes, with enough data'. In high dimensions the nearest and farthest points become almost equally distant, so 'nearest' stops meaning anything.",
+      "fix": "Say that distances concentrate as $p$ grows, so the method needs exponentially more data to keep the same local accuracy. Reducing dimensions or using a metric suited to the data is the usual remedy."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Using the seven points in the worked example, which point is the nearest neighbour of $Q(3,3)$?",
+      "options": [
+        "$A(1,1)$",
+        "$B(2,2)$",
+        "$C(1,3)$",
+        "$D(5,4)$"
+      ],
+      "answer": 1,
+      "solution": "Squared distances are $A:8$, $B:2$, $C:4$, $D:5$, so $B$ at $\\sqrt2 \\approx 1.414$ is nearest. Option C is the second nearest and is the usual slip when the $y$ coordinates are compared instead of the full distance."
+    },
+    {
+      "q": "With $k = 7$ in the worked example, what class is predicted and why?",
+      "options": [
+        "Class 0, because the three nearest neighbours are class 0",
+        "Class 1, because four of the seven training points are class 1",
+        "Class 0, because the closest point is class 0",
+        "It is a tie, so the answer is undefined"
+      ],
+      "answer": 1,
+      "solution": "All seven points vote: three are class 0 and four are class 1, so class 1 wins. At $k = n$ the prediction is the same for every query — the global majority."
+    },
+    {
+      "q": "What is the cost of classifying one query point against $n$ stored points in $p$ dimensions, before any indexing?",
+      "options": [
+        "$O(1)$",
+        "$O(\\log n)$",
+        "$O(np)$",
+        "$O(n^2p)$"
+      ],
+      "answer": 2,
+      "solution": "Each of the $n$ points needs $p$ subtractions and squares, so the cost is proportional to $np$. Fitting is the $O(1)$ part of the method, which is why option A is the classic confusion between training and prediction cost."
+    },
+    {
+      "q": "Which change is most likely to improve a nearest-neighbour classifier whose inputs are annual income in rupees and age in years?",
+      "options": [
+        "Increase $k$ to $n$",
+        "Standardise both inputs before computing distances",
+        "Switch to Manhattan distance without rescaling",
+        "Remove the age input entirely"
+      ],
+      "answer": 1,
+      "solution": "Income in the hundreds of thousands dwarfs an age in tens, so the distance is almost entirely income. Rescaling makes both inputs comparable. Changing the metric without rescaling leaves the same imbalance."
+    },
+    {
+      "q": "A 1-nearest-neighbour classifier is used on a two-class problem where one training point is mislabelled. What is the most likely effect?",
+      "options": [
+        "No effect, because one point out of many is negligible",
+        "A wrong prediction in the small region around that point",
+        "The whole decision boundary shifts by a large amount",
+        "The method becomes a linear classifier"
+      ],
+      "answer": 1,
+      "solution": "With $k = 1$ the prediction in a cell is the label of the single stored point, so a mislabelled point creates a wrong pocket exactly around itself. The effect is local, which is why small $k$ means high variance."
+    }
+  ]
+}

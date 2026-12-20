@@ -1,0 +1,186 @@
+{
+  "id": "cs.s07.t02-parsing-syntax-directed-translation",
+  "title": "parsing, syntax-directed translation",
+  "whatItIs": [
+    "Every language has rules about which combinations of words count as a sentence and which do not. A sentence built from the wrong pieces, or with the pieces in the wrong order, is rejected before anyone tries to work out what it means. Parsing is the mechanical check that does this for a programming language: it takes the flat list of tokens the scanner produced and works out how they group into statements, expressions and blocks.",
+    "The rules are written as a context-free grammar: a set of productions such as $E \\to E + T \\mid T$, each saying that the thing on the left may be spelled out as the thing on the right. Parsing means finding a derivation of the token string from the start symbol, and the derivation is displayed as a parse tree whose leaves are the tokens. A grammar that gives some token string two different parse trees is ambiguous, and ambiguity matters because the two trees usually mean different things: $\\texttt{a - b - c}$ must group as $(a-b)-c$, not $a-(b-c)$.",
+    "Top-down parsers start at the start symbol and try to grow the tree to match the input. The practical version is LL(1): at each step the parser looks at one token of lookahead and the current leftmost nonterminal, and the FIRST and FOLLOW sets tell it which production to expand. Those sets are precomputed into a two-dimensional table, so the parser itself is a loop with a stack and a table lookup, and no backtracking. A grammar is LL(1) exactly when no table cell holds two productions.",
+    "Bottom-up parsers work the other way: they shift tokens onto a stack and reduce the top of the stack whenever it matches the right side of a production, until the whole input has become the start symbol. The decisions come from a deterministic pushdown automaton built out of items, which are productions with a dot marking how much has been seen. SLR builds states from these items and allows a reduction only when the lookahead lies in FOLLOW of the left side; canonical LR carries exact lookaheads with each item and accepts more grammars; LALR merges states with the same core to shrink the tables at the cost of a few more conflicts.",
+    "Syntax-directed translation attaches meaning to the parse. Each grammar symbol carries attributes, and each production carries semantic rules that compute the attributes of its left side from those of its right side. An attribute computed from the children is synthesised and flows upwards, which is enough for pure expression evaluation; an attribute computed from the parent or from left siblings is inherited and flows downwards, which is what a left-recursive expression grammar needs to emit code in the right order. S-attributed definitions use only synthesised attributes and can be evaluated during a bottom-up parse; L-attributed definitions also allow left-to-right inherited attributes and fit top-down parsing.",
+    "The exam asks three kinds of question. Set questions give a grammar and want FIRST, FOLLOW, the LL(1) table, or the number of entries in it. Conflict questions show a grammar and ask whether it is LL(1), SLR, CLR or LALR, and how many conflicts each table has. Translation questions give a production with semantic rules and ask what code or value comes out. All three are decided by careful bookkeeping on a small grammar, never by writing a parser."
+  ],
+  "analogy": {
+    "title": "Two ways to follow a shirt-folding sheet",
+    "text": "A shirt comes with a printed sheet of folding steps, and there are two ways to use it. You can start from the flat shirt and follow the steps forward, one panel at a time, which is what a top-down parser does: at each panel you must commit to a step before seeing how the shirt will end up, so you glance at the next panel and choose. Or you can start from the finished shirt and undo the steps backwards, folding nothing but recognising that this crease plus that crease must have come from step four, which is what a bottom-up parser does: you collect pieces until they match the right side of a step and then replace them with its name. Some badly written sheets are ambiguous, because two different orders of steps produce the same creases, and then the folder has to be told which reading is intended. A sheet is usable in the forward direction only if each panel tells you unambiguously which step comes next, and that is exactly the LL(1) condition."
+  },
+  "diagram": {
+    "kind": "sim",
+    "component": "parsing",
+    "caption": "The parser running on one grammar. Step it and watch the stack, the remaining input and the action chosen from the table at each move. Change the input to $\\texttt{id + id * id}$ and the parser takes the multiply before the plus; change the grammar to $E \\to E + T \\mid T$ and the table shows two entries in a cell, because a left-recursive grammar is never LL(1). Switch the mode to bottom-up and the same input is accepted by shifts and reductions instead.",
+    "params": {
+      "grammar": "E -> T E' | T\nE' -> + T E' | epsilon\nT -> F T'\nT' -> * F T' | epsilon\nF -> ( E ) | id",
+      "algorithm": "LL(1)",
+      "input": "id + id * id"
+    }
+  },
+  "formal": {
+    "definition": "A context-free grammar is a four-tuple $G = (V, T, P, S)$ with $V$ the nonterminals, $T$ the terminals, $P$ the productions and $S$ the start symbol. For a string $\\alpha$ of grammar symbols, $\\text{FIRST}(\\alpha)$ is the set of terminals that can begin a string derived from $\\alpha$, plus $\\varepsilon$ when $\\alpha$ derives the empty string. For a nonterminal $A$, $\\text{FOLLOW}(A)$ is the set of terminals that can appear immediately after $A$ in some sentential form, plus a special end-of-input marker when $A$ can be the last symbol. An LL(1) table has a row per nonterminal and a column per terminal, and a grammar is LL(1) when every cell holds at most one production. An LR parser is a deterministic pushdown automaton whose states are sets of items, an item being a production with a dot at some position of its right side; a state has a shift-reduce conflict when one item wants to shift the lookahead while another wants to reduce. A syntax-directed definition attaches attributes to grammar symbols and semantic rules to productions, and is S-attributed when every attribute is synthesised and L-attributed when inherited attributes depend only on the parent and on left siblings.",
+    "formulas": [
+      {
+        "name": "FIRST of a string",
+        "latex": "\\text{FIRST}(X_1\\ldots X_n) = \\big(\\text{FIRST}(X_1)-\\{\\varepsilon\\}\\big) \\cup \\bigcup_{i \\ge 2,\\; X_1\\ldots X_{i-1} \\Rightarrow^{*} \\varepsilon} \\big(\\text{FIRST}(X_i)-\\{\\varepsilon\\}\\big)",
+        "note": "Add $\\varepsilon$ to the set only when every symbol of the string can derive the empty string. For a terminal $a$, $\\text{FIRST}(a) = \\{a\\}$."
+      },
+      {
+        "name": "FOLLOW propagation",
+        "latex": "A \\to \\alpha B \\beta, \\; a \\in \\text{FIRST}(\\beta) \\Rightarrow a \\in \\text{FOLLOW}(B); \\quad \\beta \\Rightarrow^{*} \\varepsilon \\Rightarrow \\text{FOLLOW}(A) \\subseteq \\text{FOLLOW}(B)",
+        "note": "Seed $\\text{FOLLOW}(S)$ with the end-of-input marker. The second clause is the one students forget: when $B$ can end the production, everything that follows $A$ also follows $B$."
+      },
+      {
+        "name": "LL(1) table entry",
+        "latex": "M[A, a] = A \\to \\alpha \\iff a \\in \\text{FIRST}(\\alpha) \\ \\text{ or } \\ \\big(\\alpha \\Rightarrow^{*} \\varepsilon \\text{ and } a \\in \\text{FOLLOW}(A)\\big)",
+        "note": "Two productions landing in one cell is an LL(1) conflict, and no amount of table repair removes it: the grammar itself is not LL(1)."
+      },
+      {
+        "name": "When SLR may reduce",
+        "latex": "\\text{reduce } A \\to \\alpha \\text{ on lookahead } a \\text{ is legal in SLR} \\iff a \\in \\text{FOLLOW}(A)",
+        "note": "SLR approximates the exact lookahead by FOLLOW, so it invents conflicts that canonical LR does not have. CLR keeps the lookahead with each item; LALR merges states with equal cores and inherits a few conflicts."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "For the grammar $E \\to T E'$, $E' \\to +T E' \\mid \\varepsilon$, $T \\to F T'$, $T' \\to *F T' \\mid \\varepsilon$, $F \\to (E) \\mid \\texttt{id}$, compute FIRST and FOLLOW, build the LL(1) table, count its entries, and trace the parse of $\\texttt{id} + \\texttt{id} * \\texttt{id}$.",
+    "steps": [
+      {
+        "text": "Start with the base case. A terminal derives only itself, so FIRST of $\\texttt{id}$ is that token and FIRST of the left bracket is that bracket. Then work upwards: the only production for $F$ starts with a terminal in both alternatives, so FIRST of $F$ is those two terminals, and $T$ and $E$ begin with $F$, so they inherit the same set.",
+        "math": "\\text{FIRST}(F) = \\text{FIRST}(T) = \\text{FIRST}(E) = \\{(, \\texttt{id}\\}"
+      },
+      {
+        "text": "For $E'$ and $T'$ the alternatives begin with a terminal or are empty. That gives a set containing $\\varepsilon$, which matters later because these nonterminals can vanish.",
+        "math": "\\text{FIRST}(E') = \\{+, \\varepsilon\\}, \\quad \\text{FIRST}(T') = \\{*, \\varepsilon\\}"
+      },
+      {
+        "text": "Seed FOLLOW of the start symbol with the end marker. Then $E \\to T E'$ puts FIRST of $E'$ minus $\\varepsilon$, namely the plus sign, into FOLLOW of $T$; since $E'$ can vanish, FOLLOW of $E$ also goes into FOLLOW of $T$. FOLLOW of $E'$ is just FOLLOW of $E$, and the same reasoning gives FOLLOW of $T'$ equal to FOLLOW of $T$, while $T \\to F T'$ puts the star and all of FOLLOW of $T$ into FOLLOW of $F$.",
+        "math": "\\text{FOLLOW}(E) = \\text{FOLLOW}(E') = \\{), \\$\\}, \\; \\text{FOLLOW}(T) = \\text{FOLLOW}(T') = \\{+, ), \\$\\}, \\; \\text{FOLLOW}(F) = \\{*, +, ), \\$\\}"
+      },
+      {
+        "text": "Fill the table row by row, using FIRST of each right side and adding FOLLOW of the left side wherever the right side can vanish. Row $E$ has one production, placed under the two terminals that begin it. Row $E'$ places the plus production under the plus sign and the empty production under every terminal in FOLLOW of $E'$.",
+        "math": "M[E, \\texttt{id}] = M[E, (] = E \\to T E'; \\; M[E', +] = E' \\to +TE'; \\; M[E', )] = M[E', \\$] = E' \\to \\varepsilon"
+      },
+      {
+        "text": "Continue with the remaining three rows. Row $T$ has two entries, row $T'$ has four, and row $F$ has two. Adding up, the table has $2 + 3 + 2 + 4 + 2 = 13$ filled cells and no cell holds two productions, so the grammar is LL(1).",
+        "math": "M[T,\\texttt{id}] = M[T,(] = T \\to FT'; \\; M[T',*] = T' \\to *FT'; \\; M[T',+]=M[T',)]=M[T',\\$] = T' \\to \\varepsilon; \\; M[F,\\texttt{id}] = F \\to \\texttt{id}; \\; M[F,(] = F \\to (E)"
+      },
+      {
+        "text": "Trace the parse with a stack whose bottom holds the end-of-input marker. Expand $E$ to $TE'$, then $T$ to $FT'$, then $F$ to $\\texttt{id}$, which matches the first token and is popped. With $\\texttt{id}$ gone the next token is a plus, so $T'$ expands to the empty string using the FOLLOW entry.",
+        "math": "E\\$ \\Rightarrow TE'\\$ \\Rightarrow FT'E'\\$ \\Rightarrow \\texttt{id}\\,T'E'\\$ \\Rightarrow \\texttt{id}\\,E'\\$"
+      },
+      {
+        "text": "Now the plus entry of $E'$ applies. Expanding $E' \\to +TE'$ and matching the plus leaves $T$ facing the remaining input $\\texttt{id} * \\texttt{id}$ followed by the end-of-input marker. The multiply is consumed inside $T'$ before control ever returns to $E'$, which is how the grammar encodes that multiplication binds tighter.",
+        "math": "\\texttt{id}\\,E'\\$ \\Rightarrow \\texttt{id} + TE'\\$ \\Rightarrow \\texttt{id} + FT'E'\\$ \\Rightarrow \\texttt{id} + \\texttt{id}\\,T'E'\\$ \\Rightarrow \\texttt{id} + \\texttt{id} * FT'E'\\$"
+      },
+      {
+        "text": "Both remaining tails reduce to the empty string on the end marker, so the parse accepts. If instead the definition carried code, each production would contribute one semantic rule: an S-attributed rule for $F \\to \\texttt{id}$ sets the place to the token, and the left-recursive form needs an inherited attribute so that $E' \\to +TE'$ emits the addition after both operands are known.",
+        "math": "F \\to \\texttt{id}: \\; F.place = \\texttt{id}.lexeme; \\quad E \\to TE': \\; E'.in = T.place; \\quad E' \\to +TE': \\; t = \\text{newtemp}(); \\; \\text{emit}(t = E'.in + T.place); \\; E''.in = t"
+      }
+    ],
+    "answer": "FIRST of $E$, $T$ and $F$ is $\\{(, \\texttt{id}\\}$, FIRST of $E'$ is $\\{+, \\varepsilon\\}$ and FIRST of $T'$ is $\\{*, \\varepsilon\\}$. FOLLOW of $E$ and $E'$ is the right bracket together with the end-of-input marker, FOLLOW of $T$ and $T'$ adds the plus sign, and FOLLOW of $F$ adds the star. The LL(1) table has 13 filled cells, one production per cell, so the grammar is LL(1) and $\\texttt{id} + \\texttt{id} * \\texttt{id}$ is accepted with the multiply nested inside the addition."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Write the grammar out with each alternative on its own line and number the productions. Almost every mark lost in this topic is a transcription error, because the FIRST and FOLLOW sets are only as good as the grammar you copied.",
+      "Check for left recursion and for common prefixes. A production of the form $A \\to A\\alpha \\mid \\beta$ makes the grammar non-LL(1) by construction, so if the question asks for an LL(1) table you must first rewrite it into the tail form $A \\to \\beta A'$, $A' \\to \\alpha A' \\mid \\varepsilon$.",
+      "Compute FIRST bottom-up: terminals first, then nonterminals whose right sides are already known. Add $\\varepsilon$ to a nonterminal's set only when one of its alternatives is entirely nullable.",
+      "Compute FOLLOW by seeding the start symbol with the end marker and then repeatedly applying the two rules until nothing changes. Iterate, because one pass is often not enough for grammars where nullability chains.",
+      "Fill the table mechanically and count the cells. Two productions in one cell means the grammar is not LL(1), and the correct answer is to say so and name the offending cell rather than to patch the table.",
+      "For a conflict question, list the item sets and look for a state holding both a completed item and a shift item. Reduce on lookahead $a$ is legal in SLR only when $a \\in \\text{FOLLOW}$ of the left side, so check FOLLOW before you declare a conflict, and remember that CLR can be conflict-free where SLR is not.",
+      "For a translation question, decide the flow direction first: if a value is computed from children, the attribute is synthesised; if it is passed down from a parent or a left sibling, it is inherited. Draw the annotated parse tree and fill the attributes in evaluation order.",
+      "Answer in the requested form: the sets, the table size, the conflict count, or the emitted code. When the answer is a count, state what you counted, since table size and number of productions differ."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Declaring a grammar LL(1) after rewriting it, without saying the original is not.",
+      "engineered": "A left-recursive grammar is shown and the options include 'LL(1)'. Students eliminate left recursion on their own paper, build a clean table, and pick it. The property belongs to the grammar as given, and left recursion makes it non-LL(1).",
+      "fix": "Judge the grammar in front of you. Elimination is a transformation you may apply, but the answer to 'is this grammar LL(1)' refers to the original."
+    },
+    {
+      "trap": "Confusing SLR conflicts with CLR conflicts.",
+      "engineered": "A grammar is SLR-conflicting but not CLR-conflicting, and the options offer 'SLR and CLR both conflict' and 'LALR conflicts but CLR does not'. The tempting middle answer, that LALR must conflict because SLR does, is also wrong: LALR has exactly the conflicts of the merged CLR states.",
+      "fix": "Order the classes: every SLR grammar is LALR, every LALR grammar is CLR, and each inclusion can be strict. Conflict counts descend in the same direction, so the least conflicted table is CLR and the most is SLR."
+    },
+    {
+      "trap": "Leaving the end marker out of FOLLOW, or out of the table.",
+      "engineered": "The table size is asked for and the options differ by one or two cells, because $\\$$ columns are easy to skip. Any nonterminal that can end the input needs its empty production placed in the $\\$$ column.",
+      "fix": "Put $\\$$ in FOLLOW of the start symbol as step one, and count the $\\$$ column as a real column whenever the grammar allows a nullable tail."
+    },
+    {
+      "trap": "Treating an L-attributed definition as if it could be evaluated in any order.",
+      "engineered": "A question gives inherited attributes and asks whether the definition is S-attributed. Inherited attributes do not exist in an S-attributed definition, so the answer is no, but the option 'yes, because all attributes are computed by semantic rules' is offered.",
+      "fix": "S-attributed means synthesised only. Inherited attributes force either a top-down walk or a dependency-ordered evaluation, and only L-attributed definitions are guaranteed to work in one left-to-right pass."
+    },
+    {
+      "trap": "Reading the number of states of the item automaton as the number of productions.",
+      "engineered": "A grammar with $n$ productions and $k$ symbols invites the guess $n + k$ states, which is sometimes close enough to look right. The number of LR(0) states depends on which item sets are reachable, and there is no formula in terms of $n$ and $k$ alone.",
+      "fix": "Build the item sets and count them. If a number is needed, close each set by adding items for the dot before a nonterminal, then take the goto transitions, and stop when no new set appears."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Grammar: $S \\to aS \\mid b$. Which sets are correct?",
+      "options": [
+        "$\\text{FIRST}(S) = \\{a\\}$, $\\text{FOLLOW}(S) = \\{b\\}$",
+        "$\\text{FIRST}(S) = \\{a, b\\}$, $\\text{FOLLOW}(S) = \\{\\$\\}$",
+        "$\\text{FIRST}(S) = \\{a\\}$, $\\text{FOLLOW}(S) = \\{\\$\\}$",
+        "$\\text{FIRST}(S) = \\{a, b\\}$, $\\text{FOLLOW}(S) = \\{a, b\\}$"
+      ],
+      "answer": 1,
+      "solution": "Both alternatives begin with a terminal, so both terminals are in FIRST. The start symbol is followed by nothing inside any sentential form, so FOLLOW holds only the end marker. Option C forgets that $b$ starts a string, option A confuses the two sets."
+    },
+    {
+      "q": "The LL(1) table for a grammar has two productions in the cell for nonterminal $A$ and terminal $a$. What follows?",
+      "options": [
+        "The grammar is ambiguous",
+        "The grammar is not LL(1), though it may be unambiguous and LR-parsable",
+        "The grammar is not context-free",
+        "The grammar can be made LL(1) by adding $a$ to FOLLOW of $A$"
+      ],
+      "answer": 1,
+      "solution": "A double entry means one token of lookahead cannot choose between the productions. Such a grammar may still be unambiguous and perfectly parsable bottom-up, so option A overstates. Option D is a common error: FOLLOW is computed from the grammar and cannot be edited to fix a conflict."
+    },
+    {
+      "q": "For the grammar $E \\to T E'$, $E' \\to +TE' \\mid \\varepsilon$, $T \\to FT'$, $T' \\to *FT' \\mid \\varepsilon$, $F \\to (E) \\mid \\texttt{id}$, what is $\\text{FOLLOW}(F)$?",
+      "options": [
+        "$\\{*\\}$",
+        "$\\{*, +, ), \\$\\}$",
+        "$\\{+, ), \\$\\}$",
+        "$\\{*, +\\}$"
+      ],
+      "answer": 1,
+      "solution": "$T \\to FT'$ puts FIRST of $T'$ minus $\\varepsilon$, which is the star, into FOLLOW of $F$; since $T'$ can vanish, FOLLOW of $T$, namely plus, right bracket and end marker, is added as well. Option C is FOLLOW of $T$, option A forgets the nullability clause."
+    },
+    {
+      "q": "The grammar $S \\to L = R \\mid R$, $L \\to *R \\mid \\texttt{id}$, $R \\to L$ has a shift-reduce conflict in its SLR table on the lookahead $=$. What is the correct conclusion?",
+      "options": [
+        "The grammar is ambiguous, since a conflict proves ambiguity",
+        "The grammar is LR(1); the SLR conflict comes from using FOLLOW of the left side instead of the exact lookahead",
+        "The grammar is not LR(1) either, so no bottom-up parser can handle it",
+        "The grammar becomes LL(1) after left factoring"
+      ],
+      "answer": 1,
+      "solution": "In the state holding $S \\to L \\cdot = R$ and $R \\to L \\cdot$, SLR reduces on any terminal in FOLLOW of $R$, and the equals sign is in that set because $S \\to L = R$ puts it after $L$ and $R \\to L$ copies FOLLOW of $L$ into FOLLOW of $R$. Canonical LR carries the exact lookahead with each item and finds only the end marker here, so it shifts. A conflict in one table is not a proof of ambiguity, and left factoring does not remove an ambiguity that does not exist."
+    },
+    {
+      "q": "In the syntax-directed definition $S \\to \\texttt{id} = E$ with the single rule $S.code = E.code \\;\\|\\; \\text{gen}(\\texttt{id}.place = E.place)$, which attribute kind is used?",
+      "options": [
+        "Only synthesised attributes, so the definition is S-attributed",
+        "Only inherited attributes",
+        "Both, because the left side is computed from the right side and from its own token",
+        "Neither, because code is not an attribute"
+      ],
+      "answer": 0,
+      "solution": "$S.code$ is computed from the attributes of the right side and from the token on the left of the production, which is a child in the parse tree, so every attribute is synthesised and the definition is S-attributed. It can therefore be evaluated during a bottom-up parse."
+    }
+  ]
+}

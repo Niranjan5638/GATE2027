@@ -1,0 +1,267 @@
+{
+  "id": "cs.s09.t03-integrity-constraints-normal-forms",
+  "title": "Integrity constraints, normal forms",
+  "whatItIs": [
+    "A table can hold nonsense. It can contain two students with the same roll number, an order that belongs to no customer, a salary of minus five, or a course name that appears spelled three different ways. Each of these is a rule about the data that the table itself does not enforce. Writing those rules down and making the database refuse to break them is what integrity constraints are for; rearranging the tables so that the rules are easy to state is what normal forms are for.",
+    "The two halves of this topic answer different questions. Constraints answer 'what must never be true of the stored data'. Normal forms answer 'is this particular grouping of columns into tables a good one, or will it force the same fact to be written many times'. Both are about preventing bad data rather than cleaning it up afterwards, and both are decided at design time.",
+    "The constraint family is short. A domain constraint fixes the type and range of a column, so age must be an integer between 0 and 130. A key constraint says a chosen set of columns is unique, and the primary key version adds that it can never be null, which is called entity integrity. A foreign key constraint says a value in one table must match an existing key value in another, which is called referential integrity, and it comes with a policy for what happens when the parent row is deleted: restrict, cascade, or set to null. A general assertion is any condition the designer wants checked, such as 'a student may hold at most two scholarships'. Triggers are the escape hatch: procedural code that fires on an insert, update or delete.",
+    "Normal forms rest on one idea, the functional dependency. Writing $X \\to Y$ means that whenever two rows agree on all the attributes in $X$, they must also agree on all the attributes in $Y$; the value of $X$ determines the value of $Y$. A roll number determines a student name. Given a set of such dependencies, you can compute every dependency that follows from them, and then test a table against a ladder of conditions. First normal form forbids a column that holds a set of values. Second normal form forbids a non-key attribute depending on only part of a candidate key. Third normal form forbids a non-key attribute depending on another non-key attribute. Boyce-Codd normal form says that every determinant must be a superkey, and nothing more.",
+    "Why the ladder matters is the anomalies. If a table stores the instructor's phone number beside every course that instructor teaches, then changing the phone means updating many rows, and missing one leaves two different phones for the same person. Inserting a new instructor who teaches nothing yet is impossible without inventing a fake course. Deleting the last course taught by an instructor silently erases the instructor. Each anomaly is a direct consequence of one dependency that is not a dependency on a key, and each is removed by splitting the table so that the dependent fact lives exactly once.",
+    "Exam questions ask you to climb the ladder on a given relation: find the candidate keys, list the dependencies that break each form, name the highest form satisfied, and produce a decomposition. That is a four-step computation, and the first step — getting the candidate keys right — decides everything after it. The rest is bookkeeping, and the bookkeeping is what the worked example below walks through line by line."
+  ],
+  "analogy": {
+    "title": "The recipe box with the chef's phone number on every card",
+    "text": "A small restaurant keeps its recipes on index cards. On every card the owner writes the dish name, the chef who created it, and that chef's phone number. The box works perfectly until the day the chef changes her number. Now the owner has to find all thirty-seven cards she wrote and correct each one, and if she misses one, the box contains two different phone numbers for the same person and no way to tell which is current. That is an update anomaly, and it exists because the phone number depends on the chef, not on the dish, yet it is stored with the dish. A second problem appears when the restaurant hires a chef who has not invented a dish yet: there is nowhere to write her number down, because every card is a dish. That is an insert anomaly. The third appears when a dish is dropped from the menu and its card is thrown away, taking the only record of that chef's number with it: a delete anomaly. The fix is not to be more careful with the cards. The fix is a second, separate card index for chefs, one card per chef, so the number is written once and every recipe card merely names the chef. Normalising a table is exactly that decision: move each fact to the one place where it is stored once, and leave a reference behind."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The normal-form ladder as a dependency chain. Each rung is reached only by passing the one below it, and each rung is defined by which dependency shape it forbids. The left branch shows the machinery you need before you can climb: the dependency set, the attribute closure, and the candidate keys that come out of it.",
+    "nodes": [
+      {
+        "id": "fd",
+        "label": "FD set F",
+        "note": "X to Y: same X forces same Y",
+        "group": "key"
+      },
+      {
+        "id": "clos",
+        "label": "Attribute closure",
+        "note": "gives all implied FDs"
+      },
+      {
+        "id": "ck",
+        "label": "Candidate keys",
+        "note": "minimal sets whose closure is all attributes",
+        "group": "key"
+      },
+      {
+        "id": "nf1",
+        "label": "1NF",
+        "note": "atomic values only"
+      },
+      {
+        "id": "nf2",
+        "label": "2NF",
+        "note": "no partial dependency"
+      },
+      {
+        "id": "nf3",
+        "label": "3NF",
+        "note": "no transitive dependency"
+      },
+      {
+        "id": "bcnf",
+        "label": "BCNF",
+        "note": "every determinant is a superkey"
+      },
+      {
+        "id": "dec",
+        "label": "Decomposition",
+        "note": "lossless and dependency preserving"
+      }
+    ],
+    "edges": [
+      {
+        "from": "fd",
+        "to": "clos",
+        "label": "compute"
+      },
+      {
+        "from": "clos",
+        "to": "ck",
+        "label": "test all subsets"
+      },
+      {
+        "from": "ck",
+        "to": "nf2",
+        "label": "prime attributes"
+      },
+      {
+        "from": "nf1",
+        "to": "nf2",
+        "label": "then"
+      },
+      {
+        "from": "nf2",
+        "to": "nf3",
+        "label": "then"
+      },
+      {
+        "from": "nf3",
+        "to": "bcnf",
+        "label": "then"
+      },
+      {
+        "from": "nf3",
+        "to": "dec",
+        "label": "synthesis is dependency preserving"
+      },
+      {
+        "from": "bcnf",
+        "to": "dec",
+        "label": "may lose a dependency"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "For a relation schema $R$ with attribute set $U$ and a set $F$ of functional dependencies, the closure $X^{+}$ of an attribute set $X$ is the set of all attributes determined by $X$ under $F$, and $X$ is a superkey if $X^{+} = U$; a candidate key is a superkey minimal under set inclusion. An attribute is prime if it belongs to some candidate key. A nontrivial dependency $X \\to A$ is partial if $X$ is a proper subset of a candidate key and $A$ is non-prime, and transitive if $A$ is non-prime and some non-prime $Y$ satisfies $X \\to Y$ and $Y \\to A$. $R$ is in 3NF if for every nontrivial $X \\to A$ in $F^{+}$, either $X$ is a superkey or $A$ is prime; $R$ is in BCNF if $X$ is a superkey for every such dependency. A decomposition is lossless if the natural join of the pieces returns exactly the original relation, and dependency preserving if the union of the projections of $F$ onto the pieces implies every dependency in $F$.",
+    "formulas": [
+      {
+        "name": "Attribute closure",
+        "latex": "X^{(0)} = X,\\qquad X^{(i+1)} = X^{(i)} \\cup \\{\\, A \\mid Y \\to A \\in F,\\ Y \\subseteq X^{(i)} \\,\\}",
+        "note": "Repeat until the set stops growing. The final set is $X^{+}$, and $X$ is a superkey exactly when $X^{+}$ contains every attribute."
+      },
+      {
+        "name": "Armstrong's axioms",
+        "latex": "\\frac{}{X \\to X}\\ (\\text{refl}) \\qquad \\frac{X \\to Y}{XZ \\to YZ}\\ (\\text{aug}) \\qquad \\frac{X \\to Y,\\ Y \\to Z}{X \\to Z}\\ (\\text{trans})",
+        "note": "These three are sound and complete: every dependency implied by $F$ can be derived using only them. Union, decomposition and pseudotransitivity are shortcuts, not axioms."
+      },
+      {
+        "name": "3NF and BCNF conditions",
+        "latex": "\\text{3NF}: X \\to A \\Rightarrow X \\text{ superkey} \\ \\vee\\ A \\text{ prime};\\qquad \\text{BCNF}: X \\to A \\Rightarrow X \\text{ superkey}",
+        "note": "The two differ only in the escape clause for prime attributes, which is why a table can be in 3NF and still not in BCNF."
+      },
+      {
+        "name": "Lossless join for a binary decomposition",
+        "latex": "R_1 \\cap R_2 \\to R_1 \\ \\ \\text{or}\\ \\ R_1 \\cap R_2 \\to R_2 \\ \\Longrightarrow\\ \\text{lossless}",
+        "note": "The test is on the common attributes of the two pieces, and the dependency must hold in $F^{+}$. For decompositions into three or more pieces use the chase, not this shortcut."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A single table RESULT(RollNo, CourseNo, StudentName, CourseName, InstructorName, InstructorPhone) holds the dependencies F = {RollNo to StudentName, CourseNo to CourseName, CourseNo to InstructorName, InstructorName to InstructorPhone}. Find all candidate keys, name the highest normal form, and decompose to 3NF, checking losslessness and dependency preservation.",
+    "steps": [
+      {
+        "text": "Compute closures to find the candidate keys. RollNo alone gives {RollNo, StudentName}; CourseNo alone gives {CourseNo, CourseName, InstructorName, InstructorPhone}. Neither alone reaches all six attributes.",
+        "math": "\\{\\text{RollNo}\\}^{+} = \\{\\text{RollNo}, \\text{StudentName}\\}"
+      },
+      {
+        "text": "Together they reach everything, and since neither half does, the pair is minimal and is the only candidate key. So RollNo and CourseNo are prime and the other four attributes are non-prime.",
+        "math": "\\{\\text{RollNo}, \\text{CourseNo}\\}^{+} = U,\\quad \\text{keys} = \\{\\{\\text{RollNo}, \\text{CourseNo}\\}\\}"
+      },
+      {
+        "text": "Test 2NF. RollNo is a proper subset of the key and RollNo to StudentName makes a non-prime attribute depend on part of the key, so the relation is not in 2NF. The same happens with CourseNo to CourseName and CourseNo to InstructorName. The highest normal form is therefore 1NF, and the climb stops here.",
+        "math": "\\text{RollNo} \\to \\text{StudentName}: \\text{partial}"
+      },
+      {
+        "text": "Find the minimal cover. Every left side is already a single attribute, so no left side can be reduced. Check each right side for redundancy: dropping CourseNo to InstructorName loses the only way to reach InstructorName from CourseNo, and dropping InstructorName to InstructorPhone loses the phone. So the minimal cover is all four dependencies unchanged.",
+        "math": "F_{\\min} = \\{\\text{RollNo}\\to\\text{StudentName},\\ \\text{CourseNo}\\to\\text{CourseName},\\ \\text{CourseNo}\\to\\text{InstructorName},\\ \\text{InstructorName}\\to\\text{InstructorPhone}\\}"
+      },
+      {
+        "text": "Synthesise one table per dependency: R1(RollNo, StudentName), R2(CourseNo, CourseName, InstructorName) and R3(InstructorName, InstructorPhone). Group the two dependencies that share the left side CourseNo into the single table R2.",
+        "math": "R_1, R_2, R_3"
+      },
+      {
+        "text": "Check whether any table already contains a candidate key of the original. None does, so add R4(RollNo, CourseNo). This table also holds the many-to-many pairing of students and courses, so it is needed in its own right.",
+        "math": "R_4 = (\\text{RollNo}, \\text{CourseNo})"
+      },
+      {
+        "text": "Verify losslessness with the binary test twice. Splitting off R1 leaves the intersection RollNo, and RollNo to StudentName holds in R1, so that step is lossless. Splitting R2 from R3 leaves the intersection InstructorName, and InstructorName to InstructorPhone holds in R3, so that step is lossless too.",
+        "math": "R_1 \\cap R' = \\{\\text{RollNo}\\} \\to R_1 \\ \\checkmark"
+      },
+      {
+        "text": "Verify dependency preservation. Every one of the four dependencies is checkable inside a single table of the result: RollNo to StudentName in R1, the two CourseNo dependencies in R2, and InstructorName to InstructorPhone in R3. Nothing has to be joined to enforce a rule.",
+        "math": "F \\subseteq F_{R_1} \\cup F_{R_2} \\cup F_{R_3} \\ \\checkmark"
+      }
+    ],
+    "answer": "One candidate key, (RollNo, CourseNo). The relation is in 1NF only, because three partial dependencies break 2NF. The 3NF synthesis gives four tables: R1(RollNo, StudentName), R2(CourseNo, CourseName, InstructorName), R3(InstructorName, InstructorPhone) and R4(RollNo, CourseNo). The decomposition is lossless and dependency preserving, and each of the four tables is in BCNF."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "List the attributes and the dependencies exactly as given, and write the attribute set U once at the top. Everything that follows is computed from these two lists, so a copying error costs the whole question.",
+      "Find the candidate keys by closure, not by guessing. Start with attributes that appear on no right-hand side: they must be in every key. Add attributes until the closure covers U, then test minimality by removing each attribute in turn.",
+      "Flag the prime attributes. Every attribute in any candidate key is prime; everything else is non-prime. Most errors in this topic are errors in this one line.",
+      "Climb the ladder in order. Check 1NF (atomic values), then 2NF (no partial dependency from a proper subset of a key), then 3NF (no transitive dependency through a non-prime attribute), then BCNF (every determinant is a superkey). Stop at the first failure, because a relation that fails 2NF is not in 3NF whatever else is true of it.",
+      "For a 3NF decomposition, compute the minimal cover first: remove redundant dependencies and redundant attributes on left sides. Then make one table per dependency and merge tables with the same left side.",
+      "Add a table holding a candidate key if no table already contains one. This step is the one people skip, and skipping it makes the decomposition lossy.",
+      "Check losslessness with the binary intersection test where the decomposition is binary, or with the chase table where it is not. Check dependency preservation by confirming each original dependency is enforceable inside one piece.",
+      "State the highest normal form and the decomposition together, and say explicitly whether it is lossless and whether it preserves dependencies. Those two words are usually worth their own point."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Deciding a relation is in BCNF because it is in 3NF.",
+      "engineered": "Take R(A,B,C) with AB to C and C to B. The candidate keys are AB and AC, so B and C are both prime. C to B has a non-superkey left side, so BCNF fails, yet the escape clause for prime attributes makes 3NF hold. The distractor says BCNF.",
+      "fix": "Test the two conditions separately. 3NF allows a non-superkey determinant when the right side is prime; BCNF allows nothing. This relation is in 3NF and not in BCNF."
+    },
+    {
+      "trap": "Testing 3NF on a relation that already fails 2NF.",
+      "engineered": "The relation has no transitive dependency at all, so the option '3NF' looks safe. But a partial dependency exists, and 2NF is a prerequisite, so the highest form is 1NF.",
+      "fix": "Always climb from the bottom. Write 'fails 2NF' or 'passes 2NF' as an explicit line before you look for transitive dependencies."
+    },
+    {
+      "trap": "Assuming a BCNF decomposition is also dependency preserving.",
+      "engineered": "For R(A,B,C) with AB to C and C to B, splitting into (A,C) and (B,C) is lossless but loses AB to C, because neither piece contains all three attributes. The option list calls it a correct BCNF decomposition without qualification.",
+      "fix": "Check each original dependency against the pieces. BCNF guarantees losslessness, not dependency preservation; 3NF synthesis guarantees both, at the cost of occasionally leaving a table that is only in 3NF."
+    },
+    {
+      "trap": "Treating a superkey as a candidate key when counting keys.",
+      "engineered": "The question asks how many candidate keys the relation has. Any superset of a key is a superkey, so counting superkeys gives a much larger number, and that larger number is offered.",
+      "fix": "A candidate key is minimal: removing any attribute must break the key property. Test minimality for every set you find before counting it."
+    },
+    {
+      "trap": "Believing a UNIQUE column accepts only one NULL.",
+      "engineered": "A constraint question says a nullable column is declared UNIQUE and asks how many NULL rows are allowed. The answer offered is one, because uniqueness feels absolute.",
+      "fix": "In SQL, NULL is never equal to NULL, so a UNIQUE column accepts any number of NULLs. Only a PRIMARY KEY forbids NULL, because it adds NOT NULL on top of uniqueness."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "R(A,B,C,D) has dependencies AB to C, C to D and D to A. Which is a candidate key?",
+      "options": [
+        "AB",
+        "BC",
+        "BD",
+        "CD"
+      ],
+      "answer": 1,
+      "solution": "BC closure: B, C, then C to D gives D, then D to A gives A, so BC reaches all four attributes. AB misses D unless C is derivable, which it is not. BD reaches A but not C. CD reaches A and D but not B."
+    },
+    {
+      "q": "What is the highest normal form of R(A,B,C) with AB to C and C to B?",
+      "options": [
+        "1NF",
+        "2NF",
+        "3NF",
+        "BCNF"
+      ],
+      "answer": 2,
+      "solution": "Candidate keys are AB and AC, so A, B and C are all prime. There is no partial dependency, since every attribute is prime, and C to B has a prime right side, so 3NF holds. BCNF fails because C is not a superkey."
+    },
+    {
+      "q": "R(A,B,C) has dependencies AB to C and C to B. It is decomposed into R1(A,C) and R2(B,C). Which statement is true of this decomposition?",
+      "options": [
+        "Lossless and dependency preserving",
+        "Lossless but not dependency preserving",
+        "Lossy but dependency preserving",
+        "Lossy and not dependency preserving"
+      ],
+      "answer": 1,
+      "solution": "The intersection of the pieces is C, and C to B holds in R2, so the join is lossless. But AB to C cannot be checked inside either piece: R1 holds only A and C, R2 only B and C, so the dependency is lost. This is the standard case of a BCNF decomposition that is lossless but not dependency preserving."
+    },
+    {
+      "q": "A table stores (EmployeeId, ProjectId, EmployeeName) with EmployeeId to EmployeeName and the key (EmployeeId, ProjectId). Which dependency breaks the highest normal form it could otherwise reach?",
+      "options": [
+        "A partial dependency on part of the key",
+        "A transitive dependency through a non-prime attribute",
+        "A multivalued dependency",
+        "No dependency is broken"
+      ],
+      "answer": 0,
+      "solution": "EmployeeId is a proper subset of the key and determines the non-prime EmployeeName, which is a partial dependency, so the table is in 1NF only. Removing it gives (EmployeeId, EmployeeName) and (EmployeeId, ProjectId), both in BCNF."
+    },
+    {
+      "q": "Which constraint is violated when a row in ORDERS is inserted with CustId 77 and no customer 77 exists in CUSTOMERS?",
+      "options": [
+        "Entity integrity",
+        "Domain integrity",
+        "Referential integrity",
+        "Nothing is violated if CustId is nullable"
+      ],
+      "answer": 2,
+      "solution": "A foreign key value must match an existing parent key, which is referential integrity. Entity integrity concerns the primary key being non-null, and domain integrity concerns column types and ranges. A NULL foreign key would be allowed if the column is nullable, but 77 is a value, not NULL."
+    }
+  ]
+}

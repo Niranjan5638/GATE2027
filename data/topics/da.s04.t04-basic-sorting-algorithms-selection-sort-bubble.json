@@ -1,0 +1,198 @@
+{
+  "id": "da.s04.t04-basic-sorting-algorithms-selection-sort-bubble",
+  "title": "basic sorting algorithms: selection sort, bubble sort and insertion sort",
+  "whatItIs": [
+    "Sorting means rearranging a set of things so that the smallest comes first and the largest comes last. Three simple methods do this by looking at two items at a time and swapping them whenever they are the wrong way round, each repeating one small idea until the whole set is in order.",
+    "Selection sort repeats one idea: find the smallest item in the part not yet sorted, and put it at the front of that part by swapping it with whatever sits there. After the first pass the smallest item is in its final place, after the second the next smallest is too, and so on. The scan to find the minimum always looks at the whole unsorted part, even when the array is already sorted, so it always makes exactly $n(n-1)/2$ comparisons; the number of swaps, by contrast, is at most $n - 1$.",
+    "Bubble sort repeats a different idea: walk along the array comparing neighbours and swap any pair that is out of order. The largest item then drifts to the end of the array like a bubble, and one pass is enough to put it in its final place. After $k$ passes the last $k$ items are correct. With a flag that records whether any swap happened, the algorithm stops as soon as a pass is clean, which makes it fast on already sorted data: one pass, $n - 1$ comparisons, and it is done.",
+    "Insertion sort builds a sorted prefix one item at a time. It takes the next item, holds it aside as the key, and slides every larger item in the prefix one place to the right until the key can drop into the gap. After step $i$ the first $i$ items are in order. On sorted input the key is always bigger than the last item of the prefix, so there is one comparison and no movement per step; on reverse-sorted input every step slides the whole prefix, giving the full $n(n-1)/2$ comparisons.",
+    "The three differ in what they move. Selection sort makes the fewest writes, at most one swap per pass, which matters when writing is expensive. Bubble sort makes the most, and its only real merit is that it detects an already sorted array in one pass. Insertion sort moves the most data but does the least work on nearly sorted input, and it is the one that behaves like sorting a hand of cards. All three are in-place and all three are quadratic in the worst case, which is why the divide-and-conquer sorts exist at all.",
+    "Stability is the fourth axis. A sort is stable if items that compare equal keep their original relative order. Insertion sort and bubble sort only exchange neighbours that are strictly out of order, so they are stable; selection sort swaps an item across a long distance and can reorder equal keys. Questions about records sorted first by one field and then by another are really questions about stability."
+  ],
+  "analogy": {
+    "title": "Three people tidying the same bookshelf",
+    "text": "The books are out of order by height and three people offer to fix the shelf. The first scans the whole shelf for the shortest book, swaps it to the left end, then scans again for the next shortest: careful, slow, and it does the same amount of scanning even if the shelf was nearly right to begin with. The second walks along the shelf swapping any two neighbours that are the wrong way round, over and over; on a nearly correct shelf a single walk finds nothing to do and they stop immediately, but on a badly shuffled shelf the same short book travels one position at a time. The third takes each book in turn, pulls it out, and slides the taller ones along until there is a gap of the right size, then pushes it in — exactly what you do with a hand of cards. All three end with the same shelf. They differ only in how many times they looked at a pair of books and how many times they moved one."
+  },
+  "diagram": {
+    "kind": "sim",
+    "component": "sorting",
+    "caption": "A sorting run you can drive. Step through the frames and watch the highlighted pair: in selection sort the highlight scans the whole unsorted part looking for the minimum, in bubble sort it moves one place at a time swapping neighbours, and in insertion sort it grows a sorted prefix on the left. Change the algorithm and the input, and watch the comparison and swap counters: selection sort's comparison count never changes with the input, bubble sort's collapses to one pass on sorted data, and insertion sort's tracks how far each item has to travel.",
+    "params": {
+      "algorithms": [
+        "selection",
+        "bubble",
+        "insertion"
+      ],
+      "default": "insertion",
+      "input": [
+        29,
+        10,
+        14,
+        37,
+        13
+      ],
+      "speed": 1,
+      "showCounters": true
+    }
+  },
+  "formal": {
+    "definition": "All three algorithms sort an array $A[0..n-1]$ using only comparisons and exchanges. Selection sort, for $i = 0$ to $n-2$, finds the index of the minimum in $A[i..n-1]$ and swaps it with $A[i]$. Bubble sort, on pass $p = 0, 1, \\dots$, compares $A[j]$ with $A[j+1]$ for $j = 0$ to $n-2-p$ and swaps when they are out of order, shrinking the upper limit by one each pass because the last $p+1$ items are already final, and stopping early if a pass makes no swap. Insertion sort, for $i = 1$ to $n-1$, stores $A[i]$ as the key and shifts every larger element of $A[0..i-1]$ one place right, then writes the key into the gap. A sort is stable if elements that compare equal keep their relative order, and in-place if it uses $O(1)$ extra space.",
+    "formulas": [
+      {
+        "name": "Selection sort comparisons",
+        "latex": "\\sum_{i=0}^{n-2} (n - 1 - i) = \\frac{n(n-1)}{2} \\quad \\text{for every input}",
+        "note": "Swaps are at most $n - 1$. The count is independent of the input order, which is what the exam tests."
+      },
+      {
+        "name": "Bubble sort comparisons",
+        "latex": "\\text{worst } \\frac{n(n-1)}{2}, \\qquad \\text{best (with flag) } n - 1",
+        "note": "One clean pass on sorted input ends the run. Without the flag the best case is still quadratic."
+      },
+      {
+        "name": "Insertion sort comparisons",
+        "latex": "\\text{worst } \\frac{n(n-1)}{2}, \\qquad \\text{best } n - 1, \\qquad \\text{shifts} = \\#\\text{inversions}",
+        "note": "An inversion is a pair $(i, j)$ with $i < j$ but $A[i] > A[j]$. Shifts, not comparisons, equal the inversion count."
+      },
+      {
+        "name": "Worst-case inversions",
+        "latex": "\\#\\text{inversions} \\le \\binom{n}{2} = \\frac{n(n-1)}{2}",
+        "note": "The maximum is reached by a reverse-sorted array, which is exactly insertion sort's worst case."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "The array is $A = [5, 1, 4, 2, 8]$. Count the comparisons and the data movements made by selection sort, bubble sort with an early-exit flag, and insertion sort on this array.",
+    "steps": [
+      {
+        "text": "Selection sort, pass 1: scan $[5,1,4,2,8]$ with 4 comparisons and find the minimum 1 at index 1. Swap it with index 0, giving $[1,5,4,2,8]$: 1 swap.",
+        "math": "4 \\text{ comparisons}, \\; [1,5,4,2,8]"
+      },
+      {
+        "text": "Pass 2: scan $[5,4,2,8]$ with 3 comparisons, minimum 2 at index 3. Swap with index 1, giving $[1,2,4,5,8]$: 1 swap.",
+        "math": "3 \\text{ comparisons}, \\; [1,2,4,5,8]"
+      },
+      {
+        "text": "Pass 3: scan $[4,5,8]$ with 2 comparisons; the minimum 4 is already at index 2, so nothing moves. Pass 4: scan $[5,8]$ with 1 comparison, already in place. Selection sort totals $4+3+2+1 = 10$ comparisons and 2 swaps, which is $n(n-1)/2 = 10$ as the formula predicts.",
+        "math": "10 \\text{ comparisons}, \\; 2 \\text{ swaps}"
+      },
+      {
+        "text": "Bubble sort, pass 1: compare (5,1) swap, (5,4) swap, (5,2) swap, (5,8) keep. That is 4 comparisons and 3 swaps, ending at $[1,4,2,5,8]$. The 8 is now final, so the next pass stops one place earlier.",
+        "math": "4 \\text{ comparisons}, \\; 3 \\text{ swaps}"
+      },
+      {
+        "text": "Pass 2 covers only the first four items: compare (1,4) keep, (4,2) swap, (4,5) keep. 3 comparisons, 1 swap, ending at $[1,2,4,5,8]$.",
+        "math": "4 + 3 = 7 \\text{ comparisons so far}"
+      },
+      {
+        "text": "Pass 3 covers the first three items: compare (1,2) keep, (2,4) keep. 2 comparisons and no swap, so the flag ends the run. Bubble sort totals $4 + 3 + 2 = 9$ comparisons and $3 + 1 + 0 = 4$ swaps. The shrinking bound is why a sorted array of $n$ items needs only one pass of $n - 1$ comparisons.",
+        "math": "9 \\text{ comparisons}, \\; 4 \\text{ swaps}"
+      },
+      {
+        "text": "Insertion sort: key 1 needs 1 comparison and shifts 5; key 4 needs 2 comparisons (5 then 1) and shifts 5; key 2 needs 3 comparisons (5, 4, 1) and shifts 5 and 4; key 8 needs 1 comparison and no shift. Totals are $1+2+3+1 = 7$ comparisons and $1+1+2+0 = 4$ shifts.",
+        "math": "7 \\text{ comparisons}, \\; 4 \\text{ shifts}"
+      },
+      {
+        "text": "Check the shift count against inversions. The out-of-order pairs are (5,1), (5,4), (5,2) and (4,2), which is 4, exactly the number of shifts.",
+        "math": "\\#\\text{inversions} = 4"
+      }
+    ],
+    "answer": "On $[5,1,4,2,8]$: selection sort makes 10 comparisons and 2 swaps; bubble sort with the flag makes 9 comparisons and 4 swaps; insertion sort makes 7 comparisons and 4 shifts. Selection sort's comparison count is fixed at 10 for any array of five items, which is why it is the one algorithm whose cost you can predict without looking at the data."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Read which algorithm is named and which quantity is asked for: comparisons, swaps, shifts, passes, or the array after $k$ passes. They have different answers for the same array.",
+      "If a count is wanted for any array of size $n$, selection sort is immediate: $n(n-1)/2$ comparisons, at most $n-1$ swaps. Write that down first, before touching the data.",
+      "For bubble sort, count passes as $n-1$ in the worst case, but check for the early-exit flag in the wording; with the flag, a sorted array finishes after one pass of $n-1$ comparisons.",
+      "For insertion sort, work item by item: for each key, count the comparisons made while shifting and the number of elements shifted. The shifts equal the number of inversions, which is a fast cross-check.",
+      "To find the array after a stated number of passes, simulate on paper with one line per pass and write the invariant next to it: selection's sorted prefix, bubble's sorted suffix, insertion's sorted prefix of length $i+1$.",
+      "If the question gives a trace and asks which algorithm produced it, look at the movement. A long-distance swap that puts the minimum at the front is selection sort; adjacent swaps with the largest item drifting right are bubble sort; a growing sorted prefix with items shifted right is insertion sort.",
+      "For a stability question, remember that only neighbour exchanges preserve the order of equal keys, so insertion and bubble are stable and selection is not.",
+      "Finish by checking the totals against the formulas: no count can exceed $n(n-1)/2$ comparisons, and a sorted array must produce zero shifts in insertion sort."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Assuming selection sort gets faster on sorted input.",
+      "engineered": "A sorted array of five items is given and the option list contains a small comparison count such as 4, borrowed from the best case of insertion or bubble sort. Selection sort still makes 10.",
+      "fix": "Remember that selection sort's inner loop always scans the whole unsorted part. Its comparison count is $n(n-1)/2$ regardless of the data; only its swaps drop, to zero on sorted input."
+    },
+    {
+      "trap": "Forgetting that bubble sort's early exit still costs one full pass.",
+      "engineered": "On a sorted array the paper offers 0 comparisons, on the reasoning that no swap is needed. The pass must run to discover that, so it makes $n - 1$ comparisons.",
+      "fix": "Count the discovery pass. Best case is $n - 1$ comparisons and one pass; only the later passes are skipped."
+    },
+    {
+      "trap": "Calling selection sort stable.",
+      "engineered": "The array contains two equal keys, and the option list shows their order preserved after sorting. Selection sort swaps the minimum across the array and can jump one equal key past the other.",
+      "fix": "Test with $[3_a, 3_b, 1]$: selection sort swaps 1 with the first 3, giving $[1, 3_b, 3_a]$, so the equal keys have reversed. Insertion and bubble sort only exchange strict inversions and stay stable."
+    },
+    {
+      "trap": "Confusing comparisons with swaps or shifts.",
+      "engineered": "The question asks how many exchanges insertion sort makes on a given array, and the comparison count is offered as an option. For $[5,1,4,2,8]$ the two numbers are 7 and 4.",
+      "fix": "Write the unit in your working: 'comparisons', 'swaps', 'shifts'. For insertion sort, shifts equal the inversion count; for selection sort, swaps are at most one per pass."
+    },
+    {
+      "trap": "Assuming $O(n^2)$ means the same number of operations for all three.",
+      "engineered": "A question asks which algorithm performs best on nearly sorted data and offers 'all are $O(n^2)$ so they are equal'. The asymptotic class is the same, but the actual work differs by a factor of about $n$.",
+      "fix": "Separate the class from the count. Insertion sort on nearly sorted data is close to $n$ comparisons, bubble with a flag needs one extra pass for each displaced item, and selection is always $n^2/2$."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "How many comparisons does selection sort make on an array of 5 elements, whatever the input?",
+      "options": [
+        "$4$",
+        "$8$",
+        "$10$",
+        "$25$"
+      ],
+      "answer": 2,
+      "solution": "The scans are $4 + 3 + 2 + 1 = 10 = 5 \\cdot 4/2$. Option A is the best case of insertion sort and option D is $n^2$, the loose upper bound."
+    },
+    {
+      "q": "Insertion sort is run on the already sorted array $[1, 2, 3, 4, 5]$. How many comparisons and how many shifts does it make?",
+      "options": [
+        "4 comparisons, 0 shifts",
+        "4 comparisons, 4 shifts",
+        "10 comparisons, 0 shifts",
+        "0 comparisons, 0 shifts"
+      ],
+      "answer": 0,
+      "solution": "Each key is compared once with the last element of the prefix and found to be larger, so there are $n - 1 = 4$ comparisons. Nothing is out of order, so there are no shifts: the inversion count is 0. Option C is the worst case, which needs reverse-sorted input."
+    },
+    {
+      "q": "Bubble sort with an early-exit flag runs on $[1, 2, 3, 4, 5]$. How many comparisons does it make in total?",
+      "options": [
+        "$0$",
+        "$4$",
+        "$10$",
+        "$20$"
+      ],
+      "answer": 1,
+      "solution": "One pass compares the four adjacent pairs, finds no swap, and the flag ends the run. So the total is $n - 1 = 4$ comparisons. Option A forgets that the pass must run to discover there is nothing to do."
+    },
+    {
+      "q": "Which of the three algorithms is not stable?",
+      "options": [
+        "Insertion sort",
+        "Bubble sort",
+        "Selection sort",
+        "All three are stable"
+      ],
+      "answer": 2,
+      "solution": "Selection sort swaps the minimum from far away into the front, which can carry it past an equal key and reverse their order: $[3_a, 3_b, 1]$ becomes $[1, 3_b, 3_a]$. Insertion and bubble sort exchange only neighbours that are strictly out of order, so equal keys never cross."
+    },
+    {
+      "q": "The array $[4, 3, 2, 1]$ is sorted with insertion sort. How many shifts of elements does it make?",
+      "options": [
+        "$3$",
+        "$4$",
+        "$6$",
+        "$12$"
+      ],
+      "answer": 2,
+      "solution": "The number of shifts equals the number of inversions. Every one of the $\\binom{4}{2} = 6$ pairs is inverted, so there are 6 shifts: key 3 shifts one element, key 2 shifts two, key 1 shifts three, giving $1 + 2 + 3 = 6$. Option A is $n - 1$, the best-case figure. Option D is 12, which is what you get by adding the 6 comparisons to the 6 shifts and counting the same work twice."
+    }
+  ]
+}

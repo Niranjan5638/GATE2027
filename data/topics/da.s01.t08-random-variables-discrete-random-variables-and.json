@@ -1,0 +1,264 @@
+{
+  "id": "da.s01.t08-random-variables-discrete-random-variables-and",
+  "title": "random variables, discrete random variables and probability mass functions",
+  "whatItIs": [
+    "Something uncertain happens: a coin is tossed, a die is rolled, a customer walks in. You write down a number that records what happened — 1 for a head and 0 for a tail, the face that came up, the number of customers. That number is a summary of the outcome, and once it exists you can add it, average it, and compare it with other numbers. Naming that recorded number, and listing how likely each of its possible values is, is the whole of this topic.",
+    "The recorded number is called a random variable, written $X$. It is a function from outcomes to numbers, not a number itself: the outcome is fixed once the experiment is done, but before that it is unknown. The set of values $X$ can take is its range, and the probabilities attached to those values are its distribution.",
+    "A random variable is discrete when its range is a list you could write down — 0, 1, 2, 3, or the faces of a die, or the number of failures before the first success. Discrete does not mean finite: the number of tosses until the first head can be 1, 2, 3, and onwards forever. What matters is that the values are separated, so you can ask for the probability of each one individually.",
+    "For a discrete variable the distribution is given by a probability mass function, or PMF, usually written $p_X(x) = P(X = x)$. The word mass is literal: each value carries a lump of probability, the lumps are all non-negative, and the lumps together weigh exactly 1. A bar chart of a PMF is therefore a set of separate sticks whose heights add up to 1, unlike the smooth curve you get for a continuous variable.",
+    "Everything you compute about a discrete variable comes from its PMF by weighted averaging. The expected value is each value multiplied by its probability, summed. The variance is the expected squared distance from that centre. A probability such as $P(X \\ge 2)$ is a sum of the lumps that satisfy the condition. No calculus appears anywhere; this topic is arithmetic on a list of pairs.",
+    "Two habits carry most of the credit. First, always check that the probabilities sum to 1 and none is negative, because a surprising number of questions hand you a table with an unknown constant $k$ that you must solve for using that condition. Second, write the PMF as a table before touching anything else; most errors are bookkeeping errors, not conceptual ones."
+  ],
+  "analogy": {
+    "title": "The scorecard at a school sports day",
+    "text": "At a school sports day, each event ends in some messy reality: a runner stumbles, a relay baton is dropped, a throw lands slightly long. The announcer does not describe any of that. She writes a number on the scorecard — 10 points for first, 6 for second, 3 for third, 0 for anyone who did not finish. That number is the random variable: a clean summary of an untidy outcome. The list of possible scores, with the fraction of the school's history in which each score occurred, is the PMF. The sum of those fractions must be 1, because every competitor gets exactly one score. And the house's average score for the day is just each score times its fraction, added up — which is exactly the expected value."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "Read it top to bottom: an experiment produces outcomes, a random variable turns them into numbers, and the PMF assigns a probability to each number. The bottom row shows the three things you compute from a PMF — centre, spread, and the sum of chosen lumps.",
+    "nodes": [
+      {
+        "id": "exp",
+        "label": "Experiment",
+        "note": "toss, roll, count arrivals",
+        "group": "key"
+      },
+      {
+        "id": "out",
+        "label": "Outcomes",
+        "note": "the raw results",
+        "group": "key"
+      },
+      {
+        "id": "rv",
+        "label": "Random variable X",
+        "note": "outcome to number",
+        "group": "key"
+      },
+      {
+        "id": "range",
+        "label": "Range",
+        "note": "the list of values",
+        "group": "key"
+      },
+      {
+        "id": "pmf",
+        "label": "PMF p(x)",
+        "note": "each lump of probability",
+        "group": "key"
+      },
+      {
+        "id": "valid",
+        "label": "Sums to 1",
+        "note": "and all p(x) >= 0"
+      },
+      {
+        "id": "ev",
+        "label": "Expected value",
+        "note": "weighted average"
+      },
+      {
+        "id": "var",
+        "label": "Variance",
+        "note": "spread about the centre"
+      },
+      {
+        "id": "tail",
+        "label": "P(X in A)",
+        "note": "add the lumps in A"
+      }
+    ],
+    "edges": [
+      {
+        "from": "exp",
+        "to": "out"
+      },
+      {
+        "from": "out",
+        "to": "rv",
+        "label": "maps"
+      },
+      {
+        "from": "rv",
+        "to": "range"
+      },
+      {
+        "from": "range",
+        "to": "pmf",
+        "label": "probability per value"
+      },
+      {
+        "from": "pmf",
+        "to": "valid",
+        "label": "must hold"
+      },
+      {
+        "from": "pmf",
+        "to": "ev",
+        "label": "sum x p(x)"
+      },
+      {
+        "from": "pmf",
+        "to": "var"
+      },
+      {
+        "from": "pmf",
+        "to": "tail",
+        "label": "sum over a set"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A random variable on a sample space $\\Omega$ is a function $X : \\Omega \\to \\mathbb{R}$ that assigns a real number to each outcome. It is discrete if its range is finite or countably infinite. Its probability mass function is $p_X(x) = P(X = x)$, and it must satisfy $p_X(x) \\ge 0$ for every $x$ and $\\sum_{x} p_X(x) = 1$, the sum being over the range of $X$. For any set $A$ of real numbers, $P(X \\in A) = \\sum_{x \\in A} p_X(x)$.",
+    "formulas": [
+      {
+        "name": "Expectation of a discrete random variable",
+        "latex": "E[X] = \\sum_{x} x\\, p_X(x)",
+        "note": "The weighted average of the values, with the probabilities as weights. It need not be a value the variable can take."
+      },
+      {
+        "name": "Variance, two equivalent forms",
+        "latex": "\\mathrm{Var}(X) = E\\left[(X - E[X])^2\\right] = E[X^2] - (E[X])^2",
+        "note": "The second form is the one to use in an exam: compute $E[X^2]$ from the table, square the mean, subtract. Variance is never negative."
+      },
+      {
+        "name": "Expectation of a function of X",
+        "latex": "E[g(X)] = \\sum_{x} g(x)\\, p_X(x)",
+        "note": "You do not need the distribution of $g(X)$; weight $g(x)$ by the probability of $x$ directly. This is what makes $E[X^2]$ a one-line calculation."
+      },
+      {
+        "name": "Linear rescaling",
+        "latex": "E[aX + b] = aE[X] + b, \\qquad \\mathrm{Var}(aX + b) = a^2 \\mathrm{Var}(X)",
+        "note": "Shifting a distribution moves the centre but does not change the spread; scaling by $a$ multiplies the spread by $|a|$, so the variance by $a^2$."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A game pays out a random amount $X$ with the following distribution: $P(X = -1) = 0.2$, $P(X = 0) = 0.3$, $P(X = 2) = 0.4$, $P(X = 3) = 0.1$. Find $E[X]$, $\\mathrm{Var}(X)$, the standard deviation, and $P(X \\ge 2)$.",
+    "steps": [
+      {
+        "text": "Check that this is a legitimate PMF. All four probabilities are non-negative, and 0.2 + 0.3 + 0.4 + 0.1 = 1.0, so the table is valid and nothing needs to be solved for.",
+        "math": "0.2 + 0.3 + 0.4 + 0.1 = 1"
+      },
+      {
+        "text": "Compute the expectation by multiplying each value by its probability and adding. The negative term contributes -0.2, the zero term contributes nothing, and the two positive terms contribute 0.8 and 0.3.",
+        "math": "E[X] = (-1)(0.2) + (0)(0.3) + (2)(0.4) + (3)(0.1) = -0.2 + 0 + 0.8 + 0.3 = 0.9"
+      },
+      {
+        "text": "Compute the second moment the same way, but with the values squared. Squaring kills the sign, so the -1 term now adds 0.2 instead of subtracting.",
+        "math": "E[X^2] = (1)(0.2) + (0)(0.3) + (4)(0.4) + (9)(0.1) = 0.2 + 0 + 1.6 + 0.9 = 2.7"
+      },
+      {
+        "text": "Apply the shortcut variance formula: subtract the square of the mean from the second moment. The mean 0.9 squares to 0.81.",
+        "math": "\\mathrm{Var}(X) = 2.7 - 0.9^2 = 2.7 - 0.81 = 1.89"
+      },
+      {
+        "text": "The standard deviation is the square root of the variance, which puts the spread back in the same units as the payouts. It is about 1.37, so a typical payout sits roughly 1.4 units from the mean of 0.9.",
+        "math": "\\sigma = \\sqrt{1.89} \\approx 1.375"
+      },
+      {
+        "text": "For the tail probability, add the lumps at or above 2. Only 2 and 3 qualify, and their probabilities are 0.4 and 0.1.",
+        "math": "P(X \\ge 2) = 0.4 + 0.1 = 0.5"
+      }
+    ],
+    "answer": "The mean payout is 0.9, the variance is 1.89, the standard deviation is about 1.375, and the game pays at least 2 with probability 0.5. Note that the mean 0.9 is not one of the possible payouts, which is normal: an expectation is a centre of mass, not a promised value."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Write the PMF as a two-row table: the values of $X$ on top, the probabilities underneath. Do this before reading the rest of the question, because every later step reads from this table.",
+      "If the table contains an unknown constant such as $k$, use the normalisation condition: sum all the entries, set the total equal to 1, and solve. If a probability is given as a formula in $x$, sum the formula over the whole range instead of over a table.",
+      "Check for hidden constraints before solving: probabilities cannot be negative, so any $k$ that makes an entry negative is rejected even if it satisfies the sum condition.",
+      "For the mean, multiply each value by its probability and add. Keep the signs; a term at $-1$ subtracts.",
+      "For the variance, compute $E[X^2]$ by squaring the values and keeping the same probabilities, then subtract the square of the mean. Never compute $E[X]^2$ and call it $E[X^2]$.",
+      "For a probability of the form $P(X \\le a)$, $P(X > a)$ or $P(a \\le X \\le b)$, add exactly the lumps that satisfy the inequality. Read the strictness carefully: for a discrete variable $P(X \\ge 2)$ and $P(X > 2)$ differ by the lump at 2.",
+      "If the question asks for $E[3X + 4]$ or $\\mathrm{Var}(2X - 1)$, do not rebuild the table. Use $E[aX+b] = aE[X]+b$ and $\\mathrm{Var}(aX+b) = a^2\\mathrm{Var}(X)$.",
+      "Sanity-check the answer against the table: the mean must lie between the smallest and largest value, and the variance must be non-negative and smaller than the spread of the extremes."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Computing $E[X]^2$ when the question asks for $E[X^2]$.",
+      "engineered": "The two differ by exactly the variance, so the paper offers the squared mean as a nearby option. With mean 0.9 the wrong value is 0.81 against the correct 2.7 — close enough to look plausible to someone who has not separated the two operations.",
+      "fix": "Say the words out loud: square then average, versus average then square. In a table question compute both, subtract, and check the result is non-negative."
+    },
+    {
+      "trap": "Treating a discrete variable as if $P(X = x)$ could be a density bigger than 1.",
+      "engineered": "A distractor offers a value like 1.5 for a single probability, which is impossible for a PMF but perfectly normal for a continuous density. The option is built to catch readers who have mixed the two kinds of variable.",
+      "fix": "Every PMF entry lies between 0 and 1. A density may exceed 1; a mass may not. Check which kind of variable the question has before judging any probability."
+    },
+    {
+      "trap": "Summing the wrong lumps because of a strict inequality.",
+      "engineered": "Asking for $P(X > 2)$ when the table has a lump at 2, and offering the answer that includes it. The difference is one entry, which is exactly the size of the gap between two of the options.",
+      "fix": "Underline the inequality sign, then tick the table entries one by one against it. For a discrete variable the endpoint matters; for a continuous one it never does."
+    },
+    {
+      "trap": "Forgetting that the variance of a shifted variable is unchanged.",
+      "engineered": "The paper asks for the variance of $X + 5$ and offers the variance of $X$ plus 5, or plus 25. Shifting every payout up by 5 moves the whole distribution but does not spread it out at all.",
+      "fix": "Only the multiplier matters: $\\mathrm{Var}(aX+b) = a^2\\mathrm{Var}(X)$. A constant added inside changes nothing, and a constant multiplied outside is squared."
+    },
+    {
+      "trap": "Assuming the mean must be one of the possible values.",
+      "engineered": "For the die, the mean is 3.5, and an option list will include '3.5 is impossible because it is not a face' style reasoning, or a wrong answer rounded to 3 or 4.",
+      "fix": "The expectation is a weighted centre, so it can sit between values, and for a discrete variable it often does. Only the realised value of $X$ must be in the range."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A random variable $X$ has $P(X=1)=0.1$, $P(X=2)=0.4$, $P(X=3)=0.3$ and $P(X=5)=0.2$. What is $E[X]$?",
+      "options": [
+        "2.4",
+        "2.6",
+        "2.8",
+        "3.0"
+      ],
+      "answer": 2,
+      "solution": "Multiply each value by its probability and add: 1(0.1) = 0.1, 2(0.4) = 0.8, 3(0.3) = 0.9, 5(0.2) = 1.0. The total is 0.1 + 0.8 + 0.9 + 1.0 = 2.8. The option 2.6 comes from dropping the 0.2 mass at 5 to 0.1, and 2.4 comes from using 3(0.2) and 5(0.1)."
+    },
+    {
+      "q": "For the same $X$, with $E[X] = 2.8$, what is $\\mathrm{Var}(X)$?",
+      "options": [
+        "0.84",
+        "1.44",
+        "1.56",
+        "2.16"
+      ],
+      "answer": 2,
+      "solution": "First the second moment: $E[X^2] = 1(0.1) + 4(0.4) + 9(0.3) + 25(0.2) = 0.1 + 1.6 + 2.7 + 5.0 = 9.4$. Then subtract the square of the mean: $9.4 - 7.84 = 1.56$. The option 2.16 is $9.4 - 2.8$ without squaring; 0.84 is $9.4 - 2.8^2$ with the probabilities of the 3 and 5 entries swapped."
+    },
+    {
+      "q": "A PMF is given as $p(x) = kx$ for $x = 1, 2, 3, 4$ and 0 otherwise. What is $k$?",
+      "options": [
+        "0.1",
+        "0.2",
+        "0.04",
+        "0.25"
+      ],
+      "answer": 0,
+      "solution": "Normalise: $k(1+2+3+4) = 10k = 1$, so $k = 0.1$. Checking: the masses are 0.1, 0.2, 0.3, 0.4, which sum to 1.0 and are all non-negative, so the answer is valid."
+    },
+    {
+      "q": "If $X$ has mean 4 and variance 9, what are the mean and variance of $Y = 2X - 3$?",
+      "options": [
+        "5 and 15",
+        "5 and 36",
+        "8 and 36",
+        "5 and 18"
+      ],
+      "answer": 1,
+      "solution": "$E[Y] = 2(4) - 3 = 5$. $\\mathrm{Var}(Y) = 2^2 \\times 9 = 36$, because the shift by 3 does not change the spread and the multiplier 2 is squared. The standard deviation of $Y$ is 6, twice that of $X$."
+    },
+    {
+      "q": "$X$ is the number of heads in one toss of a coin with $P(\\text{head}) = 0.7$. What is $P(X = 0)$?",
+      "options": [
+        "0.7",
+        "0.3",
+        "0.5",
+        "0.09"
+      ],
+      "answer": 1,
+      "solution": "The only way to get zero heads in one toss is a tail, whose probability is $1 - 0.7 = 0.3$. The option 0.09 would be correct only if the coin were tossed twice and both tails were required, since $0.3^2 = 0.09$."
+    }
+  ]
+}

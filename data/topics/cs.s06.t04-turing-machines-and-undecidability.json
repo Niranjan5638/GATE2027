@@ -1,0 +1,254 @@
+{
+  "id": "cs.s06.t04-turing-machines-and-undecidability",
+  "title": "Turing machines and undecidability",
+  "whatItIs": [
+    "Some questions about a program can always be settled by a mechanical procedure. Does this loop run at most ten times? Does this list contain the number 7? You can write a short program that always finishes and always answers yes or no. Other questions sound just as ordinary, and yet no procedure settles them for every possible input: will this program ever stop running, and will it ever print the word error? This page makes that difference precise, because almost every question in the topic is really asking which side of that line a problem sits on.",
+    "A Turing machine is the simplest machine that captures what people mean by a procedure. It has a tape cut into cells, a head that reads and writes one cell at a time, a finite set of states, and a table of rules. Each rule says: in state $q$ reading symbol $a$, write $b$ instead, move the head one cell left or right, and switch to state $q'$. There is no memory beyond the tape and no arithmetic beyond what the rules encode. Even so, this bare machine can compute everything any laptop or supercomputer can compute, which is why it is used as the definition of computable rather than as a design for real hardware.",
+    "A machine that starts on an input can end in three ways, not two. It can halt in an accepting state, halt in a rejecting state, or run forever. A language $L$ is decidable when some machine halts on every input and says yes exactly for the strings in $L$. A language is recognisable, also called recursively enumerable, when some machine accepts exactly the strings in $L$ but is allowed to loop forever on the rest. Decidable sits strictly inside recognisable: a machine that always halts is certainly a recogniser, but a recogniser may never answer at all on the inputs it rejects.",
+    "The halting problem is the standard example of a question that is recognisable but not decidable. Let $H$ be the set of pairs $\\langle M, w\\rangle$ where machine $M$ eventually halts on input $w$. To decide $H$ you would have to look at an arbitrary program and know, before running it, that it stops. Simulation only proves halting: if $M$ stops you find out, but if it has not stopped yet you cannot tell 'not yet' from 'never'. A short diagonal argument shows no cleverer method exists either. Suppose a machine $D$ decided halting. Build $E$ that asks $D$ about $E$ running on its own description, and then does the opposite: loops if $D$ says halts, halts if $D$ says loops. Whatever $D$ answers about $E$ is wrong, so $D$ cannot exist.",
+    "Once one problem is known undecidable, others follow by reduction. A mapping reduction from $A$ to $B$ is a computable function $f$ with $x \\in A$ exactly when $f(x) \\in B$. If you had a decider for $B$ you could decide $A$ by computing $f$ and asking the decider, so an undecidable $A$ forces $B$ to be undecidable. The reduction is a translation of one question into another, and the direction matters: to prove $B$ hard you must reduce a known hard problem to $B$, not the other way round.",
+    "Rice's theorem saves you from repeating that construction for every new property. Any non-trivial property of the language a machine accepts, meaning some recognisable languages have it and some do not, is undecidable. 'Accepts at least one string', 'accepts only strings of even length', 'is regular', 'is empty' all fall to it. Properties of the machine's text, such as having five states or never moving left, are not covered and are usually easy to check. On an exam the work is therefore classification: name the language, decide whether it is decidable, recognisable, or neither, and quote the reduction or theorem that justifies the answer."
+  ],
+  "analogy": {
+    "title": "The clerk who can never say never",
+    "text": "A railway office employs a clerk to answer one question about any timetable: does the 6:40 to Pune ever arrive? The clerk's method is to replay the timetable minute by minute. When the train arrives he can say yes with confidence. When it does not arrive he keeps replaying, because the timetable might deliver it on the next simulated minute, and there is no moment at which he is entitled to say 'never'. His procedure is sound but one-sided, which is exactly what recognisable means. A second clerk who promises a yes or no within a working day is being asked for something stronger, a decider, and for this particular question no such clerk can exist. Notice where the difficulty comes from: not from the timetable being large, but from the answer 'no' requiring a fact about all future minutes at once."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The map reads left to right as a chain of consequences. A Turing machine defines a language; languages split into decidable and merely recognisable; halting is the recognisable problem that is not decidable; the diagonal argument proves that, and reductions and Rice's theorem spread the damage to new problems. Follow any arrow to see which fact licenses the next one.",
+    "nodes": [
+      {
+        "id": "tm",
+        "label": "Turing machine",
+        "note": "tape, head, finite states",
+        "group": "key"
+      },
+      {
+        "id": "lang",
+        "label": "Language L(M)",
+        "note": "the set of accepted strings"
+      },
+      {
+        "id": "dec",
+        "label": "Decidable",
+        "note": "halts on every input, yes or no"
+      },
+      {
+        "id": "rec",
+        "label": "Recognisable",
+        "note": "may loop on strings it rejects"
+      },
+      {
+        "id": "diag",
+        "label": "Diagonal argument",
+        "note": "assume a decider, then invert it"
+      },
+      {
+        "id": "halt",
+        "label": "Halting problem",
+        "note": "recognisable, not decidable",
+        "group": "key"
+      },
+      {
+        "id": "red",
+        "label": "Reduction A <=m B",
+        "note": "hard A pulls B down with it"
+      },
+      {
+        "id": "rice",
+        "label": "Rice's theorem",
+        "note": "non-trivial semantic properties"
+      }
+    ],
+    "edges": [
+      {
+        "from": "tm",
+        "to": "lang",
+        "label": "accepts"
+      },
+      {
+        "from": "lang",
+        "to": "dec",
+        "label": "always halts"
+      },
+      {
+        "from": "lang",
+        "to": "rec",
+        "label": "halts on yes only"
+      },
+      {
+        "from": "diag",
+        "to": "halt",
+        "label": "proves"
+      },
+      {
+        "from": "rec",
+        "to": "halt",
+        "label": "standard example"
+      },
+      {
+        "from": "halt",
+        "to": "red",
+        "label": "reduce from it"
+      },
+      {
+        "from": "red",
+        "to": "rice",
+        "label": "generalised by"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A Turing machine is a seven-tuple $M = (Q, \\Sigma, \\Gamma, \\delta, q_0, q_{acc}, q_{rej})$ where $Q$ is a finite set of states, $\\Sigma$ is the input alphabet and does not contain the blank symbol, $\\Gamma$ is the tape alphabet with $\\Sigma \\subseteq \\Gamma$, $\\delta : Q \\times \\Gamma \\to Q \\times \\Gamma \\times \\{L, R\\}$ is the transition function, and $q_0, q_{acc}, q_{rej} \\in Q$ are the start, accepting and rejecting states with $q_{acc} \\neq q_{rej}$. A configuration is a triple recording the current state, the whole tape contents and the head position; the machine halts when $\\delta$ is undefined or when it enters $q_{acc}$ or $q_{rej}$. A language $L$ is decidable if some machine halts on every input and accepts exactly the members of $L$, and recognisable if some machine accepts exactly the members of $L$ and may loop on the others. A mapping reduction from $A$ to $B$ is a total computable function $f$ with $x \\in A \\iff f(x) \\in B$, written $A \\le_m B$.",
+    "formulas": [
+      {
+        "name": "Transition rule",
+        "latex": "\\delta : Q \\times \\Gamma \\to Q \\times \\Gamma \\times \\{L, R\\}",
+        "note": "One rule per state and symbol pair. A pair with no rule means the machine halts immediately, so the table can be partial."
+      },
+      {
+        "name": "The halting problem",
+        "latex": "H = \\{\\langle M, w \\rangle : M \\text{ halts on input } w\\}",
+        "note": "Recognisable but not decidable. Recognisable because you can simulate $M$ on $w$ and accept the moment it stops; not decidable because simulation cannot certify a non-halting run."
+      },
+      {
+        "name": "Reduction transfers hardness",
+        "latex": "A \\le_m B \\;\\wedge\\; A \\text{ undecidable} \\;\\Rightarrow\\; B \\text{ undecidable}",
+        "note": "Contrapositive form: a decider for $B$ plus the computable $f$ gives a decider for $A$. To prove a new problem undecidable, map a known undecidable problem into it."
+      },
+      {
+        "name": "Rice's theorem",
+        "latex": "P \\text{ non-trivial} \\;\\Rightarrow\\; L_P = \\{\\langle M \\rangle : L(M) \\in P\\} \\text{ is undecidable}",
+        "note": "Non-trivial means $P$ holds of at least one recognisable language and fails for at least one. The theorem covers properties of $L(M)$ only, never properties of the text of $M$."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Show that the language $L = \\{\\langle M \\rangle : M \\text{ halts on the empty input } \\varepsilon\\}$ is undecidable, by reducing the halting problem to it.",
+    "steps": [
+      {
+        "text": "Suppose, for contradiction, that some machine $R$ decides $L$. So $R$ halts on every input and answers yes exactly when the machine it is given stops on the empty string.",
+        "math": "R(\\langle M \\rangle) = \\text{yes} \\iff M \\text{ halts on } \\varepsilon"
+      },
+      {
+        "text": "Build a new machine $S$ that is supposed to decide the ordinary halting problem. On input $\\langle M, w \\rangle$ it first constructs a helper machine $M_w$ and then asks $R$ about the helper.",
+        "math": "S \\text{ on } \\langle M, w \\rangle \\to \\text{ask } R \\text{ about } \\langle M_w \\rangle"
+      },
+      {
+        "text": "The helper is built to ignore whatever it is given. On any input $x$ it erases $x$, writes $w$ on the tape, and then simulates $M$ on $w$ exactly as $M$ would behave.",
+        "math": "M_w(x): \\; x \\mapsto \\varepsilon, \\; \\text{then run } M(w)"
+      },
+      {
+        "text": "This gives the equivalence the reduction needs: the helper halts on $\\varepsilon$ precisely when $M$ halts on $w$, because running the helper on $\\varepsilon$ amounts to running $M$ on $w$.",
+        "math": "M_w \\text{ halts on } \\varepsilon \\iff M \\text{ halts on } w"
+      },
+      {
+        "text": "Therefore $S$ answers yes exactly for the pairs in the halting problem, and $S$ halts on every input because $R$ does and the construction of $M_w$ is a finite mechanical edit. So $S$ would decide halting.",
+        "math": "S \\text{ decides } H = \\{\\langle M, w\\rangle : M \\text{ halts on } w\\}"
+      },
+      {
+        "text": "But $H$ is undecidable, so no such $S$ exists, so the assumed decider $R$ cannot exist either. The same argument works for any fixed input string, so the fixed-input version of halting is undecidable too.",
+        "math": "R \\text{ cannot exist} \\;\\Rightarrow\\; L \\text{ is undecidable}"
+      }
+    ],
+    "answer": "$L$ is undecidable. The reduction turns each pair $\\langle M, w\\rangle$ into one machine $M_w$ that hard-wires $w$ and then simulates $M$, so deciding halting on the empty string would decide halting in general. Note that $L$ is still recognisable: simulate the given machine on $\\varepsilon$ and accept when it stops."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Write the language out in words first. Strip the angle brackets and say what a member actually is: a machine that halts on everything, a grammar that generates only finitely many strings, a pair where one machine prints more than the other.",
+      "Ask whether the property is about the language accepted or about the text of the machine. Text properties such as state count, alphabet size or whether a rule is ever used are decidable by inspection, and no reduction is needed.",
+      "If the property is semantic and non-trivial, quote Rice's theorem and answer undecidable immediately, then spend the remaining time on the recognisability half.",
+      "For recognisability, ask whether a simulation can confirm membership. If yes, the set is recognisable; if confirming membership needs a proof about all runs, it is probably not.",
+      "Remember the pairing fact: if both $L$ and its complement are recognisable then $L$ is decidable. Use it in the contrapositive, that an undecidable $L$ has at least one unrecognisable side, and never to conclude which side.",
+      "If a reduction is demanded, name the source problem explicitly, give the computable map from its instances to instances of the target, and prove the if-and-only-if in both directions in one sentence each.",
+      "Check closure answers against the table: decidable languages are closed under complement, union, intersection, concatenation and star; recognisable ones are closed under union and intersection but not complement.",
+      "State the answer as one of three words, decidable, recognisable but not decidable, or neither, and give the single fact that forces it. Extra argument earns nothing and invites errors."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Treating undecidable and unrecognisable as the same thing.",
+      "engineered": "The options read 'undecidable, hence not recognisable' and students pick it because both words sound like 'no method exists'. Undecidability only says no machine decides the set; it says nothing about recognising it, and the halting problem itself is recognisable.",
+      "fix": "Keep the ladder in mind: decidable sits inside recognisable, and undecidable means outside the inner circle, which may still be inside the outer one. Only the complement test tells you which."
+    },
+    {
+      "trap": "Getting the direction of a reduction backwards.",
+      "engineered": "To show a new problem $B$ undecidable, the wrong solution reduces $B$ to halting, which is the easy direction and proves nothing. The paper offers it because it looks like the familiar template.",
+      "fix": "Write the arrow as $\\text{known hard} \\le_m \\text{new}$. If you can decide the new problem you can decide the old one, and since you cannot, the new one is hard too."
+    },
+    {
+      "trap": "Assuming the complement of an undecidable set is undecidable for the wrong reason, or that recognisability survives complement.",
+      "engineered": "A question gives a recognisable but undecidable $L$ and asks about the complement. The distractor says 'recognisable, because $L$ is'. Complement of a recognisable set need not be recognisable; here it cannot be, or $L$ would be decidable.",
+      "fix": "Use the pairing fact in one direction only: both sides recognisable implies decidable. So for undecidable $L$, at most one side is recognisable, and for the halting problem that side is $H$ itself."
+    },
+    {
+      "trap": "Applying Rice's theorem to a property of the machine rather than of its language.",
+      "engineered": "The question asks about machines with an even number of states, and the options include 'undecidable by Rice's theorem'. Counting states is a finite syntactic check, so the set is decidable.",
+      "fix": "Test the property by substitution: if two machines accept the same language but differ on the property, the property is syntactic and Rice does not apply."
+    },
+    {
+      "trap": "Forgetting that a Turing machine may write on its tape, so the tape alphabet is larger than the input alphabet.",
+      "engineered": "A counting question asks for the number of rules of a machine with two input symbols, and offers $2|Q|$. The rule table is indexed by states and tape symbols, including the blank, so the count is $|Q| \\cdot |\\Gamma|$.",
+      "fix": "Write the tuple out before counting: $\\delta$ has domain $Q \\times \\Gamma$, and $\\Gamma$ always contains the blank even when $\\Sigma$ does not."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Let $L = \\{\\langle M \\rangle : M \\text{ accepts the string } 0101\\}$. Which classification is correct?",
+      "options": [
+        "Decidable, because we can simulate $M$ on 0101",
+        "Recognisable but not decidable",
+        "Neither recognisable nor co-recognisable",
+        "Decidable, because only one input string is involved"
+      ],
+      "answer": 1,
+      "solution": "Simulating $M$ on 0101 accepts as soon as $M$ accepts, so the set is recognisable. If it were also decidable, we could decide whether an arbitrary machine accepts a fixed string, which reduces the halting problem to it, so it is not decidable. Option D confuses 'one fixed input' with 'bounded search': the run may still be infinite."
+    },
+    {
+      "q": "If $L$ is recognisable and its complement is also recognisable, then which statement must hold?",
+      "options": [
+        "$L$ is regular",
+        "$L$ is decidable",
+        "$L$ is finite",
+        "$L$ is not recognisable"
+      ],
+      "answer": 1,
+      "solution": "Run the two recognisers in parallel, alternating one step each. Exactly one of them must eventually accept, so the process always halts and decides $L$. Nothing follows about regularity or finiteness, so the other options overreach."
+    },
+    {
+      "q": "A machine $M$ has tape alphabet $\\Gamma = \\{0, 1, \\sqcup\\}$ and state set $Q$ with $|Q| = 4$. What is the maximum number of entries in its transition table?",
+      "options": [
+        "8",
+        "12",
+        "16",
+        "64"
+      ],
+      "answer": 1,
+      "solution": "The domain of $\\delta$ is $Q \\times \\Gamma$, so there are $4 \\times 3 = 12$ state-symbol pairs and at most one rule per pair. Option A forgets the blank, option C uses only the input alphabet, and option D wrongly counts the value side of each rule as well."
+    },
+    {
+      "q": "Which of these languages is decidable?",
+      "options": [
+        "$\\{\\langle M, w\\rangle : M \\text{ halts on } w\\}$",
+        "$\\{\\langle M\\rangle : L(M) = \\Sigma^{*}\\}$",
+        "$\\{\\langle M\\rangle : M \\text{ has exactly three states}\\}$",
+        "$\\{\\langle M\\rangle : M \\text{ accepts some string of length } 5\\}$"
+      ],
+      "answer": 2,
+      "solution": "Counting states is a look at the description, so it is decidable. Option A is the halting problem; option B is a non-trivial semantic property and undecidable by Rice's theorem; option D is also semantic, and although it is recognisable by dovetailing over finitely many strings of length 5, the undecidability comes from asking whether the machine ever accepts each one."
+    },
+    {
+      "q": "To prove that the language $\\{\\langle M\\rangle : M \\text{ halts on every input}\\}$ is undecidable, which reduction is the correct shape?",
+      "options": [
+        "Reduce that language to the halting problem",
+        "Reduce the halting problem to that language",
+        "Reduce the language to itself and apply Rice's theorem twice",
+        "Show that its complement is empty"
+      ],
+      "answer": 1,
+      "solution": "Hardness flows from a known undecidable problem into the new one, so the halting problem is mapped into the new set. Option A gives the easy direction, which only shows the new problem is at most as hard as halting."
+    }
+  ]
+}

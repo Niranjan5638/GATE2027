@@ -1,0 +1,254 @@
+{
+  "id": "cs.s08.t01-system-calls-processes-threads",
+  "title": "System calls, processes, threads",
+  "whatItIs": [
+    "A program sitting on a disk is only a file full of instructions, and while it stays there nothing at all is happening. To make it do something, the machine copies it into memory, gives it a private work area, and begins stepping through its instructions one at a time. That live copy is a process: a program in execution, with its own memory, its own register values and its own position in the code. A process cannot touch the keyboard, the disk or the network directly, because those devices are shared with every other process on the machine. When it needs one of them it asks the operating system to act on its behalf, and that request is a system call.",
+    "Three ideas nest here, and the exam tests the nesting. A program is the file. A process is one running instance of that file, described by a process control block (PCB) that holds its process id, program counter, saved registers, memory limits, open files, scheduling priority and accounting information. A thread is an execution context inside a process: its own program counter, its own registers and its own stack, but sharing the process's code, heap and open files with its sibling threads. A process with one thread is the simple picture above; a process with five threads can be doing five different things inside a single memory image.",
+    "A process is not always running. The operating system keeps it in one of five states: new while it is being created, ready when it could run but has no processor, running when a processor is executing it, waiting (or blocked) when it has asked for something that has not arrived, and terminated when it has finished. Five transitions cover every question you will be asked. Admit takes new to ready; dispatch takes ready to running; a time-out takes running back to ready; a blocking call, such as a read on an empty pipe, takes running to waiting; and the arrival of the thing it waited for takes waiting back to ready. Notice that waiting never goes straight to running, because the process must queue for a processor again.",
+    "The processor itself has at least two privilege levels. Most instructions run in user mode, where a program cannot touch another program's memory or drive the hardware. The operating system's own code runs in kernel mode with full access. A system call is the controlled doorway between the two. The program places a call number and its arguments in agreed registers and executes a special trap instruction; the hardware switches to kernel mode and jumps to a fixed handler; the handler checks the arguments, does the work, puts a return value (often a negative error code) in a register, and returns to user mode. Because the mode switch costs time and the kernel must validate everything it is handed, a system call is far more expensive than a plain function call. It is also why a library routine such as a formatted print may cost nothing visible at all when its output is still sitting in a buffer, and cost a full trap the moment that buffer is flushed.",
+    "The calls you meet fall into a few families: process control (fork, exec, wait, exit), file manipulation (open, read, write, close, lseek), device control, information gathering (getpid, time) and communication (pipe, send, receive). fork is the one the exam loves. It creates a copy of the calling process; the copy is the child and the original is the parent. Both resume at the instruction after the fork, and the only difference either can observe is the return value: the child receives 0 and the parent receives the child's process id, while a negative value means the fork failed. The copy is made lazily, with pages shared until one side writes to them, but logically the child starts with an identical memory image, including every open file descriptor. exec replaces that image with a new program while keeping the same process id, and wait blocks the parent until a child terminates and then collects its exit status. A child whose parent has already exited is an orphan, and a child that has exited but whose status nobody has collected is a zombie.",
+    "A thread is the unit the processor actually schedules. Threads inside one process share the code, the global variables, the heap and the open files, and each keeps a private stack, register set and program counter. That sharing is why creating a thread is much cheaper than creating a process and why threads need no special mechanism to exchange data, but it is also why one thread's bad write can corrupt another's work, and why a shared counter updated without protection gives a wrong total. User-level threads are managed by a library with no kernel involvement, so switching between them is fast but a blocking system call stalls all of them; kernel-level threads are known to the kernel and can run truly in parallel on several cores, at the price of real context switches. The three mappings between the levels, many user threads to one kernel thread, one to one, and many to many, are simply names for how those two layers are wired together."
+  ],
+  "analogy": {
+    "title": "One kitchen, several cooks, one locked storeroom",
+    "text": "Picture a restaurant kitchen. The recipe book on the shelf is the program: paper, doing nothing. A cook who has read a recipe and started working at a station is the process, because he now has a station of his own, a pair of hands, and a place in the recipe he has reached. Cloning that cook mid-recipe, station and all, is fork: two identical cooks now stand at two identical stations, and the only way each knows which one he is, is the note handed over at the moment of cloning, a zero for the clone and the clone's badge number for the original. Sending a cook home and putting a different one at the same station is exec. When the kitchen is short of cooks, one cook works several pans at once: that is threading, one station and one set of ingredients shared, but each pan needing its own timer and its own spoon, because pans cannot share a spoon without ruining both dishes. Finally, nobody in the kitchen may open the storeroom, since only the manager holds that key, so a cook writes a slip and waits at the hatch, which is exactly a system call: short request, real queueing cost, and no cooking done while he stands there."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The five states of a process and the five transitions between them. Read it left to right: a process is admitted, queues for a processor, runs, is pushed out either by a time-out or by a request it must wait for, and finally terminates. The one-way arrows are the point: waiting never returns straight to running.",
+    "nodes": [
+      {
+        "id": "new",
+        "label": "new",
+        "note": "PCB being built",
+        "group": "state"
+      },
+      {
+        "id": "ready",
+        "label": "ready",
+        "note": "runnable, no CPU",
+        "group": "state"
+      },
+      {
+        "id": "running",
+        "label": "running",
+        "note": "on a CPU now",
+        "group": "state"
+      },
+      {
+        "id": "waiting",
+        "label": "waiting",
+        "note": "blocked on I/O or a call",
+        "group": "state"
+      },
+      {
+        "id": "done",
+        "label": "terminated",
+        "note": "exit status kept for parent",
+        "group": "state"
+      },
+      {
+        "id": "fork",
+        "label": "fork()",
+        "note": "creates the copy",
+        "group": "call"
+      },
+      {
+        "id": "exec",
+        "label": "exec()",
+        "note": "replaces the image",
+        "group": "call"
+      }
+    ],
+    "edges": [
+      {
+        "from": "new",
+        "to": "ready",
+        "label": "admit"
+      },
+      {
+        "from": "ready",
+        "to": "running",
+        "label": "dispatch"
+      },
+      {
+        "from": "running",
+        "to": "ready",
+        "label": "time-out"
+      },
+      {
+        "from": "running",
+        "to": "waiting",
+        "label": "blocking call"
+      },
+      {
+        "from": "waiting",
+        "to": "ready",
+        "label": "event arrives"
+      },
+      {
+        "from": "running",
+        "to": "done",
+        "label": "exit"
+      },
+      {
+        "from": "fork",
+        "to": "new",
+        "label": "one in, two out"
+      },
+      {
+        "from": "exec",
+        "to": "running",
+        "label": "same pid"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A process is an executing instance of a program, represented by a process control block and owning a private address space, a set of open files and a state drawn from the set new, ready, running, waiting and terminated. A system call is a deliberate trap from user mode into kernel mode that runs a numbered kernel routine on the caller's behalf, taking arguments in registers and returning a value in a register. A thread is a schedulable execution context within a process, consisting of a program counter, a register set and a stack, sharing the process's code, data, heap and file descriptors with its sibling threads.",
+    "formulas": [
+      {
+        "name": "Unconditional fork fan-out",
+        "latex": "P(n) = 2^{n}",
+        "note": "n fork() calls, each reached by every process alive at that moment, leave $2^n$ processes: three such calls give 8. This only holds when every process executes every call."
+      },
+      {
+        "name": "General process count",
+        "latex": "P = 1 + F",
+        "note": "F is the number of fork() calls actually executed across all processes. Count executed forks, never the number of fork lines in the source."
+      },
+      {
+        "name": "Context-switch efficiency",
+        "latex": "\\eta = \\frac{q}{q + s}",
+        "note": "q is the time slice and s the switch cost. With q = 10 ms and s = 0.5 ms, $\\eta = 10/10.5 \\approx 0.952$, so about 95% of the processor does useful work."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A process executes three statements in order: fork(); then if (fork() == 0) { fork(); } then fork(); Every fork succeeds and no process exits before the last statement. How many processes exist when the code finishes, and how many fork() calls were executed in total?",
+    "steps": [
+      {
+        "text": "Before anything runs there is one process, call it P0. Each successful fork turns one process into two, so the final count is one plus the number of forks that were executed. The whole question is a count of executed forks, which is why a conditional fork changes the answer.",
+        "math": "P = 1 + F"
+      },
+      {
+        "text": "Statement 1: only P0 reaches it, so one fork is executed. P0 continues with a positive return value and its child P1 continues with the value 0. Both are now at statement 2. Processes so far: 2, forks executed: 1.",
+        "math": "F = 1,\\; P = 2"
+      },
+      {
+        "text": "Statement 2: both P0 and P1 evaluate the fork inside the if, so two forks are executed. P0's child P2 and P1's child P3 both see 0 and enter the body; P0 and P1 see a positive value and skip it. Processes so far: 4, forks executed: 3.",
+        "math": "F = 3,\\; P = 4"
+      },
+      {
+        "text": "Inside the body only P2 and P3 run, so only two more forks happen, producing P4 and P5. All four of these processes now move on to statement 3. Processes so far: 6, forks executed: 5.",
+        "math": "F = 5,\\; P = 6"
+      },
+      {
+        "text": "Statement 3 is outside the if, so all six processes reach it and each executes one fork, creating six more. Processes at the end: 12, forks executed: 11.",
+        "math": "F = 11,\\; P = 12"
+      },
+      {
+        "text": "Check with the formula: P = 1 + F = 1 + 11 = 12, which agrees with the count. Note also that the naive answer 2^3 = 8 would be right only if all three forks were unconditional; here the conditional removes four processes from the fan-out.",
+        "math": "1 + 11 = 12 \\neq 2^3 = 8"
+      }
+    ],
+    "answer": "Twelve processes exist when the code finishes, produced by eleven executed fork() calls: one at statement 1, two at statement 2, two inside the conditional body and six at statement 3."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Decide what is being counted: processes, forks executed, context switches, or time. Write that unit at the top of your rough work before touching the code.",
+      "For any fork question, draw a small tree. Start with one node for the original process and add a child every time a fork executes; label each edge with the statement number.",
+      "Track the return value at each fork. A child sees 0 and a parent sees the child's id, and only the value 0 lets a process into the body of an if. Processes that see a positive value skip the body entirely.",
+      "Work statement by statement, not process by process. After each statement write the running total of processes and the running total of executed forks, then move on.",
+      "Finish with the check P = 1 + F. If your two counts disagree, you have either missed a fork or counted the same process twice.",
+      "For system-call questions, name the mode the call starts in, the trap it uses, and what the kernel returns; then say whether the caller was blocked for the duration.",
+      "For thread questions, split the resource list into shared (code, globals, heap, open files) and private (stack, registers, program counter) and answer from that split.",
+      "For overhead arithmetic, write q and s with the same units and compute q/(q+s) exactly, then convert to a percentage only at the end."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Assuming a fork written once is executed once.",
+      "engineered": "The code contains three fork lines, one of them inside an if, and the options offer 8 (from 2^3), 6, 12 and 3. Anyone who counts lines instead of executions picks 8 or 3.",
+      "fix": "Count executed forks, not source lines. Draw the tree and let every process that reaches a fork spawn a child; then verify with P = 1 + F."
+    },
+    {
+      "trap": "Getting the sharing wrong between threads of one process.",
+      "engineered": "Options claim that threads share the stack, or that each thread gets its own heap and its own copy of global variables. The second sounds plausible because separate processes really do work that way.",
+      "fix": "Private per thread: stack, registers, program counter. Shared by the whole process: code, globals, heap, open file descriptors. Anything in the first list cannot be shared, and anything in the second cannot be private."
+    },
+    {
+      "trap": "Treating fork and exec as two names for the same call.",
+      "engineered": "An option says that fork followed by exec leaves a new process with a new process id, or that exec creates a child. Both are the sort of sentence that reads correctly until you check the id.",
+      "fix": "fork creates a second process with a second id and an identical image; exec keeps the id and throws the image away. The usual shell idiom is fork, then exec in the child, then wait in the parent."
+    },
+    {
+      "trap": "Assuming a system call costs the same as a function call.",
+      "engineered": "A question gives a function call at a few nanoseconds and a system call at a few microseconds and offers 'about the same, both are just calls', or the answer for the library wrapper rather than the trap.",
+      "fix": "A system call pays for a privilege switch, argument validation and a return switch, so it is orders of magnitude dearer. A buffered library routine may make no trap at all until it flushes, which is why the same output statement can be cheap or expensive."
+    },
+    {
+      "trap": "Believing a blocked process is still using the processor.",
+      "engineered": "A utilisation question counts every process in the system as running, including those waiting for I/O, and offers a utilisation near 100%.",
+      "fix": "Only running processes use a processor. Waiting processes sit on a queue and consume nothing; a system with five processes and one processor has at most one running at any instant."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A process executes fork(); fork(); with no conditionals. Including the original, how many processes exist after both calls?",
+      "options": [
+        "2",
+        "3",
+        "4",
+        "8"
+      ],
+      "answer": 2,
+      "solution": "The first fork gives 2 processes, and both execute the second fork, giving 4. In general n unconditional forks give 2^n, so here 2^2 = 4. Option B is the answer for one fork plus the original, which forgets that the child also forks."
+    },
+    {
+      "q": "Which of these is not shared between two threads of the same process?",
+      "options": [
+        "The heap",
+        "The global data segment",
+        "The stack",
+        "The table of open files"
+      ],
+      "answer": 2,
+      "solution": "Each thread needs its own stack for its own call frames and local variables; sharing one stack would make concurrent calls impossible. Heap, globals and open files belong to the process, so both threads see the same ones."
+    },
+    {
+      "q": "A time slice is 8 ms and a context switch costs 0.4 ms. What fraction of the processor is spent on useful work?",
+      "options": [
+        "About 95%",
+        "About 50%",
+        "About 80%",
+        "About 99%"
+      ],
+      "answer": 0,
+      "solution": "Each 8 ms of work is followed by 0.4 ms of switching, so efficiency is 8/8.4 = 0.952, about 95%. Option D comes from adding the overhead to the numerator as well, and option B from assuming a switch costs as much as a slice."
+    },
+    {
+      "q": "fork() returns the value 0 in which process?",
+      "options": [
+        "The parent",
+        "The child",
+        "Both of them",
+        "Neither; it returns the process id in both"
+      ],
+      "answer": 1,
+      "solution": "The child is told 0 and the parent is told the child's id, so the parent can distinguish its children and the child can identify itself. A negative return value means the fork failed and no child was created."
+    },
+    {
+      "q": "Which transition is impossible in the standard five-state process model?",
+      "options": [
+        "ready to running",
+        "running to waiting",
+        "waiting to running",
+        "running to ready"
+      ],
+      "answer": 2,
+      "solution": "A waiting process that receives its event becomes ready and must then be dispatched, so waiting to running would require the scheduler to be bypassed. The other three are ordinary: dispatch, a blocking call, and preemption by a time-out."
+    }
+  ]
+}

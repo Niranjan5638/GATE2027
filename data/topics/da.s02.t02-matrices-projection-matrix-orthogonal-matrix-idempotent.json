@@ -1,0 +1,273 @@
+{
+  "id": "da.s02.t02-matrices-projection-matrix-orthogonal-matrix-idempotent",
+  "title": "matrices, projection matrix, orthogonal matrix, idempotent matrix, partition matrix and their properties",
+  "whatItIs": [
+    "A matrix is a rectangle of numbers, and multiplying two matrices is a rule for feeding one rectangle into another. The rule looks arbitrary the first time you meet it, but it is exactly the rule for applying one list of instructions after another.",
+    "Write a matrix $A$ with $m$ rows and $n$ columns as $A \\in \\mathbb{R}^{m \\times n}$. It acts on a column vector $x \\in \\mathbb{R}^n$ and returns $Ax \\in \\mathbb{R}^m$, where the $i$-th entry of the answer is the dot product of row $i$ of $A$ with $x$. This is why the inner sizes must match: $A$ of size $m \\times n$ times $B$ of size $n \\times p$ gives $AB$ of size $m \\times p$. Multiplying means 'do $B$, then do $A$', so $ABx = A(Bx)$, and in general $AB \\ne BA$ because doing two jobs in the other order is a different job.",
+    "Most of this topic is a catalogue of special matrices, each identified by one equation that it satisfies. A symmetric matrix satisfies $A^T = A$. An idempotent matrix satisfies $A^2 = A$, meaning doing the operation twice is the same as doing it once. An orthogonal matrix satisfies $Q^TQ = I$, meaning its columns are unit vectors at right angles to each other. A projection matrix is a symmetric idempotent matrix, so it satisfies both equations at once. A nilpotent matrix satisfies $A^k = 0$ for some $k$, and an involution satisfies $A^2 = I$.",
+    "Projection matrices are the geometric centre of the topic. Given a direction $a$, the matrix $P = aa^T/(a^Ta)$ takes any vector $x$ and returns the shadow of $x$ along $a$. Applying $P$ twice changes nothing, because the shadow of a shadow is the shadow — that is $P^2 = P$. Its eigenvalues are only 1 and 0: the vectors along $a$ survive, and the vectors perpendicular to $a$ are wiped out. So the trace of $P$, which is the sum of the eigenvalues, equals the number of surviving directions, which is the rank.",
+    "An orthogonal matrix is a rotation or a reflection. Because $Q^TQ = I$, the inverse of $Q$ is free: $Q^{-1} = Q^T$. It preserves lengths, $\\|Qx\\| = \\|x\\|$, and preserves angles, since $Qx \\cdot Qy = x \\cdot y$. Its determinant is $+1$ for a rotation and $-1$ for a reflection, and its columns are an orthonormal basis. Note the trap in the vocabulary: an 'orthogonal matrix' and an 'orthogonal projection' are different objects. A projection matrix is rarely orthogonal as a matrix, because it squashes some directions to zero.",
+    "A partition matrix, or block matrix, is a matrix written in blocks, and the point is that block multiplication works exactly like ordinary multiplication as long as the block sizes are compatible. Two facts are worth memorising: a block triangular matrix has determinant $\\det A \\cdot \\det D$, and its inverse has $-A^{-1}BD^{-1}$ in the top-right corner. Blocks are how large problems are handled by hand — a $4 \\times 4$ system split into four $2 \\times 2$ pieces, or a covariance matrix split into two groups of variables."
+  ],
+  "analogy": {
+    "title": "A shadow on the floor, and a turntable",
+    "text": "Stand a lamp above a table so that light falls straight down, and put a pencil on the table at an angle. The shadow is a line segment on the tabletop: it has lost the height of the pencil but kept its horizontal direction. That is a projection matrix at work — every point is replaced by its shadow, and taking the shadow of a shadow gives the same shadow, which is idempotence. Now pick the pencil up and rotate it about its midpoint instead. The length never changes and the angle between two pencils never changes; only the direction does. That is an orthogonal matrix. The two are easy to confuse because both are 'rigid' in the sense of having tidy formulas, but the shadow loses information while the rotation loses none, and that single difference — whether something is squashed to zero — is what the eigenvalues 0 and 1 record."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "Four matrix families and the equations that define them. Follow the arrows from the general matrix to the defining equation of each family, then to the property that equation buys you.",
+    "nodes": [
+      {
+        "id": "mat",
+        "label": "Matrix A",
+        "note": "m rows, n columns, acts on vectors",
+        "group": "key"
+      },
+      {
+        "id": "sym",
+        "label": "Symmetric",
+        "note": "Aᵀ = A",
+        "group": "family"
+      },
+      {
+        "id": "idem",
+        "label": "Idempotent",
+        "note": "A² = A",
+        "group": "family"
+      },
+      {
+        "id": "orth",
+        "label": "Orthogonal",
+        "note": "QᵀQ = I, Q⁻¹ = Qᵀ",
+        "group": "family"
+      },
+      {
+        "id": "proj",
+        "label": "Projection",
+        "note": "symmetric and idempotent",
+        "group": "core"
+      },
+      {
+        "id": "eig",
+        "label": "Eigenvalues 1 and 0",
+        "note": "trace = rank = number of ones",
+        "group": "result"
+      },
+      {
+        "id": "len",
+        "label": "Lengths preserved",
+        "note": "‖Qx‖ = ‖x‖, det = ±1",
+        "group": "result"
+      },
+      {
+        "id": "block",
+        "label": "Block matrix",
+        "note": "multiply block by block",
+        "group": "family"
+      },
+      {
+        "id": "bd",
+        "label": "det A · det D",
+        "note": "block triangular determinant",
+        "group": "result"
+      }
+    ],
+    "edges": [
+      {
+        "from": "mat",
+        "to": "sym",
+        "label": "Aᵀ = A"
+      },
+      {
+        "from": "mat",
+        "to": "idem",
+        "label": "A² = A"
+      },
+      {
+        "from": "mat",
+        "to": "orth",
+        "label": "QᵀQ = I"
+      },
+      {
+        "from": "mat",
+        "to": "block",
+        "label": "cut into blocks"
+      },
+      {
+        "from": "sym",
+        "to": "proj",
+        "label": "plus idempotent"
+      },
+      {
+        "from": "idem",
+        "to": "proj",
+        "label": "plus symmetric"
+      },
+      {
+        "from": "proj",
+        "to": "eig",
+        "label": "spectrum"
+      },
+      {
+        "from": "orth",
+        "to": "len",
+        "label": "preserves geometry"
+      },
+      {
+        "from": "block",
+        "to": "bd",
+        "label": "triangular blocks"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "Let $A \\in \\mathbb{R}^{n \\times n}$. $A$ is symmetric if $A^T = A$, idempotent if $A^2 = A$, orthogonal if $A^TA = AA^T = I$, and a projection (orthogonal projector) if it is both symmetric and idempotent. A partition matrix is $A$ written as a grid of submatrices $A_{ij}$; if the block sizes match, the product $AB$ has blocks $\\sum_k A_{ik}B_{kj}$, the same rule as scalar multiplication.",
+    "formulas": [
+      {
+        "name": "Projection onto the direction a",
+        "latex": "P = \\frac{a\\,a^{T}}{a^{T}a}, \\qquad P^{2} = P, \\qquad P^{T} = P, \\qquad \\operatorname{rank} P = \\operatorname{tr} P = 1",
+        "note": "Valid for any non-zero $a \\in \\mathbb{R}^n$. Replace $a$ by a matrix $A$ with independent columns to project onto a whole subspace: $P = A(A^TA)^{-1}A^T$."
+      },
+      {
+        "name": "Idempotent consequences",
+        "latex": "P^{2} = P \\;\\Rightarrow\\; \\lambda \\in \\{0,1\\}, \\qquad \\operatorname{tr} P = \\operatorname{rank} P",
+        "note": "The eigenvalues of an idempotent matrix are only 0 and 1, since $\\lambda^2 = \\lambda$. The trace counts the 1s, so it equals the rank. This holds even when $P$ is not symmetric."
+      },
+      {
+        "name": "Orthogonal matrix",
+        "latex": "Q^{T}Q = QQ^{T} = I, \\qquad Q^{-1} = Q^{T}, \\qquad \\|Qx\\| = \\|x\\|, \\qquad \\det Q = \\pm 1",
+        "note": "Columns (and rows) form an orthonormal basis. $+1$ means rotation, $-1$ means reflection; a product of orthogonal matrices is orthogonal."
+      },
+      {
+        "name": "Block triangular rules",
+        "latex": "\\det\\begin{bmatrix} A & B \\\\ 0 & D \\end{bmatrix} = \\det A \\cdot \\det D, \\qquad \\begin{bmatrix} A & B \\\\ 0 & D \\end{bmatrix}^{-1} = \\begin{bmatrix} A^{-1} & -A^{-1}BD^{-1} \\\\ 0 & D^{-1} \\end{bmatrix}",
+        "note": "Needs $A$ and $D$ square and invertible. The naive guess $\\det A \\det D - \\det B \\det C$ is wrong in general."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Let $a = (1,2,2)^T$. Build the projection matrix $P = aa^T/(a^Ta)$, verify that it is idempotent and symmetric, and find its rank, trace and eigenvalues. Then check that $Q = \\tfrac{1}{3}\\begin{bmatrix} 1 & 2 & 2 \\\\ 2 & 1 & -2 \\\\ 2 & -2 & 1 \\end{bmatrix}$ is orthogonal.",
+    "steps": [
+      {
+        "text": "Compute the scalar in the denominator: $a^Ta = 1^2 + 2^2 + 2^2 = 9$.",
+        "math": "a^{T}a = 9"
+      },
+      {
+        "text": "Compute the outer product, which is a $3 \\times 3$ matrix of all nine pairwise products.",
+        "math": "aa^{T} = \\begin{bmatrix} 1 & 2 & 2 \\\\ 2 & 4 & 4 \\\\ 2 & 4 & 4 \\end{bmatrix}"
+      },
+      {
+        "text": "Divide by 9 to get $P$. Every entry is a ninth, and each row is a multiple of the first row.",
+        "math": "P = \\frac{1}{9}\\begin{bmatrix} 1 & 2 & 2 \\\\ 2 & 4 & 4 \\\\ 2 & 4 & 4 \\end{bmatrix}"
+      },
+      {
+        "text": "Check idempotence without expanding nine entries. Group the product as $a(a^Ta)a^T$: the middle factor is the number 9, so $P^2 = aa^T \\cdot 9 \\cdot aa^T / 81 = aa^T/9 = P$.",
+        "math": "P^{2} = \\frac{a(a^{T}a)a^{T}}{(a^{T}a)^{2}} = \\frac{a\\,a^{T}}{a^{T}a} = P"
+      },
+      {
+        "text": "Check symmetry: $P^T = (aa^T)^T/(a^Ta) = aa^T/(a^Ta) = P$, since $a^Ta$ is a number. The matrix is visibly symmetric anyway. So $P$ is a projection matrix.",
+        "math": "P^{T} = P"
+      },
+      {
+        "text": "Read off the invariants. The trace is $(1+4+4)/9 = 1$. All three rows are multiples of $(1,2,2)$, so the rank is 1. Because $P^2 = P$ the eigenvalues satisfy $\\lambda^2 = \\lambda$, so each is 0 or 1; their sum is the trace, which is 1, hence the eigenvalues are $1, 0, 0$. Trace equals rank, as the theory promises.",
+        "math": "\\operatorname{tr}P = 1, \\quad \\operatorname{rank}P = 1, \\quad \\lambda = 1,0,0"
+      },
+      {
+        "text": "Confirm the geometry. $Pa = a(a^Ta)/(a^Ta) = a$, so $a$ is the eigenvector for $\\lambda = 1$; and for $x = (1,1,1)^T$ we get $a^Tx = 5$ and $Px = \\tfrac{5}{9}(1,2,2)^T$. The residual $x - Px = \\tfrac{1}{9}(4,-1,-1)^T$ has dot product $4 - 2 - 2 = 0$ with $a$, so it is the part that was thrown away.",
+        "math": "Px = \\frac{5}{9}\\begin{bmatrix} 1 \\\\ 2 \\\\ 2 \\end{bmatrix}, \\qquad (x - Px) \\cdot a = 0"
+      },
+      {
+        "text": "Now test $Q$. The diagonal entries of $Q^TQ$ are the squared row lengths: $(1+4+4)/9 = 1$ for each row. The off-diagonal entries are row dot products: $2+2-4 = 0$, $2-4+2 = 0$ and $4-2-2 = 0$, all divided by 9. So $Q^TQ = I$ and $Q$ is orthogonal, with $Q^{-1} = Q^T$. Its determinant is $-1$, so it is a reflection rather than a rotation.",
+        "math": "Q^{T}Q = I, \\qquad \\det Q = -1"
+      }
+    ],
+    "answer": "$P = \\tfrac{1}{9}\\begin{bmatrix} 1&2&2\\\\2&4&4\\\\2&4&4\\end{bmatrix}$ is a projection matrix with $P^2 = P$, $P^T = P$, rank 1, trace 1 and eigenvalues $1, 0, 0$. $Q$ is orthogonal: $Q^TQ = I$, so $Q^{-1} = Q^T$, and $\\det Q = -1$."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Name the family from the equation in the question. If it says $A^2 = A$ you have an idempotent matrix; if it says $A^TA = I$ you have an orthogonal one; if it says 'projection' you have both properties at once.",
+      "For a projection, do not expand the matrix. Write it as $P = aa^T/(a^Ta)$ or $A(A^TA)^{-1}A^T$ and use $P^2 = P$ and $P^T = P$ symbolically; most questions are answered by those two identities alone.",
+      "Get the eigenvalues from the defining equation, not from the characteristic polynomial. $P^2 = P$ gives $\\lambda \\in \\{0,1\\}$; $Q^TQ = I$ gives $|\\lambda| = 1$; $A^2 = I$ gives $\\lambda = \\pm 1$.",
+      "Use trace and determinant as cross-checks. Trace is the sum of eigenvalues and also the sum of the diagonal entries; determinant is the product. If they disagree, you have made an arithmetic slip, not a conceptual one.",
+      "For orthogonal matrices remember the free inverse: $Q^{-1} = Q^T$. Any question asking for $Q^{-1}$, or for the solution of $Qx = b$, is one transpose away.",
+      "For block matrices, first write the block sizes beside each block and confirm the products are legal. Then multiply block by block, treating each block as a single symbol.",
+      "For a block triangular matrix use $\\det = \\det A \\cdot \\det D$; for a general $2 \\times 2$ block matrix do not use a naive product of determinants, and instead reduce or use the Schur complement $D - CA^{-1}B$.",
+      "Finish by stating which defining equation you verified. 'Since $P^2 = P$ and $P^T = P$, $P$ is a projection matrix' earns the reasoning mark; a bare matrix does not."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Treating 'orthogonal matrix' and 'orthogonal projection' as the same thing.",
+      "engineered": "The question says $P$ is a projection matrix and offers '$P$ is orthogonal, since $P^T = P$'. A projection onto a line has eigenvalues 1 and 0, so it shrinks most vectors and cannot satisfy $P^TP = I$.",
+      "fix": "An orthogonal matrix satisfies $Q^TQ = I$ and preserves lengths. A projection matrix satisfies $P^2 = P$ and destroys everything perpendicular to its range. The word 'orthogonal' is doing different work in the two names."
+    },
+    {
+      "trap": "Assuming every idempotent matrix is symmetric.",
+      "engineered": "The matrix $\\begin{bmatrix} 1 & 0 \\\\ 1 & 0 \\end{bmatrix}$ squares to itself but is not symmetric, and the option 'it must be a projection matrix' is offered. Idempotent alone does not give symmetry, so it is not an orthogonal projection.",
+      "fix": "Idempotent means $A^2 = A$. A projection matrix needs both $A^2 = A$ and $A^T = A$. Check both equations before using any projection property."
+    },
+    {
+      "trap": "Thinking an orthogonal matrix always has determinant $+1$.",
+      "engineered": "The options pair 'det $Q = 1$' with 'det $Q = \\pm 1$' and the given matrix is a reflection such as $\\begin{bmatrix} 0 & 1 \\\\ 1 & 0 \\end{bmatrix}$, whose determinant is $-1$.",
+      "fix": "From $Q^TQ = I$ take determinants: $(\\det Q)^2 = 1$, so $\\det Q = \\pm 1$. Compute the sign from the matrix; do not assume it."
+    },
+    {
+      "trap": "Using $\\det\\begin{bmatrix} A & B \\\\ C & D \\end{bmatrix} = \\det A \\det D - \\det B \\det C$.",
+      "engineered": "A $4 \\times 4$ block matrix with all four blocks non-zero is given, and that formula is the first option. It only works when $C = 0$ (or when the blocks commute in a suitable sense), and the given matrix does not have that shape.",
+      "fix": "Use the product rule only for triangular blocks. Otherwise eliminate $C$ with row operations, which turns the determinant into $\\det A \\cdot \\det(D - CA^{-1}B)$."
+    },
+    {
+      "trap": "Believing $\\operatorname{tr} A = \\operatorname{rank} A$ for every matrix.",
+      "engineered": "A general matrix such as $\\begin{bmatrix} 2 & 0 \\\\ 0 & 2 \\end{bmatrix}$ is shown with the claim that trace 4 means rank 4. The identity holds only for idempotent matrices.",
+      "fix": "Trace equals rank only when the eigenvalues are 0 and 1, which is the idempotent case. For a general matrix compute the rank by row reduction."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A matrix $P$ satisfies $P^2 = P$ and $P \\ne I$, $P \\ne 0$. Which statement must be true?",
+      "options": [
+        "$P$ is invertible",
+        "$P$ has an eigenvalue equal to 0",
+        "all eigenvalues of $P$ equal 1",
+        "det $P = 1$"
+      ],
+      "answer": 1,
+      "solution": "From $P^2 = P$, eigenvalues are 0 or 1. Since $P$ is neither the identity nor zero, it has at least one 0 eigenvalue and one 1 eigenvalue, so it is singular — option A and option D are both false. Option C would force $P = I$."
+    },
+    {
+      "q": "If $Q$ is a $3 \\times 3$ orthogonal matrix, what is $Q^{-1}$?",
+      "options": [
+        "$Q$",
+        "$Q^T$",
+        "$-Q$",
+        "$Q/\\det Q$"
+      ],
+      "answer": 1,
+      "solution": "The definition $Q^TQ = I$ says exactly that the inverse is the transpose. Option A is true only for the special case $Q^2 = I$, and option D coincides with $Q^T$ only when $\\det Q = 1$, so neither holds in general."
+    },
+    {
+      "q": "For the projection matrix $P = aa^T/(a^Ta)$ with $a = (1,1,1)^T$, what is $P(3,0,0)^T$?",
+      "options": [
+        "$(3,0,0)^T$",
+        "$(1,1,1)^T$",
+        "$(3,3,3)^T$",
+        "$(1,0,0)^T$"
+      ],
+      "answer": 1,
+      "solution": "Here $a^Ta = 3$ and $a^Tx = 3$, so $Px = (3/3)\\,a = (1,1,1)^T$. Option C forgets to divide by $a^Ta$."
+    },
+    {
+      "q": "For a block upper triangular matrix $M = \\begin{bmatrix} A & B \\\\ 0 & D \\end{bmatrix}$ with $A$ of size $2 \\times 2$ and $D$ of size $3 \\times 3$, $\\det M$ equals:",
+      "options": [
+        "$\\det A \\cdot \\det D$",
+        "$\\det A + \\det D$",
+        "$\\det(AD)$ only if $B = 0$",
+        "not determined by $A$ and $D$"
+      ],
+      "answer": 0,
+      "solution": "Expanding along the first block column gives $\\det M = \\det A \\cdot \\det D$ for any $B$. Option C is wrong because the result does not depend on $B$ at all; note $AD$ is not even defined here since the sizes differ."
+    }
+  ]
+}

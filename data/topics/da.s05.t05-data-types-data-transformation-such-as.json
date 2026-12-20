@@ -1,0 +1,258 @@
+{
+  "id": "da.s05.t05-data-types-data-transformation-such-as",
+  "title": "data types, data transformation such as normalization, discretization, sampling, compression",
+  "whatItIs": [
+    "Every column in a table holds one kind of value: a number, a date, a piece of text, a yes-or-no flag. A data type is the label that records which kind of value is allowed in that column. Once the kind is fixed, the database knows what comparisons make sense, how much space to reserve, and which operations are legal on the column.",
+    "The four standard scales are nominal, ordinal, interval and ratio. Nominal values are names with no order, such as city or colour. Ordinal values can be ranked but the gaps between ranks are not meaningful, such as small, medium, large. Interval values have meaningful differences but an arbitrary zero, such as a temperature in Celsius. Ratio values have a true zero, so ratios are meaningful, such as salary or weight.",
+    "Data transformation is the second half of the topic: changing the stored form of the values so that a later step behaves sensibly. Four transformations carry almost all the weight. Normalisation rescales a numeric column into a common range or a common spread. Discretisation replaces a continuous value by a small number of labels or intervals. Sampling keeps a subset of rows instead of the whole table. Compression stores the same information in fewer bytes.",
+    "Each transformation exists to remove a specific problem. Normalisation removes the accident that a salary measured in rupees dwarfs an age measured in years, which would otherwise let one column dominate any distance calculation. Discretisation turns a noisy continuous signal into a small alphabet that a decision tree or a rule learner can split on. Sampling makes an experiment affordable when the table has more rows than the machine can scan. Compression makes a scan cheaper because fewer blocks are read.",
+    "Two details decide most exam questions. The first is which scale of measurement the column uses, because that decides which transformations are legal: it is meaningful to take a z-score of salary, but not of a city code. The second is that normalisation must be fitted on training data only. If the minimum and maximum are recomputed on the test set, information leaks from the test set into the model and the reported accuracy is optimistic.",
+    "The page works through one column of ages from beginning to end: the scale it uses, the bins equal-width discretisation produces, the min-max and z-score values for a single row, and the sampling and compression choices that surround the whole table. Every number below is reproducible with a calculator, which is exactly how the exam asks for it."
+  ],
+  "analogy": {
+    "title": "Preparing a school yearbook",
+    "text": "Imagine a teacher assembling a yearbook from a box of class photographs. The photographs arrive in wildly different sizes, so she shrinks or enlarges each one to the same frame width before placing it on the page; that is min-max normalisation. She cannot print a birth date for every child in a caption, so she writes an age band instead, such as 'under 12' or '12 to 15'; that is discretisation, and the bands must be chosen before she starts pasting, because moving a boundary later means redoing the page. To check the printing quality she does not inspect all four hundred photographs, she pulls thirty at random, making sure both the junior and senior sections are represented; that is stratified sampling. Finally she zips the whole folder to email it, and the zip must unpack to exactly the same pictures, because a yearbook that has lost detail cannot be reprinted; that is lossless compression."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "Four transformations hanging off one decision. Start at the left: the scale of measurement of the column decides which transformations are legal. Each of the four transformations then feeds the same downstream uses: distance computation, mining, and storage.",
+    "nodes": [
+      {
+        "id": "types",
+        "label": "Data types",
+        "note": "nominal, ordinal, interval, ratio"
+      },
+      {
+        "id": "trans",
+        "label": "Transformation",
+        "note": "the four families",
+        "group": "key"
+      },
+      {
+        "id": "norm",
+        "label": "Normalisation",
+        "note": "min-max, z-score"
+      },
+      {
+        "id": "disc",
+        "label": "Discretisation",
+        "note": "equal-width, equal-frequency"
+      },
+      {
+        "id": "samp",
+        "label": "Sampling",
+        "note": "random, stratified"
+      },
+      {
+        "id": "comp",
+        "label": "Compression",
+        "note": "lossless, lossy"
+      },
+      {
+        "id": "use",
+        "label": "Downstream use",
+        "note": "distance, mining, storage"
+      }
+    ],
+    "edges": [
+      {
+        "from": "types",
+        "to": "trans",
+        "label": "scale decides what is legal"
+      },
+      {
+        "from": "trans",
+        "to": "norm"
+      },
+      {
+        "from": "trans",
+        "to": "disc"
+      },
+      {
+        "from": "trans",
+        "to": "samp"
+      },
+      {
+        "from": "trans",
+        "to": "comp"
+      },
+      {
+        "from": "norm",
+        "to": "use"
+      },
+      {
+        "from": "disc",
+        "to": "use"
+      },
+      {
+        "from": "samp",
+        "to": "use"
+      },
+      {
+        "from": "comp",
+        "to": "use",
+        "label": "fewer blocks read"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "Let $A$ be a numeric attribute with values $v_1,\\dots,v_n$, minimum $\\min_A$, maximum $\\max_A$, mean $\\mu_A$ and standard deviation $\\sigma_A$. Normalisation is a function applied to each $v$ that changes the location and scale of the column while preserving order. Discretisation is a total map from the value domain onto a finite ordered set of labels, fixed by a list of boundary points. Sampling is a probability distribution over subsets of the rows, from which one subset is drawn. Compression is an invertible map (lossless) or a non-invertible map (lossy) from the table to a shorter representation. The scale of measurement is nominal, ordinal, interval or ratio, and it determines which of these maps is meaningful.",
+    "formulas": [
+      {
+        "name": "Min-max normalisation",
+        "latex": "v' = \\frac{v-\\min_A}{\\max_A-\\min_A}\\,(\\text{new\\_max}-\\text{new\\_min}) + \\text{new\\_min}",
+        "note": "With the default range $[0,1]$ this is $v'=(v-\\min_A)/(\\max_A-\\min_A)$, so every value lands in $[0,1]$ and the extremes map to $0$ and $1$."
+      },
+      {
+        "name": "Z-score normalisation",
+        "latex": "v' = \\frac{v-\\mu_A}{\\sigma_A}, \\qquad \\mu_A=\\frac{1}{n}\\sum_{i=1}^{n}v_i",
+        "note": "The result has mean $0$ and standard deviation $1$ but is not bounded: a value three standard deviations above the mean gives $v'=3$."
+      },
+      {
+        "name": "Equal-width binning",
+        "latex": "w=\\frac{\\max_A-\\min_A}{k}, \\qquad \\text{bin}(v)=\\left\\lfloor \\frac{v-\\min_A}{w} \\right\\rfloor",
+        "note": "$k$ bins of equal width $w$. Bins are half-open, $[\\min_A + i w,\\ \\min_A + (i+1)w)$, with the last bin closed at the top so that $\\max_A$ is included."
+      },
+      {
+        "name": "Entropy of a class split",
+        "latex": "H(S) = -\\sum_{i=1}^{c} p_i \\log_2 p_i",
+        "note": "Used by supervised discretisation: a cut point is kept if the class entropy of the two sides, weighted by their sizes, is lower than the entropy of the whole set."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A column of ages holds the ten values 5, 10, 11, 13, 15, 35, 50, 55, 72, 92. Discretise it into $k=3$ equal-width bins, give the bin mean for each bin, and then normalise the single value 35 by min-max to $[0,1]$ and by z-score. Show every arithmetic step.",
+    "steps": [
+      {
+        "text": "Find the extremes and the range. The smallest value is 5 and the largest is 92, so the range is $92-5=87$.",
+        "math": "\\min_A=5,\\quad \\max_A=92,\\quad \\max_A-\\min_A=87"
+      },
+      {
+        "text": "Divide the range by the number of bins. Each bin is 29 wide, so the three bins are $[5,34)$, $[34,63)$ and $[63,92]$.",
+        "math": "w=\\frac{87}{3}=29"
+      },
+      {
+        "text": "Assign each value by computing $\\lfloor (v-5)/29 \\rfloor$. For 5 the index is 0; for 15 it is $\\lfloor 10/29 \\rfloor = 0$; for 35 it is $\\lfloor 30/29 \\rfloor = 1$; for 55 it is $\\lfloor 50/29 \\rfloor = 1$; for 72 it is $\\lfloor 67/29 \\rfloor = 2$; for 92 it is $\\lfloor 87/29 \\rfloor = 3$, which is clamped down to the last bin, 2.",
+        "math": "\\text{bin}(v)=\\left\\lfloor \\frac{v-5}{29} \\right\\rfloor"
+      },
+      {
+        "text": "Read off the groups. Bin 1 (5 to 34) gets 5, 10, 11, 13, 15. Bin 2 (34 to 63) gets 35, 50, 55. Bin 3 (63 to 92) gets 72, 92.",
+        "math": "B_1=\\{5,10,11,13,15\\},\\quad B_2=\\{35,50,55\\},\\quad B_3=\\{72,92\\}"
+      },
+      {
+        "text": "Replace each value by the mean of its bin. Bin 1 mean is $54/5=10.8$. Bin 2 mean is $140/3=46.67$. Bin 3 mean is $164/2=82$.",
+        "math": "\\bar{B}_1=\\frac{5+10+11+13+15}{5}=10.8,\\quad \\bar{B}_2=\\frac{35+50+55}{3}=46.67,\\quad \\bar{B}_3=\\frac{72+92}{2}=82"
+      },
+      {
+        "text": "Min-max normalise the value 35 to $[0,1]$: subtract the minimum and divide by the range, giving $30/87=0.3448$.",
+        "math": "v'=\\frac{35-5}{92-5}=\\frac{30}{87}=0.3448"
+      },
+      {
+        "text": "Z-score the same value. The sum is 358 over 10 values, so the mean is 35.8. The squared deviations sum to 8221.6, so the population variance is 822.16 and the standard deviation is 28.67. Then $z=(35-35.8)/28.67=-0.028$.",
+        "math": "\\mu_A=\\frac{358}{10}=35.8,\\quad \\sigma_A^2=\\frac{8221.6}{10}=822.16,\\quad \\sigma_A=28.67,\\quad z=\\frac{-0.8}{28.67}=-0.028"
+      },
+      {
+        "text": "Check the top of the column as a sanity test. The value 92 gives a min-max score of exactly 1, and a z-score of $(92-35.8)/28.67=1.96$, which is outside $[0,1]$. That single number shows the two normalisations are not interchangeable.",
+        "math": "v'_{92}=1,\\qquad z_{92}=\\frac{56.2}{28.67}=1.96"
+      }
+    ],
+    "answer": "Equal-width bins with width 29: bin 1 = {5, 10, 11, 13, 15} with mean 10.8, bin 2 = {35, 50, 55} with mean 46.67, bin 3 = {72, 92} with mean 82. The value 35 normalises to 0.3448 by min-max and to −0.028 by z-score, and the value 92 reaches 1.96 by z-score, so only min-max guarantees the output stays inside the unit interval."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Name the scale of the column first. Nominal, ordinal, interval or ratio. Almost every follow-up part depends on this one line, and writing it also earns the definition mark when the question asks for one.",
+      "For a normalisation question, write the formula before substituting. Min-max needs only the minimum and maximum; z-score needs the mean and the standard deviation, so state which standard deviation you are using, population ($n$) or sample ($n-1$), because the two answers differ.",
+      "For a discretisation question, compute the width $w=(\\max-\\min)/k$ first and write the bin boundaries as half-open intervals. Then place every value by division rather than by eye, so that a boundary value is handled the same way twice.",
+      "Watch the boundary case. A value exactly equal to an internal boundary belongs to the bin that starts at that boundary, and a value equal to the maximum belongs to the last bin after clamping.",
+      "For a sampling question, identify the design before computing: simple random with or without replacement, stratified, or cluster. Only stratified sampling guarantees that a small group appears in the sample in its true proportion.",
+      "For a compression question, decide whether exact reconstruction is required. A warehouse fact table is always lossless; only a summary or a display layer may drop precision.",
+      "Finish with a one-line interpretation: what the transformation bought, and what it destroyed. Normalisation preserves order but destroys the original units; discretisation preserves order but destroys all within-bin differences."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Treating equal-width and equal-frequency binning as the same thing.",
+      "engineered": "The question gives a skewed column and asks how many values fall in the first bin. The distractor is '2', the count you get if you cut the sorted list into three equal groups of equal size. Equal-width bins are equal in range, not in count, so the first bin actually takes five of the ten values.",
+      "fix": "Ask which quantity is equal. Equal-width: the interval $(\\max-\\min)/k$ is constant. Equal-frequency: the count per bin is constant and the widths differ. Write the rule down before computing."
+    },
+    {
+      "trap": "Assuming a z-score always lies between 0 and 1.",
+      "engineered": "Options are offered as fractions such as 0.62, 0.28 and 1.96, and the outlier in the column makes the true answer the largest one. Students who believe z-scores are bounded pick the small fraction.",
+      "fix": "Only min-max is bounded. A z-score is unbounded in both directions; state the sign as well as the size, because a negative z-score means the value is below the mean."
+    },
+    {
+      "trap": "Fitting the normalisation parameters on the whole dataset, including the test rows.",
+      "engineered": "The question describes a train and a test split and offers a test-set accuracy that is slightly too good. The cause is that the minimum and maximum were taken over all rows, so the test rows influenced the scaling.",
+      "fix": "Compute $\\min$, $\\max$, $\\mu$ and $\\sigma$ on the training rows only, then apply those fixed numbers to the test rows. A test value outside the training range is allowed to fall outside $[0,1]$."
+    },
+    {
+      "trap": "Applying a numeric transformation to a nominal column.",
+      "engineered": "A column of city codes 1, 2, 3 is normalised and the mean city code is reported as 2. The distractor is a plausible-looking decimal that is meaningless because the codes are names, not quantities.",
+      "fix": "Check the scale first. Nominal columns may only be encoded, grouped or counted; ordinal columns may be ranked; interval and ratio columns may be rescaled. A mean of nominal codes is never a statistic."
+    },
+    {
+      "trap": "Confusing lossy compression with a legal warehouse saving.",
+      "engineered": "The options include 'store averages instead of raw facts to save space' as a compression method. That is aggregation, and it destroys the ability to answer a question at a finer grain later.",
+      "fix": "Keep the fact table at the finest grain it will ever be queried at, and compress losslessly. Aggregation belongs in a summary table or a materialised view, not in place of the detail."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A column has minimum 20 and maximum 100. Using min-max normalisation to $[0,1]$, what is the normalised value of 50?",
+      "options": [
+        "0.375",
+        "0.5",
+        "0.30",
+        "0.625"
+      ],
+      "answer": 0,
+      "solution": "$(50-20)/(100-20)=30/80=0.375$. Option B is the midpoint of the original range mapped as if the range were symmetric about 50, and option D is $(50-20)/(80-30)$, which mixes up the divisor."
+    },
+    {
+      "q": "A column is discretised into 4 equal-width bins. The minimum is 12 and the maximum is 92. Which of these values falls in the third bin, counting bins from 1?",
+      "options": [
+        "32",
+        "52",
+        "72",
+        "92"
+      ],
+      "answer": 1,
+      "solution": "The width is $(92-12)/4=20$, so the bins are [12,32), [32,52), [52,72) and [72,92]. The value 32 opens the second bin, 52 opens the third bin and lies inside it, 72 opens the fourth bin, and 92 is the top of the fourth bin. So only 52 is in the third bin. Option C is the distractor for anyone who reads the index 3 produced by $\\lfloor(72-12)/20\\rfloor=3$ as bin 3 rather than as the fourth bin."
+    },
+    {
+      "q": "A column has mean 40 and standard deviation 5. A row has value 55. What is its z-score, and which statement about it is true?",
+      "options": [
+        "3, and it lies inside the unit interval",
+        "3, and it lies outside the unit interval",
+        "0.27, and it lies inside the unit interval",
+        "−3, and it lies below the mean"
+      ],
+      "answer": 1,
+      "solution": "$z=(55-40)/5=3$. A z-score of 3 is three standard deviations above the mean and is not bounded by 1, so it lies outside the unit interval. Option D reverses the sign; option C divides the wrong way round."
+    },
+    {
+      "q": "Which transformation is guaranteed to preserve the order of the original values?",
+      "options": [
+        "Equal-width discretisation",
+        "Min-max normalisation",
+        "Simple random sampling without replacement",
+        "Lossy compression"
+      ],
+      "answer": 1,
+      "solution": "Min-max is a strictly increasing affine map, so $v_1<v_2$ implies $v'_1<v'_2$. Discretisation preserves order only weakly, because values inside one bin become tied. Sampling selects rows rather than transforming values, and lossy compression may change them."
+    },
+    {
+      "q": "A table of 1,000,000 rows is reduced to 10,000 rows by simple random sampling. Which claim is safe?",
+      "options": [
+        "The sample mean equals the table mean exactly",
+        "The sample mean is an estimate whose error falls roughly like $1/\\sqrt{n}$",
+        "Every group in the table appears in the sample in its true proportion",
+        "The sample supports queries at a finer grain than the original table"
+      ],
+      "answer": 1,
+      "solution": "The standard error of a sample mean shrinks like $1/\\sqrt{n}$, so a larger sample is a better estimate but never an exact one. Option C describes stratified sampling, not simple random sampling, and option D is false because a subset can never answer finer questions than the full table."
+    }
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "id": "da.s06.t12-clustering-algorithms-k-means-k-medoid",
+  "title": "clustering algorithms, k-means/k-medoid",
+  "whatItIs": [
+    "Clustering means putting items into groups so that items in the same group are more alike than items in different groups, without anyone telling you what the groups are. There are no labels to learn from, so the algorithm has to invent the groups from the distances between items. That makes clustering unsupervised, and it also means the answer depends entirely on how you measure alike.",
+    "The most common method is $k$-means. You decide up front how many groups you want, call it $k$, and the algorithm looks for $k$ centre points such that every item is close to its own centre. It starts from some guess at the centres, assigns each item to the nearest one, moves each centre to the average of the items assigned to it, and repeats. Each of those two steps can only reduce the total squared distance, so the process settles, usually within a few rounds.",
+    "The quantity being reduced is the within-cluster sum of squares: for each item, the squared distance to its own centre, added over all items. That single number is the objective, and everything the algorithm does is aimed at it. Because the objective is a sum of squares, $k$-means effectively assumes groups that are roughly round and roughly the same size. Long thin groups, or one small group next to a large one, will be cut in the wrong place.",
+    "The starting centres matter. Different starting guesses can settle into different final groupings, each of which is a local minimum of the same objective, and none of which need be the best possible. The standard defences are to run the algorithm several times from different starts and keep the lowest objective, and to use a smarter initialisation that spreads the first centres out. It is also why the answer to \"what does $k$-means give on this data?\" is often \"it depends on the start\", which is a real property and not a dodge.",
+    "$k$-medoids is the robust cousin. Instead of averaging, it insists that each centre be one of the actual items, called a medoid, and it measures cost by the sum of distances rather than squared distances. Because an average can be dragged far away by one extreme item while a real item cannot, $k$-medoids tolerates outliers, and because the centre is a real item it can be used on data where averaging makes no sense — a set of routes, or a set of documents. The price is that it is more expensive to compute.",
+    "Two practical points decide most real answers. Scale the features first, because a column measured in rupees will otherwise dominate a column measured in years. And choose $k$ with a criterion rather than by eye: the objective always falls as $k$ rises, reaching zero when every item is its own centre, so a plot of the objective against $k$ is read for the elbow where the fall flattens, never for the minimum."
+  ],
+  "analogy": {
+    "title": "Siting two new bus stops for a scattered village",
+    "text": "A village has houses scattered across a plain and money for two bus shelters. You guess two spots, then ask every household which shelter is nearer and draw a line between the two groups. Now move each shelter to the middle of the households that chose it, and ask again — some households near the line will switch, so you move the shelters again. After two or three rounds nobody switches and you stop. That is $k$-means, and the total walking distance you are trying to minimise is exactly the objective. The catch is that your first guess decides the outcome: start both shelters on the same side and you may end up with two shelters in the east and a long walk for the west. Choosing one of the actual houses as each shelter, rather than the middle of a group of houses, is $k$-medoids — it stops a single remote farmhouse from dragging a shelter into empty fields."
+  },
+  "diagram": {
+    "kind": "lab",
+    "component": "kmeans",
+    "caption": "An interactive k-means lab. Set k to 2 and place the two starting centroids by clicking; then press step once and watch every point take the colour of the nearer centroid, with the centroid markers jumping to the middle of their new group. Press step again to see the assignments settle. Then reset and place both centroids in the same half of the cloud: the grouping you get will be different and worse, which is the local-minimum problem. Raise k and watch the within-cluster sum of squares fall every time — that is why the number is never used to choose k by minimising it.",
+    "params": {
+      "k": 2,
+      "maxIterations": 10,
+      "init": "manual"
+    }
+  },
+  "formal": {
+    "definition": "Given $n$ points $x_1, \\dots, x_n$ in $\\mathbb{R}^d$ and a number of clusters $k$, $k$-means seeks a partition into sets $C_1, \\dots, C_k$ and centres $\\mu_1, \\dots, \\mu_k$ minimising the within-cluster sum of squared distances. Lloyd's algorithm alternates two steps from an initial set of centres: assign each point to the cluster whose centre is nearest, then replace each centre by the mean of the points assigned to it. Both steps never increase the objective, so the iteration terminates at a local minimum that depends on the initialisation. $k$-medoids minimises instead the sum of distances to $k$ chosen data points, which are constrained to be members of the data set.",
+    "formulas": [
+      {
+        "name": "$k$-means objective",
+        "latex": "J = \\sum_{j=1}^{k}\\ \\sum_{x \\in C_j} \\lVert x - \\mu_j \\rVert^{2}",
+        "note": "Also called the within-cluster sum of squares or inertia. It falls as k rises and reaches 0 when k = n, so it cannot be minimised over k."
+      },
+      {
+        "name": "Assignment step",
+        "latex": "C_j = \\left\\{\\, x : \\; \\lVert x - \\mu_j \\rVert^{2} \\le \\lVert x - \\mu_{j'} \\rVert^{2} \\ \\text{for all } j' \\,\\right\\}",
+        "note": "Each point goes to its nearest centre. Ties are broken arbitrarily, and the choice can change the final partition when points sit exactly between centres."
+      },
+      {
+        "name": "Update step",
+        "latex": "\\mu_j = \\frac{1}{|C_j|}\\sum_{x \\in C_j} x",
+        "note": "The mean is the point that minimises the sum of squared distances to the members, which is why the update uses the mean and not the median. An empty cluster is usually re-seeded at the farthest point."
+      },
+      {
+        "name": "$k$-medoid objective",
+        "latex": "J_{\\mathrm{medoid}} = \\sum_{j=1}^{k}\\ \\sum_{x \\in C_j} \\lVert x - m_j \\rVert, \\qquad m_j \\in \\{\\text{the data points}\\}",
+        "note": "The unsquared distance makes the cost far less sensitive to a single extreme point, and requiring the centre to be a real point keeps it interpretable."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Six delivery hubs sit at the points (1,2), (1,4), (3,2), (6,6), (8,4) and (9,6) on a map grid. Run $k$-means with $k = 2$, starting with the first hub (1,2) as the first centre and the last hub (9,6) as the second. Show the first assignment, the first update, and check whether a second iteration changes anything. Then report the final objective.",
+    "steps": [
+      {
+        "text": "Squared distances to centre 1 at (1,2). For (1,2) the distance is 0. For (1,4) it is (0)^2 + (2)^2 = 4. For (3,2) it is (2)^2 + 0 = 4. For (6,6) it is (5)^2 + (4)^2 = 25 + 16 = 41. For (8,4) it is (7)^2 + (2)^2 = 49 + 4 = 53. For (9,6) it is (8)^2 + (4)^2 = 64 + 16 = 80.",
+        "math": "d^{2}\\text{ to } (1,2) = 0,\\ 4,\\ 4,\\ 41,\\ 53,\\ 80"
+      },
+      {
+        "text": "Squared distances to centre 2 at (9,6). For (1,2): 64 + 16 = 80. (1,4): 64 + 4 = 68. (3,2): 36 + 16 = 52. (6,6): 9 + 0 = 9. (8,4): 1 + 4 = 5. (9,6): 0.",
+        "math": "d^{2}\\text{ to } (9,6) = 80,\\ 68,\\ 52,\\ 9,\\ 5,\\ 0"
+      },
+      {
+        "text": "Compare the two columns point by point and take the smaller. Points 1, 2 and 3 (distances 0, 4, 4 against 80, 68, 52) join cluster 1. Points 4, 5 and 6 (41, 53, 80 against 9, 5, 0) join cluster 2.",
+        "math": "C_1 = \\{(1,2),(1,4),(3,2)\\},\\qquad C_2 = \\{(6,6),(8,4),(9,6)\\}"
+      },
+      {
+        "text": "Update centre 1 to the mean of its three points: x-coordinates (1 + 1 + 3)/3 = 5/3 = 1.667, y-coordinates (2 + 4 + 2)/3 = 8/3 = 2.667. Update centre 2: x-coordinates (6 + 8 + 9)/3 = 23/3 = 7.667, y-coordinates (6 + 4 + 6)/3 = 16/3 = 5.333.",
+        "math": "\\mu_1 = (1.667,\\,2.667),\\qquad \\mu_2 = (7.667,\\,5.333)"
+      },
+      {
+        "text": "Check the borderline point (3,2) against the new centres. To centre 1: (3 - 1.667)^2 + (2 - 2.667)^2 = 1.778 + 0.444 = 2.222. To centre 2: (3 - 7.667)^2 + (2 - 5.333)^2 = 21.778 + 11.111 = 32.889. It stays in cluster 1.",
+        "math": "d^{2} = 2.222 \\ \\text{vs} \\ 32.889"
+      },
+      {
+        "text": "Check (6,6), the other borderline point. To centre 1: (6 - 1.667)^2 + (6 - 2.667)^2 = 18.778 + 11.111 = 29.889. To centre 2: (6 - 7.667)^2 + (6 - 5.333)^2 = 2.778 + 0.444 = 3.222. It stays in cluster 2, so the assignment is unchanged and the algorithm has converged.",
+        "math": "d^{2} = 29.889 \\ \\text{vs} \\ 3.222"
+      },
+      {
+        "text": "Compute the objective from the final centres. Cluster 1 contributes 0.889 + 2.222 + 2.222 = 5.333 and cluster 2 contributes 3.222 + 1.889 + 2.222 = 7.333. The total within-cluster sum of squares is 12.667, which as a fraction is 114/9.",
+        "math": "J = 5.333 + 7.333 = 12.667"
+      }
+    ],
+    "answer": "The final clusters are {(1,2), (1,4), (3,2)} with centre (1.667, 2.667) and {(6,6), (8,4), (9,6)} with centre (7.667, 5.333), reached after one assignment and one update because the second assignment changes nothing. The objective is 12.667 in squared grid units. Starting from a different pair of hubs would give a different partition, and the one to keep is the one with the smaller objective."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Draw the points on a grid first, with the axes labelled. Almost every $k$-means question can be half-answered by eye, and the drawing catches the arithmetic errors afterwards.",
+      "Write the initial centres exactly as the question gives them, then build a distance table with one column per centre and one row per point, using squared Euclidean distance. Squared distances rank the same as distances and avoid square roots.",
+      "Assign each point to the smallest entry in its row, and write the cluster memberships as sets. Never compare a point to the mean of a cluster it is not in.",
+      "Recompute each centre as the arithmetic mean of the coordinates of its members, keeping fractions until the last step. Show the two divisions separately so a slip in one is visible.",
+      "Re-assign with the new centres and check only the points near the boundary between clusters; interior points cannot change. State explicitly that the assignment is unchanged, because that is what proves convergence.",
+      "If the question asks for the objective, sum the squared distance from each point to its own final centre, cluster by cluster, and add. Report it in the units of the axes, squared.",
+      "For a $k$-medoid question, the centre must be one of the given points: compute the cost for each candidate medoid as a sum of distances, not squared distances, and choose the candidate with the smallest sum.",
+      "If two answers seem possible, say why: $k$-means depends on the initialisation, so a different start is a different local minimum, and the question usually wants the objective computed for the start it gave."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Forgetting to rescale features before clustering.",
+      "engineered": "One column is annual income in thousands and another is age in years. The question offers a clustering driven almost entirely by income and a balanced one, and the income-driven one is easy to compute from the printed numbers.",
+      "fix": "Standardise each column before computing distances, or state that the answer depends on the units. Squared distance adds columns, so the column with the widest range dominates."
+    },
+    {
+      "trap": "Using the objective to choose k.",
+      "engineered": "The options offer \"the k with the smallest within-cluster sum of squares\", and the number does fall monotonically as k rises, so it looks like the natural criterion.",
+      "fix": "The objective is 0 when k = n, so its minimum is useless. Look for an elbow where the fall flattens, or use a criterion that penalises k, and say that the choice of k is a modelling decision."
+    },
+    {
+      "trap": "Assuming $k$-means always finds the best partition.",
+      "engineered": "A question gives two runs from two stated initialisations and asks for \"the clustering\", offering the result of the first run only.",
+      "fix": "Run both, compute the objective for each, and report the smaller. Each result is a local minimum, and the standard remedy is several restarts keeping the best."
+    },
+    {
+      "trap": "Using the mean as a medoid, or the median as a $k$-means centre.",
+      "engineered": "The two methods are swapped in the options: a centre given as the average of the group is offered as a medoid, and a real data point is offered as a $k$-means centre.",
+      "fix": "Fix the pairing: $k$-means centre = arithmetic mean, may be a point that is not in the data; $k$-medoid centre = an actual member, chosen to minimise the sum of distances."
+    },
+    {
+      "trap": "Believing $k$-means can recover any shaped cluster.",
+      "engineered": "The points form two long thin parallel strips and the question offers \"two clusters\" as the answer, while $k$-means in fact splits each strip across the two centres.",
+      "fix": "Remember the shape assumption: round, similar-sized, similar-spread groups. For elongated or nested shapes, single-linkage hierarchical clustering or a density method does better."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Three points (0,0), (0,2) and (6,0) are clustered with k = 2 from initial centres (0,0) and (6,0). After one assignment and one update, what are the two centres?",
+      "options": [
+        "(0,0) and (6,0)",
+        "(0,1) and (6,0)",
+        "(3,1) and (6,0)",
+        "(0,1) and (3,0)"
+      ],
+      "answer": 1,
+      "solution": "(0,0) goes to the first centre at distance 0; (0,2) is at distance 2 from (0,0) and 6.32 from (6,0), so it joins the first; (6,0) is at distance 0 from the second. The first centre becomes the mean of (0,0) and (0,2), which is (0,1); the second keeps (6,0) alone. Option C would require all three points in one cluster."
+    },
+    {
+      "q": "Which statement about the k-means objective is true?",
+      "options": [
+        "It rises as k increases",
+        "It is minimised at the true number of clusters",
+        "It never increases during Lloyd's iterations",
+        "It equals the sum of unsquared distances"
+      ],
+      "answer": 2,
+      "solution": "Both the assignment step and the update step can only lower or hold the within-cluster sum of squares, so the sequence of objective values is non-increasing and the algorithm terminates. It falls as k rises, and it is 0 when every point is its own centre, so it cannot identify the true k."
+    },
+    {
+      "q": "Why is k-medoids preferred to k-means when the data contain a few extreme outliers?",
+      "options": [
+        "It always finds the global optimum",
+        "Its centres must be real data points and it sums unsquared distances",
+        "It needs no choice of k",
+        "It works without any distance measure"
+      ],
+      "answer": 1,
+      "solution": "An outlier can drag a mean far from the group, because the mean minimises squared distance, but it cannot drag a medoid, which must be one of the data points. Summing unsquared distances also reduces the outlier's pull. Neither method guarantees a global optimum, and both need k."
+    },
+    {
+      "q": "A dataset has two features, one ranging from 0 to 1 and one from 0 to 10,000. What happens if k-means is run without scaling?",
+      "options": [
+        "The result is unchanged because k-means is scale invariant",
+        "The second feature dominates the assignment",
+        "The objective becomes negative",
+        "The algorithm cannot converge"
+      ],
+      "answer": 1,
+      "solution": "Squared distance adds the per-feature contributions, so a feature with a range of 10,000 contributes terms up to 10^8 while the other contributes at most 1. The clusters then reflect the wide feature almost alone. k-means is not scale invariant; standardising both columns fixes it."
+    }
+  ]
+}

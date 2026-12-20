@@ -1,0 +1,264 @@
+{
+ "id": "da.s05.t01-er-model",
+ "title": "ER-model",
+ "whatItIs": [
+  "A database has to remember facts about things and about how those things are connected. Before writing a single table, it helps to draw the things as boxes and the connections as lines between the boxes, so that the picture can be checked by someone who does not write code. That picture is the entity-relationship model, and the tables come afterwards, mechanically, from the picture.",
+  "The nouns of the problem become entities: Student, Course, Department, Employee. Each entity has attributes, the facts you record about it, drawn as small ellipses hanging off the box. One attribute is chosen as the key, the value that identifies each entity uniquely; a student id does this, a student name does not, because two students can share a name.",
+  "A relationship is a line between two entity boxes, and it carries a cardinality: one-to-one, one-to-many, or many-to-many. A department has many employees but each employee belongs to one department, so Department–Employee is one-to-many. A student takes many courses and a course is taken by many students, so that relationship is many-to-many. Cardinality is read from the sentence describing the world, not from the data you happen to have.",
+  "Two refinements carry most of the credit. Participation says whether every entity must take part: if every employee must belong to a department, the employee side is total participation, drawn with a double line, and it forces a NOT NULL in the tables. A weak entity is one that cannot be identified on its own — a dependent of an employee has a name, but two employees can each have a dependent called Ravi — so its key is the owner's key plus a partial key.",
+  "The mapping from picture to tables is a fixed set of rules, and the whole exam question is usually 'how many tables, and what are their keys'. Each strong entity becomes a table. A many-to-many relationship becomes its own table whose key is the pair of foreign keys. A one-to-many relationship puts a foreign key on the many side. A one-to-one relationship puts a foreign key on the side with total participation. A multivalued attribute becomes its own table. A weak entity becomes a table whose key includes the owner's key."
+ ],
+ "analogy": {
+  "title": "The office notice board before the filing cabinets",
+  "text": "A small firm is moving from paper to a computer. Before anyone buys software, the office manager pins a large sheet on the notice board: a box for each Employee, a box for each Department, a box for each Project, and lines between them. Next to the line from Employee to Department she writes 'each employee sits in exactly one department, a department has many employees', and next to the line from Employee to Project she writes 'an employee can be on several projects and a project has several employees'. Only then does she order the filing cabinets. If she had ordered cabinets first, she would have ended up with a project folder inside each employee folder and an employee folder inside each project folder, and the same fact stored twice — which is exactly the duplication the picture on the notice board prevents. The drawing is cheap to change; the cabinets are not."
+ },
+ "diagram": {
+  "kind": "concept-map",
+  "component": "concept-map",
+  "caption": "The left column is what you draw, the right column is what it becomes. Follow an arrow from a drawing construct to its table: this map is the mapping rule set, so if a question asks 'how many tables', count the constructs that point to 'own table'.",
+  "nodes": [
+   {
+    "id": "er",
+    "label": "ER diagram",
+    "note": "boxes and lines",
+    "group": "key"
+   },
+   {
+    "id": "ent",
+    "label": "Entity",
+    "note": "a noun: Student"
+   },
+   {
+    "id": "attr",
+    "label": "Attribute",
+    "note": "key, multivalued, derived"
+   },
+   {
+    "id": "rel",
+    "label": "Relationship",
+    "note": "1:1, 1:N, M:N"
+   },
+   {
+    "id": "part",
+    "label": "Participation",
+    "note": "total or partial"
+   },
+   {
+    "id": "weak",
+    "label": "Weak entity",
+    "note": "needs its owner"
+   },
+   {
+    "id": "tbl",
+    "label": "Table per entity",
+    "note": "key becomes PK"
+   },
+   {
+    "id": "jt",
+    "label": "Table per M:N",
+    "note": "composite PK"
+   },
+   {
+    "id": "fk",
+    "label": "Foreign key",
+    "note": "for 1:N and 1:1"
+   }
+  ],
+  "edges": [
+   {
+    "from": "er",
+    "to": "ent"
+   },
+   {
+    "from": "ent",
+    "to": "attr",
+    "label": "has"
+   },
+   {
+    "from": "ent",
+    "to": "rel",
+    "label": "joins"
+   },
+   {
+    "from": "rel",
+    "to": "part",
+    "label": "how many must"
+   },
+   {
+    "from": "ent",
+    "to": "weak",
+    "label": "cannot stand alone"
+   },
+   {
+    "from": "ent",
+    "to": "tbl",
+    "label": "maps to"
+   },
+   {
+    "from": "rel",
+    "to": "jt",
+    "label": "if M:N"
+   },
+   {
+    "from": "rel",
+    "to": "fk",
+    "label": "if 1:N or 1:1"
+   }
+  ]
+ },
+ "formal": {
+  "definition": "An ER schema is a set of entity types $E_1,\\dots,E_k$, a set of relationship types $R_1,\\dots,R_r$, and a set of attributes attached to each. Each entity type has a key: a minimal set of attributes whose values identify an entity uniquely. A relationship type $R$ over entity types $E_1,\\dots,E_n$ is a set of tuples $(e_1,\\dots,e_n)$ with $e_i \\in E_i$; for a binary relationship its cardinality is described by a function from each side, and its participation is total on a side when every entity of that type appears in at least one tuple of $R$. A weak entity type $W$ has a partial key and an identifying relationship to an owner type, and its primary key is the owner's key together with the partial key.",
+  "formulas": [
+   {
+    "name": "Size of a relationship instance",
+    "latex": "|R| \\le |E_1| \\times |E_2| \\quad \\text{for a binary } R",
+    "note": "The product bound is reached only for a many-to-many relationship with every pair present. For 1:N the bound is $|E_{\\text{many}}|$; for 1:1 it is $\\min(|E_1|,|E_2|)$."
+   },
+   {
+    "name": "Number of tables after mapping",
+    "latex": "\\#\\text{tables} = \\#\\text{strong entities} + \\#\\text{weak entities} + \\#(M{:}N \\text{ relationships}) + \\#\\text{multivalued attributes}",
+    "note": "Multivalued attributes and M:N relationships each earn a table; 1:N and 1:1 relationships earn a foreign key instead, and a 1:1 relationship that is total on both sides may be merged into one table."
+   },
+   {
+    "name": "Key of a weak entity table",
+    "latex": "PK(W) = PK(\\text{owner}) \\cup \\text{partial key}(W)",
+    "note": "The owner's key is also a foreign key with ON DELETE CASCADE, because a dependent cannot outlive the employee it belongs to."
+   },
+   {
+    "name": "Participation written as a pair",
+    "latex": "(\\min, \\max) = (1, 1) \\text{ total}, \\qquad (0, N) \\text{ partial on that side}",
+    "note": "The minimum is the participation and the maximum is the cardinality from that side. A minimum of 1 is what forces NOT NULL in the mapped table."
+   }
+  ]
+ },
+ "worked": {
+  "prompt": "A company database is described as follows. Employees have an id, a name, possibly several phone numbers, and an age. Departments have an id, a name and a budget. Projects have an id and a name. An employee may work in many departments and a department has many employees, and the year the employee joined that department is recorded. Every department is run by exactly one employee, and an employee runs at most one department. A department controls many projects and each project belongs to exactly one department. Each employee may have dependents; a dependent has a name, a relationship and an age, and is identified by the employee together with the name. There are 200 employees, 12 departments, 40 projects, 300 phone numbers, 350 employee-department pairs and 60 dependents. How many tables does the mapping produce, and how many rows in total?",
+  "steps": [
+   {
+    "text": "Count the strong entities: Employee, Department, Project. Each becomes a table with its own key, giving 3 tables and $200 + 12 + 40 = 252$ rows so far.",
+    "math": "3 \\text{ tables},\\; 252 \\text{ rows}"
+   },
+   {
+    "text": "The phone number is multivalued (an employee can have several), so it cannot be a column without a repeating group. It becomes its own table $\\text{EmpPhone}(eid, phone)$ with composite key $(eid, phone)$ and 300 rows.",
+    "math": "\\text{EmpPhone}: 300 \\text{ rows}"
+   },
+   {
+    "text": "Works-In is many-to-many, so it becomes a table $\\text{WorksIn}(eid, did, since)$ with composite key $(eid, did)$ and 350 rows. It cannot be a foreign key on either entity, because one employee has many departments and one department has many employees.",
+    "math": "\\text{WorksIn}: 350 \\text{ rows}"
+   },
+   {
+    "text": "Manages is one-to-one and total on the department side (every department has a manager), so the foreign key goes into Department as $mgr\\_eid$, NOT NULL and UNIQUE. No new table, and Department still has 12 rows.",
+    "math": "\\text{Department.mgr\\_eid}"
+   },
+   {
+    "text": "Controls is one-to-many from Department to Project, so the foreign key goes on the many side: $\\text{Project}.did$. No new table, Project still has 40 rows.",
+    "math": "\\text{Project.did}"
+   },
+   {
+    "text": "Dependent is a weak entity: its name repeats across employees, so the key must be $(eid, dname)$, with $eid$ a foreign key to Employee. It becomes its own table with 60 rows.",
+    "math": "PK = (eid,\\, dname)"
+   },
+   {
+    "text": "Add up: 6 tables and $200 + 12 + 40 + 300 + 350 + 60 = 962$ rows.",
+    "math": "6 \\text{ tables},\\; 962 \\text{ rows}"
+   }
+  ],
+  "answer": "Six tables: Employee (200 rows), Department (12, plus a NOT NULL UNIQUE mgr_eid), Project (40, plus a NOT NULL did), EmpPhone (300, key (eid, phone)), WorksIn (350, key (eid, did), with the attribute since), and Dependent (60, key (eid, dname)). Total 962 rows. The two relationships Manages and Controls produced foreign keys rather than tables, which is why the count is 6 and not 8."
+ },
+ "procedure": {
+  "title": "How to answer the standard exam question on ER design and mapping",
+  "steps": [
+   "Underline the nouns and the verbs in the description. Nouns that exist independently and have their own identity are entities; nouns that exist only inside another thing are weak entities or multivalued attributes; verbs that link two nouns are relationships.",
+   "For each entity, list its attributes and mark the key. Test the key by asking whether two entities could share the value; if they could, it is not a key. Watch for attributes that are composite (an address made of street and city) or derived (age from date of birth).",
+   "Read the cardinality from the sentence, one direction at a time: 'a department has many employees' and 'each employee belongs to one department' together give 1:N, with the many side being Employee. Write the pair down before drawing anything.",
+   "Mark participation with the word 'every' or 'must'. 'Every department is run by an employee' is total on the department side; 'an employee may run a department' is partial on the other. Total participation is the reason a column becomes NOT NULL.",
+   "Apply the mapping rules in a fixed order: strong entities first, then multivalued attributes, then M:N relationships, then 1:N and 1:1 as foreign keys, then weak entities last so you know the owner's key already.",
+   "For a 1:1 relationship, place the foreign key on the side with total participation, and add UNIQUE so the 'one-to-one' survives. Merging both entities into one table is also valid when both sides are total, but it changes the table count, so check what the question asks.",
+   "Count tables and rows at the end, and state the key of every table. A table without a stated key is an incomplete answer even if the row counts are right."
+  ]
+ },
+ "traps": [
+  {
+   "trap": "Giving a multivalued attribute its own column.",
+   "engineered": "The stem says 'an employee may have several phone numbers', and an option offers Employee(eid, name, phone1, phone2). It looks tidy and gives one table instead of two, which is exactly why it attracts answers.",
+   "fix": "A column holds one value. Several values need a separate table keyed by (owner key, value), or the design has a repeating group and is not even in first normal form."
+  },
+  {
+   "trap": "Putting the foreign key on the wrong side of a 1:N relationship.",
+   "engineered": "The options show Department(..., eid_list) and Employee(..., did). Storing a list of ids in one column feels natural when the department 'has many' employees.",
+   "fix": "The foreign key always sits on the many side, because that side holds exactly one value: each employee holds one department id. The one side never stores a list."
+  },
+  {
+   "trap": "Making a table for a 1:1 relationship and inflating the table count.",
+   "engineered": "The question asks 'how many tables' and the options are 5, 6, 7. Mapping Manages to its own table gives 7, which is the number produced by a careless 'every relationship is a table' rule.",
+   "fix": "Only M:N relationships earn a table. A 1:1 or 1:N relationship is a foreign key, so it does not change the count — unless the relationship itself has an attribute that cannot move, which is rare."
+  },
+  {
+   "trap": "Giving a weak entity a key made only of its partial key.",
+   "engineered": "The option Dependent(dname) with dname as primary key looks reasonable because names are attributes like any other, and the question then asks for the primary key.",
+   "fix": "A weak entity has no key of its own. The key is the owner's key plus the partial key: $(eid, dname)$. Without the owner's id, two employees' dependents with the same name collide."
+  },
+  {
+   "trap": "Storing a derived attribute as a column and counting it in the table.",
+   "engineered": "The stem mentions age, and an option adds an Age column to the Employee table. Age can be computed from date of birth, so it is redundant and drifts out of date.",
+   "fix": "Derived attributes are not stored in the relational mapping. If the question asks for the number of attributes in a table, leave derived ones out."
+  }
+ ],
+ "quiz": [
+  {
+   "q": "An ER design has 4 strong entities, 1 multivalued attribute, 2 many-to-many relationships, 3 one-to-many relationships and 1 weak entity. How many tables does the standard mapping produce?",
+   "options": [
+    "5",
+    "6",
+    "8",
+    "11"
+   ],
+   "answer": 2,
+   "solution": "Tables = 4 strong entities + 1 multivalued attribute + 2 M:N relationships + 1 weak entity = 8. The three 1:N relationships become foreign keys and add nothing, which is why option D (counting every relationship) is wrong."
+  },
+  {
+   "q": "Department and Employee are related 1:N with Employee on the many side, and every employee must belong to a department. Where does the foreign key go and what constraint does it carry?",
+   "options": [
+    "Department gets a foreign key to Employee, NOT NULL",
+    "Employee gets a foreign key to Department, NOT NULL",
+    "Employee gets a foreign key to Department, which may be NULL",
+    "A separate table is needed for the relationship"
+   ],
+   "answer": 1,
+   "solution": "The many side holds one value, so the foreign key goes in Employee. Because participation of employees is total, the column is NOT NULL: no employee can exist without a department. A separate table is only for M:N."
+  },
+  {
+   "q": "A weak entity Dependent is owned by Employee and has a partial key name. What is the primary key of the mapped table?",
+   "options": [
+    "name",
+    "(eid, name)",
+    "eid",
+    "(eid, name, relationship)"
+   ],
+   "answer": 1,
+   "solution": "The key is the owner's key together with the partial key: $(eid, name)$. Option A allows two employees to have dependents with the same name; option D adds a non-key attribute, which does not make the key minimal."
+  },
+  {
+   "q": "A relationship between Student and Course is many-to-many with an attribute grade. How is it mapped?",
+   "options": [
+    "grade becomes a column of Student",
+    "grade becomes a column of Course",
+    "a table (sid, cid, grade) with key (sid, cid)",
+    "a table (sid, cid) with grade stored in a separate table"
+   ],
+   "answer": 2,
+   "solution": "M:N relationships become their own table with the two foreign keys as a composite primary key, and any attribute of the relationship rides along in that table. A grade belongs to the pair (student, course), not to either entity alone."
+  },
+  {
+   "q": "In an ER diagram, what does a double line between an entity and a relationship mean?",
+   "options": [
+    "The relationship is many-to-many",
+    "Every entity of that type takes part in the relationship",
+    "The entity is weak",
+    "The relationship has attributes"
+   ],
+   "answer": 1,
+   "solution": "A double line shows total participation: every entity of that type must appear in at least one instance of the relationship, which becomes NOT NULL in the mapped table. A weak entity is marked by a double rectangle, and a weak relationship by a double diamond."
+  }
+ ]
+}

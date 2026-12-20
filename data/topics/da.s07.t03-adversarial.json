@@ -1,0 +1,270 @@
+{
+  "id": "da.s07.t03-adversarial",
+  "title": "adversarial",
+  "whatItIs": [
+    "Some problems are not solved alone. Two players take turns, one player's gain is the other's loss, and the position you end up in depends as much on your opponent's choices as on your own. Planning in that setting is called adversarial search, and the right question is not 'what is the best move' but 'what is the best move assuming the other player answers as well as possible'.",
+    "The situation is written as a game tree. Each node is a position, each edge is a legal move, and each leaf is a finished game with a number attached, the payoff. The two players are called MAX, who wants the number as large as possible, and MIN, who wants it as small as possible. The levels of the tree alternate between them.",
+    "Because the players alternate, the value of a position can be computed from the bottom up. A leaf is worth its payoff. A MAX node is worth the largest value among its children, because MAX will choose that child. A MIN node is worth the smallest value among its children, for the same reason. Applying these two rules all the way to the root gives the minimax value, the result both players can force if neither ever makes a mistake.",
+    "Computing that value by brute force is expensive, since the tree grows as $b^{d}$ for branching factor $b$ and depth $d$. Alpha-beta pruning cuts the work without changing the answer. It carries two numbers down the tree: alpha, the best value MAX has already secured somewhere else, and beta, the best value MIN has already secured. As soon as the current branch cannot beat what the parent already has, the rest of that branch is abandoned.",
+    "The saving depends entirely on the order in which moves are examined. In the worst order, nothing is pruned and the cost is unchanged; with the best possible order the search needs only about $b^{d/2}$ leaves, which is the square root of the full tree and turns a hopeless depth into a feasible one. Sorting moves by a quick guess at their strength is therefore a real part of any game program.",
+    "Real games are too deep to search to the end, so the tree is cut off at a fixed depth and a leaf is scored by an evaluation function instead of a true payoff. That introduces the horizon effect: a threat that matures just past the cut-off is invisible, and the program may walk into it believing the position is fine. The exam version stays on small trees, where every value is exact and the whole job is careful bookkeeping."
+  ],
+  "analogy": {
+    "title": "Choosing a restaurant with a friend",
+    "text": "Two friends are picking a place for dinner. You are MAX and you want the evening to be as good as possible; your friend is MIN and, being difficult, wants it as bad as possible. You go first: you narrow the city down to three shortlists. Your friend then picks, from each shortlist, the single restaurant you will actually go to, and he will pick the one you like least — that is a MIN node taking the minimum. Knowing this, you look at each shortlist and score it by its worst option, then choose the shortlist whose worst option is best — that is the MAX node at the root. Now suppose your friend is going through the second shortlist and has already found a place you rate 2 out of 10, while he knows your first shortlist guarantees you a 3. He can stop reading the second shortlist immediately: whatever the remaining options are, his minimum there cannot exceed 2, and 2 already loses to 3. That early stop is alpha-beta pruning, and it is safe precisely because it throws away only branches that could never have changed your decision."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The minimax mechanism as a flow of values. Payoffs enter at the leaves, the backup rules lift them one level at a time, and the two bounds alpha and beta meet at the pruning test. Read it left to right and you have the whole algorithm.",
+    "nodes": [
+      {
+        "id": "tree",
+        "label": "Game tree",
+        "note": "positions and moves",
+        "group": "key"
+      },
+      {
+        "id": "maxn",
+        "label": "MAX node",
+        "note": "takes the largest child"
+      },
+      {
+        "id": "minn",
+        "label": "MIN node",
+        "note": "takes the smallest child"
+      },
+      {
+        "id": "leaf",
+        "label": "Leaf payoff",
+        "note": "the score of a finished game"
+      },
+      {
+        "id": "backup",
+        "label": "Backed-up value",
+        "note": "value flows to the root"
+      },
+      {
+        "id": "alpha",
+        "label": "alpha",
+        "note": "best MAX can already guarantee"
+      },
+      {
+        "id": "beta",
+        "label": "beta",
+        "note": "best MIN can already guarantee"
+      },
+      {
+        "id": "prune",
+        "label": "Prune",
+        "note": "when alpha is at least beta"
+      }
+    ],
+    "edges": [
+      {
+        "from": "tree",
+        "to": "maxn",
+        "label": "levels alternate"
+      },
+      {
+        "from": "tree",
+        "to": "minn"
+      },
+      {
+        "from": "minn",
+        "to": "leaf",
+        "label": "children are payoffs"
+      },
+      {
+        "from": "maxn",
+        "to": "backup",
+        "label": "max of children"
+      },
+      {
+        "from": "minn",
+        "to": "backup",
+        "label": "min of children"
+      },
+      {
+        "from": "leaf",
+        "to": "backup",
+        "label": "starts the flow"
+      },
+      {
+        "from": "maxn",
+        "to": "alpha"
+      },
+      {
+        "from": "minn",
+        "to": "beta"
+      },
+      {
+        "from": "alpha",
+        "to": "prune"
+      },
+      {
+        "from": "beta",
+        "to": "prune"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A two-player zero-sum game is a tree whose nodes are positions, whose edges are legal moves, and whose leaves carry a payoff for MAX. Let $V(n)$ be the minimax value of node $n$. For a leaf, $V(n)$ is its payoff. For a MAX node, $V(n)=\\max_{c \\in \\text{children}(n)} V(c)$, and for a MIN node, $V(n)=\\min_{c} V(c)$. Alpha-beta pruning computes the same $V$ while carrying a lower bound $\\alpha$ on the value of any MAX ancestor and an upper bound $\\beta$ on the value of any MIN ancestor; a branch is abandoned as soon as $\\alpha \\ge \\beta$, because the value it would contribute cannot affect any ancestor's choice.",
+    "formulas": [
+      {
+        "name": "Minimax value",
+        "latex": "V(n) = \\begin{cases} \\text{payoff}(n) & n \\text{ is a leaf} \\\\ \\max_{c}\\, V(c) & n \\text{ is MAX} \\\\ \\min_{c}\\, V(c) & n \\text{ is MIN} \\end{cases}",
+        "note": "The value of the root is the score both players can force against best play, and the child achieving it is the principal variation."
+      },
+      {
+        "name": "Alpha-beta updates",
+        "latex": "\\alpha = \\max(\\alpha,\\, V(c)) \\ \\text{at MAX}, \\qquad \\beta = \\min(\\beta,\\, V(c)) \\ \\text{at MIN}",
+        "note": "$\\alpha$ starts at $-\\infty$ and $\\beta$ at $+\\infty$ at the root. Both are passed down, so a child inherits the bounds its ancestors have established."
+      },
+      {
+        "name": "Pruning test",
+        "latex": "\\alpha \\ge \\beta \\;\\Rightarrow\\; \\text{stop examining siblings}",
+        "note": "Pruning never changes the root value. It only skips branches whose value cannot reach the current bound."
+      },
+      {
+        "name": "Search cost",
+        "latex": "O(b^{d}) \\ \\text{worst case}, \\qquad O(b^{d/2}) \\ \\text{with perfect move ordering}",
+        "note": "$b$ is the branching factor and $d$ the depth. With $b=3$ and $d=6$ the leaf count falls from $729$ to $27$."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A game tree has a MAX root with three MIN children A, B and C. A's leaves are 3, 12, 8 in that order. B's leaves are 2, 4, 6. C's leaves are 2, 14, 5. Compute the minimax value of the root and the best first move, then run alpha-beta pruning left to right and count how many of the nine leaves are actually examined.",
+    "steps": [
+      {
+        "text": "Evaluate MIN node A by taking the smallest of its leaves. The minimum of 3, 12 and 8 is 3.",
+        "math": "V(A)=\\min(3,12,8)=3"
+      },
+      {
+        "text": "Evaluate MIN node B the same way: the smallest of 2, 4 and 6 is 2.",
+        "math": "V(B)=\\min(2,4,6)=2"
+      },
+      {
+        "text": "Evaluate MIN node C: the smallest of 2, 14 and 5 is 2.",
+        "math": "V(C)=\\min(2,14,5)=2"
+      },
+      {
+        "text": "Take the largest of the three child values at the MAX root. The maximum of 3, 2 and 2 is 3, so the root value is 3 and the principal variation starts by moving to A.",
+        "math": "V(\\text{root})=\\max(3,2,2)=3"
+      },
+      {
+        "text": "Now rerun with alpha-beta. The root starts with $\\alpha=-\\infty$, $\\beta=+\\infty$. Inside A, $\\beta$ becomes 3 on seeing the first leaf, and stays 3 after 12 and 8, since neither is smaller. A returns 3 and the root raises $\\alpha$ to 3.",
+        "math": "\\beta_A: \\infty \\to 3 \\to 3 \\to 3,\\qquad \\alpha_{\\text{root}}=\\max(-\\infty,3)=3"
+      },
+      {
+        "text": "Enter B with $\\alpha=3$. The first leaf is 2, so $\\beta$ becomes 2. Now $\\alpha=3 \\ge \\beta=2$, so the remaining two leaves of B are pruned: they could only push B's minimum down to 2 or below, and 2 already loses to 3.",
+        "math": "\\beta_B = 2,\\quad \\alpha=3 \\ge 2 \\Rightarrow \\text{prune}"
+      },
+      {
+        "text": "Enter C with $\\alpha=3$. Its first leaf is 2, so $\\beta$ becomes 2 and again $\\alpha \\ge \\beta$, pruning the other two leaves. C returns 2 and the root's value is unchanged at 3.",
+        "math": "\\beta_C = 2,\\quad 3 \\ge 2 \\Rightarrow \\text{prune},\\quad V(\\text{root})=\\max(3,2,2)=3"
+      },
+      {
+        "text": "Count the leaves examined: three in A, one in B and one in C, so five of the nine. The pruned four leaves are 4, 6, 14 and 5, and the root value is the same 3 as without pruning.",
+        "math": "9-4=5 \\text{ leaves examined}"
+      }
+    ],
+    "answer": "The minimax value of the root is 3, achieved by moving to A, and within A the leaf worth 3 is the one MIN would allow. Alpha-beta pruning examines only 5 of the 9 leaves — 3, 12, 8, then 2 from B, then 2 from C — and prunes 4, 6, 14 and 5. The root value is identical to the unpruned computation, which is the guarantee that makes pruning safe."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Mark every level as MAX or MIN before computing anything, starting from the root. Getting one label wrong changes the entire answer, so write the letters on the diagram.",
+      "Work strictly bottom-up. Compute each MIN node as the minimum of its children and each MAX node as the maximum, writing the value inside the node so the level above can use it.",
+      "For alpha-beta, write $\\alpha$ and $\\beta$ beside each node as you enter it, and update them leaf by leaf. Show the update even when the value does not change, because that is where most of the credit sits.",
+      "Apply the test after every leaf: if $\\alpha \\ge \\beta$, stop that node and cross out its remaining children. Note which leaves were pruned, by value, so the count is checkable.",
+      "Check yourself by comparing the pruned root value with the unpruned one. If they differ, you have pruned on a wrong comparison, since pruning must never change the answer.",
+      "For a counting question, count leaves examined rather than nodes visited, and say which convention you used, because some questions count internal nodes too.",
+      "If the question asks about move ordering, state that perfect ordering gives $b^{d/2}$ leaves against $b^{d}$, then substitute the given $b$ and $d$ and give both numbers."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Pruning when $\\alpha$ is merely greater than the current leaf value.",
+      "engineered": "The trace shows a leaf of 5 at a MIN node while $\\alpha=3$, and the options claim the rest of that node is pruned. Pruning needs $\\alpha \\ge \\beta$, and $\\beta$ is still large here, so nothing is pruned yet.",
+      "fix": "Compare $\\alpha$ with $\\beta$, never with the raw leaf. First update $\\beta$ (or $\\alpha$) from the leaf, then test the two bounds against each other."
+    },
+    {
+      "trap": "Believing pruning can change the value the algorithm returns.",
+      "engineered": "The pruned run gives a different root value from the unpruned run in one of the options, and it looks plausible because fewer leaves were examined. Alpha-beta is exact: it skips only branches that cannot affect any ancestor's decision.",
+      "fix": "Always compute both values and check they agree. If they do not, an update was applied in the wrong direction — most often $\\alpha$ at a MIN node or $\\beta$ at a MAX node."
+    },
+    {
+      "trap": "Taking the maximum at a MIN node because the number looked small.",
+      "engineered": "The diagram does not label the levels, and the options are built from both readings. With three leaves 3, 12, 8 the MIN value is 3 and the MAX value is 12, and both appear in the list.",
+      "fix": "Label the root MAX, then alternate downwards, and remember the naming is about who moves at that node, not about who is winning."
+    },
+    {
+      "trap": "Assuming alpha-beta always saves work.",
+      "engineered": "A question gives the leaves in an order that defeats pruning and offers $b^{d/2}$ as the count. In the worst order nothing is pruned and the cost stays $b^{d}$.",
+      "fix": "State the order assumption. Worst case $b^{d}$, best case $b^{d/2}$, and the actual saving depends on how the siblings are ordered; in the worked example 5 of 9 leaves were examined, which is good but not the theoretical best."
+    },
+    {
+      "trap": "Confusing the minimax value with the best move.",
+      "engineered": "The options offer a move label where a number is asked for, or a number where the principal variation is asked for. The root value 3 and the move 'go to A' are different answers to different questions.",
+      "fix": "Read what is being asked. The value is a number; the best move is the child that attains it; the principal variation is the whole path from root to leaf that both players would follow."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A MAX root has two MIN children. The first has leaves 4, 9, 2 and the second has leaves 7, 1. What is the minimax value of the root?",
+      "options": [
+        "2",
+        "4",
+        "7",
+        "9"
+      ],
+      "answer": 0,
+      "solution": "The first MIN child is worth $\\min(4,9,2)=2$ and the second is worth $\\min(7,1)=1$. The root takes the maximum, $\\max(2,1)=2$. Option B is the value of the first child's first leaf, and option D is the largest leaf in the tree, which MAX cannot force because MIN moves at the level below."
+    },
+    {
+      "q": "In the worked example, how many of the nine leaves does alpha-beta examine?",
+      "options": [
+        "9",
+        "7",
+        "5",
+        "3"
+      ],
+      "answer": 2,
+      "solution": "Three leaves of A, then only the first leaf of B (2) and the first leaf of C (2), because in both cases $\\alpha=3$ reached or exceeded $\\beta=2$ immediately. That is 5 examined and 4 pruned."
+    },
+    {
+      "q": "At a MAX node, what does $\\alpha$ represent?",
+      "options": [
+        "The largest leaf value seen so far anywhere in the tree",
+        "The best value MAX has already secured along the current path's ancestors",
+        "The smallest value MIN can force",
+        "The number of leaves examined so far"
+      ],
+      "answer": 1,
+      "solution": "$\\alpha$ is a lower bound passed down from MAX ancestors: the best outcome MAX has already guaranteed elsewhere. $\\beta$ is the matching upper bound from MIN ancestors, and pruning happens when the two cross. Option A confuses a bound with a raw leaf value."
+    },
+    {
+      "q": "With branching factor 3 and depth 6, how many leaves must be examined under perfect move ordering?",
+      "options": [
+        "27",
+        "81",
+        "243",
+        "729"
+      ],
+      "answer": 0,
+      "solution": "Perfect ordering gives about $b^{d/2}=3^{3}=27$ leaves, against $b^{d}=3^{6}=729$ without pruning. Options B and C are $3^4$ and $3^5$, which are the counts for the wrong depth, and option D is the unpruned total."
+    },
+    {
+      "q": "Which statement about alpha-beta pruning is true?",
+      "options": [
+        "It returns a different value from minimax when the ordering is bad",
+        "It can prune a branch whose value would have been the best for MAX",
+        "It returns the same value as minimax but may examine fewer leaves",
+        "It removes the need for an evaluation function at the leaves"
+      ],
+      "answer": 2,
+      "solution": "Pruning discards only branches that cannot change an ancestor's decision, so the root value is always identical. Option B describes exactly what pruning must never do. The evaluation function is still needed whenever the tree is cut off before the true leaves, so option D is false."
+    }
+  ]
+}

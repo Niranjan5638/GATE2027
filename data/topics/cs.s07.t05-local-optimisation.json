@@ -1,0 +1,267 @@
+{
+  "id": "cs.s07.t05-local-optimisation",
+  "title": "Local optimisation",
+  "whatItIs": [
+    "A program usually contains work that does not need doing. A sum of two numbers that are already known can be replaced by its result, the same calculation repeated twice can be done once, and a value that is computed and never read can be deleted. Doing this inside a short straight-line stretch of code, without looking at the rest of the program, is called local optimisation.",
+    "The stretch of code is a basic block: a maximal run of statements with one entry at the top and one exit at the bottom, so that no jump lands in the middle. Basic blocks are found by first marking leaders, which are the first statement, any statement that is the target of a jump, and any statement immediately after a jump, and then letting each leader start a block that runs to the statement before the next leader. Inside such a block every statement executes exactly once, in order, whenever the block executes, which is what makes local reasoning safe and cheap.",
+    "The standard local transformations are few. Constant folding evaluates arithmetic on known constants at compile time. Constant propagation replaces a variable by a known constant within the block. Copy propagation replaces uses of a variable that merely holds a copy of another. Common subexpression elimination notices that an expression already computed and not since invalidated can be reused. Dead code elimination removes assignments whose result is never read. Algebraic simplification applies identities such as $x + 0 = x$ and $x \\cdot 1 = x$, and strength reduction replaces an expensive operation by a cheaper equivalent, as in $x \\cdot 2 = x + x$.",
+    "A block DAG organises all of this at once. Build a graph with a leaf for every variable and constant, and an interior node for every operator, merging a new node into an existing one when the same operator has already been applied to the same operands and no operand has been redefined since. The result shows which subexpressions are shared and which assignments produce a value nobody else uses. Nodes with no parent are dead, and every shared node is a candidate for a single computation. The DAG is also a convenient way to count how many instructions the block really needs.",
+    "Local optimisation is deliberately limited. It cannot see that a computation is repeated in a different block, that a loop computes the same value on every iteration, or that a variable is dead only because of what happens later in the program. Those need the global analyses that flow facts along the control-flow graph. What local optimisation gives in exchange is certainty: nothing outside the block can interfere, so a transformation proved correct for one statement sequence stays correct.",
+    "Exam questions give a short block of code and ask for the block after optimisation, or for the number of instructions removed, or for which of several transformations is legal at a given line. The work is small but unforgiving: one missed redefinition makes a common subexpression illegal, and one ignored side effect makes a deletion wrong."
+  ],
+  "analogy": {
+    "title": "Tidying one page of a recipe",
+    "text": "A cook is handed a single page of a recipe and told to make it shorter without changing the dish. The page says weigh 200 grams of butter, then later says weigh 200 grams of butter again, and the cook crosses out the second weighing because the first bowl is still on the bench. It says melt the butter, then says melt the already-melted butter, which becomes nothing at all. It says add zero grams of salt, which is deleted, and says juice two lemons when the page already said juice one, so the cook writes juice one more lemon. Every one of those edits is safe because the cook can see the whole page at once and nothing outside the page can add butter behind their back. What the cook cannot do is notice that the next page repeats the same weighing, or that the whole step is inside a loop that runs ten times; those need the rest of the book. And a page that says taste the sauce cannot have that line removed, however useless it looks, because tasting does something even when nothing is recorded."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "Leaders define the basic block, and the block is turned into a DAG. From the DAG three transformations read off directly: constant folding, shared subexpression, and algebraic identities. Whatever survives is then tested for deadness, and the arrow on the right is the only thing local optimisation promises, fewer instructions in that block.",
+    "nodes": [
+      {
+        "id": "leaders",
+        "label": "Leaders",
+        "note": "first, jump targets, after a jump",
+        "group": "key"
+      },
+      {
+        "id": "block",
+        "label": "Basic block",
+        "note": "one entry, one exit",
+        "group": "key"
+      },
+      {
+        "id": "dag",
+        "label": "Block DAG",
+        "note": "shared nodes, no parents"
+      },
+      {
+        "id": "fold",
+        "label": "Constant folding",
+        "note": "3 + 4 becomes 7"
+      },
+      {
+        "id": "cse",
+        "label": "Common subexpression",
+        "note": "one node, two parents"
+      },
+      {
+        "id": "alg",
+        "label": "Algebraic identity",
+        "note": "x * 1 becomes x"
+      },
+      {
+        "id": "dead",
+        "label": "Dead code",
+        "note": "result never read"
+      },
+      {
+        "id": "out",
+        "label": "Fewer instructions",
+        "note": "same behaviour"
+      }
+    ],
+    "edges": [
+      {
+        "from": "leaders",
+        "to": "block",
+        "label": "start blocks"
+      },
+      {
+        "from": "block",
+        "to": "dag",
+        "label": "build"
+      },
+      {
+        "from": "dag",
+        "to": "fold",
+        "label": "leaf arithmetic"
+      },
+      {
+        "from": "dag",
+        "to": "cse",
+        "label": "shared interior node"
+      },
+      {
+        "from": "dag",
+        "to": "alg",
+        "label": "identity match"
+      },
+      {
+        "from": "fold",
+        "to": "dead",
+        "label": "then prune"
+      },
+      {
+        "from": "cse",
+        "to": "dead",
+        "label": "then prune"
+      },
+      {
+        "from": "dead",
+        "to": "out",
+        "label": "shorter block"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A basic block is a maximal sequence of consecutive three-address instructions such that control enters only at the first and leaves only at the last. Leaders are the first instruction, every instruction that is the target of a jump, and every instruction immediately following a jump or a conditional jump; each leader begins a block. A local transformation rewrites one block into an equivalent block, meaning that for every possible initial state of the variables the two blocks leave the same values in the variables that are live on exit, and perform the same observable side effects in the same order. An expression $y \\;\\text{op}\\; z$ is available at a point in a block if it has been computed earlier in the block and neither $y$ nor $z$ has been assigned since; a variable is dead at a point if no path from that point reads it before it is reassigned.",
+    "formulas": [
+      {
+        "name": "Blocks from leaders",
+        "latex": "\\#\\text{blocks} = \\#\\text{leaders}, \\qquad \\text{block} = \\text{leader} \\ldots \\text{instruction before next leader}",
+        "note": "A block may be one instruction long. The last block ends at the end of the program, and a jump target in the middle of a run of statements always splits it."
+      },
+      {
+        "name": "Constant folding and propagation",
+        "latex": "x = c_1 \\;\\text{op}\\; c_2 \\;\\Rightarrow\\; x = c_3, \\qquad c_3 = c_1 \\;\\text{op}\\; c_2",
+        "note": "Legal only when both operands are known constants at that point and the operation is well defined there, so a division by a literal zero must not be folded into a value."
+      },
+      {
+        "name": "Algebraic identities",
+        "latex": "x + 0 = x, \\quad x \\cdot 1 = x, \\quad x - x = 0, \\quad x \\cdot 2 = x + x, \\quad x / 2 = x \\gg 1",
+        "note": "The first three are safe for integers. With floating point they are not, because of signed zero, infinities and not-a-number, so a compiler that applies them must be told the semantics allow it."
+      },
+      {
+        "name": "Legal common subexpression",
+        "latex": "e = y \\;\\text{op}\\; z \\text{ at } i \\text{ and at } j > i \\Rightarrow \\text{reuse if } y, z \\text{ unchanged on } [i, j)",
+        "note": "Within a block, unchanged means no assignment to $y$ or $z$ between the two points. Across blocks the same condition must be proved by an availability analysis, which is why local CSE is easy and global CSE is not."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Optimise this basic block, given that the variables live on exit are $b$, $e$ and $g$: (1) $a = 4$, (2) $b = a + 5$, (3) $c = 4 + 5$, (4) $d = a + 5$, (5) $e = d * 1$, (6) $f = 0 + c$, (7) $g = b - b$, (8) $h = a$. State the transformations applied and the number of instructions removed.",
+    "steps": [
+      {
+        "text": "Propagate the constant. Line 1 assigns the literal 4 to $a$ and nothing reassigns $a$ afterwards, so the use of $a$ on line 2 can be replaced by 4. Nothing else in the block reads $a$ except line 8, which is dealt with later.",
+        "math": "a = 4 \\;\\Rightarrow\\; b = 4 + 5"
+      },
+      {
+        "text": "Fold the arithmetic. Lines 2 and 3 now have two constants each, so both collapse to a single literal, and the block no longer contains any addition of two known numbers.",
+        "math": "b = 9, \\quad c = 9"
+      },
+      {
+        "text": "Eliminate the common subexpression. Line 4 computes $a + 5$, the same expression as the original line 2, and neither $a$ nor the constant 5 has been redefined between them. The value is already in $b$, so line 4 becomes a copy.",
+        "math": "d = a + 5 \\;\\Rightarrow\\; d = b"
+      },
+      {
+        "text": "Apply the algebraic identities. Multiplying by one and adding zero do nothing, and subtracting a value from itself gives zero. These are three separate identities on three separate lines.",
+        "math": "e = d * 1 \\Rightarrow e = d, \\quad f = 0 + c \\Rightarrow f = c, \\quad g = b - b \\Rightarrow g = 0"
+      },
+      {
+        "text": "Propagate the copies. $d$ now only holds a copy of $b$, so the use of $d$ on line 5 can read $b$ directly; then $b$ is itself the constant 9, so $e$ can be given that constant too. The block now contains only assignments of literals to names.",
+        "math": "e = d \\Rightarrow e = b \\Rightarrow e = 9"
+      },
+      {
+        "text": "Delete the dead assignments. On exit only $b$, $e$ and $g$ are live. Line 8 writes $h$, which is never read; line 6 writes $f$ from $c$, and neither is read; line 3 writes $c$ for nobody; line 4 writes $d$ for nobody; line 1 writes $a$ only for the addition that has already been folded away. Five lines go.",
+        "math": "\\text{dead}: a, c, d, f, h"
+      },
+      {
+        "text": "Read off the result. Three instructions survive, each assigning a value that is either live on exit or needed to produce one, and the arithmetic has vanished entirely.",
+        "math": "b = 9, \\quad e = 9, \\quad g = 0"
+      },
+      {
+        "text": "Check the count and the semantics. Eight instructions became three, so five were removed, and every value live on exit is unchanged: $b$ is still 9, $e$ is still 9 because $d = a + 5 = 9$ and multiplying by one does not change it, and $g$ is still zero.",
+        "math": "8 - 3 = 5 \\text{ removed}"
+      }
+    ],
+    "answer": "The block reduces to $b = 9$; $e = 9$; $g = 0$, three instructions instead of eight, by constant propagation, constant folding, common subexpression elimination, algebraic identities, copy propagation and dead code elimination in that order. The order matters: folding before the copy propagation is what allows $d = a + 5$ to be recognised as the same expression as $b = a + 5$, and dead code elimination is left for last so that every intermediate still has its uses."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Copy the block out with line numbers and leave a wide right margin. Every transformation you apply should be written in that margin beside the line it changed, because naming the transformation is as important as the arithmetic.",
+      "Do the constant work first: propagate known constants forward, then fold every operation whose operands are both constants. Work top to bottom, once, since a fold can make a new constant available to a later line.",
+      "Then handle copies and repeated expressions. Mark which expression each line computes, and reuse an earlier result whenever the same expression reappears and no operand was redefined in between. Say explicitly which operands you checked.",
+      "Apply algebraic identities next, and state the identity used. Resist applying them to floating-point values unless the question says the values are integers.",
+      "Propagate copies, then look for constants again, because a copy often exposes a new constant that can be folded.",
+      "Delete dead code last. Mark the variables live on exit, then work backwards: a line is dead if its target is not live at that point, and deleting a line can make the line that fed it dead as well.",
+      "Count instructions before and after, and give the difference as well as the final block. Questions often ask only for the number removed, and a correct final block with no count earns half.",
+      "Sanity-check that no observable side effect was removed: calls, input, output and stores to memory that other code can see must survive even when their results look unused."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Eliminating a common subexpression whose operand was reassigned in between.",
+      "engineered": "A block computes $t_1 = a * b$, then reassigns $a$, then computes $t_2 = a * b$. The options offer reuse of $t_1$, which is wrong, and the reassignment sits on the line students skim.",
+      "fix": "Between the two occurrences, list every assignment and check the operands of the repeated expression. A single assignment to either operand kills availability inside the block."
+    },
+    {
+      "trap": "Deleting a line that has a side effect because its result is unused.",
+      "engineered": "A block contains $x = \\text{read}()$ where $x$ is never used, and the options include 'delete line 4'. Removing it changes what the program does, since the input is consumed.",
+      "fix": "Dead code elimination removes computations, not effects. Calls, input, output and writes through pointers must be kept, and only the unused assignment can sometimes be dropped."
+    },
+    {
+      "trap": "Applying floating-point identities that are false for real hardware.",
+      "engineered": "The block has $y = x * 1.0$ and $z = y - y$, and the options fold them to $y = x$ and $z = 0$. With not-a-number or an infinity as input, the original and the rewritten code differ.",
+      "fix": "State the value domain. For integers the identities hold; for floating point they hold only if the language permits unsafe arithmetic, and the question will say so if it does."
+    },
+    {
+      "trap": "Believing local optimisation finds everything a global analysis would.",
+      "engineered": "A computation repeated in two different blocks is offered as a candidate for local CSE. Inside either block it occurs once, so no local transformation applies.",
+      "fix": "Local means one block. Repetition across blocks, loop-invariant code motion and deadness caused by later blocks all require the data-flow analyses, and the answer should name that difference."
+    },
+    {
+      "trap": "Treating the number of source lines as the number of instructions.",
+      "engineered": "A line such as $x = a + b * c$ is one source line but three three-address instructions, so a count that treats lines as instructions is off by two and the distractor is built to match it.",
+      "fix": "Convert the block to three-address form first, then count instructions. Every operator, every copy and every jump is its own instruction."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "In the block (1) $a = \\text{input}()$; (2) $b = a + 4$; (3) $c = 3 + 4$; (4) $d = a + 4$, which transformation applies to line 4?",
+      "options": [
+        "Constant folding, giving $d = 7$",
+        "Common subexpression elimination against line 2, giving $d = b$",
+        "Dead code elimination of line 4",
+        "Nothing, because $a$ was reassigned"
+      ],
+      "answer": 1,
+      "solution": "Line 4 computes the same expression as line 2, and $a$ is not reassigned between them, so the value already in $b$ can be reused. Folding is impossible because $a$ comes from input and is not a known constant, line 4 is live if $d$ is used later, and $a$ was never reassigned."
+    },
+    {
+      "q": "Which line can never be removed by local optimisation?",
+      "options": [
+        "$t = a + b$ where $t$ is never read again",
+        "$x = x * 1$",
+        "$y = \\text{print}(z)$",
+        "$w = 0 + v$"
+      ],
+      "answer": 2,
+      "solution": "A call that produces output is an observable effect, so it must be executed even though its result is unused. The other three are pure computations whose results can be dropped or simplified."
+    },
+    {
+      "q": "Leaders are the first statement, every jump target, and every statement after a jump. A block has statements 1 to 10 with a jump at 3 targeting 7 and a jump at 8 targeting 2. How many basic blocks are there?",
+      "options": [
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "answer": 2,
+      "solution": "Leaders are 1, 2 (target of the jump at 8), 4 (statement after the jump at 3), and 7 (target of the jump at 3). Four leaders give four blocks: 1; 2 to 3; 4 to 6; 7 to 10."
+    },
+    {
+      "q": "A block of nine instructions becomes six after local optimisation. Which statement is guaranteed?",
+      "options": [
+        "The program runs faster on every input",
+        "The block computes the same values for the variables live on exit, with the same effects",
+        "The block contains no common subexpressions",
+        "The number of variables used is unchanged"
+      ],
+      "answer": 1,
+      "solution": "Local transformations preserve behaviour, which is exactly the guarantee: same live-out values, same observable effects in the same order. Fewer instructions usually helps but says nothing certain about run time, and nothing about which transformations were used."
+    },
+    {
+      "q": "Why can a local optimiser ignore everything outside the block?",
+      "options": [
+        "Because blocks never contain jumps",
+        "Because control enters a block only at its first instruction and leaves only at its last, so no outside path can interfere mid-block",
+        "Because all variables are global",
+        "Because optimisation happens before code generation"
+      ],
+      "answer": 1,
+      "solution": "The single-entry, single-exit property means the statements inside run consecutively with no outside influence, so facts proved within the block stay true for the whole block. Option A is wrong because blocks end with jumps; they simply contain no interior entry."
+    }
+  ]
+}

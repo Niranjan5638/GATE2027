@@ -1,0 +1,268 @@
+{
+ "id": "da.s05.t03-integrity-constraints-normal-form",
+ "title": "integrity constraints, normal form",
+ "whatItIs": [
+  "A database has to refuse bad data, not merely store good data. So it carries rules, checked every time something is inserted or changed: a student id must be unique, a mark must lie between 0 and 100, and an enrolment may not name a course that does not exist. These rules are called integrity constraints. The first two are rules about one row; the third is a rule about a relationship between two tables.",
+  "The constraints have names. A domain constraint fixes the type and range of a column. A key constraint says no two rows share the key. Entity integrity says a primary key is never NULL, because a NULL cannot identify anything. Referential integrity says a foreign key either matches some existing key in the parent table or is entirely NULL. A CHECK constraint states any condition the database can evaluate on a single row.",
+  "Normalisation is a separate idea that uses constraints. A functional dependency $X \\to Y$ says that whenever two rows agree on $X$ they must agree on $Y$ — knowing a student id tells you the student's name, so $sid \\to name$. The set of all such facts about a schema is written $F$, and normal forms are tests on $F$ that detect designs where one fact is stored in many places.",
+  "The normal forms form a ladder. First normal form (1NF) requires atomic values, no lists in a cell. Second (2NF) removes partial dependencies, where a non-key attribute depends on only part of a composite key. Third (3NF) removes transitive dependencies, where a non-key attribute depends on another non-key attribute. Boyce-Codd (BCNF) is stricter still: every determinant must be a superkey.",
+  "Why it matters is one arithmetic fact. If a department's budget is stored on every employee row, then 200 employees means 200 copies, and changing the budget means 200 updates, and any missed update leaves the table contradicting itself. Normalisation moves the budget into one row of a department table, so there is exactly one place to change.",
+  "The exam asks two things: find the candidate keys of a schema given its functional dependencies, and say which is the highest normal form it satisfies, then decompose it. Both are mechanical if you compute attribute closures instead of guessing, and both are ruined by confusing a superkey with a candidate key."
+ ],
+ "analogy": {
+  "title": "The warden's phone number written on forty hostel forms",
+  "text": "A hostel office keeps one long sheet of paper. Each row is a student, and each row repeats the hostel block, the warden's name, and the warden's phone number. It works perfectly until the warden changes his number: now someone has to find all forty rows and correct each one, and the day they miss row 27, the sheet tells two different stories about the same warden. Worse, if a block currently has no students, its warden has vanished from the sheet entirely, because the only place a warden exists is inside a student row. The fix is not a better eraser. The office writes a second sheet, one row per block, with the warden's details on it once, and the student sheet keeps only the block name. Now a change touches one row, and a block with no students still exists. That second sheet is exactly what 'moving a transitive dependency into its own table' means, and the rule that told the office to do it — block determines warden — is the functional dependency."
+ },
+ "diagram": {
+  "kind": "concept-map",
+  "component": "concept-map",
+  "caption": "The ladder on the right is the order of the tests. Each test is applied to the same functional dependency set; a schema that fails one fails every form above it, so start at the bottom and climb.",
+  "nodes": [
+   {
+    "id": "ic",
+    "label": "Integrity constraints",
+    "note": "rules per row",
+    "group": "key"
+   },
+   {
+    "id": "dom",
+    "label": "Domain and CHECK",
+    "note": "type, range"
+   },
+   {
+    "id": "key",
+    "label": "Key and entity",
+    "note": "unique, not NULL"
+   },
+   {
+    "id": "ref",
+    "label": "Referential",
+    "note": "foreign key exists"
+   },
+   {
+    "id": "fd",
+    "label": "Functional dependency",
+    "note": "$X \\to Y$"
+   },
+   {
+    "id": "closure",
+    "label": "Closure $X^+$",
+    "note": "what $X$ determines"
+   },
+   {
+    "id": "nf",
+    "label": "Normal forms",
+    "note": "1NF, 2NF, 3NF"
+   },
+   {
+    "id": "bcnf",
+    "label": "BCNF",
+    "note": "every determinant is a superkey"
+   },
+   {
+    "id": "loss",
+    "label": "Lossless and preserving",
+    "note": "the two decomposition tests"
+   }
+  ],
+  "edges": [
+   {
+    "from": "ic",
+    "to": "dom"
+   },
+   {
+    "from": "ic",
+    "to": "key"
+   },
+   {
+    "from": "ic",
+    "to": "ref"
+   },
+   {
+    "from": "key",
+    "to": "fd",
+    "label": "keys are FDs"
+   },
+   {
+    "from": "fd",
+    "to": "closure",
+    "label": "compute"
+   },
+   {
+    "from": "closure",
+    "to": "nf",
+    "label": "find keys first"
+   },
+   {
+    "from": "nf",
+    "to": "bcnf",
+    "label": "stricter"
+   },
+   {
+    "from": "bcnf",
+    "to": "loss",
+    "label": "check both"
+   }
+  ]
+ },
+ "formal": {
+  "definition": "Let $R$ be a relation schema and $F$ a set of functional dependencies on it. The closure $X^{+}$ of an attribute set $X$ is the smallest set containing $X$ and closed under the rule: if $A \\to B \\in F$ and $A \\subseteq X^{+}$, add $B$ to $X^{+}$. $X$ is a superkey if $X^{+}$ is all attributes, and a candidate key if it is a superkey and no proper subset of it is. $R$ is in 2NF if it is in 1NF and no non-prime attribute is partially dependent on a candidate key; in 3NF if for every nontrivial $X \\to Y$ in $F^{+}$, $X$ is a superkey or every attribute of $Y - X$ is prime; in BCNF if for every nontrivial $X \\to Y$ in $F^{+}$, $X$ is a superkey. A decomposition of $R$ into $R_1, R_2$ is lossless if $(R_1 \\cap R_2) \\to R_1$ or $(R_1 \\cap R_2) \\to R_2$ holds in $F^{+}$.",
+  "formulas": [
+   {
+    "name": "Attribute closure",
+    "latex": "X^{+} = X \\cup \\{\\, B \\;\\big|\\; A \\to B \\in F,\\; A \\subseteq X^{+} \\,\\}",
+    "note": "Repeat until nothing new is added. $X$ is a superkey exactly when $X^{+}$ contains every attribute; a candidate key is a minimal such $X$."
+   },
+   {
+    "name": "BCNF condition",
+    "latex": "\\forall\\, X \\to Y \\in F^{+}: \\; Y \\not\\subseteq X \\;\\Rightarrow\\; X \\text{ is a superkey}",
+    "note": "Only nontrivial dependencies matter, and a dependency with a superkey on the left is always fine. BCNF can always be reached with a lossless decomposition, but not always with one that keeps every dependency."
+   },
+   {
+    "name": "3NF condition",
+    "latex": "\\forall\\, X \\to Y \\in F^{+}: \\; X \\text{ is a superkey} \\;\\lor\\; (Y - X) \\subseteq \\text{prime attributes}",
+    "note": "Prime means a member of some candidate key. If every attribute is prime, the schema is automatically in 3NF, which is why such schemas are so common in questions."
+   },
+   {
+    "name": "Lossless join test",
+    "latex": "(R_1 \\cap R_2) \\to R_1 \\in F^{+} \\;\\lor\\; (R_1 \\cap R_2) \\to R_2 \\in F^{+}",
+    "note": "Sharing attributes is not enough; the shared set must determine one whole piece. Dependency preservation is a separate test: the union of the projections of $F$ onto the pieces must imply $F$."
+   }
+  ]
+ },
+ "worked": {
+  "prompt": "Let $R(A,B,C,D)$ with $F = \\{AB \\to C,\\; C \\to D,\\; D \\to A\\}$. Find all candidate keys, the highest normal form $R$ satisfies, a BCNF decomposition, and a 3NF decomposition, saying for each whether it is lossless and whether it preserves the dependencies.",
+  "steps": [
+   {
+    "text": "Compute the closures of the single attributes. $A^{+} = A$ and $B^{+} = B$: neither appears on the left of any dependency. $C^{+} = \\{C\\}$ then $C \\to D$ gives $D$, then $D \\to A$ gives $A$, so $C^{+} = \\{A,C,D\\}$. $D^{+} = \\{D\\}$ then $D \\to A$, so $D^{+} = \\{A,D\\}$.",
+    "math": "C^{+} = ACD,\\; D^{+} = AD"
+   },
+   {
+    "text": "No single attribute determines everything, so no key has size 1. Try pairs: $AB^{+} = \\{A,B\\}$ then $AB \\to C$ gives $C$, then $C \\to D$ gives $D$, so $AB^{+} = ABCD$ and $AB$ is a key.",
+    "math": "AB^{+} = ABCD"
+   },
+   {
+    "text": "$BC^{+} = \\{B,C,D,A\\}$ and $BD^{+} = \\{B,D,A,C\\}$, so $BC$ and $BD$ are keys too. $CD^{+} = \\{C,D,A\\}$ misses $B$ and $AC^{+} = \\{A,C,D\\}$ misses $B$, so neither is a key. Candidate keys: $AB$, $BC$, $BD$.",
+    "math": "\\text{keys} = \\{AB, BC, BD\\}"
+   },
+   {
+    "text": "Every attribute is in at least one candidate key, so all four are prime. Therefore $R$ is in 3NF by the prime-attribute test. It is not in BCNF: $C \\to D$ has $C^{+} = ACD \\ne ABCD$, so $C$ is not a superkey, and the same holds for $D \\to A$.",
+    "math": "C^{+} \\ne ABCD \\Rightarrow \\text{not BCNF}"
+   },
+   {
+    "text": "Decompose for BCNF using the violator $C \\to D$: split into $R_1(C,D)$ and $R_2(A,B,C)$. In $R_2$ the dependency $C \\to A$ (implied by $C \\to D \\to A$) violates BCNF, so split again into $(A,C)$ and $(B,C)$. Result: $(C,D)$, $(A,C)$, $(B,C)$.",
+    "math": "(C,D),\\; (A,C),\\; (B,C)"
+   },
+   {
+    "text": "Check losslessness: $(C,D) \\cap (A,B,C) = C$ and $C \\to CD$ holds, so the first split is lossless; $(A,C) \\cap (B,C) = C$ and $C \\to AC$ holds, so the second is too. Check preservation: $AB \\to C$ needs $A$, $B$ and $C$ in one piece, and no piece contains all three, so this decomposition loses a dependency.",
+    "math": "AB \\to C \\text{ lost}"
+   },
+   {
+    "text": "Now synthesise for 3NF instead. The given $F$ is already a minimal cover: each right side is a single attribute and no left side can be reduced. Make one table per dependency: $(A,B,C)$, $(C,D)$, $(D,A)$. The key $AB$ is contained in $(A,B,C)$, so no extra key table is needed.",
+    "math": "(A,B,C),\\; (C,D),\\; (D,A)"
+   },
+   {
+    "text": "Every piece is in BCNF, hence in 3NF; every dependency is inside one piece, so preservation holds; and each shared set $C$ or $D$ determines its piece, so the join is lossless.",
+    "math": "3 \\text{ tables, both tests pass}"
+   }
+  ],
+  "answer": "The candidate keys are $AB$, $BC$ and $BD$; all four attributes are prime, so $R$ is in 3NF but not in BCNF, because $C \\to D$ and $D \\to A$ have non-superkey left sides. The BCNF decomposition $(C,D), (A,C), (B,C)$ is lossless but loses $AB \\to C$. The 3NF synthesis $(A,B,C), (C,D), (D,A)$ is both lossless and dependency preserving. If a question demands both properties, 3NF is the strongest form you can always reach."
+ },
+ "procedure": {
+  "title": "How to answer the standard exam question on keys and normal forms",
+  "steps": [
+   "Write $F$ down and simplify: split every right side into single attributes, remove attributes from left sides that are not needed, and delete dependencies that are implied by the rest. The minimal cover is what every later step uses.",
+   "Find the attributes that never appear on a right side. They must be in every candidate key. In the worked example that is $B$, so every key starts with $B$.",
+   "Compute closures, not guesses. Start from the must-have set, add attributes one at a time, and recompute $X^{+}$ until it stops growing. A set whose closure is all attributes is a superkey; if removing any attribute breaks that, it is a candidate key.",
+   "List the prime attributes (members of some candidate key). If all attributes are prime, the schema is in 3NF immediately — say so and move to the BCNF test.",
+   "Test BCNF by checking each dependency's left side against the candidate keys. A left side that contains a candidate key is fine; anything else is a violation. Test 3NF by checking whether the right side's non-prime attributes are empty.",
+   "Decompose by repeatedly splitting on a violating dependency $X \\to Y$ into $XY$ and $R - Y$. After each split, recheck the new pieces, and stop when every piece is in the target form.",
+   "Check the decomposition with the two tests. Lossless: for each split, the shared attributes must determine one of the two pieces. Preservation: every original dependency must be checkable inside a single piece.",
+   "State the answer in the order the question asks: keys, then highest normal form with the violating dependency named, then the decomposition with both properties. Naming the violating dependency is what distinguishes a full answer from a lucky one."
+  ]
+ },
+ "traps": [
+  {
+   "trap": "Calling a schema BCNF because it has no partial dependency.",
+   "engineered": "The stem gives a schema in 3NF and the options list '3NF' and 'BCNF'. The absence of partial dependencies feels like the strongest possible condition, so BCNF gets chosen.",
+   "fix": "BCNF is a different test: every determinant must be a superkey. Check each left side against the key list. Transitive dependencies are what 3NF removes; non-superkey determinants are what BCNF removes."
+  },
+  {
+   "trap": "Reporting a superkey as a candidate key.",
+   "engineered": "The closure of $ABC$ is all four attributes, so $ABC$ is offered as a key next to $AB$. Both satisfy the closure test, and only one is minimal.",
+   "fix": "After finding a superkey, remove attributes one at a time and recompute. If the closure still covers everything, the attribute was not needed. A candidate key has no removable attribute."
+  },
+  {
+   "trap": "Assuming a BCNF decomposition always preserves dependencies.",
+   "engineered": "The question asks for a BCNF decomposition that is lossless and dependency preserving, and three of the four options are BCNF decompositions. Only the 3NF one keeps every dependency, so the requested object may not exist.",
+   "fix": "Remember the trade-off: BCNF is always achievable losslessly, but preservation is not guaranteed. If both are demanded, the answer is a 3NF synthesis, and if the question insists on BCNF you must name the lost dependency."
+  },
+  {
+   "trap": "Testing losslessness by checking that the pieces share an attribute.",
+   "engineered": "Two pieces share the attribute $C$, and the option says 'lossless because the decomposition has a common attribute'. It is true in this example, which is why the option looks safe.",
+   "fix": "The shared set must determine one of the pieces. Sharing an attribute is necessary, not sufficient: if the shared set is a proper subset of both keys, the join can invent rows."
+  },
+  {
+   "trap": "Believing that every attribute being prime is irrelevant to 3NF.",
+   "engineered": "A schema with three candidate keys and four attributes is offered as '2NF only, because there are partial dependencies'. Partial dependency needs a non-prime attribute, and there are none here.",
+   "fix": "2NF and 3NF only constrain non-prime attributes. If every attribute is prime, both conditions are vacuously satisfied and the schema is in 3NF."
+  }
+ ],
+ "quiz": [
+  {
+   "q": "$R(A,B,C)$ with $F = \\{AB \\to C, C \\to B\\}$. How many candidate keys does $R$ have?",
+   "options": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "answer": 1,
+   "solution": "$AB^{+} = ABC$ and $AC^{+} = ACB$, so both $AB$ and $AC$ are keys. Neither can be reduced: $A^{+} = A$, $B^{+} = B$, $C^{+} = CB$. So there are 2 candidate keys, and all three attributes are prime."
+  },
+  {
+   "q": "For the worked schema $R(A,B,C,D)$ with $F = \\{AB \\to C, C \\to D, D \\to A\\}$, what is the highest normal form?",
+   "options": [
+    "1NF",
+    "2NF",
+    "3NF",
+    "BCNF"
+   ],
+   "answer": 2,
+   "solution": "The candidate keys are $AB$, $BC$, $BD$, so every attribute is prime and the 3NF condition holds vacuously. BCNF fails because $C \\to D$ has $C^{+} = ACD$, which is not all attributes, so $C$ is not a superkey."
+  },
+  {
+   "q": "A relation is decomposed into $R_1(A,B)$ and $R_2(B,C)$ where $B \\to A$ and $B \\to C$ hold. Which statement is true?",
+   "options": [
+    "The decomposition is lossless because $R_1 \\cap R_2 = B$ and $B \\to R_1$",
+    "The decomposition is lossy because the pieces overlap",
+    "The decomposition is lossless only if $A \\to B$ also holds",
+    "Losslessness cannot be decided from the given dependencies"
+   ],
+   "answer": 0,
+   "solution": "The shared attribute set is $\\{B\\}$, and $B \\to A$ means $B \\to R_1$, which is exactly the lossless condition. Option C reverses the dependency: it is the shared set that must determine a piece, not the other way round."
+  },
+  {
+   "q": "Which of these always holds for a decomposition into 3NF?",
+   "options": [
+    "It is always in BCNF as well",
+    "It can always be made lossless and dependency preserving",
+    "It always removes every redundancy",
+    "It always needs at least as many tables as the BCNF decomposition"
+   ],
+   "answer": 1,
+   "solution": "The 3NF synthesis algorithm produces a decomposition that is both lossless and dependency preserving, always. BCNF can force the loss of a dependency, which is why 3NF is the strongest form with both guarantees; 3NF does not remove every redundancy."
+  },
+  {
+   "q": "A table stores (student_id, course_id, course_name) with the key (student_id, course_id). Which normal form does it violate?",
+   "options": [
+    "1NF, because of repeated groups",
+    "2NF, because course_name depends on part of the key",
+    "3NF only, because course_name is transitively dependent",
+    "None, because the key is composite"
+   ],
+   "answer": 1,
+   "solution": "$course\\_id \\to course\\_name$ and $course\\_id$ is a proper subset of the composite key, so $course\\_name$ is partially dependent on the key: a 2NF violation. It is also transitively dependent through $course\\_id$, but the partial dependency is the earlier failure."
+  }
+ ]
+}

@@ -1,0 +1,273 @@
+{
+  "id": "da.s02.t07-singular-value-decomposition",
+  "title": "singular value decomposition",
+  "whatItIs": [
+    "Every grid of numbers, even a rectangular one, can be taken apart into three simple moves: a turn, a stretch along fixed axes, and another turn. Nothing is lost in the taking apart, and the three pieces are easy to read once you know where to look.",
+    "Written out, the decomposition of an $m \\times n$ matrix $A$ is $A = U\\Sigma V^T$. Here $V$ is an $n \\times n$ orthogonal matrix whose columns are directions in the input space, $U$ is an $m \\times m$ orthogonal matrix whose columns are directions in the output space, and $\\Sigma$ is $m \\times n$ with the singular values $\\sigma_1 \\ge \\sigma_2 \\ge \\cdots \\ge 0$ down its diagonal and zeros elsewhere. Since $U$ and $V$ only rotate, all the stretching is done by the $\\sigma$'s.",
+    "The picture to hold is an ellipse. Take the unit circle in the plane, apply $A$ to every point of it, and the image is an ellipse. The two semi-axis lengths of that ellipse are $\\sigma_1$ and $\\sigma_2$, the directions of the axes in the output are the columns of $U$, and the directions in the input that get mapped onto those axes are the columns of $V$. A long thin ellipse means one singular value is much bigger than the other, which is the matrix being close to losing a direction.",
+    "The computation always goes through $A^TA$ and $AA^T$. Both are symmetric and positive semi-definite, so both have non-negative real eigenvalues and orthonormal eigenvectors. The eigenvectors of $A^TA$ give $V$, the eigenvalues of $A^TA$ are the squares of the singular values, and then $u_i = Av_i/\\sigma_i$ gives $U$ one column at a time. Because $A^TA$ and $AA^T$ have the same non-zero eigenvalues, it does not matter which one you compute; the smaller of the two is usually the easier.",
+    "Almost every quantity you are asked about can be read off the singular values. The rank is the number of non-zero singular values. The largest singular value is the operator norm, the size of the biggest stretch. The smallest is the reciprocal of the size of the biggest stretch of $A^{-1}$, when $A$ is invertible, and their ratio $\\sigma_1/\\sigma_n$ is the condition number, the measure of how much a small error in the data can be amplified in the answer. The absolute value of the determinant of a square matrix is the product of all the singular values, and the Frobenius norm is the square root of the sum of their squares.",
+    "The reason the decomposition is used everywhere is a truncation theorem. Keeping only the first $k$ terms, $A_k = \\sigma_1u_1v_1^T + \\cdots + \\sigma_ku_kv_k^T$, gives the best possible rank-$k$ approximation of $A$, with error exactly $\\sigma_{k+1}$ in the operator norm. This is how images are compressed, how latent structure is found in a data matrix, and how noise is separated from signal: the small singular values are discarded on purpose."
+  ],
+  "analogy": {
+    "title": "A shadow puppet on a tilted screen",
+    "text": "Hold a circular hoop in front of a lamp and tilt it. On the wall behind, the circle appears as an ellipse. Two numbers describe that ellipse completely: its longest radius and its shortest radius. Those are the singular values. The tilt of the hoop that makes the long axis point straight up is one rotation, the squashing of the circle into the ellipse is the stretch, and the tilt of the screen that shows the ellipse upright is another rotation. Three moves, in that order: turn, stretch, turn. Now slide a smaller hoop inside the first, scaled so that it just touches the ellipse on its long axis. That is the best rank-one approximation, and the gap left at the short end of the ellipse is the second singular value — which is exactly the error you commit by ignoring it."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The SVD pipeline. Everything starts at the matrix, passes through $A^TA$ for the right-hand rotations, and ends with the singular values, from which rank, norms and the best low-rank approximation all follow.",
+    "nodes": [
+      {
+        "id": "a",
+        "label": "Matrix A",
+        "note": "any shape, m by n",
+        "group": "key"
+      },
+      {
+        "id": "ata",
+        "label": "AᵀA",
+        "note": "symmetric, positive semi-definite",
+        "group": "step"
+      },
+      {
+        "id": "v",
+        "label": "V: input directions",
+        "note": "eigenvectors of AᵀA",
+        "group": "core"
+      },
+      {
+        "id": "s",
+        "label": "σ = √λ",
+        "note": "sorted, non-negative",
+        "group": "core"
+      },
+      {
+        "id": "u",
+        "label": "U: output directions",
+        "note": "u = Av/σ",
+        "group": "core"
+      },
+      {
+        "id": "rank",
+        "label": "Rank",
+        "note": "count of non-zero σ",
+        "group": "result"
+      },
+      {
+        "id": "norm",
+        "label": "Norm and condition",
+        "note": "σmax, σmax/σmin",
+        "group": "result"
+      },
+      {
+        "id": "low",
+        "label": "Best rank-k Aₖ",
+        "note": "keep k terms, error σₖ₊₁",
+        "group": "result"
+      },
+      {
+        "id": "ell",
+        "label": "Circle → ellipse",
+        "note": "semi-axes are the σ's",
+        "group": "picture"
+      }
+    ],
+    "edges": [
+      {
+        "from": "a",
+        "to": "ata",
+        "label": "form the product"
+      },
+      {
+        "from": "ata",
+        "to": "v",
+        "label": "eigenvectors"
+      },
+      {
+        "from": "ata",
+        "to": "s",
+        "label": "square roots of eigenvalues"
+      },
+      {
+        "from": "v",
+        "to": "u",
+        "label": "u = Av/σ"
+      },
+      {
+        "from": "s",
+        "to": "rank",
+        "label": "count non-zero"
+      },
+      {
+        "from": "s",
+        "to": "norm",
+        "label": "largest and smallest"
+      },
+      {
+        "from": "s",
+        "to": "low",
+        "label": "truncate"
+      },
+      {
+        "from": "s",
+        "to": "ell",
+        "label": "semi-axis lengths"
+      },
+      {
+        "from": "u",
+        "to": "ell",
+        "label": "axis directions"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "Every real matrix $A \\in \\mathbb{R}^{m \\times n}$ can be written as $A = U\\Sigma V^{T}$ with $U \\in \\mathbb{R}^{m \\times m}$ orthogonal, $V \\in \\mathbb{R}^{n \\times n}$ orthogonal, and $\\Sigma \\in \\mathbb{R}^{m \\times n}$ diagonal with entries $\\sigma_1 \\ge \\sigma_2 \\ge \\cdots \\ge \\sigma_{\\min(m,n)} \\ge 0$. The $\\sigma_i$ are the singular values of $A$; they are the square roots of the eigenvalues of $A^TA$ (equivalently of $AA^T$). The columns $v_i$ of $V$ are the right singular vectors and the columns $u_i$ of $U$ are the left singular vectors.",
+    "formulas": [
+      {
+        "name": "Decomposition and the two products",
+        "latex": "A = U\\Sigma V^{T}, \\qquad A^{T}A = V\\Sigma^{2}V^{T}, \\qquad AA^{T} = U\\Sigma^{2}U^{T}",
+        "note": "$\\Sigma^2$ here means the diagonal matrix of squared singular values. $A^TA$ has size $n \\times n$ and $AA^T$ has size $m \\times m$; use the smaller one."
+      },
+      {
+        "name": "Singular values from eigenvalues",
+        "latex": "\\sigma_i = \\sqrt{\\lambda_i(A^{T}A)} \\;\\ge\\; 0, \\qquad u_i = \\frac{Av_i}{\\sigma_i}",
+        "note": "The eigenvalues of $A^TA$ are never negative, so the square root is real. For $\\sigma_i = 0$ the vector $v_i$ lies in the null space and no $u_i$ is produced."
+      },
+      {
+        "name": "Reading quantities off the σ's",
+        "latex": "\\operatorname{rank} A = \\#\\{\\sigma_i > 0\\}, \\quad \\|A\\|_2 = \\sigma_1, \\quad \\|A\\|_F = \\sqrt{\\textstyle\\sum_i \\sigma_i^{2}}, \\quad \\kappa(A) = \\frac{\\sigma_1}{\\sigma_n}",
+        "note": "For a square matrix $|\\det A| = \\prod_i \\sigma_i$. The condition number is infinite when the smallest singular value is zero."
+      },
+      {
+        "name": "Best low-rank approximation",
+        "latex": "A_k = \\sum_{i=1}^{k} \\sigma_i u_i v_i^{T}, \\qquad \\|A - A_k\\|_2 = \\sigma_{k+1}",
+        "note": "No other rank-$k$ matrix is closer in either the operator norm or the Frobenius norm; this is the Eckart-Young statement."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Find the singular value decomposition of $A = \\begin{bmatrix} 3 & 0 \\\\ 4 & 5 \\end{bmatrix}$, verify that the factors multiply back to $A$, and use the singular values to give the rank, the determinant, the condition number and the best rank-one approximation.",
+    "steps": [
+      {
+        "text": "Form $A^TA$. The first column of $A$ is $(3,4)$ and the second is $(0,5)$, so the entries of $A^TA$ are the pairwise dot products of those columns: $3^2 + 4^2 = 25$, $3 \\cdot 0 + 4 \\cdot 5 = 20$, and $0^2 + 5^2 = 25$.",
+        "math": "A^{T}A = \\begin{bmatrix} 25 & 20 \\\\ 20 & 25 \\end{bmatrix}"
+      },
+      {
+        "text": "Find its eigenvalues. The trace is 50 and the determinant is $625 - 400 = 225$, so the characteristic equation is $\\lambda^2 - 50\\lambda + 225 = 0$, whose roots are $(50 \\pm \\sqrt{2500 - 900})/2 = (50 \\pm 40)/2$.",
+        "math": "\\lambda = 45, \\; 5"
+      },
+      {
+        "text": "Find the eigenvectors. For $\\lambda = 45$ the equation $-20x_1 + 20x_2 = 0$ gives $x_1 = x_2$, so $v_1 = (1,1)^T/\\sqrt{2}$. For $\\lambda = 5$ the equation $20x_1 + 20x_2 = 0$ gives $x_1 = -x_2$, so $v_2 = (1,-1)^T/\\sqrt{2}$. These are the columns of $V$.",
+        "math": "V = \\frac{1}{\\sqrt{2}}\\begin{bmatrix} 1 & 1 \\\\ 1 & -1 \\end{bmatrix}, \\qquad V^{T}V = I"
+      },
+      {
+        "text": "Take square roots for the singular values: $\\sigma_1 = \\sqrt{45} = 3\\sqrt{5} \\approx 6.708$ and $\\sigma_2 = \\sqrt{5} \\approx 2.236$.",
+        "math": "\\Sigma = \\begin{bmatrix} 3\\sqrt{5} & 0 \\\\ 0 & \\sqrt{5} \\end{bmatrix}"
+      },
+      {
+        "text": "Build $U$ from $u_i = Av_i/\\sigma_i$. For $v_1$: $Av_1 = (3, 9)^T/\\sqrt{2}$, and dividing by $3\\sqrt{5}$ gives $(1,3)^T/\\sqrt{10}$. For $v_2$: $Av_2 = (3,-1)^T/\\sqrt{2}$, and dividing by $\\sqrt{5}$ gives $(3,-1)^T/\\sqrt{10}$.",
+        "math": "u_1 = \\frac{1}{\\sqrt{10}}\\begin{bmatrix} 1 \\\\ 3 \\end{bmatrix}, \\qquad u_2 = \\frac{1}{\\sqrt{10}}\\begin{bmatrix} 3 \\\\ -1 \\end{bmatrix}"
+      },
+      {
+        "text": "Check that $U$ is orthogonal: the dot product is $(3 - 3)/10 = 0$ and each squared length is $(1 + 9)/10 = 1$. Then multiply back: $U\\Sigma V^T$ returns $A$ entry by entry, so the decomposition is correct.",
+        "math": "u_1 \\cdot u_2 = 0, \\quad \\|u_1\\| = \\|u_2\\| = 1, \\quad U\\Sigma V^{T} = A"
+      },
+      {
+        "text": "Read the invariants off the singular values. Both are non-zero, so the rank is 2. The determinant is $\\sigma_1\\sigma_2 = 3\\sqrt{5}\\cdot\\sqrt{5} = 15$, which matches $3 \\cdot 5 - 0 \\cdot 4 = 15$. The condition number is $\\sigma_1/\\sigma_2 = 3\\sqrt{5}/\\sqrt{5} = 3$.",
+        "math": "\\operatorname{rank}A = 2, \\quad |\\det A| = 15, \\quad \\kappa(A) = 3"
+      },
+      {
+        "text": "For the rank-one approximation keep only the first term, $\\sigma_1u_1v_1^T = 3\\sqrt{5}\\cdot\\frac{1}{\\sqrt{10}}\\binom{1}{3}\\cdot\\frac{1}{\\sqrt{2}}(1,1)$, whose scalar part is $3\\sqrt{5}/\\sqrt{20} = 3/2$. The residual $A - A_1$ has squared Frobenius norm $1.5^2 + 1.5^2 + 0.5^2 + 0.5^2 = 5 = \\sigma_2^2$, exactly as the theory requires.",
+        "math": "A_1 = \\frac{3}{2}\\begin{bmatrix} 1 & 1 \\\\ 3 & 3 \\end{bmatrix}, \\qquad \\|A - A_1\\|_F^{2} = 5 = \\sigma_2^{2}"
+      }
+    ],
+    "answer": "$A = U\\Sigma V^T$ with $V = \\tfrac{1}{\\sqrt{2}}\\begin{bmatrix}1&1\\\\1&-1\\end{bmatrix}$, $\\Sigma = \\operatorname{diag}(3\\sqrt{5}, \\sqrt{5})$ and $U = \\tfrac{1}{\\sqrt{10}}\\begin{bmatrix}1&3\\\\3&-1\\end{bmatrix}$. The singular values are $3\\sqrt{5} \\approx 6.708$ and $\\sqrt{5} \\approx 2.236$, so the rank is 2, $|\\det A| = 15$, the condition number is 3, and the best rank-one approximation is $\\tfrac{3}{2}\\begin{bmatrix}1&1\\\\3&3\\end{bmatrix}$ with error $\\sigma_2 = \\sqrt{5}$."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Start from $A^TA$ if $m \\ge n$ and from $AA^T$ if $m < n$; the smaller product has the same non-zero eigenvalues and fewer entries to compute. Write the columns of $A$ out first, because the entries of the product are dot products of those columns.",
+      "Compute the characteristic polynomial of that symmetric matrix with trace and determinant, or by $\\det(M - \\lambda I)$ for larger sizes. All roots will be real and non-negative; if one comes out negative you have made an arithmetic slip.",
+      "Sort the eigenvalues in decreasing order before doing anything else. Every downstream statement — the rank, the norm, the truncation error — assumes the singular values are ordered.",
+      "Get the singular values as square roots, then build $U$ one column at a time from $u_i = Av_i/\\sigma_i$. This is much cheaper than diagonalising $AA^T$ separately.",
+      "Normalise every vector as you produce it, and check the result is orthogonal: unit length and zero dot products. A quick check of two dot products catches almost all sign errors.",
+      "Answer rank, norm and condition number from the list of singular values directly. Rank is the count of non-zero ones, norm is the largest, and the condition number is the largest over the smallest.",
+      "For a best rank-$k$ approximation, write the sum of $k$ terms and quote the error as $\\sigma_{k+1}$ — that number is the expected answer, and the terms themselves are usually only needed if the question asks for the matrix.",
+      "If the question asks whether a matrix is diagonalisable or symmetric, do not confuse the two decompositions: $A = PDP^{-1}$ needs eigenvectors of $A$ itself, while the SVD uses eigenvectors of $A^TA$ and works for every matrix."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Treating the eigenvalues of $A$ as its singular values.",
+      "engineered": "For $A = \\begin{bmatrix} 3 & 0 \\\\ 4 & 5 \\end{bmatrix}$ the eigenvalues are 3 and 5, and the options include those beside the true singular values $3\\sqrt{5}$ and $\\sqrt{5}$. They agree only for symmetric positive semi-definite matrices.",
+      "fix": "Singular values come from $A^TA$, never from $A$. Compute $A^TA$ first, and remember $\\sigma_i = |\\lambda_i|$ only in the special normal case."
+    },
+    {
+      "trap": "Assuming the SVD needs a square or a symmetric matrix.",
+      "engineered": "A $2 \\times 3$ matrix is given and the option 'the SVD does not exist for a rectangular matrix' is offered. Every matrix, of any shape, has an SVD.",
+      "fix": "For a rectangular $A$ the middle matrix $\\Sigma$ is rectangular too, with the singular values on its main diagonal and zeros padding the rest. The decomposition exists; only the shapes change."
+    },
+    {
+      "trap": "Forgetting to order the singular values decreasingly, or allowing a negative one.",
+      "engineered": "A list such as $2, 7, 1$ is offered as the singular values, or one entry is given as $-3$. Singular values are non-negative by definition and conventionally sorted.",
+      "fix": "Write them in decreasing order with the largest first. A negative value is impossible, since each is the square root of an eigenvalue of a positive semi-definite matrix."
+    },
+    {
+      "trap": "Using the Frobenius norm where the operator norm is meant, or vice versa.",
+      "engineered": "For $A$ with singular values 6 and 2, the options include 6, 2, $\\sqrt{40} \\approx 6.32$ and 3. The operator norm is 6, the Frobenius norm is $\\sqrt{36+4}$, and 3 is the condition number.",
+      "fix": "Operator norm is the largest singular value; Frobenius is the square root of the sum of squares; condition number is largest over smallest. Keep the three formulas apart."
+    },
+    {
+      "trap": "Thinking a zero singular value makes the decomposition fail.",
+      "engineered": "A rank-deficient matrix is given with a zero singular value, and the option 'no SVD exists' appears. The zero merely says that a direction is crushed, and the corresponding $v_i$ lies in the null space.",
+      "fix": "A zero singular value is allowed and is informative: it lowers the rank, makes the determinant zero and the condition number infinite. Just do not divide by it when forming $u_i$."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "The singular values of $\\begin{bmatrix} 3 & 0 \\\\ 4 & 5 \\end{bmatrix}$ are:",
+      "options": [
+        "3 and 5",
+        "$3\\sqrt{5}$ and $\\sqrt{5}$",
+        "45 and 5",
+        "$\\sqrt{3}$ and $\\sqrt{5}$"
+      ],
+      "answer": 1,
+      "solution": "$A^TA = \\begin{bmatrix}25&20\\\\20&25\\end{bmatrix}$ has eigenvalues 45 and 5, so the singular values are their square roots, $3\\sqrt{5} \\approx 6.71$ and $\\sqrt{5} \\approx 2.24$. Option A lists the eigenvalues of $A$ and option C forgets the square root."
+    },
+    {
+      "q": "A $5 \\times 4$ matrix has singular values $9, 4, 0, 0$. What is its rank and its operator norm?",
+      "options": [
+        "rank 2, norm 9",
+        "rank 4, norm 9",
+        "rank 2, norm 13",
+        "rank 4, norm 4"
+      ],
+      "answer": 0,
+      "solution": "The rank is the number of non-zero singular values, which is 2, and the operator norm is the largest, 9. Option C adds the singular values, which is not a norm at all; option B assumes full rank."
+    },
+    {
+      "q": "For the same matrix with singular values $9, 4, 0, 0$, the condition number is:",
+      "options": [
+        "$9/4$",
+        "infinite",
+        "$9$",
+        "$13$"
+      ],
+      "answer": 1,
+      "solution": "The condition number is $\\sigma_{\\max}/\\sigma_{\\min}$ over the non-zero singular values only when the matrix is invertible. Here two singular values are zero, so the matrix is singular and the condition number is infinite. Option A is the trap of ignoring the zeros."
+    },
+    {
+      "q": "If $A$ has singular values $6$ and $2$, what is the smallest possible error $\\|A - B\\|_2$ over all rank-one matrices $B$?",
+      "options": [
+        "$2$",
+        "$4$",
+        "$6$",
+        "$\\sqrt{40}$"
+      ],
+      "answer": 0,
+      "solution": "By Eckart-Young the best rank-one approximation has error $\\sigma_2 = 2$. Option C is the norm of $A$ itself and option D is the Frobenius norm, neither of which is the truncation error."
+    }
+  ]
+}

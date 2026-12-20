@@ -1,0 +1,185 @@
+{
+ "id": "da.s04.t07-basic-graph-algorithms-traversals-and-shortest",
+ "title": "basic graph algorithms: traversals and shortest path",
+ "whatItIs": [
+  "Walking through a network so that every place is visited exactly once is the first thing any program does with a network. Two simple habits cover it: go as deep as possible along one road and back up only when stuck, or visit everything one step away, then everything two steps away, then three. Both give you a list of the places visited and the order they were reached in.",
+  "Breadth-first search uses a queue: start at a vertex, push all its neighbours, then take the next vertex out of the queue and push its unseen neighbours, and so on. Because it finishes a whole ring before starting the next, the level at which a vertex is first reached is exactly the smallest number of edges from the start. That is why BFS answers 'fewest hops' questions on an unweighted graph.",
+  "Depth-first search uses a stack, or equivalently recursion: go to an unseen neighbour, then to its unseen neighbour, and only back up when every neighbour of the current vertex is done. DFS records two times per vertex, a discovery time and a finish time, and those times do real work. A directed graph has a cycle exactly when DFS finds an edge back to a vertex still on the recursion stack, and the reverse of the finish order is a valid topological order of a DAG.",
+  "Shortest path is the weighted version of the same idea. Dijkstra's algorithm grows a set of vertices whose distance from the source is final, always taking next the unvisited vertex with the smallest known distance and relaxing its edges: if going through $u$ gives a cheaper route to $v$, lower $d(v)$. This is correct when every weight is non-negative, because once a vertex is the cheapest unfinished one, no later detour can beat it.",
+  "Negative weights break that argument, so Bellman-Ford relaxes all edges $V-1$ times, which is enough because a shortest path without a negative cycle uses at most $V-1$ edges. If a $V$-th pass still improves something, a negative cycle exists and no shortest path is defined. For all pairs at once, Floyd-Warshall runs a triple loop over intermediate vertices in $\\Theta(V^3)$ and works with negative edges as long as there is no negative cycle.",
+  "The exam asks for traces, not proofs. Given a graph, an adjacency list and a starting vertex, you are asked for the visit order, the parent of each vertex, the BFS level, the set of tree edges, the number of components, or a table of distances after each extraction in Dijkstra. The answers depend on the tie-breaking rule, so always state the rule you used — usually 'smallest label first' or 'in the order the adjacency list gives'."
+ ],
+ "analogy": {
+  "title": "A courier in a colony with one main road",
+  "text": "A courier has to deliver to every house in a housing colony. One strategy is to deliver to every house on the main road first, then every house on the lanes that open off the main road, then every house on the lanes off those lanes: each round of deliveries moves exactly one turning deeper into the colony, so the number of turns taken to reach a house is its shortest possible count. That is breadth-first search, and the round number is the level. The other strategy is to take the first lane, follow it to its dead end, deliver to every house on the way, come back to the junction and take the next lane: that is depth-first search. If the courier keeps a note of when he first reaches each lane and when he finishes with it, the note can be turned into a delivery order that never needs a lane twice — the same trick that gives a topological order."
+ },
+ "diagram": {
+  "kind": "sim",
+  "component": "traversal",
+  "caption": "Switch the traversal between breadth-first and depth-first and run it from vertex A, then change the start vertex to C and run it again. Watch two things: the visit order (BFS finishes a whole ring of neighbours before going deeper, DFS dives down one branch first), and the parent arrows that grow into a tree. The same graph gives different trees from different starts — that is why the start vertex is always part of the answer.",
+  "params": {
+   "start": "A",
+   "mode": "bfs"
+  }
+ },
+ "formal": {
+  "definition": "A traversal of $G=(V,E)$ from a source $s$ visits every vertex reachable from $s$ exactly once, and defines a spanning tree of that component by recording, for each newly reached vertex $v$, the edge $(u,v)$ that discovered it (the parent edge). BFS processes vertices in first-in-first-out order, so $d(v)$, the level of $v$, equals the minimum number of edges on any $s$-$v$ path. DFS processes in last-in-first-out order and stamps each vertex with discovery and finish times; a directed graph is acyclic exactly when DFS produces no back edge, and sorting vertices by decreasing finish time gives a topological order. A shortest-path algorithm assigns each vertex a tentative distance $d(v)$, starting from $d(s) = 0$ and $d(v) = \\infty$, and repeatedly relaxes edges: $d(v) \\leftarrow \\min\\{d(v),\\, d(u) + w(u,v)\\}$.",
+  "formulas": [
+   {
+    "name": "BFS distances and cost",
+    "latex": "d(v) = \\#\\text{edges on a shortest } s\\text{-}v \\text{ path}, \\qquad T(V,E) = \\Theta(V + E)",
+    "note": "Each vertex is enqueued once and each adjacency entry is scanned once. With an adjacency matrix the same traversal costs $\\Theta(V^2)$."
+   },
+   {
+    "name": "Dijkstra relaxation",
+    "latex": "d(v) \\leftarrow \\min\\bigl(d(v),\\, d(u) + w(u,v)\\bigr) \\quad \\text{for } w \\ge 0, \\qquad T = O\\bigl((V+E)\\log V\\bigr)",
+    "note": "The log factor comes from a binary heap holding the $V$ tentative distances; with an unsorted array and a linear scan for the minimum it is $O(V^2)$, which is better only on dense graphs."
+   },
+   {
+    "name": "Bellman-Ford",
+    "latex": "\\text{relax all } E \\text{ edges } V-1 \\text{ times}, \\qquad T = O(VE)",
+    "note": "Correct with negative weights. A further pass that still lowers some $d(v)$ proves a negative cycle reachable from $s$, so distances are unbounded below."
+   },
+   {
+    "name": "Floyd-Warshall",
+    "latex": "d^{(k)}_{ij} = \\min\\bigl(d^{(k-1)}_{ij},\\; d^{(k-1)}_{ik} + d^{(k-1)}_{kj}\\bigr), \\qquad T = \\Theta(V^3)",
+    "note": "The outer loop over $k$ must be the outermost one; the recurrence allows intermediate vertices only from $\\{1,\\dots,k\\}$."
+   }
+  ]
+ },
+ "worked": {
+  "prompt": "A directed graph has vertices $A,B,C,D,E$ and weighted edges $A\\!\\to\\!B$ (4), $A\\!\\to\\!C$ (2), $B\\!\\to\\!C$ (1), $B\\!\\to\\!D$ (5), $C\\!\\to\\!D$ (8), $C\\!\\to\\!E$ (10), $D\\!\\to\\!E$ (2). Run BFS from $A$ to get the hop counts, then run Dijkstra from $A$ to get the weighted distances. Give the order in which vertices are finalised.",
+  "steps": [
+   {
+    "text": "BFS from $A$: level 0 is $\\{A\\}$. Its neighbours are $B$ and $C$, so level 1 is $\\{B, C\\}$. From $B$ we reach $D$; from $C$ we reach $D$ (already seen) and $E$, so level 2 is $\\{D, E\\}$. Visit order $A, B, C, D, E$ with hops $(0,1,1,2,2)$.",
+    "math": "d_{hops} = (0,1,1,2,2)"
+   },
+   {
+    "text": "BFS already shows the trap: $E$ is only 2 hops away but the cheapest route is not the shortest one. Distances start at $d(A) = 0$ and $\\infty$ everywhere else.",
+    "math": "d = (0,\\infty,\\infty,\\infty,\\infty)"
+   },
+   {
+    "text": "Extract the minimum, $A$ with 0, and relax its two edges: $B$ gets $0+4 = 4$ and $C$ gets $0+2 = 2$. Finalised: $A$.",
+    "math": "d(B)=4,\\; d(C)=2"
+   },
+   {
+    "text": "Extract $C$ with 2 (smaller than $B$'s 4). Relax $C\\!\\to\\!D$: $2+8 = 10$. Relax $C\\!\\to\\!E$: $2+10 = 12$. Finalised: $C$.",
+    "math": "d(D)=10,\\; d(E)=12"
+   },
+   {
+    "text": "Extract $B$ with 4. Relax $B\\!\\to\\!C$: $4+1 = 5 > 2$, no change. Relax $B\\!\\to\\!D$: $4+5 = 9 < 10$, so $d(D)$ drops to 9. Finalised: $B$.",
+    "math": "d(D) = \\min(10, 9) = 9"
+   },
+   {
+    "text": "Extract $D$ with 9. Relax $D\\!\\to\\!E$: $9+2 = 11 < 12$, so $d(E)$ drops to 11. Finalised: $D$.",
+    "math": "d(E) = \\min(12, 11) = 11"
+   },
+   {
+    "text": "Extract $E$ with 11; it has no outgoing edges. Finalised: $E$. The finalisation order is $A, C, B, D, E$ — note that this differs from the BFS order, which is the point of the exercise.",
+    "math": "A,\\, C,\\, B,\\, D,\\, E"
+   },
+   {
+    "text": "Check the winner by costing every route to $E$. Through $D$ from $A$ via $B$: $4+5+2 = 11$. Through $D$ from $A$ via $C$: $2+8+2 = 12$. Direct from $C$: $2+10 = 12$. Via $B\\!\\to\\!C\\!\\to\\!E$: $4+1+10 = 15$. The smallest is 11, which matches $d(E)$, so the relaxation never needed to see the whole graph at once.",
+    "math": "4+5+2 = 11"
+   }
+  ],
+  "answer": "Hop counts from $A$ are $(A,B,C,D,E) = (0,1,1,2,2)$; weighted distances are $(0,4,2,9,11)$. The finalisation order is $A, C, B, D, E$, and the cheapest route to $E$ is $A\\!\\to\\!B\\!\\to\\!D\\!\\to\\!E$ with cost 11. BFS's answer of '2 hops' and Dijkstra's answer of '11 units' are different questions, and confusing them is the usual error."
+ },
+ "procedure": {
+  "title": "How to answer the standard exam question on traversals and shortest paths",
+  "steps": [
+   "Write the adjacency list in the order the question gives it, and write the tie-break rule down. Every traversal answer is only correct relative to a stated order, so a sorted list and an unsorted list give different visit orders for the same graph.",
+   "For BFS, keep three columns: vertex, level, parent. Use a queue drawn as a row of boxes; after each pop, append the unseen neighbours in list order. Count the levels at the end — the level is the hop count, and the number of levels is the eccentricity of the source.",
+   "For DFS, keep a stack or draw the recursion as an indented tree. Record discovery and finish counters; the finish order reversed is a topological order, and an edge to a vertex that is discovered but not finished is a back edge, hence a cycle.",
+   "For Dijkstra, draw a table with one column per vertex and one row per extraction, showing the tentative distance at that moment. Fill it in by relaxing only the extracted vertex's edges. When a distance changes, write the new value and strike out the old one, so the trace is visible.",
+   "Check whether the graph is weighted. If all weights are 1 or the question says 'fewest edges', BFS is the answer and Dijkstra is wasted work. If weights are negative, Dijkstra is simply wrong — switch to Bellman-Ford and say why.",
+   "For all-pairs questions, use Floyd-Warshall and take the $k$ loop outermost. For a single negative cycle detection, run one extra relaxation pass and look for any distance that still decreases.",
+   "State the running time with the structure named: $\\Theta(V+E)$ for BFS and DFS, $O((V+E)\\log V)$ for Dijkstra with a heap, $O(V^2)$ with an array, $O(VE)$ for Bellman-Ford, $\\Theta(V^3)$ for Floyd-Warshall.",
+   "Sanity-check the output: every parent edge must exist in the graph, the parents must form a tree on the reached component (exactly $V-1$ edges), and every Dijkstra distance must equal the cost of the path the parents describe."
+  ]
+ },
+ "traps": [
+  {
+   "trap": "Reporting the BFS hop count as the shortest weighted distance.",
+   "engineered": "The stem gives weighted edges and asks for the shortest path from the source, and the options include the hop count. In the worked graph $E$ is 2 hops away but costs 11, and '2' is offered as an option.",
+   "fix": "Decide from the weights, not from the word 'shortest'. Unweighted or all-weights-equal means BFS; otherwise run Dijkstra (or Bellman-Ford for negative edges) and report the sum of weights."
+  },
+  {
+   "trap": "Running Dijkstra on a graph with a negative edge.",
+   "engineered": "One edge carries weight $-3$ and the options show the result Dijkstra would produce, which is a plausible-looking wrong number. Dijkstra finalises a vertex the first time it is the minimum, and a negative edge can later make a 'finished' vertex cheaper.",
+   "fix": "Check the weights before choosing the algorithm. Any negative weight means Bellman-Ford, $O(VE)$; a negative cycle means the answer is 'no shortest path exists', not a number."
+  },
+  {
+   "trap": "Assuming the visit order is unique.",
+   "engineered": "Two options list two different valid orders and the instruction says 'the order is'. Both may be correct under different adjacency-list orders.",
+   "fix": "Apply the stated tie-break, and if none is stated, use the given adjacency order and say so. When a question offers two orders, check which one is consistent with the list as printed."
+  },
+  {
+   "trap": "Believing DFS gives shortest paths.",
+   "engineered": "The options pair 'DFS, because it explores all paths' with 'BFS'. DFS does explore many paths, but the first one it completes is not necessarily the shortest.",
+   "fix": "Only BFS gives hop-minimal paths on an unweighted graph, and only because it finishes a whole level before starting the next. DFS's tree can be a chain of length $V-1$ even when the graph is a star."
+  },
+  {
+   "trap": "Using $\\Theta(V+E)$ for a traversal that is implemented on an adjacency matrix.",
+   "engineered": "The stem says the graph is stored as a matrix and asks for the traversal cost, offering both $\\Theta(V+E)$ and $\\Theta(V^2)$.",
+   "fix": "The bound follows the structure, not the algorithm: scanning a matrix row costs $V$ even if the vertex has one neighbour, so a matrix traversal is $\\Theta(V^2)$."
+  }
+ ],
+ "quiz": [
+  {
+   "q": "BFS is run from vertex $s$ on an unweighted connected graph. Which statement is guaranteed?",
+   "options": [
+    "The BFS tree has the fewest edges of any spanning tree of the graph",
+    "The level of a vertex equals the minimum number of edges from $s$ to it",
+    "The BFS tree contains every edge of the graph",
+    "BFS visits the vertices in increasing order of label"
+   ],
+   "answer": 1,
+   "solution": "BFS finishes level $k$ before starting level $k+1$, so the first time a vertex is reached is by a path with the fewest edges. A BFS tree is a spanning tree but not necessarily a minimum-edge one — every spanning tree of a connected graph has exactly $V-1$ edges, so option A is meaningless."
+  },
+  {
+   "q": "A directed graph with 6 vertices and 9 edges contains a negative-weight edge but no negative cycle. Which algorithm correctly finds single-source shortest paths?",
+   "options": [
+    "Dijkstra with a binary heap",
+    "BFS",
+    "Bellman-Ford",
+    "Floyd-Warshall only"
+   ],
+   "answer": 2,
+   "solution": "Dijkstra's correctness depends on all weights being non-negative. Bellman-Ford relaxes all edges $V-1 = 5$ times and handles negative edges, in $O(VE) = 54$ relaxation steps here. Floyd-Warshall would also work but is for all pairs and is not the only correct choice."
+  },
+  {
+   "q": "DFS on a directed graph produces no back edge. What follows?",
+   "options": [
+    "The graph is connected",
+    "The graph is acyclic",
+    "The graph is a tree",
+    "The graph has a unique topological order"
+   ],
+   "answer": 1,
+   "solution": "A back edge is an edge to a vertex that is discovered but not finished, which is exactly a cycle. No back edge therefore means a DAG. Acyclicity says nothing about connectivity, and a DAG can have several topological orders."
+  },
+  {
+   "q": "In the worked graph, Dijkstra from $A$ finalises vertices in which order?",
+   "options": [
+    "$A, B, C, D, E$",
+    "$A, C, B, D, E$",
+    "$A, C, B, E, D$",
+    "$A, B, D, C, E$"
+   ],
+   "answer": 1,
+   "solution": "Distances become $B = 4$, $C = 2$ after relaxing $A$, so $C$ (2) is extracted before $B$ (4). Then $B$, then $D$ at 9, then $E$ at 11. The order follows the distances, not the labels or the BFS levels."
+  },
+  {
+   "q": "Bellman-Ford is run on a graph with 5 vertices and 7 edges, and the 5th relaxation pass still decreases a distance. What is the correct conclusion?",
+   "options": [
+    "The distances from the 4th pass are correct",
+    "The graph has a negative-weight cycle reachable from the source",
+    "The graph has a negative edge but no negative cycle",
+    "More passes will always fix the distances"
+   ],
+   "answer": 1,
+   "solution": "Any shortest path without a negative cycle uses at most $V-1 = 4$ edges, so 4 passes suffice. A 5th pass that still improves a distance can only happen if some cycle has negative total weight, in which case distances are unbounded below and no shortest path exists."
+  }
+ ]
+}

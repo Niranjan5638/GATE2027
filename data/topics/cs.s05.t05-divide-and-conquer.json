@@ -1,0 +1,253 @@
+{
+  "id": "cs.s05.t05-divide-and-conquer",
+  "title": "divide-and-conquer",
+  "whatItIs": [
+    "Divide and conquer solves a problem by cutting it into smaller copies of itself, solving each copy the same way, and then putting the answers back together. Nothing is solved twice, because the pieces do not overlap.",
+    "The method has three named phases and a base case. Divide: split the input into $a$ parts, each of size about $n/b$. Conquer: solve each part by calling the same algorithm, until a part is small enough to answer directly — that is the base case, and it is what stops the recursion. Combine: merge the part-answers into the answer for the whole. Almost every question on this topic is about the cost of one of those three phases.",
+    "The costs are what make the technique interesting. Splitting is usually free or linear, the recursive calls multiply, and the combine step is where the cleverness lives — merging two sorted halves, adding two matrix products, taking the smaller of two candidate distances. If the combine step is linear and the split is into two equal halves, the total is $\\Theta(n \\log n)$; if the combine step is constant, as in binary search, the total drops to $\\Theta(\\log n)$; if the combine step is quadratic and there are eight subproblems, it can be $\\Theta(n^3)$.",
+    "The natural way to see the cost is a recursion tree. The root costs $f(n)$. Its children together cost $f(n)$ again if the split is balanced, and so on, so each of the $\\log_b n$ levels costs about the same and the total is level count times level cost. When the work per level grows as you descend, the leaves dominate; when it shrinks, the root dominates. Those two shapes are the two halves of the master theorem, and reading the tree tells you which case you are in before you touch any formula.",
+    "Divide and conquer is worth trying when the input can be cut without losing information — an array, a matrix, a set of points in the plane, a polynomial. It is the wrong tool when the subproblems overlap, because then the same subproblem is solved in several branches and the work explodes; that is precisely the case where dynamic programming takes over. Merge sort, quick sort, binary search, finding the maximum and minimum together, Strassen's matrix multiplication, the closest pair of points and the fast Fourier transform are all instances of the same three-phase recipe.",
+    "One habit separates a working solution from a plausible one: always write the recurrence before the code and check it against a tiny case. For $n = 2$ the recurrence should predict a number of operations you can count by hand. If it does not, the split, the number of subproblems or the combine cost is wrong, and every later step inherits the error."
+  ],
+  "analogy": {
+    "title": "Counting a stadium crowd with clickers",
+    "text": "The gates have closed and one steward must count everyone inside. He does not walk every aisle. He gives each of the four stands a clicker and asks for its number. Each stand-head does the same to the two blocks in his stand, and each block-head splits his rows among two helpers, until a helper is responsible for a single row he can count by eye. Then the numbers climb back up: two row counts are added to give a block count, two block counts to give a stand count, four stand counts to give the total. Nobody counts the same row twice, the splitting takes no time at all, and the only real work is the additions on the way back up. That climb — the combine phase — is exactly what a merge does to two sorted halves, and its cost per level is what decides whether the whole job takes $n \\log n$ steps or $n^2$."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The three phases and the two quantities that decide the running time: how many pieces the split makes and how much the combine costs. The recursion tree at the bottom is the picture to draw before quoting any bound.",
+    "nodes": [
+      {
+        "id": "divide",
+        "label": "Divide",
+        "note": "cut into a parts of size n/b",
+        "group": "step"
+      },
+      {
+        "id": "conquer",
+        "label": "Conquer",
+        "note": "a recursive calls",
+        "group": "step"
+      },
+      {
+        "id": "combine",
+        "label": "Combine",
+        "note": "merge, add, compare",
+        "group": "step"
+      },
+      {
+        "id": "base",
+        "label": "Base case",
+        "note": "small enough to answer directly",
+        "group": "key"
+      },
+      {
+        "id": "rec",
+        "label": "Recurrence",
+        "note": "T(n) = aT(n/b) + f(n)",
+        "group": "key"
+      },
+      {
+        "id": "tree",
+        "label": "Recursion tree",
+        "note": "cost per level x levels",
+        "group": "analysis"
+      },
+      {
+        "id": "master",
+        "label": "Master theorem",
+        "note": "compare f(n) with n^(log_b a)",
+        "group": "analysis"
+      },
+      {
+        "id": "vsdp",
+        "label": "Overlapping parts?",
+        "note": "yes: use DP instead",
+        "group": "boundary"
+      }
+    ],
+    "edges": [
+      {
+        "from": "divide",
+        "to": "conquer",
+        "label": "a pieces"
+      },
+      {
+        "from": "conquer",
+        "to": "base",
+        "label": "until tiny"
+      },
+      {
+        "from": "base",
+        "to": "combine",
+        "label": "unwind"
+      },
+      {
+        "from": "combine",
+        "to": "rec",
+        "label": "becomes f(n)"
+      },
+      {
+        "from": "rec",
+        "to": "tree",
+        "label": "unroll"
+      },
+      {
+        "from": "tree",
+        "to": "master",
+        "label": "closed form"
+      },
+      {
+        "from": "vsdp",
+        "to": "divide",
+        "label": "only if disjoint"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A divide-and-conquer algorithm is defined by three functions: a divide step that maps an instance of size $n$ to $a$ subinstances of size at most $\\lceil n/b \\rceil$, a conquer step that solves each subinstance by the same algorithm, and a combine step that builds the answer for the whole from the $a$ answers. Recursion stops at instances of size at most $n_0$, which are solved directly. If the divide and combine work is $f(n)$, the running time satisfies $T(n) = a\\,T(\\lceil n/b\\rceil) + f(n)$ for $n > n_0$ and $T(n) = \\Theta(1)$ otherwise; solving that recurrence is the whole of the complexity analysis.",
+    "formulas": [
+      {
+        "name": "Generic recurrence",
+        "latex": "T(n) = a\\,T\\!\\left(\\frac{n}{b}\\right) + f(n), \\qquad a \\ge 1,\\; b > 1",
+        "note": "$a$ counts the recursive calls, $b$ is the shrink factor, $f(n)$ is the divide-plus-combine cost. Merge sort has $a = 2$, $b = 2$, $f(n) = \\Theta(n)$."
+      },
+      {
+        "name": "Master theorem",
+        "latex": "T(n) = \\begin{cases} \\Theta\\bigl(n^{\\log_b a}\\bigr) & f(n) = O\\bigl(n^{\\log_b a - \\varepsilon}\\bigr) \\\\ \\Theta\\bigl(n^{\\log_b a}\\log n\\bigr) & f(n) = \\Theta\\bigl(n^{\\log_b a}\\bigr) \\\\ \\Theta\\bigl(f(n)\\bigr) & f(n) = \\Omega\\bigl(n^{\\log_b a + \\varepsilon}\\bigr) \\text{ and regular} \\end{cases}",
+        "note": "Compare $f(n)$ with the watershed $n^{\\log_b a}$. Below it the leaves dominate, equal to it every level costs the same, above it the root dominates."
+      },
+      {
+        "name": "Cost by levels",
+        "latex": "T(n) = \\sum_{i=0}^{\\log_b n} a^{i} f\\!\\left(\\frac{n}{b^{i}}\\right)",
+        "note": "Level $i$ has $a^i$ nodes each costing $f(n/b^i)$; the depth is $\\log_b n$ and the leaves number $a^{\\log_b n} = n^{\\log_b a}$. This sum is valid even when the master theorem's regularity condition fails."
+      },
+      {
+        "name": "Merge sort",
+        "latex": "T(n) = 2T(n/2) + \\Theta(n) \\;\\Rightarrow\\; T(n) = \\Theta(n \\log n)",
+        "note": "Comparisons on $n$ elements lie between $\\lceil n\\log_2 n\\rceil - n + 1$ and $\\lceil n\\log_2 n\\rceil$ for the standard top-down merge sort, so about $n\\log_2 n$ comparisons and $\\Theta(n)$ extra space."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Run merge sort on the array 38, 27, 43, 3, 9, 82, 10, 19. Show the splitting, every merge with the comparisons it makes, and the total number of comparisons. Then check that count against the theoretical bound for $n = 8$.",
+    "steps": [
+      {
+        "text": "Split until each piece holds one element. Level 1 gives 38 27 43 3 and 9 82 10 19. Level 2 gives four pairs: (38, 27), (43, 3), (9, 82), (10, 19). Level 3 gives eight single elements. Depth is $\\log_2 8 = 3$, and there are $2^3 = 8$ leaves.",
+        "math": "8 \\to 4+4 \\to 4 \\times 2 \\to 8 \\times 1"
+      },
+      {
+        "text": "Merge each pair, one comparison each because two elements need only one. (38, 27) → 27, 38. (43, 3) → 3, 43. (9, 82) → 9, 82. (10, 19) → 10, 19. Four comparisons so far.",
+        "math": "4 \\text{ comparisons}"
+      },
+      {
+        "text": "Merge 27, 38 with 3, 43. Compare 27 and 3: take 3. Compare 27 and 43: take 27. Compare 38 and 43: take 38. The left list is empty, so append 43. Result 3, 27, 38, 43 in 3 comparisons.",
+        "math": "3+0 \\Rightarrow \\{3,27,38,43\\}"
+      },
+      {
+        "text": "Merge 9, 82 with 10, 19. Compare 9 and 10: take 9. Compare 82 and 10: take 10. Compare 82 and 19: take 19. Left with 82, append it. Result 9, 10, 19, 82 in 3 comparisons.",
+        "math": "3+0 \\Rightarrow \\{9,10,19,82\\}"
+      },
+      {
+        "text": "Merge the two halves 3, 27, 38, 43 and 9, 10, 19, 82. Compare 3/9 take 3; 27/9 take 9; 27/10 take 10; 27/19 take 19; 27/82 take 27; 38/82 take 38; 43/82 take 43; append 82. That is 7 comparisons.",
+        "math": "7 \\text{ comparisons},\\ n-1 = 7"
+      },
+      {
+        "text": "Total comparisons = 4 (pairs) + 3 (left half) + 3 (right half) + 7 (final) = 17. Each level did at most $n = 8$ comparisons and there are 3 levels, so the bound is $8 \\times 3 = 24$; the count of 17 is at the lower end because merges finish early when one side runs out.",
+        "math": "4+3+3+7 = 17 \\le 8 \\times 3 = 24"
+      },
+      {
+        "text": "Check against the standard bound for $n = 8$: the minimum worst-case count is $\\lceil 8\\log_2 8\\rceil - 8 + 1 = 24 - 8 + 1 = 17$, and the maximum is $\\lceil 8 \\log_2 8\\rceil = 24$. Our run made exactly 17, the best any comparison-based merge sort can guarantee on eight elements.",
+        "math": "24 - 8 + 1 = 17"
+      }
+    ],
+    "answer": "The sorted array is 3, 9, 10, 19, 27, 38, 43, 82, obtained with 17 comparisons across the three levels. Since the worst-case bound for merge sort at $n = 8$ is 17 comparisons, this input needed the minimum possible for a comparison sort of eight elements — which matches the decision-tree lower bound $\\lceil \\log_2 8! \\rceil = \\lceil \\log_2 40320 \\rceil = 16$ plus the slack that merge sort's structure imposes."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on divide and conquer",
+    "steps": [
+      "Identify the three phases in the algorithm you were given, and write down what the split does, how many pieces it makes, and what the combine does. The recurrence cannot be written until all three are named.",
+      "Write $T(n) = a\\,T(n/b) + f(n)$ with numbers for $a$ and $b$ and the exact class of $f$. Getting $a$ wrong is the most common error: count the recursive calls in the code, not the pieces of data.",
+      "Compute the watershed $n^{\\log_b a}$ and compare it with $f(n)$ as a power of $n$. If $f$ is a smaller power, the answer is the watershed; if equal, multiply by $\\log n$; if larger, the answer is $f$ itself.",
+      "If the two are equal, check the logarithm's exponent: when $f(n) = \\Theta(n^{\\log_b a}\\log^k n)$ the answer carries $\\log^{k+1} n$, so a factor of $\\log n$ inside $f$ becomes $\\log^2 n$ in the solution.",
+      "If the master theorem does not apply — because $f$ is not a clean power, or the regularity condition fails — unroll into a recursion tree and sum level by level. State the depth and the number of leaves explicitly.",
+      "When a number of operations is asked for, substitute $n$ into the exact expression rather than the asymptotic one: $\\lceil n \\log_2 n \\rceil$ for merge sort, $\\lfloor \\log_2 n \\rfloor + 1$ for binary search, $\\lceil 3n/2 \\rceil - 2$ for simultaneous maximum and minimum.",
+      "For a trace question, draw the split tree first, then the merges bottom-up. Write each merge as a row of comparisons and never merge two lists without writing which elements were compared.",
+      "Sanity-check by plugging $n = 2$ or $n = 4$ into your recurrence and comparing with a hand count. A recurrence that gives a non-integer or absurd number of operations at $n = 2$ is mis-stated."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Assuming the split is always balanced.",
+      "engineered": "Quick sort with the first element as pivot is given on an already sorted array, and the paper offers $\\Theta(n \\log n)$. The recurrence there is $T(n) = T(n-1) + \\Theta(n)$, whose tree is a path, so the cost is $\\Theta(n^2)$.",
+      "fix": "Read the pivot rule or the split rule from the question before writing the recurrence. Balanced split gives $\\log n$ depth; a one-against-rest split gives depth $n$ and a different answer."
+    },
+    {
+      "trap": "Forgetting the combine cost, or counting it once instead of once per node.",
+      "engineered": "For merge sort the options include $T(n) = 2T(n/2) + 1$, which solves to $\\Theta(n)$, and the tempting answer $\\Theta(n)$ follows. The merge is linear in the size of the two lists, not constant.",
+      "fix": "Ask what the combine does to the data: if it touches every element of the subinstance, $f(n) = \\Theta(n)$; if it compares two numbers, $f(n) = \\Theta(1)$. Then write the recurrence."
+    },
+    {
+      "trap": "Mixing up the base of the logarithm in $\\log_b a$.",
+      "engineered": "For $T(n) = 8T(n/2) + n^2$ the paper offers $\\Theta(n^2 \\log n)$ and $\\Theta(n^3)$. The watershed is $n^{\\log_2 8} = n^3$, which beats $n^2$, so the answer is $\\Theta(n^3)$ — the first option comes from comparing $a$ with $b$ instead of taking $\\log_b a$.",
+      "fix": "Write $\\log_b a$ as an explicit number before comparing: $\\log_2 8 = 3$, $\\log_2 7 \\approx 2.807$, $\\log_4 2 = 0.5$. Compare powers of $n$, never raw counts."
+    },
+    {
+      "trap": "Using divide and conquer on a problem whose subproblems overlap.",
+      "engineered": "Computing the $n$-th Fibonacci number by splitting into $F(n-1)$ and $F(n-2)$ is presented as an $O(n \\log n)$ divide-and-conquer algorithm. The two branches share almost all their work, so the true cost is exponential.",
+      "fix": "Check whether the pieces are disjoint. If the same subproblem appears under two parents, store its answer — that is dynamic programming, and the cost becomes the number of distinct subproblems."
+    },
+    {
+      "trap": "Quoting the recursion depth as $\\log_2 n$ when the shrink factor is not 2.",
+      "engineered": "With $T(n) = 3T(n/3) + n$ the paper offers $\\Theta(n \\log_2 n)$ and $\\Theta(n \\log_3 n)$ as if they differed. Asymptotically both are $\\Theta(n \\log n)$, and the depth is $\\log_3 n$.",
+      "fix": "A change of logarithm base is a constant factor, so it never changes the $\\Theta$ class. Write the depth as $\\log_b n$ for correctness, and quote the class without the base."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Solve $T(n) = 2T(n/4) + \\sqrt{n}$.",
+      "options": [
+        "$\\Theta(n)$",
+        "$\\Theta(\\sqrt{n}\\,\\log n)$",
+        "$\\Theta(\\sqrt{n})$",
+        "$\\Theta(n \\log n)$"
+      ],
+      "answer": 1,
+      "solution": "$a = 2$, $b = 4$, so $\\log_4 2 = 1/2$ and the watershed is $n^{1/2} = \\sqrt{n}$. Here $f(n) = \\sqrt{n}$ equals the watershed, so this is the equal case: $\\Theta(\\sqrt{n} \\log n)$."
+    },
+    {
+      "q": "Solve $T(n) = 8T(n/2) + n^2$.",
+      "options": [
+        "$\\Theta(n^2 \\log n)$",
+        "$\\Theta(n^3)$",
+        "$\\Theta(n^3 \\log n)$",
+        "$\\Theta(n^2)$"
+      ],
+      "answer": 1,
+      "solution": "$\\log_2 8 = 3$, so the watershed is $n^3$ and $f(n) = n^2$ is polynomially smaller. The leaves dominate and the answer is $\\Theta(n^3)$. This is Strassen-free ordinary matrix multiplication's shape, not Strassen's."
+    },
+    {
+      "q": "Strassen's algorithm multiplies two $n \\times n$ matrices with 7 multiplications of half-size matrices. What is its time complexity?",
+      "options": [
+        "$\\Theta(n^{\\log_2 7}) \\approx \\Theta(n^{2.807})$",
+        "$\\Theta(n^3)$",
+        "$\\Theta(n^2 \\log n)$",
+        "$\\Theta(n^{\\log_7 2})$"
+      ],
+      "answer": 0,
+      "solution": "$T(n) = 7T(n/2) + \\Theta(n^2)$, so $\\log_2 7 \\approx 2.807$ and $n^{2.807}$ beats $n^2$, giving $\\Theta(n^{2.807})$. Option D inverts the logarithm, which is the usual slip."
+    },
+    {
+      "q": "Using divide and conquer, what is the minimum number of comparisons needed to find both the maximum and the minimum of 8 distinct elements?",
+      "options": [
+        "8",
+        "9",
+        "10",
+        "12"
+      ],
+      "answer": 2,
+      "solution": "Pair the elements: 4 comparisons give 4 winners and 4 losers. The maximum is among the 4 winners, needing 3 comparisons; the minimum among the 4 losers, needing 3. Total 4 + 3 + 3 = 10, which equals $\\lceil 3n/2 \\rceil - 2 = 12 - 2 = 10$. Finding them separately would cost 7 + 7 = 14."
+    }
+  ]
+}

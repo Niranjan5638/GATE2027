@@ -1,0 +1,275 @@
+{
+  "id": "cs.s01.t04-graphs-connectivity-matching-colouring",
+  "title": "Graphs: connectivity, matching, colouring",
+  "whatItIs": [
+    "A graph is a set of dots with lines joining some pairs of them. Two dots joined by a line are neighbours, and the picture records only who is joined to whom, never where the dots sit on the page or how long a line is. Two vertices joined by an edge are adjacent, and the degree of a vertex is how many edges touch it. A graph with $n$ vertices can have at most $n(n-1)/2$ edges, one per unordered pair, and that densest graph is called $K_n$.",
+    "The three ideas in this topic ask three different questions about the same drawing. Connectivity asks whether you can travel from any dot to any other by walking along edges, and how few edges you must cut to stop that. Matching asks how many disjoint pairs of adjacent vertices you can select at once, which is the model of assigning workers to jobs. Colouring asks how few labels you need so that adjacent vertices never share a label, which is the model of scheduling conflicting events into separate time slots.",
+    "Counting degrees is the first tool. Each edge has two ends, so summing the degrees counts every edge twice: $\\sum_v \\deg(v) = 2|E|$. Two consequences follow at once. The sum of degrees is always even, so a graph cannot have exactly one vertex of odd degree. And a graph with an odd number of odd-degree vertices does not exist, which kills many proposed answers before any drawing is attempted. A tree, a connected graph with no cycle, is the sparsest connected graph: it has exactly $n - 1$ edges, and adding any edge creates a cycle.",
+    "Connectivity has a structure worth naming. A connected graph has one piece; a disconnected graph splits into components, each maximal and internally connected. Removing a vertex that breaks the graph into more pieces is a cut vertex, and removing such an edge is a bridge; a bridge always lies on no cycle. Bipartite graphs are the ones whose vertices split into two sides with every edge crossing between them, and a graph is bipartite exactly when it has no cycle of odd length, which is why a five-cycle needs three colours but a six-cycle needs only two.",
+    "Matching and colouring are linked by a theorem that is worth memorising as a pair of numbers. In a bipartite graph the largest matching and the smallest set of vertices touching every edge have the same size, so one computation answers both questions. Hall's condition explains when a perfect matching can exist: every group of vertices on one side must have at least as many neighbours as it has members, otherwise those members cannot all be paired. For colouring, the chromatic number $\\chi(G)$ is the fewest labels needed; it is at least the size of the largest clique, at most one more than the maximum degree, and exactly 2 for any bipartite graph with at least one edge.",
+    "The exam never asks for an algorithm run on a large graph. It gives a small graph, often drawn, and asks for a count: the number of edges from a degree sum, the number of colours, the size of a maximum matching, the number of spanning trees, whether an Euler tour or a Hamiltonian cycle exists. Every one of those is settled by a short argument on the picture plus one identity from the formula cards, so the skill being tested is reading the graph carefully, not remembering code."
+  ],
+  "analogy": {
+    "title": "Exam invigilation in one hall",
+    "text": "Take a hall of candidates where an edge joins two people who are known to each other. Connectivity is whether the hall can be split into groups with nobody in two groups: if the acquaintance graph is connected, gossip travels to everyone. Colouring is the seating plan for a viva, where two people who know each other must sit in different slots, and the chromatic number is the fewest slots that work — a hall where everyone knows everyone needs one slot per person, while a hall split cleanly into two cliques needs only two. Matching is pairing each candidate with one examiner so that no examiner takes two candidates they already know: a maximum matching is the largest such pairing, and Hall's condition is the plain observation that if three candidates between them know only two examiners, one candidate is left unpaired no matter how cleverly you assign. The bridge is the single corridor whose closure cuts the hall in two, and a bridge never lies on a round trip."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The map is organised by the three questions. Connectivity sits on the left with its fragments, components, cut vertices and bridges; matching in the middle, with Hall's condition as the test and König's theorem as the bridge to vertex covers; colouring on the right, with clique number and maximum degree as the two bounds that squeeze the answer.",
+    "nodes": [
+      {
+        "id": "g",
+        "label": "Graph",
+        "note": "vertices plus edges",
+        "group": "key"
+      },
+      {
+        "id": "deg",
+        "label": "Degree sum",
+        "note": "sum of degrees = 2|E|"
+      },
+      {
+        "id": "conn",
+        "label": "Connectivity",
+        "note": "path between any two vertices",
+        "group": "key"
+      },
+      {
+        "id": "cut",
+        "label": "Cut vertex / bridge",
+        "note": "removal disconnects"
+      },
+      {
+        "id": "bip",
+        "label": "Bipartite",
+        "note": "no odd cycle"
+      },
+      {
+        "id": "match",
+        "label": "Matching",
+        "note": "disjoint edges",
+        "group": "key"
+      },
+      {
+        "id": "hall",
+        "label": "Hall's condition",
+        "note": "|N(S)| at least |S|"
+      },
+      {
+        "id": "konig",
+        "label": "Konig",
+        "note": "max matching = min vertex cover"
+      },
+      {
+        "id": "col",
+        "label": "Chromatic number",
+        "note": "fewest colours",
+        "group": "key"
+      }
+    ],
+    "edges": [
+      {
+        "from": "g",
+        "to": "deg",
+        "label": "counted by"
+      },
+      {
+        "from": "g",
+        "to": "conn",
+        "label": "asks"
+      },
+      {
+        "from": "conn",
+        "to": "cut",
+        "label": "fails at"
+      },
+      {
+        "from": "conn",
+        "to": "bip",
+        "label": "two-sided case"
+      },
+      {
+        "from": "g",
+        "to": "match",
+        "label": "asks"
+      },
+      {
+        "from": "match",
+        "to": "hall",
+        "label": "tested by"
+      },
+      {
+        "from": "match",
+        "to": "konig",
+        "label": "equals cover"
+      },
+      {
+        "from": "g",
+        "to": "col",
+        "label": "asks"
+      },
+      {
+        "from": "bip",
+        "to": "col",
+        "label": "forces 2"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A graph $G = (V, E)$ is a finite set of vertices with a set of unordered pairs as edges. A path is a sequence of distinct vertices with consecutive ones adjacent; $G$ is connected when a path joins every pair, and the maximal connected pieces are its components. A vertex whose removal increases the number of components is a cut vertex, and an edge playing the same role is a bridge. A matching is a set of edges no two of which share a vertex; it is perfect when it covers every vertex and maximum when it has the largest possible size. For $S \\subseteq V$, $N(S)$ is the set of vertices outside $S$ adjacent to some member of $S$. A proper $k$-colouring assigns one of $k$ colours to each vertex so that adjacent vertices differ, and the chromatic number $\\chi(G)$ is the smallest such $k$. A bipartite graph is one whose vertices split into $X$ and $Y$ with every edge joining $X$ to $Y$.",
+    "formulas": [
+      {
+        "name": "Handshaking",
+        "latex": "\\sum_{v \\in V} \\deg(v) = 2|E|",
+        "note": "The sum of degrees is always even, so the number of odd-degree vertices is even. With 12 edges the degrees sum to 24."
+      },
+      {
+        "name": "Edges in a tree",
+        "latex": "\\text{tree on } n \\text{ vertices} \\;\\Rightarrow\\; |E| = n - 1",
+        "note": "Connected and acyclic. Adding any one edge to a tree creates exactly one cycle; removing any one edge disconnects it."
+      },
+      {
+        "name": "Bounds on the chromatic number",
+        "latex": "\\omega(G) \\le \\chi(G) \\le \\Delta(G) + 1",
+        "note": "$\\omega$ is the largest clique and $\\Delta$ the maximum degree. The lower bound can be strict: a 5-cycle has $\\omega = 2$ but $\\chi = 3$."
+      },
+      {
+        "name": "Konig's theorem",
+        "latex": "\\text{bipartite } G:\\quad \\max |M| = \\min |C|",
+        "note": "$M$ a matching, $C$ a vertex cover (a set touching every edge). This fails in general graphs, where a 5-cycle has matching 2 and cover 3."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Let $G$ be the bipartite graph with sides $L = \\{a, b, c\\}$ and $R = \\{x, y, z\\}$ and edges $ax, ay, bx, by, cx$. Compute the degree sum, decide the chromatic number, use Hall's condition to decide whether a matching covering $L$ exists, find a maximum matching, and find a minimum vertex cover.",
+    "steps": [
+      {
+        "text": "Count the edges: $ax, ay, bx, by, cx$, so $|E| = 5$. Degrees are $\\deg(a) = 2$, $\\deg(b) = 2$, $\\deg(c) = 1$, $\\deg(x) = 3$, $\\deg(y) = 2$, $\\deg(z) = 0$. The sum is $2+2+1+3+2+0 = 10 = 2 \\times 5$, which matches the handshaking identity.",
+        "math": "\\sum_v \\deg(v) = 10 = 2|E|"
+      },
+      {
+        "text": "All edges join $L$ to $R$, so the graph is bipartite. It has edges, so it needs at least 2 colours, and putting colour 1 on all of $L$ and colour 2 on all of $R$ is proper, so $\\chi(G) = 2$. Note $\\deg(z) = 0$: the vertex $z$ is isolated and takes a colour without constraining anything.",
+        "math": "\\chi(G) = 2"
+      },
+      {
+        "text": "Apply Hall's condition to $L$. The set $S = \\{a,b,c\\}$ has neighbours $N(S) = \\{x,y\\}$, since no edge touches $z$. So $|N(S)| = 2 < 3 = |S|$, and Hall's condition fails for this set.",
+        "math": "S = \\{a,b,c\\},\\quad N(S) = \\{x,y\\},\\quad |N(S)| = 2 < 3"
+      },
+      {
+        "text": "A failure of Hall's condition proves that no matching can pair all of $L$: three vertices have only two possible partners between them, so by the pigeonhole principle one of $a, b, c$ must go unpaired. A perfect matching is therefore impossible, even though $|L| = |R| = 3$.",
+        "math": "|L| = |R| = 3 \\text{ yet no perfect matching}"
+      },
+      {
+        "text": "Find the maximum matching by trying. Take $cx$ first, since $c$ has only that one option. Then $a$ and $b$ compete for $y$ only, because $x$ is taken: take $ay$. Now $b$ needs $x$ or $y$ and both are used, so the matching $\\{cx, ay\\}$ has size 2 and cannot be extended. Any matching has size at most 2, since $c$ must take $x$ in any matching that covers $c$, leaving only $y$ for both $a$ and $b$.",
+        "math": "M = \\{cx,\\ ay\\}, \\quad |M| = 2"
+      },
+      {
+        "text": "Find a minimum vertex cover. The set $\\{x, y\\}$ touches every edge: $ax$, $ay$, $bx$, $by$ and $cx$ all meet $x$ or $y$. So there is a cover of size 2, and no cover of size 1 exists because the edges $cx$ and $ay$ are disjoint.",
+        "math": "C = \\{x, y\\}, \\quad |C| = 2"
+      },
+      {
+        "text": "Konig's theorem predicts $\\max|M| = \\min|C|$ in a bipartite graph, and here both equal 2. The two numbers agree, which is the check that the matching and the cover were both computed correctly.",
+        "math": "\\max|M| = 2 = \\min|C|"
+      }
+    ],
+    "answer": "The graph has 5 edges and degree sum 10, is bipartite with $\\chi(G) = 2$, and has no matching covering $L$ because $\\{a,b,c\\}$ has only two neighbours. A maximum matching is $\\{cx, ay\\}$ of size 2, and $\\{x,y\\}$ is a minimum vertex cover of size 2, so König's equality holds. The isolated vertex $z$ plays no part in either answer, which is a common distraction in such questions."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Write $|V|$ and $|E|$ first, then the degree of every vertex, checking as you go that the degrees sum to $2|E|$. If they do not, you have miscounted edges, and every later answer would be built on a wrong graph.",
+      "For a connectivity question, look for the bridge or cut vertex directly: an edge whose removal splits the drawing, or a vertex that two separate lobes share. Count components before and after removal rather than guessing.",
+      "To test bipartiteness, try a two-colouring by hand, starting anywhere and alternating colours along edges. If you are forced to give one vertex both colours, you have found an odd cycle and the graph is not bipartite; that odd cycle is also the certificate to write down.",
+      "For a chromatic number, get the bounds first: find a clique for the lower bound and compute the maximum degree for the upper bound. If the two bounds meet, you are done. Otherwise colour greedily by descending degree and state the colouring you used.",
+      "For a matching, try to build one greedily, then prove it is maximum by exhibiting either a set $S$ with $|N(S)| < |S|$ or a vertex cover of the same size. In a bipartite graph the cover is the certificate, because König's theorem makes the two numbers equal.",
+      "For a perfect matching question, run Hall's condition on the smaller side, testing the tight sets first: the whole side, then the vertices of degree 1, then pairs with few neighbours. One violated set settles it as impossible.",
+      "For counting spanning trees, use $n^{n-2}$ for the complete graph $K_n$ and $n-1$ edges for any tree. For Euler tours check that every degree is even and the graph is connected; for Hamiltonian cycles, no degree condition suffices, so look for a cut vertex separating the graph into three or more pieces.",
+      "Answer with the number and the witness: \"$\\chi = 3$, witnessed by the 5-cycle and the colouring 1-2-1-2-3\". A number without the argument is a guess, not an answer."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Confusing the maximum matching with a perfect matching, or assuming that equal side sizes give one.",
+      "engineered": "A bipartite graph with $|L| = |R| = 3$ is offered with the answer \"a perfect matching exists because both sides have three vertices\". The example above has both sides of size 3 and no perfect matching, since three vertices share only two neighbours.",
+      "fix": "Equal sizes are necessary, never sufficient. Always test Hall's condition on the side you want to saturate, and remember the isolated vertex on the other side can never be matched at all."
+    },
+    {
+      "trap": "Assuming the chromatic number equals the clique number.",
+      "engineered": "A 5-cycle is drawn and the options include 2, \"because the largest clique has size 2\". Every edge is a clique of size 2, so the lower bound gives only 2, but the cycle needs three colours: label the vertices $1,2,1,2,3$.",
+      "fix": "Treat $\\omega \\le \\chi$ as a one-sided bound. For odd cycles $\\chi = 3$; for bipartite graphs with an edge $\\chi = 2$; for complete graphs $\\chi = n$. Greedy colouring by descending degree settles the rest."
+    },
+    {
+      "trap": "Using $\\sum \\deg(v) = |E|$ instead of $2|E|$.",
+      "engineered": "A graph with 12 edges is given and the options for the degree sum are 12, 24 and 6. Answering 12 halves the count, and then any \"number of odd-degree vertices\" follow-up becomes nonsense because the sum would be odd.",
+      "fix": "Every edge contributes 2 to the degree sum. Write the identity down before computing, and use the parity consequence as a check: the number of odd-degree vertices must be even."
+    },
+    {
+      "trap": "Believing that even degrees guarantee a Hamiltonian cycle, or that an Euler tour and a Hamiltonian cycle are the same object.",
+      "engineered": "A connected graph in which every vertex has even degree is offered as \"therefore Hamiltonian\". Even degrees guarantee an Euler tour, which uses every edge exactly once, not a cycle through every vertex; a graph can have all even degrees and still have a cut vertex that makes a Hamiltonian cycle impossible.",
+      "fix": "Euler is about edges: connected plus all degrees even. Hamiltonian is about vertices: no simple necessary and sufficient condition, so look for obstructions such as a cut vertex whose removal leaves more components than the cycle could re-enter."
+    },
+    {
+      "trap": "Applying König's equality to a graph that is not bipartite.",
+      "engineered": "A 5-cycle is given and the option states \"maximum matching = minimum vertex cover = 2\". The matching really is 2, but the smallest cover has size 3, because no two vertices touch all five edges.",
+      "fix": "Konig's theorem is for bipartite graphs only. Check bipartiteness first; if the graph has an odd cycle, compute the two numbers separately instead of quoting the equality."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A simple graph has 12 edges. What is the sum of the degrees of its vertices?",
+      "options": [
+        "6",
+        "12",
+        "24",
+        "36"
+      ],
+      "answer": 2,
+      "solution": "Each edge contributes 1 to the degree of each of its two endpoints, so the sum is $2 \\times 12 = 24$. Option B counts each edge once, which would make the sum even only by accident."
+    },
+    {
+      "q": "What is the chromatic number of a cycle on 5 vertices?",
+      "options": [
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "answer": 1,
+      "solution": "A 5-cycle is not bipartite because it has an odd cycle, so 2 colours fail: alternating colours around the cycle forces the last vertex to clash with the first. Three colours work, for example $1,2,1,2,3$. So $\\chi = 3$ even though the largest clique has size 2."
+    },
+    {
+      "q": "How many spanning trees does the complete graph $K_4$ have?",
+      "options": [
+        "4",
+        "8",
+        "12",
+        "16"
+      ],
+      "answer": 3,
+      "solution": "Cayley's formula gives $n^{n-2} = 4^{2} = 16$ labelled spanning trees on 4 vertices. Each is a tree, so each has $n - 1 = 3$ edges, and $K_4$ has 6 edges, so 16 of the $\\binom{6}{3} = 20$ triples of edges are spanning trees."
+    },
+    {
+      "q": "In a bipartite graph with sides $L = \\{a, b\\}$ and $R = \\{x, y\\}$ and edges only $ax$ and $bx$, what is the size of a maximum matching?",
+      "options": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "answer": 1,
+      "solution": "Both edges meet $x$, so no two of them are disjoint and the maximum matching has size 1. Hall's condition fails for $S = \\{a,b\\}$ because $N(S) = \\{x\\}$ has size 1, and the minimum vertex cover is $\\{x\\}$, matching König's equality."
+    },
+    {
+      "q": "A connected graph has 7 vertices and every vertex has degree 2. Which statement must be true?",
+      "options": [
+        "It is a tree",
+        "It is a cycle on all 7 vertices",
+        "It has a vertex of degree 3",
+        "It has 14 edges"
+      ],
+      "answer": 1,
+      "solution": "The degree sum is $7 \\times 2 = 14$, so the graph has 7 edges, not 14. A connected graph in which every vertex has degree 2 is a single cycle, which here passes through all 7 vertices. Option A is impossible because a tree on 7 vertices has 6 edges, and option C contradicts the stated degrees."
+    }
+  ]
+}

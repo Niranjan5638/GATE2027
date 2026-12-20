@@ -1,0 +1,261 @@
+{
+  "id": "cs.s10.t04-distance-vector-and-link-state-routing",
+  "title": "Distance vector and link state routing",
+  "whatItIs": [
+    "The machines that carry traffic across the Internet are joined to one another by cables and radio links, and each one must decide where to send every arriving piece of data next. Nobody is in charge of the whole arrangement, and no single machine can see all of it at once. The two standard ways of learning those decisions are called distance vector and link state routing, and they differ in what a router knows and who does the arithmetic.",
+    "Distance vector routing gives every router a small table listing, for each destination, the total cost to get there and the neighbour to send through. A router knows nothing about the network beyond its own links. It learns by gossip: periodically it sends its whole table to each neighbour, a neighbour adds the cost of the link it arrived on, and any entry that improves becomes the new best route. The arithmetic is the Bellman-Ford equation, and the algorithm is distributed, iterative and asynchronous.",
+    "Link state routing gives every router a map instead. Each router discovers its own neighbours and the cost of each link, packages that list into a link state advertisement, and floods the advertisement to every other router. Once all the advertisements have arrived, every router has the identical picture of the whole network and each one runs Dijkstra's algorithm on that picture locally. The two schemes therefore split the work differently: distance vector distributes the calculation and centralises nothing, while link state centralises the map at every node and does the calculation locally.",
+    "The practical consequences follow from that split. Distance vector converges slowly, sends small messages that contain a lot of redundant information, and suffers from the counting-to-infinity problem, in which good news travels fast and bad news travels slowly. Link state converges quickly, sends larger messages once per change rather than periodically, and does not count to infinity, but it needs memory proportional to the number of links and it is vulnerable to a corrupted advertisement being flooded everywhere.",
+    "The exam question is almost always mechanical. For distance vector you are given a table, told what one neighbour has just advertised, and asked for the updated table. For link state you are given a graph and asked for the shortest path tree, the forwarding table, or the order in which nodes are finalised. Both are short computations once you have done three of them by hand.",
+    "One sentence is worth memorising because it explains every question on the topic: distance vector routers know only their neighbours and ask 'what does my neighbour think?', while link state routers know the entire graph and ask 'what does the graph say?'. Everything else, including the failure modes, follows from that."
+  ],
+  "analogy": {
+    "title": "Asking neighbours versus buying the map",
+    "text": "You have moved to a new city and want to know the driving time to the airport. The distance vector method is to ask the person next door. She says the airport is thirty minutes from her door and it takes four minutes to walk from your door to hers, so you write down thirty-four minutes and note that the route goes past her house. She learned her own figure by asking her neighbour, and so on down the street. This works beautifully until the bridge on her route washes out: she stops using that route, but the news has to creep back one house at a time, and while it creeps she may hear from someone further down the street that the airport is still twenty minutes away via her, so she believes it and passes the rumour back to you. That creeping rumour is counting to infinity. The link state method is to buy a full street map, mark the flooded reports of every road closure on it, and run the shortest-path calculation yourself. You get the right answer immediately and you never believe a rumour, but the map costs you shelf space and you must be told about every road in the city, not just the ones near you."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "Two columns that solve the same problem. The left column is gossip plus local arithmetic; the right column is a flooded map plus global arithmetic. The convergence node is where they behave most differently, and the counting-to-infinity node explains why one of them needs split horizon as a patch.",
+    "nodes": [
+      {
+        "id": "dv",
+        "label": "Distance vector",
+        "note": "table of cost and next hop",
+        "group": "key"
+      },
+      {
+        "id": "bf",
+        "label": "Bellman-Ford",
+        "note": "min over neighbours of c plus their cost",
+        "group": "key"
+      },
+      {
+        "id": "inf",
+        "label": "Count to infinity",
+        "note": "bad news travels one hop per round",
+        "group": "key"
+      },
+      {
+        "id": "split",
+        "label": "Split horizon",
+        "note": "do not advertise a route back to its source"
+      },
+      {
+        "id": "ls",
+        "label": "Link state",
+        "note": "every router holds the full graph",
+        "group": "key"
+      },
+      {
+        "id": "lsa",
+        "label": "LSA flooding",
+        "note": "reliable flood to all routers"
+      },
+      {
+        "id": "dij",
+        "label": "Dijkstra",
+        "note": "shortest path tree from one source",
+        "group": "key"
+      },
+      {
+        "id": "conv",
+        "label": "Convergence",
+        "note": "fast for link state, slow for distance vector"
+      }
+    ],
+    "edges": [
+      {
+        "from": "dv",
+        "to": "bf",
+        "label": "update rule"
+      },
+      {
+        "from": "dv",
+        "to": "inf",
+        "label": "fails after a link dies"
+      },
+      {
+        "from": "inf",
+        "to": "split",
+        "label": "mitigation"
+      },
+      {
+        "from": "ls",
+        "to": "lsa",
+        "label": "how the map is built"
+      },
+      {
+        "from": "lsa",
+        "to": "dij",
+        "label": "then compute locally"
+      },
+      {
+        "from": "bf",
+        "to": "conv",
+        "label": "iterative"
+      },
+      {
+        "from": "dij",
+        "to": "conv",
+        "label": "one pass"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "Routing is the process by which routers compute forwarding tables for a network modelled as a graph $G = (V, E)$ with a non-negative cost $c(u,v)$ on each link. In distance vector routing each node $x$ maintains a vector $D_x(y)$ of least known costs and exchanges it with its neighbours; on receiving neighbour $v$'s vector, $x$ sets $D_x(y) = \\min_{v} \\{c(x,v) + D_v(y)\\}$, which is the Bellman-Ford equation, and the algorithm converges to the true shortest path costs in the absence of topology changes. In link state routing each node floods a link state advertisement describing its incident links, so that every node holds the same graph, and each node then runs Dijkstra's algorithm to build a shortest path tree rooted at itself.",
+    "formulas": [
+      {
+        "name": "Bellman-Ford update",
+        "latex": "D_x(y) = \\min_{v \\in N(x)} \\left\\{ c(x,v) + D_v(y) \\right\\}",
+        "note": "The whole of distance vector routing. $N(x)$ are the neighbours of $x$, $c(x,v)$ the cost of the link between them, and $D_v(y)$ the cost neighbour $v$ claims for destination $y$."
+      },
+      {
+        "name": "Distance vector convergence",
+        "latex": "\\text{rounds} \\le |V| - 1",
+        "note": "With no topology change, the vectors are correct after at most $|V|-1$ rounds of exchange, which is the hop-count bound of Bellman-Ford."
+      },
+      {
+        "name": "Dijkstra complexity",
+        "latex": "O\\left(|V|^{2}\\right) \\;\\text{array}, \\qquad O\\left((|V|+|E|)\\log|V|\\right) \\;\\text{heap}",
+        "note": "Both forms are for non-negative costs. The array version is what hand computation follows: repeatedly finalise the unfinalised node with the smallest tentative distance."
+      },
+      {
+        "name": "Count to infinity growth",
+        "latex": "D \\to D + c_{\\text{link}} \\to D + 2c_{\\text{link}} \\to \\cdots",
+        "note": "Each exchange lets the two nodes raise the estimate of a dead route by one link cost, so the metric climbs slowly towards infinity unless split horizon or poison reverse stops it."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Four routers A, B, C, D have links A–B with cost 2, B–C with cost 3, C–D with cost 1, A–D with cost 10 and B–D with cost 7. Router A currently knows only its direct links, so its table is B = 2, D = 10 and everything else unreachable. Router B then sends A its vector: A = 2, B = 0, C = 3, D = 4. Update A's table using the Bellman-Ford rule and give the resulting next hops.",
+    "steps": [
+      {
+        "text": "Write A's current table with infinity for unknown destinations: to A itself 0, to B 2 via B, to C infinity, to D 10 via D.",
+        "math": "D_A = \\{A:0,\\; B:2,\\; C:\\infty,\\; D:10\\}"
+      },
+      {
+        "text": "A has exactly two neighbours, B with link cost 2 and D with link cost 10. Any candidate route through B costs 2 plus B's claimed cost; any route through D costs 10 plus D's claimed cost.",
+        "math": "c(A,B) = 2,\\quad c(A,D) = 10"
+      },
+      {
+        "text": "Consider destination C. Through B the cost is 2 + 3 = 5. Through D, A has no information about C from D yet, so that candidate is 10 + infinity, which is not usable. So C becomes 5 via B, replacing infinity.",
+        "math": "D_A(C) = 2 + 3 = 5 \\;\\text{via } B"
+      },
+      {
+        "text": "Consider destination D. Through B the cost is 2 + 4 = 6, which is better than the direct link's 10. Through D itself it is 10 + 0 = 10. So the minimum is 6, and A's next hop for D changes from the direct link to B.",
+        "math": "D_A(D) = \\min\\{10 + 0,\\; 2 + 4\\} = 6 \\;\\text{via } B"
+      },
+      {
+        "text": "Destination B stays at 2, because the direct link is 2 and the alternative through B would be 2 + 0 = 2, which is no better. Destination A stays at 0. Note the small subtlety: A now reaches D through B, while B reaches A through A — neither has created a loop, because B's route to D does not pass through A.",
+        "math": "D_A = \\{A:0,\\; B:2,\\; C:5,\\; D:6\\}"
+      },
+      {
+        "text": "Check the answer against the graph by finding the true shortest paths from A. A to C: A–B–C is 2 + 3 = 5, and A–D–C is 10 + 1 = 11, so 5 is correct. A to D: A–B–D is 2 + 7 = 9, A–B–C–D is 2 + 3 + 1 = 6, and A–D direct is 10, so 6 is correct.",
+        "math": "A\\!-\\!B\\!-\\!C\\!-\\!D = 2+3+1 = 6"
+      },
+      {
+        "text": "The final table, with next hops, is therefore: to B cost 2 via B; to C cost 5 via B; to D cost 6 via B. Two of the three destinations now leave A on the same link, which is exactly what a routing table looks like after convergence.",
+        "math": "\\text{nexthop}(C) = B,\\quad \\text{nexthop}(D) = B"
+      }
+    ],
+    "answer": "After the update A's table reads A = 0, B = 2 via B, C = 5 via B, and D = 6 via B. The interesting change is D, whose cost drops from the direct link's 10 to 6 by going through B and C, showing that a router will happily ignore its own direct link when a neighbour offers a cheaper path."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on routing",
+    "steps": [
+      "Draw the graph with the costs on the edges before reading the question twice. Almost every mistake on this topic is a misread edge cost, and a drawn graph makes a misread visible.",
+      "Decide which algorithm is being asked about. If the question gives you one router's table and one neighbour's vector, it is distance vector. If it gives you the whole graph or an advertisement, it is link state.",
+      "For a distance vector update, write the neighbour's vector as a row and add the link cost to every entry. That single addition produces the candidate costs through that neighbour.",
+      "Then take the element-wise minimum against the router's existing row, keeping a note of which neighbour produced the winner. The next hop column is the part students forget, and it is often the actual question.",
+      "Never let a router route to a destination through the neighbour that the route came from, if the question mentions split horizon or poison reverse; in that case mark that entry as infinity before taking the minimum.",
+      "For link state, run Dijkstra by hand with a table of tentative distances. Finalise the nearest unfinalised node, relax its neighbours, and record the order of finalisation, because questions often ask for that order rather than the distances.",
+      "After computing distances, build the forwarding table by working backwards from each destination: the next hop is the neighbour on the shortest path, which you find by asking which neighbour's distance plus the link cost equals the destination's distance.",
+      "Sanity-check with a triangle inequality: no computed distance between two nodes can be less than the cost of the direct link between them if that link exists, and no distance can exceed the sum of any path you can see."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Counting to infinity and never noticing.",
+      "engineered": "A and B are neighbours with cost 1, and B reaches C with cost 1. When the link to C dies, options show B's distance to C as 2, 3 and infinity. B hears from A that C is 2 away, adds 1, and believes 3; the wrong options are the intermediate rounds of that climb.",
+      "fix": "If a question describes a link failure with distance vector, expect the metric to climb by one link cost per exchange. Only split horizon, poison reverse or a defined infinity value stops it."
+    },
+    {
+      "trap": "Forgetting to add the link cost before comparing.",
+      "engineered": "The neighbour advertises C at cost 3 over a link of cost 2, and one option shows A's new cost as 3. That is the neighbour's figure copied without the local link cost.",
+      "fix": "Every candidate from neighbour $v$ is $c(A,v) + D_v(y)$. Write the link cost in the margin and add it to every entry of the incoming row before you take any minimum."
+    },
+    {
+      "trap": "Believing link state routing computes paths centrally.",
+      "engineered": "A statement says a link state protocol needs a central server that computes all routes. Each router computes its own tree from the same flooded map.",
+      "fix": "Say it precisely: the map is global, the computation is local. That is why a corrupted advertisement is dangerous — every router trusts it."
+    },
+    {
+      "trap": "Assuming distance vector messages contain the whole network.",
+      "engineered": "Options contrast 'sends the topology' with 'sends only its table'. A distance vector router sends its own distance vector, which summarises costs and hides the structure.",
+      "fix": "Attach the message to the algorithm: distance vector sends a table of costs, link state sends a list of links. The size of the message follows from that."
+    },
+    {
+      "trap": "Using Dijkstra with negative edge costs.",
+      "engineered": "A graph is given with one negative edge and the options are labelled 'Dijkstra' and 'Bellman-Ford' as if interchangeable. Dijkstra's greedy finalisation is invalid when a later negative edge can undercut a finalised node.",
+      "fix": "Check the sign of every edge first. Non-negative means Dijkstra is fine; any negative edge means you must use Bellman-Ford, which allows up to $|V|-1$ rounds."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Router X has neighbours Y (link cost 4) and Z (link cost 1). Y advertises destination D at cost 5, and Z advertises D at cost 9. What cost does X record for D, and via which neighbour?",
+      "options": [
+        "9 via Y",
+        "5 via Y",
+        "10 via Z",
+        "9 via Z"
+      ],
+      "answer": 0,
+      "solution": "Through Y the cost is 4 + 5 = 9; through Z it is 1 + 9 = 10. The minimum is 9 via Y. Option B copies Y's figure without adding the link cost."
+    },
+    {
+      "q": "A network has 6 routers running distance vector routing and no topology changes. After how many rounds of exchange are all tables guaranteed correct?",
+      "options": [
+        "1",
+        "5",
+        "6",
+        "Unbounded"
+      ],
+      "answer": 1,
+      "solution": "Bellman-Ford needs at most $|V|-1$ rounds, and with $|V| = 6$ that is 5. Option C is the node count, which is the usual off-by-one here."
+    },
+    {
+      "q": "Which problem is specific to distance vector routing after a link fails, and which mechanism mitigates it?",
+      "options": [
+        "Flooding storms, mitigated by sequence numbers",
+        "Counting to infinity, mitigated by split horizon",
+        "Oscillation, mitigated by random tie-breaking only",
+        "Corrupted advertisements, mitigated by checksums"
+      ],
+      "answer": 1,
+      "solution": "Bad news propagates one hop per exchange, so two nodes can keep raising each other's estimate. Split horizon refuses to advertise a route back towards the neighbour it came from; poison reverse advertises it as infinity."
+    },
+    {
+      "q": "In link state routing, what does each router do after all advertisements have been received?",
+      "options": [
+        "Sends its table to its neighbours",
+        "Runs Dijkstra on the full graph from itself",
+        "Asks the nearest router for a route",
+        "Floods a request for the destination"
+      ],
+      "answer": 1,
+      "solution": "The map is identical at every node, so each router independently computes its own shortest path tree. Sending tables to neighbours is distance vector, which is option A."
+    },
+    {
+      "q": "Dijkstra's algorithm is run from A on a graph where A–B = 1, B–C = 2, A–C = 5 and C–D = 1. In what order are the nodes finalised?",
+      "options": [
+        "A, B, C, D",
+        "A, B, D, C",
+        "A, C, B, D",
+        "A, D, C, B"
+      ],
+      "answer": 0,
+      "solution": "From A the tentative distances are B = 1, C = 5. Finalise B, then relax: C becomes 1 + 2 = 3, better than 5. Finalise C at 3, then D becomes 4. The order is A, B, C, D."
+    }
+  ]
+}

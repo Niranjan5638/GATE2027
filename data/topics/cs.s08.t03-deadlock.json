@@ -1,0 +1,231 @@
+{
+  "id": "cs.s08.t03-deadlock",
+  "title": "Deadlock",
+  "whatItIs": [
+    "Several jobs can each be holding something and each be waiting for something else that one of the others is holding. If the waiting runs around in a closed loop, so that every job in the loop is waiting for the next one, then nobody can move and the machine makes no progress at all even though nothing has crashed. That permanent standstill is deadlock. The resources are not lost and the processes are not broken; they are simply waiting for each other forever, and no amount of processor time will help.",
+    "Four conditions must all hold at once for a deadlock to be possible, and they are usually named after the four things that must be true: mutual exclusion, meaning a resource is held exclusively so only one process may use it at a time; hold and wait, meaning a process keeps what it already has while asking for more; no preemption, meaning nobody can snatch a resource away and the holder must release it voluntarily; and circular wait, meaning the waiting forms a cycle. These four are necessary, not sufficient. If any one is broken, deadlock is impossible; if all four hold, deadlock is merely possible, and whether it actually happens depends on the order of requests.",
+    "The standard picture is the resource allocation graph. Processes are circles, resources are rectangles, and a dot inside a rectangle is one instance of that resource. An edge from a process to a resource is a request, and an edge from a resource instance to a process is an assignment. With exactly one instance of every resource the rule is crisp: a cycle in the graph is both necessary and sufficient for deadlock, so you can decide any such question by looking for a loop. With several instances of some resource a cycle is only a warning, because the cycle may be breakable by another instance that is free, and the reliable test is then the reduction procedure that repeatedly finds a process whose remaining requests can all be met.",
+    "Four broad strategies exist, and the exam expects you to name which is in play. Prevention removes one of the four conditions by design: require all resources at the start, or allow preemption, or impose a total order on resource types so that requests always go one way and a cycle cannot form. Avoidance lets requests arrive dynamically but refuses any request that would make the state unsafe, which is what the banker's algorithm does. Detection allows deadlock to happen and then finds it, either by a cycle search or by the reduction test, and recovers by killing a process, rolling one back to a checkpoint, or preempting a resource. Ignoring the problem is the fourth strategy, and it is what most real systems do, on the grounds that deadlocks are rare and detection is expensive.",
+    "The banker's algorithm is the avoidance method and the one that appears as arithmetic. Each process declares its maximum future claim in advance. From the maximum and the current allocation you get the need matrix, and from the totals and the allocations you get what is available. The state is safe if there is some order in which the processes could all finish: repeatedly find a process whose need is covered by the current work vector, pretend it runs to completion and returns everything it holds, and continue. If you can finish every process, the state is safe and the order you found is a safe sequence. A request is then granted only if the state after granting it is still safe, so the algorithm never enters a state from which a deadlock is reachable.",
+    "Two distinctions are worth holding apart. A safe state is not the same as a deadlocked one: every deadlocked state is unsafe, but an unsafe state may still run happily for ever if the processes happen to request in a lucky order, since unsafe means only that a deadlock is reachable. And deadlock is not starvation: a starving process is runnable and could proceed if the scheduler chose it, while a deadlocked one could not proceed even if it had the processor. Livelock is the third cousin, where processes keep changing state in response to each other and still make no progress."
+  ],
+  "analogy": {
+    "title": "Four cars nose to nose at a crossroads",
+    "text": "Picture a small crossroads where four cars arrive at the same moment, one from each direction, and each edges forward just enough to block the car on its left while being blocked by the car on its right. Each car holds the piece of road it has already taken, each is waiting for the piece the next car holds, and nobody may reverse because the rule of this junction is that a car keeps the ground it has taken. That is hold and wait, no preemption and a circular wait, all three at once, and the fourth condition is simply that a lane can hold only one car. The junction is now frozen, and the traffic light changing makes no difference, which is the point: the cars are not slow, they are stuck. Notice what would have broken it. If one car had been allowed to reverse, a resource would have been preempted. If the four had been required to book the whole junction before entering, nobody would hold a partial claim. If all traffic had been forced to approach from the same direction in turn, no loop could close. And if the controller had looked at the queue before letting the fourth car in and refused it, the state would never have become unsafe, which is exactly what the banker's algorithm does."
+  },
+  "diagram": {
+    "kind": "sim",
+    "component": "deadlock",
+    "caption": "A resource allocation graph you can drive. Start with the default four processes and three resource types, then add a request edge from a process to a resource and an assignment edge back to a process, and watch the verdict panel. Switch a resource from one instance to two and watch the same cycle stop meaning deadlock. To see recovery, release one process's hold and watch the cycle dissolve as the others unblock; to see prevention, turn on a global ordering of resource types and watch the cycle become unreachable.",
+    "params": {
+      "processes": [
+        "P0",
+        "P1",
+        "P2",
+        "P3"
+      ],
+      "resources": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "instancesPerResource": 1,
+      "startEdges": [
+        {
+          "from": "P0",
+          "to": "R1",
+          "kind": "request"
+        },
+        {
+          "from": "R1",
+          "to": "P1",
+          "kind": "assignment"
+        },
+        {
+          "from": "P1",
+          "to": "R2",
+          "kind": "request"
+        },
+        {
+          "from": "R2",
+          "to": "P2",
+          "kind": "assignment"
+        },
+        {
+          "from": "P2",
+          "to": "R3",
+          "kind": "request"
+        },
+        {
+          "from": "R3",
+          "to": "P0",
+          "kind": "assignment"
+        }
+      ]
+    }
+  },
+  "formal": {
+    "definition": "A set of processes is deadlocked if every process in the set is waiting for an event that only another process in the set can cause. Deadlock requires mutual exclusion, hold and wait, no preemption and circular wait to hold simultaneously. A state is safe if there exists a sequence of all processes such that each process's remaining maximum claim can be satisfied by the resources currently available plus those released by the processes earlier in the sequence; such a sequence is a safe sequence, and a state with no such sequence is unsafe.",
+    "formulas": [
+      {
+        "name": "Need matrix",
+        "latex": "\\text{Need}[i][j] = \\text{Max}[i][j] - \\text{Allocation}[i][j]",
+        "note": "The remaining claim of process i for resource j. A request is invalid on its face if it exceeds this entry, whatever the available resources are."
+      },
+      {
+        "name": "Available vector and the safety step",
+        "latex": "\\text{Avail} = \\text{Total} - \\sum_i \\text{Alloc}_i, \\qquad \\text{Work} := \\text{Work} + \\text{Alloc}_i \\iff \\text{Need}_i \\le \\text{Work}",
+        "note": "Repeat the step until no process can be added. If every process was added, the state is safe and the order of addition is the safe sequence."
+      },
+      {
+        "name": "The four necessary conditions",
+        "latex": "\\text{ME} \\wedge \\text{H\\&W} \\wedge \\neg\\text{Preempt} \\wedge \\text{Circular}",
+        "note": "A conjunction: breaking any single term rules out deadlock, but all four together still only permit it. For single-instance resources a cycle in the graph is exactly deadlock."
+      },
+      {
+        "name": "Deadlock-free bound for one resource type",
+        "latex": "\\sum_{i=1}^{n} \\max_i \\le m + n - 1 \\;\\Rightarrow\\; \\text{no deadlock}",
+        "note": "m identical units, n processes, each with maximum claim max_i. If the total claim fits in m + n - 1 the system cannot deadlock; the bound is tight."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A system has 7 units of A, 4 of B and 4 of C. Current allocation and maximum claims are: P0 holds (1,0,1) with max (3,2,2); P1 holds (2,1,0) with max (4,2,2); P2 holds (1,0,1) with max (2,1,2); P3 holds (1,2,1) with max (3,3,3). Find a safe sequence. Then decide two requests: P2 asks for (1,1,1), and afterwards P1 asks for (2,1,1).",
+    "steps": [
+      {
+        "text": "Add up the allocations column by column. For A: 1 + 2 + 1 + 1 = 5. For B: 0 + 1 + 0 + 2 = 3. For C: 1 + 0 + 1 + 1 = 3. Available is the total minus that sum, so (7 - 5, 4 - 3, 4 - 3) = (2, 1, 1).",
+        "math": "\\text{Avail} = (7,4,4) - (5,3,3) = (2,1,1)"
+      },
+      {
+        "text": "Build the need matrix by subtracting allocation from maximum, entry by entry. P0 needs (2,2,1), P1 needs (2,1,2), P2 needs (1,1,1), P3 needs (2,1,2).",
+        "math": "\\text{Need} = [(2,2,1),(2,1,2),(1,1,1),(2,1,2)]"
+      },
+      {
+        "text": "Start with Work = (2,1,1). P0 needs (2,2,1) and 2 > 1 in B, so no. P1 needs (2,1,2) and 2 > 1 in C, so no. P2 needs (1,1,1), which fits, so P2 finishes and returns its (1,0,1): Work becomes (2,1,1) + (1,0,1) = (3,1,2).",
+        "math": "\\text{Work} = (3,1,2)"
+      },
+      {
+        "text": "Retry from the start. P0 needs (2,2,1) and 2 > 1 in B, so still no. P1 needs (2,1,2), which fits (3,1,2), so P1 finishes and returns (2,1,0): Work becomes (3,1,2) + (2,1,0) = (5,2,2).",
+        "math": "\\text{Work} = (5,2,2)"
+      },
+      {
+        "text": "P0 now fits, since (2,2,1) is within (5,2,2). It returns (1,0,1), so Work becomes (6,2,3). P3 needs (2,1,2), which fits, and returns (1,2,1), so Work becomes (7,4,4), exactly the total.",
+        "math": "\\text{Work} = (7,4,4)"
+      },
+      {
+        "text": "Every process finished, so the state is safe with sequence P2, P1, P0, P3. Now test P2's request for (1,1,1): it is within its need (1,1,1) and within Available (2,1,1), so pretend to grant it. Available becomes (1,0,0), P2's allocation becomes (2,1,2) and its need becomes (0,0,0).",
+        "math": "\\text{Avail} = (1,0,0)"
+      },
+      {
+        "text": "Run safety again from Work = (1,0,0). P2 needs nothing, so it finishes and returns (2,1,2), giving Work (3,1,2). Then P1 fits and gives (5,2,2), P0 gives (6,2,3) and P3 gives (7,4,4). The sequence P2, P1, P0, P3 still works, so P2's request is granted.",
+        "math": "\\text{Work} = (1,0,0) \\to (3,1,2) \\to (5,2,2) \\to (6,2,3) \\to (7,4,4)"
+      },
+      {
+        "text": "Now P1 asks for (2,1,1). That is within its need (2,1,2) but Available is only (1,0,0), so the request cannot even be pretended: the first unit of A is missing. The request is refused on the availability test alone, before any safety check.",
+        "math": "(2,1,1) \\not\\le (1,0,0)"
+      },
+      {
+        "text": "To see the safety test bite, suppose P1 had asked for (1,0,0) instead. Pretending to grant it gives Available (0,0,0), P1's allocation (3,1,0) and its need (1,1,2). Now P0 needs (2,2,1), P1 needs (1,1,2), P2 needs (0,0,0) and P3 needs (2,1,2), and only P2 can run. It returns (2,1,2), so Work becomes (2,1,2), and then P1 needs (1,1,2), which fits. The state stays safe, so this smaller request would be granted.",
+        "math": "\\text{Work} = (0,0,0) \\to (2,1,2) \\to \\cdots"
+      }
+    ],
+    "answer": "The initial state is safe, with safe sequence P2, P1, P0, P3. P2's request for (1,1,1) is granted because the state remains safe afterwards. P1's later request for (2,1,1) is refused: after P2's grant, Available is only (1,0,0), so the request fails the availability test. A smaller request from P1, such as (1,0,0), would pass both tests."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Write the three vectors out in full before doing anything: Total, the sum of allocations, and Available. Most errors are arithmetic in this first line, so show the column sums.",
+      "Build the need matrix by subtracting allocation from maximum, one entry at a time. Keep the processes in the order given, and never reorder them yet.",
+      "Start Work at Available and scan the processes in order. Admit the first one whose entire need vector is less than or equal to Work in every component, then add its allocation to Work.",
+      "Restart the scan from the top after each admission. A process you rejected earlier may now fit, and skipping the rescan is the commonest way to miss a safe sequence.",
+      "Stop when every process has been admitted, which proves safety and gives the sequence, or when a full pass admits nobody, which proves the state is unsafe. Write down which processes were left over.",
+      "For a request question, apply three tests in order: is the request within that process's need, is it within Available, and is the resulting state still safe? The first two are quick and the third needs the full rescan.",
+      "For a cycle question, draw the graph and follow the arrows. With one instance per resource a cycle means deadlock, full stop; with several instances say that a cycle is necessary but not sufficient and run the reduction test instead.",
+      "Finish by naming the strategy your working illustrates: prevention, avoidance, detection with recovery, or none. Naming the strategy correctly matters even when the arithmetic is right."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Treating safe and deadlocked as opposites.",
+      "engineered": "A table is unsafe, and the options say 'the system is deadlocked'. Unsafe only means a deadlock is reachable; nothing has necessarily gone wrong yet, and the processes may finish normally.",
+      "fix": "Use the three-level ladder: safe means some completion order exists, unsafe means none can be guaranteed, deadlocked means a cycle has actually closed. Every deadlocked state is unsafe, but an unsafe state may run to completion."
+    },
+    {
+      "trap": "Concluding deadlock from a cycle when resources have several instances.",
+      "engineered": "The graph shows a cycle, and an option states flatly that the system is deadlocked. With two instances of one resource in the cycle that conclusion can be wrong, because the second instance may free a process.",
+      "fix": "Check the instance count first. One instance per resource: cycle means deadlock. Several instances: a cycle is necessary but not sufficient, so reduce the graph and see whether every process can be eliminated."
+    },
+    {
+      "trap": "Using the maximum claim where the need belongs.",
+      "engineered": "The distractor sequence admits a process whose maximum fits in Work although its remaining need would also fit, or refuses one whose need fits because its maximum does not. Both produce a wrong sequence that looks plausible.",
+      "fix": "Banker's compares Need, never Max, against Work. Compute Need = Max - Allocation first and work only from that matrix for the rest of the question."
+    },
+    {
+      "trap": "Assuming the four conditions are sufficient for deadlock.",
+      "engineered": "An option says that if mutual exclusion, hold and wait, no preemption and circular wait all hold, the system is deadlocked. That is a very natural sentence and it is wrong.",
+      "fix": "They are necessary only. All four together mean deadlock is possible; whether it occurs depends on the request order, and a cycle in the graph is what settles it for single-instance resources."
+    },
+    {
+      "trap": "Granting a request because it fits the current need and availability, without rechecking safety.",
+      "engineered": "The request is small, Available covers it, and the option says it is granted. But a grant that leaves no process able to finish has created an unsafe state, and the algorithm must refuse it.",
+      "fix": "Three tests, in order: within need, within available, and state still safe after a pretend grant. Skipping the third test is what the wrong options reward."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A resource allocation graph has one instance of each resource and contains a cycle. What follows?",
+      "options": [
+        "Nothing; a cycle is normal",
+        "The system is deadlocked",
+        "The system is unsafe but may not be deadlocked",
+        "Only that starvation is possible"
+      ],
+      "answer": 1,
+      "solution": "With single instances a cycle is both necessary and sufficient, so deadlock has occurred. Option C is the correct statement for multi-instance resources, which is exactly why the instance count must be read first."
+    },
+    {
+      "q": "A system has 4 units of one resource and 3 processes, each of which needs at most 2 units. Can it deadlock?",
+      "options": [
+        "Yes, always",
+        "Yes, because the total claim of 6 exceeds the 4 units available",
+        "No, because the total claim 6 is at most m + n - 1 = 6",
+        "Only if a process asks for both units at once"
+      ],
+      "answer": 2,
+      "solution": "The bound is sum of maxima at most m + n - 1 = 4 + 3 - 1 = 6, and 6 is not greater than 6, so deadlock is impossible: each process can always be given at least one unit. Option B inverts the test by calling a satisfied bound a violation."
+    },
+    {
+      "q": "Banker's algorithm is asked to decide whether to grant a request. Which comparison decides the first test?",
+      "options": [
+        "Request <= Available",
+        "Request <= Need",
+        "Request <= Max",
+        "Need <= Available"
+      ],
+      "answer": 1,
+      "solution": "The first test is that the request does not exceed the process's declared remaining need, since promising more than the maximum is an error by the process. Request <= Available is the second test, and Need <= Available is not a test at all."
+    },
+    {
+      "q": "A process has been ready for a long time but the scheduler never selects it, while other processes keep finishing. How is this best described?",
+      "options": [
+        "Deadlock",
+        "Starvation",
+        "Livelock",
+        "A race condition"
+      ],
+      "answer": 1,
+      "solution": "The process could run if it were chosen, so it is not deadlocked; it is starved by an unfair policy. Deadlock requires the process to be unable to proceed even with the processor, and livelock requires it to keep changing state without progress."
+    },
+    {
+      "q": "Which of these is a prevention technique rather than an avoidance technique?",
+      "options": [
+        "Refusing a request that would leave the state unsafe",
+        "Imposing a total order on resource types",
+        "Searching the graph for a cycle after the fact",
+        "Rolling a process back to a checkpoint"
+      ],
+      "answer": 1,
+      "solution": "A global ordering makes a circular wait impossible by construction, which is prevention. Option A is avoidance, and options C and D are detection and recovery, since both act only after a deadlock may already exist."
+    }
+  ]
+}

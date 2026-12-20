@@ -1,0 +1,281 @@
+{
+  "id": "cs.s08.t02-inter-process-communication-concurrency-and-synchronization",
+  "title": "inter-process communication, concurrency and synchronization",
+  "whatItIs": [
+    "Two programs that need to work together on the same job cannot simply reach into each other's memory, because each has been given a private space that the other is not allowed to touch. They must instead send each other messages through a channel that the machine sets up on their behalf, and the operating system is what provides that channel. Exchanging information between separate running programs this way is called inter-process communication, usually shortened to IPC. The same problem appears inside a single program: two threads of one process share their memory, so they can read each other's data directly, and that is exactly where the trouble starts.",
+    "Concurrency is the situation in which several activities are in progress at once and their steps can interleave in any order. It is not the same as parallelism: a single processor running two processes by switching between them is concurrent but not parallel, while two cores running two threads at the same instant are both. Concurrency is what lets a program keep a disk busy while its arithmetic continues, and what lets a server answer a thousand clients without a thousand processors. It is also what breaks programs, because the order of interleaving is chosen by the scheduler and cannot be predicted.",
+    "The classic failure is a shared counter. The statement count = count + 1 is not one action but three: read count into a register, add one, write the register back. If two threads both read 5 before either writes, both write 6, and one increment has vanished. That is a race condition: the answer depends on timing. The region of code that touches the shared data is called the critical section, and the three requirements on any correct solution are mutual exclusion (never two processes inside at once), progress (a process that wants in and finds nobody inside must not be delayed by others who are merely waiting), and bounded waiting (no process may be starved indefinitely by luckier arrivals).",
+    "The tools come in layers. At the bottom, hardware offers an instruction that reads and writes a memory word indivisibly, such as test-and-set or compare-and-swap, and from that you can build a spin lock, which simply loops until it acquires the lock and therefore burns processor time while it waits. Above that sits the mutex, a lock with an owner: the process that locks it must be the one that unlocks it, and a process that finds it held is put to sleep on a queue rather than left spinning. A semaphore is a wider idea: an integer with two atomic operations, wait and signal, that can count available units. Initialised to 1 it behaves as a mutex; initialised to k it admits at most k processes to a resource at a time; initialised to 0 it is used purely to pass a signal from one process to another. Condition variables and monitors wrap these into language-level constructs, and for exactly two processes Peterson's algorithm gives mutual exclusion with nothing but two flags and a turn variable.",
+    "Three standard problems carry most of the exam weight. The bounded buffer, or producer and consumer, is about a fixed-size store that must never be written when full or read when empty. Readers and writers is about many readers being safe together while a writer must be alone. Dining philosophers is about a set of processes each needing two resources, which is where naive locking turns into a circular wait. On the IPC side the mechanisms are pipes (one-way byte streams, named or anonymous), shared memory segments (fast, because after setup no kernel call is needed per access, but they need their own synchronisation), message queues (structured, kernel-managed, and natural for the sender-receiver style), signals (asynchronous notification) and sockets (which also cross machines).",
+    "Nearly every question on this topic is a trace: a sequence of wait and signal calls with starting values, and you must state the semaphore values, how many processes are inside the critical section, and which processes are blocked. The arithmetic is trivial once the model is fixed, so fix the model first: what each semaphore counts, its initial value, and whether a negative value is being used to count the queue."
+  ],
+  "analogy": {
+    "title": "A five-space car park with a counter on the gate",
+    "text": "Imagine an office car park with five spaces and a display at the entrance showing how many are free. A car arriving takes one from the display and drives in; a car leaving adds one back, and any car waiting at the barrier is let through. That display is a counting semaphore with initial value 5. If the display could go below zero, the negative number would tell you how many cars are queued at the barrier, which is exactly what a semaphore value of minus two means. Now put a single key on a hook inside the building for the one shared printer room: whoever takes the key may print, everyone else waits, and the key must be returned by the person who took it. That key is a mutex, and its owner matters. A driver who circles the block repeatedly instead of joining the queue at the barrier is busy waiting, wasting fuel to discover the same answer again; a driver who switches off the engine and joins the queue is blocked, and the display will wake him. Finally, a car that grabs a space while already holding the printer key, and waits for a space that only a key-holder could free, has started a circular wait, which is where this topic hands over to deadlock."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The shape of the synchronisation problem and its tools. The left column is the disease, the middle column is the mechanism, and the arrows on the right show which tool solves which problem. Note that the three requirements point into the critical section together: satisfying only mutual exclusion is not enough.",
+    "nodes": [
+      {
+        "id": "shared",
+        "label": "shared data",
+        "note": "the thing being fought over",
+        "group": "problem"
+      },
+      {
+        "id": "race",
+        "label": "race condition",
+        "note": "result depends on interleaving",
+        "group": "problem"
+      },
+      {
+        "id": "cs",
+        "label": "critical section",
+        "note": "code that touches it",
+        "group": "problem"
+      },
+      {
+        "id": "me",
+        "label": "mutual exclusion",
+        "note": "at most one inside",
+        "group": "requirement"
+      },
+      {
+        "id": "prog",
+        "label": "progress",
+        "note": "no needless delay",
+        "group": "requirement"
+      },
+      {
+        "id": "bw",
+        "label": "bounded waiting",
+        "note": "no starvation",
+        "group": "requirement"
+      },
+      {
+        "id": "hw",
+        "label": "atomic instruction",
+        "note": "test-and-set, swap",
+        "group": "tool"
+      },
+      {
+        "id": "mutex",
+        "label": "mutex / spin lock",
+        "note": "blocks or spins",
+        "group": "tool"
+      },
+      {
+        "id": "sem",
+        "label": "semaphore",
+        "note": "counts k permits",
+        "group": "tool"
+      }
+    ],
+    "edges": [
+      {
+        "from": "shared",
+        "to": "race",
+        "label": "unprotected access"
+      },
+      {
+        "from": "race",
+        "to": "cs",
+        "label": "must be guarded"
+      },
+      {
+        "from": "cs",
+        "to": "me"
+      },
+      {
+        "from": "cs",
+        "to": "prog"
+      },
+      {
+        "from": "cs",
+        "to": "bw"
+      },
+      {
+        "from": "hw",
+        "to": "mutex",
+        "label": "builds"
+      },
+      {
+        "from": "mutex",
+        "to": "me",
+        "label": "gives"
+      },
+      {
+        "from": "sem",
+        "to": "cs",
+        "label": "admits k"
+      },
+      {
+        "from": "sem",
+        "to": "bw",
+        "label": "FIFO queue"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A race condition is a situation in which the result of a computation depends on the order in which concurrent processes are scheduled. A critical section is a piece of code that accesses shared data, and a correct solution must guarantee mutual exclusion, progress and bounded waiting. A semaphore S is an integer with two atomic operations: wait(S) decrements S and blocks the caller if the result is negative, and signal(S) increments S and wakes one blocked process if the result is non-positive. A mutex is a binary lock with an owner, so that only the process that acquired it may release it.",
+    "formulas": [
+      {
+        "name": "Semaphore value identity",
+        "latex": "S = k - W + G, \\qquad \\#\\text{blocked} = \\max(0,\\,-S)",
+        "note": "k is the initial value, W the waits completed and G the signals completed. A negative value is not an error: it counts the queue length."
+      },
+      {
+        "name": "Capacity of the critical section",
+        "latex": "\\#\\text{in CS} \\le k, \\qquad k = 1 \\Rightarrow \\text{mutual exclusion}",
+        "note": "A counting semaphore initialised to k admits k processes at once; only k = 1 gives mutual exclusion. This is the difference between a semaphore and a mutex in one line."
+      },
+      {
+        "name": "Bounded-buffer invariants",
+        "latex": "empty + full = n, \\qquad \\text{items in buffer} = full",
+        "note": "For a buffer of n slots with empty = n, full = 0 and a mutex of 1. Both equations must hold after every completed operation, so either one is a free check on your trace."
+      },
+      {
+        "name": "Peterson's entry condition",
+        "latex": "\\text{enter}_i \\iff \\neg \\text{flag}[j] \\;\\vee\\; \\text{turn} = i",
+        "note": "Two processes only. Each sets its own flag, offers the turn to the other, and spins while the other's flag is set and the turn is still the other's."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A producer and a consumer share a buffer of n = 4 slots, guarded by empty = 4, full = 0 and mutex = 1. The operations occur in the order P P P P P C C C C, where each P is one complete producer operation (wait(empty), wait(mutex), insert, signal(mutex), signal(full)) and each C is one complete consumer operation (wait(full), wait(mutex), remove, signal(mutex), signal(empty)). Trace the semaphore values and the number of items in the buffer after every operation.",
+    "steps": [
+      {
+        "text": "Write the initial state and the two invariants. Buffer capacity is 4, so empty = 4, full = 0, mutex = 1 and items = 0. After every operation, empty + full must equal 4 and items must equal full; these are your checks, not extra work.",
+        "math": "empty=4,\\; full=0,\\; mutex=1,\\; items=0"
+      },
+      {
+        "text": "P1: wait(empty) makes empty 3, so it does not block. wait(mutex) makes mutex 0, one item is inserted so items becomes 1, signal(mutex) restores mutex to 1 and signal(full) makes full 1. State is (empty, full, mutex) = (3, 1, 1).",
+        "math": "(3,1,1),\\; items=1"
+      },
+      {
+        "text": "P2, P3 and P4 do exactly the same arithmetic. After P4: empty = 4 - 4 = 0, full = 4, items = 4, mutex = 1. The buffer is now completely full, and the invariant 0 + 4 = 4 holds.",
+        "math": "(0,4,1),\\; items=4"
+      },
+      {
+        "text": "P5 calls wait(empty) with empty = 0. The decrement makes empty = -1, which is negative, so P5 blocks and is put on the queue of empty. Nothing is inserted. A value of -1 means one process is waiting, not that something has gone wrong.",
+        "math": "empty = 0 - 1 = -1"
+      },
+      {
+        "text": "C1 calls wait(full): full goes 4 to 3, so it proceeds. It takes mutex (1 to 0), removes one item (items 3), releases mutex (0 to 1), and calls signal(empty): empty goes -1 to 0 and the blocked P5 is moved to the ready queue. State is (0, 3, 1) with one process now runnable.",
+        "math": "(0,3,1),\\; items=3"
+      },
+      {
+        "text": "When P5 is scheduled it completes the wait it was suspended in. The decrement it was owed has already been applied by C1's signal, so empty stays 0 and P5 does not block again. It inserts one item, making items 4, and signals full, making full 4. State is (0, 4, 1).",
+        "math": "(0,4,1),\\; items=4"
+      },
+      {
+        "text": "C2: wait(full) takes full 4 to 3, one item is removed, signal(empty) takes empty 0 to 1. State (1, 3, 1). C3 gives (2, 2, 1) and C4 gives (3, 1, 1).",
+        "math": "(1,3,1) \\to (2,2,1) \\to (3,1,1)"
+      },
+      {
+        "text": "Final check: empty + full = 3 + 1 = 4 = n, items = full = 1, mutex = 1 and no process is blocked. Five items were produced and four consumed, so exactly one should remain, which is what the buffer holds.",
+        "math": "5 - 4 = 1"
+      }
+    ],
+    "answer": "The run ends with empty = 3, full = 1, mutex = 1, one item in the buffer and no blocked process. The single negative value seen at step 4, empty = -1, was the count of waiting producers, and the buffer never held more than its four slots."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "List every semaphore with its initial value and write one line saying what it counts: free slots, filled slots, permission to enter, or a signal that something happened. A wrong interpretation of one semaphore ruins the whole trace.",
+      "Draw the state as a triple (empty, full, mutex) or whatever your semaphores are, and update it after each complete operation rather than after each individual wait and signal, unless the question asks for every call.",
+      "Apply the convention the question uses. With the blocking convention a wait that finds the value at zero makes it negative and blocks the caller, and that negative magnitude is the queue length. Never report a negative semaphore as an error.",
+      "For each operation, ask in which order the calls appear in the code. In the standard producer, wait(empty) comes before wait(mutex); reversing them is the classic bug that the next question will ask you about.",
+      "Count items explicitly, separately from the semaphores. The item count must equal the value of full, and any mismatch means you have lost or invented an insertion.",
+      "When a process is blocked, mark it as suspended and remember that the signal which wakes it has already paid its debt. The woken process resumes inside its wait and does not decrement again.",
+      "Check both invariants at the end: empty + full equals the buffer size, and every produced item is either consumed or still in the buffer.",
+      "State the answer in the form the question asked for: values, a number of blocked processes, a number of items, or an ordering such as a safe admission sequence."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Confusing busy waiting with blocking.",
+      "engineered": "Options describe a spin lock as putting the process to sleep, or a semaphore wait as repeatedly testing the value in a loop. Both are half true of the other mechanism, which is what makes them attractive.",
+      "fix": "Spinning consumes the processor and needs no scheduler help; blocking gives up the processor and needs a wake-up. A mutex or semaphore as normally implemented blocks; a test-and-set lock as normally written spins. Say which one the question's code shows."
+    },
+    {
+      "trap": "Treating a semaphore and a mutex as the same object.",
+      "engineered": "An option says a binary semaphore and a mutex are identical, or that any process may signal a mutex that another process locked. The first is true of the value range and false of ownership.",
+      "fix": "A mutex has an owner, so only the locker may unlock it, which lets it support priority inheritance. A binary semaphore has no owner, so any process may signal it, and a signal with no waiter is remembered rather than lost."
+    },
+    {
+      "trap": "Swapping the order of the two waits in the producer.",
+      "engineered": "A variant code takes the mutex before checking for a free slot, and the question asks what happens when the buffer is full. The option 'the producer simply waits' hides the real answer.",
+      "fix": "If the mutex is taken first and the buffer is full, the producer blocks holding the mutex, so the consumer cannot enter to free a slot: the two deadlock. Always acquire the capacity semaphore before the mutex, and release them in the opposite order."
+    },
+    {
+      "trap": "Reading a negative semaphore value as an error.",
+      "engineered": "The trace ends with S = -2 and the options include 'the program has a bug' or 'two processes are in the critical section'. The second is the more tempting, because two is the magnitude.",
+      "fix": "Under the blocking convention a negative value is the length of the waiting queue. Two processes are blocked and the permitted number, k, are inside. Nothing has failed."
+    },
+    {
+      "trap": "Assuming concurrent means simultaneous.",
+      "engineered": "A question about a single processor with three runnable processes asks how many are executing at one instant, and offers three.",
+      "fix": "On one processor exactly one process runs at any instant; the others are interleaved. Concurrency is about overlapping lifetimes, parallelism is about overlapping execution, and only multiple cores give the second."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A counting semaphore is initialised to 3. Six processes call wait() on it and none has called signal(). What is the value of the semaphore and how many processes are blocked?",
+      "options": [
+        "3 and 3 blocked",
+        "-3 and 3 blocked",
+        "0 and 3 blocked",
+        "-3 and 6 blocked"
+      ],
+      "answer": 1,
+      "solution": "Three waits take the value to 0 with three processes admitted. The next three take it to -3 and block, so the value is -3 and three processes are queued. Option C forgets that the value keeps decrementing once it is negative."
+    },
+    {
+      "q": "In the bounded-buffer problem with n slots, what is true after every completed operation?",
+      "options": [
+        "empty + full = n",
+        "empty = full",
+        "mutex + full = n",
+        "empty - full = n"
+      ],
+      "answer": 0,
+      "solution": "Every insertion decrements empty and increments full, and every removal does the reverse, so the sum is invariant at n. Option C mixes a lock value into a count of slots, which have nothing to do with each other."
+    },
+    {
+      "q": "Which requirement is violated by a solution in which a process can be overtaken indefinitely by newly arriving processes?",
+      "options": [
+        "Mutual exclusion",
+        "Progress",
+        "Bounded waiting",
+        "Atomicity"
+      ],
+      "answer": 2,
+      "solution": "Bounded waiting forbids starvation: there must be a limit on how many others may enter before a waiting process gets in. Mutual exclusion and progress can both hold while one process still never gets a turn."
+    },
+    {
+      "q": "Two threads both execute count = count + 1 starting from count = 0, and both read the value before either writes. What is the final value?",
+      "options": [
+        "0",
+        "1",
+        "2",
+        "It cannot be determined from the information given"
+      ],
+      "answer": 1,
+      "solution": "Both read 0, both compute 1, both write 1, so one increment is lost and the answer is 1. The statement is three machine actions, and the interleaving read-read-write-write is what produces the loss. Option D would be right only if the order were unspecified; here it is specified."
+    },
+    {
+      "q": "A mutex is held by process A. Process B calls signal() on the same mutex. What is the correct description?",
+      "options": [
+        "Legal, and it releases the mutex for others",
+        "Legal, but only if B is the highest priority process",
+        "An error, because only the owner may release a mutex",
+        "Legal, and B now becomes the owner"
+      ],
+      "answer": 2,
+      "solution": "A mutex records its owner, so release by a non-owner is a programming error and in many systems is detected. Options A and D describe a binary semaphore, which has no owner and may be signalled by any process."
+    }
+  ]
+}

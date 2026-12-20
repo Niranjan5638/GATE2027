@@ -1,0 +1,269 @@
+{
+  "id": "da.s06.t09-bias-variance-trade-off",
+  "title": "bias-variance trade-off",
+  "whatItIs": [
+    "Every prediction a model makes is wrong by some amount, and that error has two separate causes. One cause is that the model is too simple to describe the pattern, so it is wrong in the same direction every time. The other cause is that the model is so sensitive to the particular data it was fitted on that it would give a quite different answer if you collected the data again.",
+    "Suppose you could collect many independent training sets from the same source and fit the same model to each one. At a fixed input, you would get many predictions scattered around some average. The gap between that average and the truth is the bias, and the spread of the predictions around their own average is the variance. The expected squared error at that input is exactly the bias squared plus the variance, plus the unavoidable noise in the data itself.",
+    "This matters because the two parts move in opposite directions as you change how flexible the model is. A straight line through a curved cloud has large bias and small variance: it barely moves when the data changes, but it is wrong on purpose. A very flexible curve has small bias and large variance: it can pass through any pattern, but a handful of different points redraws it completely. Total error is a sum of one term that falls with flexibility and one that rises, so it typically has a minimum somewhere in the middle.",
+    "The practical meaning of the trade-off is that neither extreme is a good default. The tools that buy a reduction in variance are: more training data, a simpler model, a constraint on the size of the coefficients (as in ridge regression), averaging several models, and early stopping. The tools that reduce bias are: a richer model, better features, and fewer constraints. Every one of these is a trade, which is why the phrase is \"trade-off\" and not \"improvement\".",
+    "In the exam this topic appears in three shapes. The first is the decomposition itself: given a set of predictions from repeated fits, compute bias, variance and expected error. The second is diagnosis: given training and test error curves against model complexity, name which regime you are in. The third is the choice: which of several listed remedies attacks variance and which attacks bias."
+  ],
+  "analogy": {
+    "title": "A bathroom scale that reads heavy and a scale that will not sit still",
+    "text": "Two scales in the same house. The first is old and consistently reads two kilos too high: step on it five times and you get the same wrong number five times. That is bias — a systematic offset that more readings will never remove, because averaging five identical wrong numbers gives the same wrong number. The second scale has a loose spring: five readings of the same person give wildly different numbers. That is variance, and here averaging does help, because the readings scatter around the truth. A scale that is both offset and jittery is the realistic case, and the total error you actually feel is the offset squared plus the jitter squared plus the true small variation in your own weight."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "How complexity moves the two error terms in opposite directions, and which remedies push on which term.",
+    "nodes": [
+      {
+        "id": "truth",
+        "label": "True value",
+        "note": "the target at a fixed input",
+        "group": "key"
+      },
+      {
+        "id": "fits",
+        "label": "Repeated fits",
+        "note": "same model, many training sets",
+        "group": "key"
+      },
+      {
+        "id": "bias",
+        "label": "Bias",
+        "note": "average prediction minus truth",
+        "group": "key"
+      },
+      {
+        "id": "var",
+        "label": "Variance",
+        "note": "spread of predictions about their mean",
+        "group": "key"
+      },
+      {
+        "id": "noise",
+        "label": "Irreducible noise",
+        "note": "cannot be removed by any model"
+      },
+      {
+        "id": "error",
+        "label": "Expected squared error",
+        "note": "bias squared + variance + noise",
+        "group": "key"
+      },
+      {
+        "id": "complex",
+        "label": "Flexibility",
+        "note": "raises variance, lowers bias"
+      },
+      {
+        "id": "fixv",
+        "label": "Cut variance",
+        "note": "more data, regularise, average, stop early"
+      },
+      {
+        "id": "fixb",
+        "label": "Cut bias",
+        "note": "richer model, better features"
+      }
+    ],
+    "edges": [
+      {
+        "from": "fits",
+        "to": "bias",
+        "label": "average it"
+      },
+      {
+        "from": "fits",
+        "to": "var",
+        "label": "spread it"
+      },
+      {
+        "from": "truth",
+        "to": "bias",
+        "label": "compare"
+      },
+      {
+        "from": "bias",
+        "to": "error",
+        "label": "square"
+      },
+      {
+        "from": "var",
+        "to": "error",
+        "label": "add"
+      },
+      {
+        "from": "noise",
+        "to": "error",
+        "label": "add"
+      },
+      {
+        "from": "complex",
+        "to": "bias",
+        "label": "down"
+      },
+      {
+        "from": "complex",
+        "to": "var",
+        "label": "up"
+      },
+      {
+        "from": "fixv",
+        "to": "var",
+        "label": "reduce"
+      },
+      {
+        "from": "fixb",
+        "to": "bias",
+        "label": "reduce"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "Let the training set be drawn at random from a distribution, let the fitted model be $\\hat{f}$, and fix an input $x$ with true response $y = f(x) + \\varepsilon$, where the noise has mean zero and variance $\\sigma^2$. The bias of the model at $x$ is $\\mathrm{Bias}(x) = \\mathbb{E}[\\hat{f}(x)] - f(x)$, the variance is $\\mathrm{Var}(x) = \\mathbb{E}\\left[(\\hat{f}(x) - \\mathbb{E}[\\hat{f}(x)])^2\\right]$, and the expected squared prediction error decomposes exactly into the square of the bias, the variance and the noise variance. The trade-off is the observation that increasing model flexibility generally lowers the bias term and raises the variance term, so the sum is minimised at some intermediate flexibility.",
+    "formulas": [
+      {
+        "name": "Bias-variance decomposition",
+        "latex": "\\mathbb{E}\\left[(y - \\hat{f}(x))^{2}\\right] = \\sigma^{2} + \\left(\\mathbb{E}[\\hat{f}(x)] - f(x)\\right)^{2} + \\mathbb{E}\\left[\\left(\\hat{f}(x) - \\mathbb{E}[\\hat{f}(x)]\\right)^{2}\\right]",
+        "note": "Exact, not approximate, for squared error, with the expectation taken over training sets and over the noise. The three terms are noise, bias squared and variance, in that order."
+      },
+      {
+        "name": "Bias and variance at a point",
+        "latex": "\\mathrm{Bias}(x) = \\overline{\\hat{f}}(x) - f(x), \\qquad \\mathrm{Var}(x) = \\frac{1}{M}\\sum_{m=1}^{M}\\left(\\hat{f}_m(x) - \\overline{\\hat{f}}(x)\\right)^{2}",
+        "note": "The empirical versions used when a question gives M predictions at one input. Bias keeps its sign; only its square enters the error."
+      },
+      {
+        "name": "Expected error for a k-nearest-neighbour fit",
+        "latex": "\\mathbb{E}[\\,\\text{error}\\,] \\approx \\sigma^{2}\\left(1 + \\frac{1}{k}\\right) + \\left(\\text{bias}\\right)^{2}",
+        "note": "Approximate and asymptotic, for regression with a locally constant fit. Large k lowers the variance term but raises the bias, which is the trade-off in one formula."
+      },
+      {
+        "name": "Ridge shrinkage moves the balance",
+        "latex": "\\hat{\\beta}_{\\text{ridge}} = \\arg\\min_{\\beta} \\lVert y - X\\beta \\rVert^{2} + \\lambda \\lVert \\beta \\rVert^{2}",
+        "note": "Raising $\\lambda$ shrinks coefficients toward zero: variance falls, bias rises. At $\\lambda = 0$ you get the unbiased least-squares fit, which has the largest variance of the family."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "The same model is refitted on four independent training sets drawn from the same source, and at one fixed input $x$ it predicts 7, 8, 9 and 8. The true response at that input is $f(x) = 10$ and the noise variance is $\\sigma^2 = 1$. Compute the bias, the bias squared, the variance and the expected squared error at $x$. Then repeat for a more flexible model whose four predictions at the same input are 4, 12, 6 and 10, and say which model is better here.",
+    "steps": [
+      {
+        "text": "Average the four predictions of the first model: (7 + 8 + 9 + 8)/4 = 32/4 = 8. This average is the expected prediction the decomposition uses, estimated from four fits.",
+        "math": "\\overline{\\hat{f}}(x) = \\frac{7+8+9+8}{4} = 8"
+      },
+      {
+        "text": "Bias is the average prediction minus the truth: 8 - 10 = -2. The bias is negative, meaning the model systematically under-predicts, and squaring removes the sign: bias squared = 4.",
+        "math": "\\mathrm{Bias} = 8 - 10 = -2, \\qquad \\mathrm{Bias}^{2} = 4"
+      },
+      {
+        "text": "Variance is the average squared distance of each prediction from the mean of 8. The four deviations are -1, 0, +1, 0; their squares are 1, 0, 1, 0; the total is 2 and dividing by 4 gives 0.5.",
+        "math": "\\mathrm{Var} = \\frac{(-1)^{2} + 0^{2} + 1^{2} + 0^{2}}{4} = \\frac{2}{4} = 0.5"
+      },
+      {
+        "text": "Add the three terms: bias squared 4, variance 0.5, noise 1. The expected squared error at this input is 5.5.",
+        "math": "\\mathbb{E}[(y-\\hat{f})^{2}] = 1 + 4 + 0.5 = 5.5"
+      },
+      {
+        "text": "Now the flexible model. Its average is (4 + 12 + 6 + 10)/4 = 32/4 = 8, the same average, so the bias is again -2 and the bias squared is again 4.",
+        "math": "\\overline{\\hat{f}}_2(x) = 8, \\qquad \\mathrm{Bias}_2^{2} = 4"
+      },
+      {
+        "text": "Its deviations from 8 are -4, +4, -2, +2. The squares are 16, 16, 4, 4, which total 40, so the variance is 40/4 = 10 — twenty times the first model's 0.5.",
+        "math": "\\mathrm{Var}_2 = \\frac{16 + 16 + 4 + 4}{4} = 10"
+      },
+      {
+        "text": "Its expected squared error is therefore 1 + 4 + 10 = 15, against 5.5 for the stable model. The extra flexibility bought nothing in bias and cost a great deal in variance, which is exactly what happens when a model is too rich for the data.",
+        "math": "\\mathbb{E}[(y-\\hat{f}_2)^{2}] = 1 + 4 + 10 = 15"
+      }
+    ],
+    "answer": "The stable model has bias -2, bias squared 4, variance 0.5 and expected squared error 5.5. The flexible model has the same bias and bias squared but a variance of 10, so its expected error is 15. The flexible model is worse by 9.5 units even though its bias is identical, so the correct move is to attack variance — more data, a constraint on the coefficients, or averaging several fits — rather than to change the model's flexibility."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Decide which of the three question shapes you have: a numerical decomposition, a diagnosis from error curves, or a list of remedies. The arithmetic only appears in the first.",
+      "For the decomposition, tabulate the M predictions at the fixed input, take their mean, and write the mean down explicitly. Every later step uses it.",
+      "Compute bias as mean minus truth and keep the sign; then square it. Compute variance as the average of the squared deviations from the mean, dividing by M, not by M-1, because the question gives a set of fits rather than a sample.",
+      "Add the noise variance if the question supplies it. If it does not, state that you are reporting bias squared plus variance and that the noise term is common to all models, so it cannot change the ranking.",
+      "For a diagnosis, read the two curves. Both errors high and close: high bias, underfitting. Training error very low and test error much higher, with a widening gap: high variance, overfitting. Both errors low and close: the model is about right.",
+      "For remedies, sort each option into the variance bucket (more data, regularisation, averaging, early stopping, fewer features) or the bias bucket (richer model, more features, less regularisation). Then check that the bucket matches your diagnosis.",
+      "Never answer \"increase complexity\" to a high-variance problem or \"regularise more\" to a high-bias problem; both make the reported symptom worse, and that pairing is the usual distractor.",
+      "Finish with the number or the word the question asked for, and one sentence naming the term that dominates."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Dividing the variance by M-1 because it looks like a sample variance.",
+      "engineered": "With four predictions the two answers differ by a factor of 4/3, and both appear among the options. The predictions here are repeated fits of the same model, not a sample of a population, so the average of squared deviations divides by M.",
+      "fix": "Ask what the numbers are. Repeated fits or repeated measurements of one fixed quantity: divide by M. A random sample used to estimate a population variance: divide by M-1. State which you used."
+    },
+    {
+      "trap": "Using the signed bias in the error sum, or reporting bias instead of bias squared.",
+      "engineered": "A model that consistently under-predicts has a negative bias, and the option \"error = 1 - 2 + 0.5 = -0.5\" is offered to catch the sign slip. A negative error is impossible, which is the tell.",
+      "fix": "Square the bias before adding, and sanity-check that the total is not negative and not smaller than the variance alone."
+    },
+    {
+      "trap": "Believing the noise term can be reduced by a better model.",
+      "engineered": "An option says \"choosing a more flexible model lowers the noise variance\". The noise is a property of the data-generating process, not of the model, so no choice of model touches it.",
+      "fix": "Treat noise as a constant in every comparison. It shifts all models' errors by the same amount and so can never decide which model wins."
+    },
+    {
+      "trap": "Reading \"high variance\" as \"the predictions are wrong\".",
+      "engineered": "A high-variance model may have a perfectly good average prediction and therefore low bias, and an option offers \"high variance means the model is biased upward\".",
+      "fix": "Keep the two words apart: variance is spread, bias is offset. A model can be unbiased and useless because its spread is enormous."
+    },
+    {
+      "trap": "Assuming more parameters always lowers total error.",
+      "engineered": "The question gives training error falling monotonically as parameters are added and asks for the best model, offering \"the one with the most parameters\".",
+      "fix": "Total error is a sum of a falling and a rising term, so the minimum is interior. Pick the complexity where the validation error is lowest, not where the training error is lowest."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A model is refitted on four training sets and predicts 6, 8, 10, 8 at a fixed input where the truth is 9. The noise variance is 1. What is the expected squared error at that input?",
+      "options": [
+        "3.0",
+        "2.0",
+        "4.0",
+        "1.5"
+      ],
+      "answer": 2,
+      "solution": "Mean = (6 + 8 + 10 + 8)/4 = 32/4 = 8, so bias = 8 - 9 = -1 and bias squared = 1. Deviations from the mean are -2, 0, +2, 0, whose squares sum to 8, so variance = 8/4 = 2. Expected error = 1 (noise) + 1 (bias squared) + 2 (variance) = 4. Option A omits the bias squared term, giving 1 + 2 = 3, and option B keeps only the variance."
+    },
+    {
+      "q": "Which change is expected to reduce variance without changing the model family?",
+      "options": [
+        "Adding polynomial features",
+        "Collecting more training data",
+        "Removing regularisation",
+        "Fitting until training error reaches zero"
+      ],
+      "answer": 1,
+      "solution": "More independent training data stabilises the fit, so the spread of predictions across training sets falls. Extra polynomial features and removing regularisation both increase flexibility and therefore variance, and driving training error to zero is the definition of the high-variance regime."
+    },
+    {
+      "q": "Training error and validation error are both high and nearly equal. What is the diagnosis?",
+      "options": [
+        "High variance, overfitting",
+        "High bias, underfitting",
+        "The noise variance is zero",
+        "The validation set is too small"
+      ],
+      "answer": 1,
+      "solution": "When both curves sit high and close together, the model cannot represent the pattern even on data it has seen: that is bias. The variance signature is the opposite — low training error with a large gap to validation. A small validation set would make the validation number noisy, not systematically high."
+    },
+    {
+      "q": "For a k-nearest-neighbour regression fit, what happens to the two error terms as k increases from 1 to a large value?",
+      "options": [
+        "Both bias and variance increase",
+        "Bias falls and variance rises",
+        "Bias rises and variance falls",
+        "Both fall"
+      ],
+      "answer": 2,
+      "solution": "Larger k averages more neighbours, which smooths the fit: the spread across training sets falls, so variance falls. The averaging also blurs real structure, so the systematic error rises. At k = 1 the fit is as flexible as it can be — low bias, maximum variance."
+    }
+  ]
+}

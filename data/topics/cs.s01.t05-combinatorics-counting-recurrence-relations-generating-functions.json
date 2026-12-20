@@ -1,0 +1,264 @@
+{
+  "id": "cs.s01.t05-combinatorics-counting-recurrence-relations-generating-functions",
+  "title": "Combinatorics: counting, recurrence relations, generating functions",
+  "whatItIs": [
+    "Combinatorics is the arithmetic of choices. How many ways can a thing be done, how many objects have a stated property, how fast does a number of arrangements grow. The subject earns its place in a computer science paper because running time is a count: a loop nests, a recursion branches, a hash table fills, and the question is always how many steps that produces. Counting is the same skill applied to arrangements instead of operations.",
+    "Two rules carry most of the work. The product rule says that if a choice can be made in $m$ ways and, for each of them, a second choice in $n$ ways, then the pair can be made in $m \\times n$ ways. The sum rule says that if the options fall into disjoint cases with $m$ and $n$ ways, the total is $m + n$. The hard part is never the multiplication; it is deciding which cases are disjoint and which choices are independent, because a count that double-counts some arrangement is worse than no count at all.",
+    "Order decides which of two counting tools you use. If the order of the chosen items matters, you count sequences: $n$ distinct items taken $r$ at a time give $n(n-1)\\cdots(n-r+1)$ ordered selections. If only the set of chosen items matters, you count combinations, $\\binom{n}{r}$, which is the ordered count divided by $r!$ because each set of $r$ items has $r!$ orderings. When items may repeat, the two answers change differently, and mixing them up is the single most common error on this topic.",
+    "Some questions are about distributing identical things into labelled boxes, and those are solved by a picture rather than a formula. Write the objects as stars in a row and the separators between boxes as bars; a distribution is then a row of $k-1$ bars placed among the stars. Counting arrangements of that row gives $\\binom{n+k-1}{k-1}$ solutions in non-negative integers, and shifting each variable by one handles the case where every box must get at least one. Inclusion and exclusion is the other workhorse: to count objects avoiding several bad properties, add the total, subtract the single violations, add back the double violations, and continue alternating.",
+    "A recurrence relation describes a quantity in terms of smaller versions of itself, which is exactly what a recursive algorithm does. The Fibonacci recurrence $a_n = a_{n-1} + a_{n-2}$ with two starting values is the standard example, and the cost of a divide-and-conquer algorithm is another. A linear recurrence with constant coefficients is solved in three mechanical moves: write its characteristic equation, find the roots, and write the general solution as a combination of the root powers, fixing the constants from the starting values. If a root repeats, each extra copy of that root contributes an extra factor of $n$.",
+    "A generating function turns a whole sequence into one expression. You let $A(x) = a_0 + a_1 x + a_2 x^2 + \\cdots$ and treat it as a formal polynomial, where the coefficient of $x^n$ is the answer to your counting question. The payoff is that convolution of sequences becomes multiplication of polynomials, so a recurrence becomes an algebraic equation for $A(x)$, which you solve and expand back. The expansion $1/(1-x) = 1 + x + x^2 + \\cdots$ is the base case, and its powers give the binomial coefficients, which is why stars-and-bars and generating functions always agree."
+  ],
+  "analogy": {
+    "title": "A sweet shop's pick-and-mix counter",
+    "text": "Suppose a shop sells four kinds of sweets and you want to buy seven, and the shop assistant cares only how many of each kind end up in the bag. Lining up seven identical sweets on the counter and dropping three dividers between them turns the question into \"where do the dividers go\", and that is stars and bars. If instead you were filling seven different labelled party bags, the same seven sweets would give a different answer, because which bag gets which sweet now matters — that is the product rule applied seven times. Now suppose the shop's offer changes each day: today's number of choices depends on yesterday's, as when a loyalty card gives you one extra free sweet for each sweet bought the day before. Writing that dependency down as an equation between consecutive days is a recurrence, and solving it means finding a formula that jumps straight to day $n$ without walking through the days. The generating function is the shop's ledger: one expression in $x$ whose $x^n$ coefficient is the answer for day $n$."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The left branch is direct counting: the product and sum rules feed the four standard formulas, split by whether order matters and whether repetition is allowed, with stars and bars covering identical objects in labelled boxes. The right branch is the recursive route, where a recurrence is turned either into a characteristic equation or into a generating function, and both end at the same closed form.",
+    "nodes": [
+      {
+        "id": "rules",
+        "label": "Product and sum rules",
+        "note": "independent choices multiply",
+        "group": "key"
+      },
+      {
+        "id": "perm",
+        "label": "Ordered selections",
+        "note": "n(n-1)...(n-r+1)"
+      },
+      {
+        "id": "comb",
+        "label": "Combinations",
+        "note": "choose r from n"
+      },
+      {
+        "id": "stars",
+        "label": "Stars and bars",
+        "note": "identical objects, labelled boxes"
+      },
+      {
+        "id": "ie",
+        "label": "Inclusion and exclusion",
+        "note": "add, subtract, add"
+      },
+      {
+        "id": "rec",
+        "label": "Recurrence",
+        "note": "a_n from earlier terms",
+        "group": "key"
+      },
+      {
+        "id": "char",
+        "label": "Characteristic roots",
+        "note": "solve for r, then A r^n"
+      },
+      {
+        "id": "gf",
+        "label": "Generating function",
+        "note": "coefficient of x^n",
+        "group": "key"
+      }
+    ],
+    "edges": [
+      {
+        "from": "rules",
+        "to": "perm",
+        "label": "order matters"
+      },
+      {
+        "from": "rules",
+        "to": "comb",
+        "label": "order ignored"
+      },
+      {
+        "from": "rules",
+        "to": "stars",
+        "label": "identical objects"
+      },
+      {
+        "from": "rules",
+        "to": "ie",
+        "label": "avoid bad cases"
+      },
+      {
+        "from": "comb",
+        "to": "rec",
+        "label": "counts the terms"
+      },
+      {
+        "from": "rec",
+        "to": "char",
+        "label": "constant coefficients"
+      },
+      {
+        "from": "rec",
+        "to": "gf",
+        "label": "multiply by x^n and sum"
+      },
+      {
+        "from": "gf",
+        "to": "comb",
+        "label": "1/(1-x)^k gives"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "The product rule states that a sequence of independent choices with $m_1, m_2, \\ldots, m_k$ options has $\\prod m_i$ outcomes; the sum rule states that disjoint cases add. The number of $r$-element subsets of an $n$-set is $\\binom{n}{r} = n!/(r!(n-r)!)$, and the number of ordered selections is $n!/(n-r)!$. A linear homogeneous recurrence with constant coefficients has the form $a_n = c_1 a_{n-1} + \\cdots + c_k a_{n-k}$ together with $k$ initial values; its characteristic equation is $x^k = c_1 x^{k-1} + \\cdots + c_k$. The ordinary generating function of a sequence is the formal power series $A(x) = \\sum_{n \\ge 0} a_n x^n$, and a recurrence translates into an algebraic equation for $A(x)$ once the initial values are folded in.",
+    "formulas": [
+      {
+        "name": "Choosing without order",
+        "latex": "\\binom{n}{r} = \\frac{n!}{r!\\,(n-r)!}, \\qquad \\binom{n}{r} = \\binom{n}{n-r}",
+        "note": "Use when only membership of the chosen set matters. Dividing by $r!$ is what removes the ordering from $n(n-1)\\cdots(n-r+1)$."
+      },
+      {
+        "name": "Stars and bars",
+        "latex": "x_1 + \\cdots + x_k = n,\\ x_i \\ge 0: \\ \\binom{n+k-1}{k-1}; \\qquad x_i \\ge 1: \\ \\binom{n-1}{k-1}",
+        "note": "For $x_1+x_2+x_3 = 10$ with $x_i \\ge 0$ there are $\\binom{12}{2} = 66$ solutions; with $x_i \\ge 1$ there are $\\binom{9}{2} = 36$."
+      },
+      {
+        "name": "Solving a linear recurrence",
+        "latex": "a_n = c_1 a_{n-1} + c_2 a_{n-2} \\;\\Rightarrow\\; x^2 - c_1 x - c_2 = 0, \\quad a_n = A r_1^{\\,n} + B r_2^{\\,n}",
+        "note": "Distinct roots $r_1 \\ne r_2$ give this form; a repeated root $r$ gives $(A + Bn)r^n$. The constants come from the initial values."
+      },
+      {
+        "name": "Generating function for combinations with repetition",
+        "latex": "\\frac{1}{(1-x)^{k}} = \\sum_{n \\ge 0} \\binom{n+k-1}{k-1} x^{n}",
+        "note": "The coefficient of $x^n$ is the number of ways to put $n$ identical objects into $k$ labelled boxes, so the two methods must agree."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Solve the recurrence $a_n = 5a_{n-1} - 6a_{n-2}$ for $n \\ge 2$ with $a_0 = 1$ and $a_1 = 2$, then verify the closed form three ways.",
+    "steps": [
+      {
+        "text": "Write the characteristic equation by replacing $a_n$ with $x^n$ and dividing through by $x^{n-2}$: $x^2 = 5x - 6$, that is $x^2 - 5x + 6 = 0$. It factors as $(x-2)(x-3) = 0$, so the roots are $r_1 = 2$ and $r_2 = 3$, distinct.",
+        "math": "x^2 - 5x + 6 = (x-2)(x-3) = 0 \\;\\Rightarrow\\; r_1 = 2,\\ r_2 = 3"
+      },
+      {
+        "text": "With distinct roots the general solution is a combination of the two root powers, with coefficients still unknown: $a_n = A \\cdot 2^n + B \\cdot 3^n$.",
+        "math": "a_n = A\\,2^{n} + B\\,3^{n}"
+      },
+      {
+        "text": "Impose $a_0 = 1$: $2^0 = 3^0 = 1$, so $A + B = 1$. Impose $a_1 = 2$: $2A + 3B = 2$. Two linear equations in two unknowns.",
+        "math": "A + B = 1, \\qquad 2A + 3B = 2"
+      },
+      {
+        "text": "Subtract twice the first equation from the second: $(2A + 3B) - 2(A + B) = 2 - 2$, which gives $B = 0$. Then $A = 1 - B = 1$. The closed form is $a_n = 2^n$.",
+        "math": "B = 0,\\quad A = 1 \\;\\Rightarrow\\; a_n = 2^{n}"
+      },
+      {
+        "text": "Check against the recurrence itself. $a_2 = 5a_1 - 6a_0 = 5(2) - 6(1) = 4 = 2^2$. Then $a_3 = 5(4) - 6(2) = 20 - 12 = 8 = 2^3$, and $a_4 = 5(8) - 6(4) = 40 - 24 = 16 = 2^4$. The sequence is $1, 2, 4, 8, 16, \\ldots$",
+        "math": "a_2 = 4,\\ a_3 = 8,\\ a_4 = 16"
+      },
+      {
+        "text": "Check with a generating function. If $A(x) = \\sum a_n x^n$ then $(1 - 5x + 6x^2)A(x) = a_0 + (a_1 - 5a_0)x = 1 + (2 - 5)x = 1 - 3x$. Now test the closed form: $\\sum 2^n x^n = 1/(1-2x)$, and $(1-5x+6x^2)/(1-2x) = (1-2x)(1-3x)/(1-2x) = 1-3x$, which matches.",
+        "math": "A(x) = \\frac{1-3x}{1-5x+6x^2} = \\frac{1}{1-2x}"
+      },
+      {
+        "text": "Note what the vanishing coefficient $B = 0$ means. The initial values were chosen on the pure $2^n$ solution, so the $3^n$ component is absent; had $a_1$ been 3 instead of 2, the equations would have given $A = 0$ and $B = 1$, and the answer would have been $3^n$. Both satisfy the same recurrence with different starting points.",
+        "math": "a_0 = 1,\\ a_1 = 3 \\;\\Rightarrow\\; a_n = 3^{n}"
+      }
+    ],
+    "answer": "The closed form is $a_n = 2^n$, giving the sequence $1, 2, 4, 8, 16, \\ldots$. The characteristic roots of $x^2 - 5x + 6$ are 2 and 3; the initial values force the coefficient of $3^n$ to be zero. The answer checks against the recurrence at $n = 2, 3, 4$ and against the generating function $A(x) = (1-3x)/(1-5x+6x^2) = 1/(1-2x)$."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Decide the two switches first: does order matter, and is repetition allowed. Ordered without repetition gives a falling factorial, unordered without repetition gives a binomial, ordered with repetition gives a power, unordered with repetition gives stars and bars. Write the switch positions down before choosing a formula.",
+      "Check whether the objects are distinct or identical, and whether the boxes are labelled or not. Identical objects in labelled boxes is stars and bars; distinct objects in labelled boxes is a product of choices; unlabelled boxes means you are counting partitions, which is a harder question and usually appears only as a small enumeration.",
+      "For a stars-and-bars question, translate the constraint into a substitution. If each $x_i \\ge 1$, put $y_i = x_i - 1$ and the sum drops by $k$; if some variable is bounded above, count without the bound and subtract the cases that break it.",
+      "For an \"at least one\" or \"none of these\" question, use inclusion and exclusion and write the alternating sum explicitly. Count the total, then the objects violating each property, then the intersections, and stop when intersections become empty.",
+      "For a recurrence, write its characteristic equation, factor it, and note whether the roots are distinct or repeated. Repeated roots need the extra factor of $n$, which is the single most common omission.",
+      "Use the initial values to solve for the constants: substitute $n = 0, 1, \\ldots$ into the general solution and solve the resulting linear system. With two constants you need exactly two initial values; if the question gives fewer, the answer is not determined.",
+      "Verify with one computed term. Plug $n = 2$ or $n = 3$ into the closed form and also into the recurrence, and confirm they agree. A closed form that fails at the first step is wrong no matter how tidy it looks.",
+      "For a generating function, write $A(x)$, multiply by the polynomial that clears the recurrence, and use the initial values to fix the numerator. Then expand the result using $1/(1-x)^k$ and read off the coefficient of $x^n$."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Using a binomial coefficient when the order of the chosen items matters.",
+      "engineered": "A question asks for the number of 3-letter codes from 5 distinct letters with no repetition, and the options include $\\binom{5}{3} = 10$ beside $5 \\times 4 \\times 3 = 60$. The binomial counts sets of letters, and a code is a sequence, so each set is undercounted by the $3! = 6$ orderings.",
+      "fix": "Ask whether swapping two chosen items produces a different outcome. If yes, count ordered selections; if no, divide by $r!$ once and only once."
+    },
+    {
+      "trap": "Getting the stars-and-bars index off by one when variables must be positive.",
+      "engineered": "For $x_1 + x_2 + x_3 = 10$ with each $x_i \\ge 1$, the options offer $\\binom{12}{2} = 66$ and $\\binom{9}{2} = 36$. The first is the non-negative answer, correct only when zero is allowed.",
+      "fix": "Memorise the pair: $x_i \\ge 0$ gives $\\binom{n+k-1}{k-1}$ and $x_i \\ge 1$ gives $\\binom{n-1}{k-1}$. Confirm with a tiny case, $n = k = 2$: the only positive solution is $(1,1)$, so the formula must give 1, and $\\binom{1}{1} = 1$."
+    },
+    {
+      "trap": "Assuming a recurrence determines its sequence without initial values, or using the wrong number of them.",
+      "engineered": "A second-order recurrence is given with only $a_0$ stated, and an option offers a unique closed form. A second-order recurrence has two free constants, so one initial value leaves a family of solutions, not a single answer.",
+      "fix": "Count the constants in the general solution and demand that many initial values. Order 2 needs two, order $k$ needs $k$; a repeated root of multiplicity 2 still needs two, since $(A + Bn)r^n$ has two constants."
+    },
+    {
+      "trap": "Forgetting the extra factor of $n$ when the characteristic equation has a repeated root.",
+      "engineered": "For $a_n = 4a_{n-1} - 4a_{n-2}$ the characteristic polynomial is $(x-2)^2$, and the options include $A \\cdot 2^n$ alone. That form has only one constant and cannot satisfy two arbitrary initial values, so it is the designed wrong answer.",
+      "fix": "When the discriminant $c_1^2 + 4c_2$ is zero, write $(A + Bn)r^n$. Check by fitting two initial values: if the system is inconsistent, you dropped the $n$."
+    },
+    {
+      "trap": "Double-counting in inclusion and exclusion by subtracting an intersection twice.",
+      "engineered": "Counting arrangements that avoid two bad properties, the options include $N - |A| - |B|$ and $N - |A| - |B| + |A \\cap B|$. The first over-subtracts the arrangements bad in both, which were removed twice.",
+      "fix": "Write the alternating sum to the full number of properties, not stopping early. The rule is add the total, subtract singles, add pairs, subtract triples, and check the sign of the last term by parity."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "How many onto functions are there from a set of 4 elements to a set of 3 elements?",
+      "options": [
+        "12",
+        "24",
+        "36",
+        "81"
+      ],
+      "answer": 2,
+      "solution": "Total functions number $3^4 = 81$. Subtract those missing at least one target element: $\\binom{3}{1}2^4 = 48$ for a single missed element, then add back the double-counted ones, $\\binom{3}{2}1^4 = 3$. So $81 - 48 + 3 = 36$. Option D is all functions, option A forgets the add-back."
+    },
+    {
+      "q": "Solve $a_n = 2a_{n-1} + 1$ with $a_0 = 0$. Which is $a_n$?",
+      "options": [
+        "$2^n - 1$",
+        "$2^n$",
+        "$2^{n+1} - 1$",
+        "$n^2$"
+      ],
+      "answer": 0,
+      "solution": "Compute the first terms: $a_0 = 0$, $a_1 = 1$, $a_2 = 3$, $a_3 = 7$, which is $2^n - 1$. Check the formula in the recurrence: $2(2^{n-1} - 1) + 1 = 2^n - 2 + 1 = 2^n - 1$, so it holds, and the initial value matches at $n = 0$."
+    },
+    {
+      "q": "How many solutions in non-negative integers does $x_1 + x_2 + x_3 = 10$ have?",
+      "options": [
+        "36",
+        "45",
+        "66",
+        "120"
+      ],
+      "answer": 2,
+      "solution": "Stars and bars with $n = 10$ and $k = 3$ gives $\\binom{10+3-1}{3-1} = \\binom{12}{2} = 66$. Option A is the answer when every variable must be at least 1, $\\binom{9}{2} = 36$."
+    },
+    {
+      "q": "What is the coefficient of $x^5$ in the expansion of $1/(1-x)^3$?",
+      "options": [
+        "6",
+        "10",
+        "15",
+        "21"
+      ],
+      "answer": 3,
+      "solution": "The coefficient of $x^n$ in $1/(1-x)^k$ is $\\binom{n+k-1}{k-1}$, so here $\\binom{5+2}{2} = \\binom{7}{2} = 21$. This is also the number of ways to put 5 identical objects into 3 labelled boxes, so it equals the stars-and-bars count."
+    },
+    {
+      "q": "A shelf holds 4 distinct books. In how many orders can all 4 be arranged, and how many if only 2 are placed on the shelf?",
+      "options": [
+        "24 and 12",
+        "24 and 6",
+        "16 and 12",
+        "12 and 6"
+      ],
+      "answer": 0,
+      "solution": "All 4 in order is $4! = 24$. Two of 4 in order is $4 \\times 3 = 12$, which is also $\\binom{4}{2} \\times 2! = 6 \\times 2$. Option B uses $\\binom{4}{2} = 6$ and so ignores that the order on the shelf matters."
+    }
+  ]
+}

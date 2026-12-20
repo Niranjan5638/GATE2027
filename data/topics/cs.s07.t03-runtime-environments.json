@@ -1,0 +1,268 @@
+{
+  "id": "cs.s07.t03-runtime-environments",
+  "title": "Runtime environments",
+  "whatItIs": [
+    "When a program runs, it needs somewhere to keep the values it is working on. Each function that is called gets its own small patch of memory, created when the call starts and thrown away when it returns, and that patch is where its parameters and its local names live. The set of conventions that decides how those patches are laid out, how one function finds another's data, and how arguments are handed over is what a compiler must fix before it can generate code.",
+    "The patch is called an activation record, or frame, and it holds more than local variables. It holds the arguments passed in, a slot for the returned value, saved copies of registers the caller still needs, and two pointers that make the whole scheme work. The control link points at the frame of the caller, so returning is a matter of following it. The access link points at the frame of the procedure whose declarations the current one is allowed to see, which is how a nested procedure reaches a variable declared outside it.",
+    "Frames for active calls are stacked one above another, because calls nest: the most recent call is the one that must be finished first. That is why the region is called the run-time stack and why a recursive call simply gets another frame of the same shape. Not everything can live there. Data whose size is known only at run time, or whose lifetime must outlast the call that created it, goes into the heap, and the language then needs either manual freeing or a garbage collector to reclaim it.",
+    "Which frame a name refers to is decided by the scoping rule. Under static, also called lexical, scoping the answer depends on where the name is written in the program text, so the compiler knows it while compiling and can fix the number of access links to follow. Under dynamic scoping the answer depends on who called whom at run time, so the same name may refer to different variables on different executions; the frame is then found by walking control links, which is slower and harder to reason about.",
+    "Arguments cross the boundary by one of several modes. Call by value copies the argument, so the callee cannot affect the caller's variable. Call by reference passes the address, so assignments inside the callee are visible outside, and the classic demonstration is a swap procedure that only works with reference. Call by value-result copies in and copies back on return, which differs from reference when the same variable is passed twice. Call by name re-evaluates the argument text at each use, which is powerful, slow, and easy to get wrong.",
+    "Exam questions on this topic are bookkeeping questions. They give a program with nested procedures and ask how many access links are followed to reach a variable, or give a frame layout and ask for the offset of a local, or give a procedure and ask what it prints under each parameter-passing mode. Draw the stack as a column of boxes, label the two pointers, and the answers follow."
+  ],
+  "analogy": {
+    "title": "A stack of folding workbenches",
+    "text": "A shared workshop has one tall stack of folding workbenches. Starting a job means unfolding a fresh bench on top of the stack, spreading out the tools that job needs, and pinning a note to the bench saying which bench you were working at before. Finishing the job means clearing your bench, reading that note, and folding the bench away so the one below is on top again, which is exactly how a return works and why the note is called the control link. A helper called in to do a sub-job gets its own bench higher up. If the helper needs the glue that was declared at the bench two levels down, it cannot see it directly: it must walk down the notes, two hops, to the bench where the glue was actually laid out. That walk is the access link, and the number of hops is fixed by where the glue was written down, not by who happened to call whom."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "Read the map as three layers. Declaration nesting on the left fixes scope depth, and scope depth decides how many access links a name reference must follow. The middle column is the activation record itself, with its control link for returning and its access link for reaching outward. The right column is where frames live: the stack for calls, the heap for data that outlives them.",
+    "nodes": [
+      {
+        "id": "decl",
+        "label": "Declaration nesting",
+        "note": "where a name is written",
+        "group": "key"
+      },
+      {
+        "id": "depth",
+        "label": "Scope depth",
+        "note": "levels from the outermost block"
+      },
+      {
+        "id": "ar",
+        "label": "Activation record",
+        "note": "one per active call",
+        "group": "key"
+      },
+      {
+        "id": "cl",
+        "label": "Control link",
+        "note": "frame of the caller"
+      },
+      {
+        "id": "al",
+        "label": "Access link",
+        "note": "frame of the enclosing scope"
+      },
+      {
+        "id": "param",
+        "label": "Parameter modes",
+        "note": "value, reference, value-result"
+      },
+      {
+        "id": "stack",
+        "label": "Run-time stack",
+        "note": "frames nest, LIFO"
+      },
+      {
+        "id": "heap",
+        "label": "Heap",
+        "note": "size or lifetime unknown"
+      },
+      {
+        "id": "gc",
+        "label": "Garbage collection",
+        "note": "reclaims unreachable heap"
+      }
+    ],
+    "edges": [
+      {
+        "from": "decl",
+        "to": "depth",
+        "label": "fixes"
+      },
+      {
+        "from": "depth",
+        "to": "al",
+        "label": "sets hop count"
+      },
+      {
+        "from": "stack",
+        "to": "ar",
+        "label": "allocates"
+      },
+      {
+        "from": "ar",
+        "to": "cl",
+        "label": "contains"
+      },
+      {
+        "from": "ar",
+        "to": "al",
+        "label": "contains"
+      },
+      {
+        "from": "ar",
+        "to": "param",
+        "label": "receives"
+      },
+      {
+        "from": "ar",
+        "to": "heap",
+        "label": "points into"
+      },
+      {
+        "from": "heap",
+        "to": "gc",
+        "label": "reclaimed by"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "An activation record for a procedure $P$ is a contiguous block of memory, addressed relative to a frame pointer $\\text{FP}$, holding in a fixed order: the space for the returned value, the actual parameters, the control link (the value of $\\text{FP}$ of the caller), the access link (the value of $\\text{FP}$ of the most recent activation of the procedure that statically encloses $P$), saved machine state, and the local variables and temporaries of $P$. Static scope depth of a declaration is the number of enclosing procedure bodies, with the outermost at depth 0. A reference in a procedure at depth $c$ to a variable declared at depth $d \\le c$ is compiled as $c - d$ traversals of access links followed by a fixed offset. The run-time stack holds the frames of all active calls in call order, growing and shrinking at the top; the heap holds objects allocated by explicit request, and an object is reachable if some chain of pointers from the stack, registers or globals leads to it.",
+    "formulas": [
+      {
+        "name": "Activation record layout",
+        "latex": "\\begin{array}{l} \\text{returned value} \\\\ \\text{actual parameters} \\\\ \\text{control link} \\\\ \\text{access link} \\\\ \\text{saved registers} \\\\ \\text{locals and temporaries} \\end{array}",
+        "note": "Order and offsets are a calling-convention decision. Every field has a fixed offset from $\\text{FP}$, which is why a local is reached by one load and a variable in an enclosing scope by a short chain of loads."
+      },
+      {
+        "name": "Cost of reaching a non-local name",
+        "latex": "\\text{hops} = c - d, \\qquad \\text{address} = \\big((\\text{FP} \\to \\text{access})^{\\,c-d}\\big) + \\text{offset}",
+        "note": "Valid under static scoping, where $c$ and $d$ are known at compile time. Under dynamic scoping the hops follow control links and cannot be predicted from the text."
+      },
+      {
+        "name": "Frame size and stack depth",
+        "latex": "\\text{frame} = \\sum_{\\text{fields}} \\text{size}(f), \\qquad \\text{stack for depth } k = k \\cdot \\text{frame}",
+        "note": "Recursion at depth $k$ allocates $k$ frames of the same shape, so unbounded recursion exhausts the stack. Tail calls can reuse a frame because nothing of the caller is needed after the call."
+      },
+      {
+        "name": "Value versus reference",
+        "latex": "\\text{value}: x' = x \\text{ in the callee}; \\qquad \\text{reference}: x' \\text{ denotes the same cell as } x",
+        "note": "With value the callee's assignment never reaches the caller. With reference it does, and value-result differs from reference exactly when one variable is passed to two parameters."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A program declares procedure $A$ inside the main program, procedure $B$ inside $A$, and procedure $C$ inside $B$. The main program is at depth 0, $A$ at depth 1, $B$ at depth 2 and $C$ at depth 3. $C$ reads the variable $x$, which is a local of $A$. Each frame uses the layout: returned value, two parameters, control link, access link, one saved register, then locals. All words are 4 bytes. Give the offsets of the fields, the frame size, and the exact chain of loads $C$ needs to read $x$.",
+    "steps": [
+      {
+        "text": "Lay the frame out from offset 0 upwards, one word per field. The returned value occupies offset 0 and the two parameters occupy offsets 4 and 8.",
+        "math": "0: \\text{ret}, \\; 4: p_1, \\; 8: p_2"
+      },
+      {
+        "text": "The two pointers come next, one word each. The control link is at offset 12 and the access link at offset 16.",
+        "math": "12: \\text{CL}, \\; 16: \\text{AL}"
+      },
+      {
+        "text": "After the saved register at offset 20 the locals begin. In $A$ the first local, which is $x$, sits at offset 24 and the second at 28, so the frame is eight words in total.",
+        "math": "20: \\text{saved}, \\; 24: x, \\; 28: \\text{second local}; \\quad \\text{frame} = 8 \\times 4 = 32 \\text{ bytes}"
+      },
+      {
+        "text": "Find the hop count from the depths alone: $C$ is at depth 3 and the declaration of $x$ is at depth 1, so two access links must be followed. This is a compile-time constant, fixed by where $x$ is written, not by the order of calls.",
+        "math": "\\text{hops} = 3 - 1 = 2"
+      },
+      {
+        "text": "Write the addressing chain. Start from the frame pointer of $C$, load its access link, which is the frame of $B$ because $B$ encloses $C$; load that frame's access link, which is the frame of $A$; then add the offset of $x$.",
+        "math": "\\text{addr}(x) = \\big(\\text{FP}_C \\to \\text{AL}\\big) \\to \\text{AL} + 24"
+      },
+      {
+        "text": "Check the chain against the call sequence. If the call order was main, then $A$, then $B$, then $C$, the control links give $C \\to B \\to A \\to \\text{main}$, so following control links twice would also land on $A$ here. That coincidence is what makes the two schemes look interchangeable, and the next step shows why they are not.",
+        "math": "\\text{FP}_C \\to \\text{CL} = \\text{FP}_B, \\quad \\text{FP}_B \\to \\text{CL} = \\text{FP}_A"
+      },
+      {
+        "text": "Now suppose the call order were main, then $A$, then $C$ directly, with $C$ called from the main program. Control links would give $C \\to \\text{main}$, so two control-link hops would be nonsense, while two access-link hops still reach $A$ only if $A$ is still active. Static scoping follows the text, so the compiled address expression never changes with the call order.",
+        "math": "\\text{access chain fixed by text}; \\quad \\text{control chain varies with call}"
+      }
+    ],
+    "answer": "Each frame is 32 bytes, with the returned value at 0, parameters at 4 and 8, control link at 12, access link at 16, saved register at 20 and locals from 24. Reading $x$ from $C$ costs two access-link loads and then offset 24: $(\\text{FP}_C \\to \\text{AL}) \\to \\text{AL} + 24$. The hop count is $3 - 1 = 2$ and is fixed at compile time by static scoping, whereas a dynamic-scoping implementation would have to walk control links at run time and could find a different variable."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Draw the source program as nested boxes before anything else. Write the depth of each procedure beside its box, counting the outermost block as depth 0, because every other answer depends on those two numbers.",
+      "For an access question, find the depth of the reference and the depth of the declaration, then subtract. That difference is the number of access links, and it is the answer most questions actually want.",
+      "For a layout question, list the fields in the order the question gives them and assign offsets by adding the word size. Start from the frame pointer, not from zero bytes of the stack, and keep the field sizes consistent.",
+      "For a parameter-mode question, write the value of each variable after the call under every mode separately, and pay attention to aliasing: if the same variable is passed to two reference parameters, the order of assignments inside the callee decides the final value.",
+      "For a scope question, mark which occurrences of a name resolve to which declaration. Under static scoping use the nearest enclosing declaration in the text; under dynamic scoping use the nearest caller that declared it.",
+      "For a stack-depth or recursion question, multiply frame size by maximum depth of active calls, and remember that a call inside a loop does not add frames because each call returns before the next begins.",
+      "Check for a dangling reference or a lifetime bug: a pointer to a local that has been returned, or a reference parameter bound to a temporary. These are usually offered as the 'which is true' option.",
+      "State the answer in bytes, hops or printed output, exactly as asked, and show the arithmetic once so a slip in the offset is visible."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Confusing the control link with the access link.",
+      "engineered": "A question gives a call sequence and asks how many links to follow to reach a variable of an enclosing procedure, and the options include the number of frames on the stack. Students count control links because those are easier to see in the call order.",
+      "fix": "Control link answers 'who called me' and is used for returning. Access link answers 'where is my enclosing scope' and is used for non-local names. Hop count for a name is a difference of depths, never a count of frames."
+    },
+    {
+      "trap": "Assuming call by value-result is the same as call by reference.",
+      "engineered": "A swap procedure is called as $\\text{swap}(i, i)$ and the options differ between the two modes. Under reference the two parameters are the same variable, so the final value is the original $i$; under value-result the copies are swapped and copied back in order, which can also leave the original value.",
+      "fix": "Write the callee's assignments on the copies explicitly. Value-result differs from reference precisely when arguments alias, and that is the case the examiner constructs."
+    },
+    {
+      "trap": "Putting every local in the activation record.",
+      "engineered": "A question asks where a local whose size depends on a run-time value is stored, and offers 'in the frame, below the locals'. Frames are allocated with a fixed size at entry, so such data must go on the heap and the frame holds only a pointer.",
+      "fix": "Frames are fixed size by construction. Anything variable-sized, or anything that must outlive the call, belongs on the heap, and the frame keeps the reference."
+    },
+    {
+      "trap": "Treating the frame's local offsets as absolute addresses.",
+      "engineered": "Options mix 'offset 24 from the frame pointer' with 'address 24'. Since each activation sits at a different stack address, an absolute value cannot be a compile-time constant.",
+      "fix": "Everything inside a frame is relative to $\\text{FP}$ or to the stack pointer. Only globals and static data have absolute addresses."
+    },
+    {
+      "trap": "Thinking dynamic scoping changes the layout of the frame.",
+      "engineered": "A question about dynamic scoping offers 'the access link is not needed, so the frame shrinks'. The link may be unused for name resolution, but the frame shape is unchanged and control links still do the walking.",
+      "fix": "Separate the two ideas: layout is a calling-convention decision, scope resolution is a naming decision. Dynamic scoping changes which frame a name resolves to, not how frames are built."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Procedure $P$ is at depth 1, procedure $Q$ is nested inside $P$ at depth 2, and procedure $R$ is nested inside $Q$ at depth 3. $R$ references a variable declared in $P$. How many access links must be followed?",
+      "options": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "answer": 2,
+      "solution": "The hop count is the difference of depths, $3 - 1 = 2$. Option 3 counts the number of frames from the outermost, which would only be right if the variable were declared at depth 0."
+    },
+    {
+      "q": "A procedure $\\text{swap}(a, b)$ exchanges its two parameters and is called as $\\text{swap}(x, x)$ under call by reference. What is $x$ afterwards?",
+      "options": [
+        "Unchanged",
+        "Doubled",
+        "Zero",
+        "Undefined behaviour in every language"
+      ],
+      "answer": 0,
+      "solution": "Both parameters are addresses of the same variable, so the sequence is $x = x$ followed by $x = \\text{old } x$, which restores the original value. Under value-result the two copies are swapped and copied back in parameter order, which also leaves the original value."
+    },
+    {
+      "q": "Which item must live on the heap rather than in an activation record?",
+      "options": [
+        "A local integer used only inside the procedure",
+        "An array whose length is read from the input at run time",
+        "The returned value slot",
+        "The saved registers of the caller"
+      ],
+      "answer": 1,
+      "solution": "A frame is allocated with a fixed size when the call starts, so a size known only at run time cannot be laid out inside it; the frame holds a pointer to heap storage instead. The other three items are standard frame fields."
+    },
+    {
+      "q": "Under static scoping, which statement about the access link is true?",
+      "options": [
+        "It always equals the control link",
+        "It points to the frame of the statically enclosing procedure, and the hop count is known at compile time",
+        "It is recomputed on every name reference by walking control links",
+        "It is unnecessary whenever the procedure has no parameters"
+      ],
+      "answer": 1,
+      "solution": "The access link encodes the declaration nesting, so the compiler can fix the number of traversals from the two depths. It equals the control link only when the caller happens also to be the enclosing procedure, which is why option A is tempting but not general."
+    },
+    {
+      "q": "A recursive procedure has a 48-byte frame and is called to a maximum depth of 100. Roughly how much stack does the recursion use for frames alone?",
+      "options": [
+        "480 bytes",
+        "4,800 bytes",
+        "48 bytes",
+        "9,600 bytes"
+      ],
+      "answer": 1,
+      "solution": "$100 \\times 48 = 4{,}800$ bytes. Each active call owns one frame, and all 100 are alive at the deepest point, which is why unbounded recursion overflows the stack. Option D doubles the frame, which nothing in the layout justifies."
+    }
+  ]
+}

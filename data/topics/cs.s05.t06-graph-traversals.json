@@ -1,0 +1,175 @@
+{
+  "id": "cs.s05.t06-graph-traversals",
+  "title": "Graph traversals",
+  "whatItIs": [
+    "A traversal is a fixed routine for visiting every place in a network exactly once, in an order you can write down in advance. It starts at one place and spreads out from there until nothing is left to reach.",
+    "Two routines cover almost everything the syllabus asks. Breadth-first search spreads in rings: it visits every neighbour of the start, then every unvisited neighbour of those, and so on, so vertices are reached in order of how many links they are from the start. Depth-first search goes as deep as it can along one route, then backs up to the last junction with an unused route and plunges again. The only structural difference between them is the container that holds the waiting vertices: a queue for breadth-first, a stack (or the call stack of recursion) for depth-first.",
+    "Both routines need a visited mark. Without it, an edge back into a vertex already seen would send the search round a loop forever, so every vertex is marked the moment it is first discovered and never expanded twice. The mark is also what lets the search report structure: an edge to an undiscovered vertex becomes a tree edge, and an edge to a vertex that is already known is a non-tree edge whose type tells you about cycles.",
+    "The output of a traversal is a list of vertices in discovery order, plus a spanning tree of the component that was reached. Breadth-first order groups vertices by distance, which is why it computes shortest paths in graphs where every edge costs the same. Depth-first order carries timestamps — a discovery time and a finish time — and those timestamps are what make it possible to detect cycles in a directed graph, to topologically sort a directed acyclic graph by decreasing finish time, and to find strongly connected components.",
+    "The cost is linear in the size of the graph, not in the number of paths. With adjacency lists, each vertex is enqueued or pushed once and each adjacency entry is examined once, giving $\\Theta(V + E)$. With an adjacency matrix, every vertex scans a whole row, giving $\\Theta(V^2)$ regardless of how few edges there are. The memory is $\\Theta(V)$ for the visited array and the container, plus $\\Theta(V)$ for the tree and $\\Theta(V)$ of recursion depth in the worst case for a recursive depth-first search.",
+    "A graph that is not connected needs one traversal per component, wrapped in a loop over all vertices that resets the container but keeps the visited array. This is why the forest, not the tree, is the general output, and why the number of components can be read off as the number of times the outer loop actually started a search."
+  ],
+  "analogy": {
+    "title": "Searching an eight-floor library for one book",
+    "text": "You are looking for a single book in a library with eight floors, and each floor has two wings, each wing has aisles, each aisle has shelves. Breadth-first is the reader who checks the ground floor completely — every wing, every aisle — then takes the stairs and does the first floor completely, then the second. He finds the book with the fewest flights of stairs climbed, because he never goes up while anything below is unchecked; that is why breadth-first gives shortest distances when every step costs the same. Depth-first is the reader who walks to the far end of the first aisle on the ground floor, turns into the first side aisle, keeps going down and along until the shelf ends, and only then walks back to the last junction and tries the next branch. She may climb to the eighth floor and come all the way back before finishing the ground floor, so she finds the book by a longer route, but she never has to remember more than the junctions on her current path — that short memory is the stack."
+  },
+  "diagram": {
+    "kind": "sim",
+    "component": "traversal",
+    "caption": "The graph is the same one traced below: A joined to B and C, B joined to D and E, C to F, D to F, E to G. Set the start vertex to A and run breadth-first; note the order A, B, C, D, E, F, G and the distances 0, 1, 1, 2, 2, 2, 3. Then switch to depth-first without changing anything else and watch the order become A, B, D, F, C, E, G: the whole left branch is finished before C is touched. Change the start to D and watch the ring structure of breadth-first re-centre on D, and change the edge set by deleting C–F to see the search split into two components.",
+    "params": {
+      "graph": "A-B, A-C, B-D, B-E, C-F, D-F, E-G",
+      "start": "A",
+      "mode": "bfs"
+    }
+  },
+  "formal": {
+    "definition": "A traversal of a graph $G = (V, E)$ from a source $s$ is an algorithm that determines the set of vertices reachable from $s$ and produces a spanning tree of that reachable set by classifying each examined edge as a tree edge (leading to a previously undiscovered vertex) or a non-tree edge. Breadth-first search uses a FIFO queue and discovers vertices in nondecreasing order of their distance in edges from $s$; depth-first search uses a LIFO stack or recursion and, on a directed graph, assigns each vertex a discovery time $d[v]$ and a finish time $f[v]$ with the nesting property that the intervals $[d[v], f[v]]$ are either disjoint or one contains the other.",
+    "formulas": [
+      {
+        "name": "Cost of one traversal",
+        "latex": "T(V,E) = \\Theta(V + E) \\text{ with adjacency lists}, \\qquad \\Theta(V^2) \\text{ with a matrix}",
+        "note": "Every vertex enters the container once and every adjacency entry is read once. A matrix forces a scan of all $V$ entries per vertex."
+      },
+      {
+        "name": "Breadth-first distances",
+        "latex": "d[v] = d[u] + 1 \\;\\text{ for every tree edge } (u,v), \\qquad d[s] = 0",
+        "note": "Holds for unweighted graphs and for weighted graphs only when all weights are equal. The queue guarantees vertices leave in nondecreasing $d$ order."
+      },
+      {
+        "name": "Depth-first timestamps",
+        "latex": "1 \\le d[v] < f[v] \\le 2V, \\qquad v \\text{ is a descendant of } u \\iff d[u] < d[v] < f[v] < f[u]",
+        "note": "The second half is the nesting lemma: it is what makes cycle detection and topological sorting work."
+      },
+      {
+        "name": "Counting tree edges",
+        "latex": "|E_T| = |V| - 1 \\text{ per connected component}, \\qquad |E| - |E_T| = \\text{number of non-tree edges}",
+        "note": "A traversal of a connected graph keeps exactly $V-1$ edges; every other edge of the graph is a non-tree edge and, in an undirected graph, closes exactly one cycle."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "The undirected graph has vertices A, B, C, D, E, F, G and edges A–B, A–C, B–D, B–E, C–F, D–F, E–G. Run breadth-first search and then depth-first search from A, breaking ties alphabetically, and give both orders, the distances, and the non-tree edges.",
+    "steps": [
+      {
+        "text": "Write the adjacency lists in alphabetical order. A: B, C. B: A, D, E. C: A, F. D: B, F. E: B, G. F: C, D. G: E. Count: 7 vertices and 7 edges, and every vertex appears, so the graph is connected.",
+        "math": "|V| = 7,\\ |E| = 7"
+      },
+      {
+        "text": "Breadth-first, step 1. Queue holds A. Remove A, mark it, and enqueue its unvisited neighbours B and C. Order so far: A. Queue: B, C.",
+        "math": "Q = [B, C],\\ d(A)=0"
+      },
+      {
+        "text": "Step 2. Remove B. Its neighbours are A (visited), D and E (new), so enqueue D then E. Order: A, B. Queue: C, D, E. Remove C next: neighbours A (visited) and F (new), enqueue F. Order: A, B, C. Queue: D, E, F.",
+        "math": "Q = [D, E, F],\\ d = 1 \\text{ for B and C}"
+      },
+      {
+        "text": "Step 3. Remove D: neighbours B and F both visited, nothing added. Remove E: neighbours B (visited) and G (new), enqueue G. Remove F: neighbours C and D both visited. Order: A, B, C, D, E, F. Queue: G.",
+        "math": "Q = [G],\\ d = 2 \\text{ for D, E, F}"
+      },
+      {
+        "text": "Step 4. Remove G: its only neighbour E is visited. Queue empty, so breadth-first is finished. Order A, B, C, D, E, F, G with distances 0, 1, 1, 2, 2, 2, 3. Tree edges are A–B, A–C, B–D, B–E, C–F, E–G: six of them, which is $V - 1$.",
+        "math": "d(G) = 3,\\ |E_T| = 6 = 7-1"
+      },
+      {
+        "text": "Depth-first from A, recursion with neighbours in alphabetical order. Visit A. Its first neighbour is B, so recurse into B. B's neighbours are A (visited), D, E, so recurse into D. D's neighbours are B (visited) and F, so recurse into F. F's neighbours are C and D (visited), so recurse into C. C's neighbours are A and F, both visited, so return. Order so far: A, B, D, F, C.",
+        "math": "A \\to B \\to D \\to F \\to C"
+      },
+      {
+        "text": "Unwinding: F and D have no untried neighbours left, so return to B. B's next untried neighbour is E, so visit E. E's neighbours are B (visited) and G, so visit G. G's only neighbour E is visited, so return. Order: A, B, D, F, C, E, G. Tree edges are A–B, B–D, D–F, F–C, B–E, E–G.",
+        "math": "6 \\text{ tree edges}, \\ 7 - 6 = 1 \\text{ non-tree edge}"
+      },
+      {
+        "text": "The one non-tree edge is A–C: in the depth-first tree, A is an ancestor of C, so this is a back edge and it closes the cycle A–B–D–F–C–A. Note that breadth-first and depth-first found different trees over the same graph, and that both cost the same: $V + E = 7 + 7 = 14$ steps with adjacency lists.",
+        "math": "7 + 7 = 14 \\text{ steps}"
+      }
+    ],
+    "answer": "Breadth-first from A: A, B, C, D, E, F, G, with distances 0, 1, 1, 2, 2, 2, 3 from A. Depth-first from A: A, B, D, F, C, E, G. Both produce 6 tree edges, leaving exactly one non-tree edge, A–C, which is a back edge closing the cycle A–B–D–F–C–A. Both runs cost $\\Theta(V+E) = \\Theta(14)$ steps."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on graph traversals",
+    "steps": [
+      "Rewrite the edge list as sorted adjacency lists before starting. Traversal order depends on the order neighbours are examined, so an unsorted list gives an order that cannot be marked, even though the search is still valid.",
+      "Draw the container as a column and update it after every single step. For breadth-first, write the queue after each removal; for depth-first, write the current path as a stack. Most wrong answers come from losing track of what is waiting.",
+      "Mark a vertex when it is discovered, not when it is removed. With breadth-first the difference changes the order; with depth-first it can duplicate a vertex on the stack.",
+      "Record the discovery order as a list, separate from the container, so that the answer you finally quote is not confused with the queue contents.",
+      "After the traversal, list the tree edges and subtract: a connected graph on $V$ vertices keeps $V-1$ edges, so $|E| - (V-1)$ edges are non-tree edges. In an undirected graph each non-tree edge closes one cycle.",
+      "If the graph is disconnected, restart from the smallest unvisited vertex and continue the order list. Count the restarts to report the number of components.",
+      "When the question asks which algorithm finds the shortest path, check the weights first. Unweighted or equal weights: breadth-first. Arbitrary non-negative weights: neither traversal works, a shortest-path algorithm is needed.",
+      "Quote the cost with the representation stated: $\\Theta(V+E)$ for adjacency lists, $\\Theta(V^2)$ for a matrix. The same traversal has two different answers depending on what the question assumed."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Giving a depth-first order when the question asked for breadth-first, or the reverse.",
+      "engineered": "On the graph above, the paper offers A, B, C, D, E, F, G and A, B, D, F, C, E, G side by side. Both are genuine traversals of the same graph, so both look correct; only one matches the container the question named.",
+      "fix": "Look for the word queue or stack, or the word level. Breadth-first visits all of B and C before any of D, E, F; depth-first finishes the entire branch under B before touching C."
+    },
+    {
+      "trap": "Marking a vertex when it is removed from the container instead of when it is put in.",
+      "engineered": "With breadth-first on a graph where two vertices share a neighbour, marking late lets the shared neighbour be enqueued twice. The resulting order has a duplicate vertex, and the paper offers that duplicated order as an option.",
+      "fix": "Mark at discovery, immediately after reading the neighbour. Then no vertex can enter the container more than once and the order has exactly $V$ entries."
+    },
+    {
+      "trap": "Using breadth-first search to find shortest paths in a weighted graph.",
+      "engineered": "A graph with edge weights 2, 5, 1 is given and the paper offers the breadth-first tree as the shortest-path tree. Breadth-first counts edges, not weight, so the tree with the fewest edges can be the most expensive one.",
+      "fix": "Breadth-first gives shortest paths only when every edge has the same weight. If weights differ, the question needs a weighted shortest-path algorithm, and the traversal answer is the distractor."
+    },
+    {
+      "trap": "Believing the traversal order is unique for a given start vertex.",
+      "engineered": "The options list two different valid depth-first orders from the same start, and the question asks which one is correct. Both are, if the adjacency lists differ in order — the question must be read for the tie-breaking rule.",
+      "fix": "Check whether the question fixes the neighbour order, usually by giving sorted adjacency lists or by saying 'smallest first'. If it does not, both orders are valid and the question is asking something else, such as the number of tree edges."
+    },
+    {
+      "trap": "Treating a recursive depth-first search as constant extra space.",
+      "engineered": "The options include $O(1)$ space beside $O(V)$. The explicit stack is small only if the graph is shallow; a path graph on $V$ vertices pushes all $V$ frames before returning.",
+      "fix": "Quote $O(V)$ for the visited array plus the container, and add that recursion depth can reach $V$. Only an explicit-stack version with a careful order bound could claim less, and even then it is $O(V)$."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "On the graph with edges A–B, A–C, B–D, B–E, C–F, D–F, E–G, breadth-first search from A examines neighbours in alphabetical order. Which is the visit order?",
+      "options": [
+        "A, B, C, D, E, F, G",
+        "A, B, D, E, C, F, G",
+        "A, B, D, F, C, E, G",
+        "A, C, B, F, D, E, G"
+      ],
+      "answer": 0,
+      "solution": "A is removed first and enqueues B and C. B enqueues D and E; C enqueues F. Then D, E, F are removed in queue order, and E adds G. So the order is A, B, C, D, E, F, G. Option C is the depth-first order, option B mixes the two, option D is not produced by any queue."
+    },
+    {
+      "q": "For the same graph, depth-first search from A with alphabetical neighbours gives which order?",
+      "options": [
+        "A, B, C, D, E, F, G",
+        "A, B, D, F, C, E, G",
+        "A, B, D, E, G, F, C",
+        "A, C, F, D, B, E, G"
+      ],
+      "answer": 1,
+      "solution": "From A go to B, then to D, then to F, then to C; C is stuck, so unwind to B and take E, then G. That gives A, B, D, F, C, E, G. Option C forgets that F is reachable from D before E is tried."
+    },
+    {
+      "q": "In the depth-first traversal of that graph, how many non-tree edges are there?",
+      "options": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "answer": 1,
+      "solution": "The graph has 7 vertices and 7 edges and is connected, so a traversal keeps $V-1 = 6$ tree edges. The remaining $7 - 6 = 1$ edge, A–C, is the back edge closing the cycle A–B–D–F–C–A."
+    },
+    {
+      "q": "A connected graph has 500 vertices and 2,000 edges. One breadth-first traversal from a single start vertex, using adjacency lists, does how much work?",
+      "options": [
+        "$\\Theta(V) = 500$",
+        "$\\Theta(E) = 2000$",
+        "$\\Theta(V+E) = 2500$",
+        "$\\Theta(V \\cdot E) = 10^6$"
+      ],
+      "answer": 2,
+      "solution": "Each vertex enters the queue once (500 operations) and each adjacency entry is scanned once, which is $2E = 4000$ entries — a constant factor of 2, so the order is $\\Theta(V+E)$. Options A and B each drop one term; option D is the cost of a naive nested-loop search, not a traversal."
+    }
+  ]
+}

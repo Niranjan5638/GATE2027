@@ -1,0 +1,272 @@
+{
+  "id": "da.s04.t02-basic-data-structures-stacks-queues-linked",
+  "title": "basic data structures: stacks, queues, linked lists, trees, hash tables",
+  "whatItIs": [
+    "Some collections need a rule about the order in which things go in and come out. A pile of plates hands you back the one you put down last. A queue at a ticket counter serves the person who arrived first. Same objects, different rule, and the rule decides what the collection can be used for.",
+    "A stack follows last-in, first-out. Push adds to the top and pop removes from the top, both in constant time. A queue follows first-in, first-out: enqueue at the rear and dequeue at the front, also in constant time when it is built on a circular array or a linked list. Everything else in this topic is a variation on the question of what the rule costs.",
+    "A linked list stores each item in a node that also holds a pointer to the next node. There is no block of memory that must be reserved in advance, and inserting at the front is a couple of pointer changes, so it costs constant time. The price is that there is no arithmetic to jump to the $k$-th item: you must walk the chain, so access is linear. An array has exactly the opposite trade: constant-time access by index, but inserting at the front shifts everything.",
+    "A tree organises items by branching instead of by a line. The top node is the root, nodes with no children are leaves, and the height is the number of edges on the longest path down. In a binary search tree every key in the left subtree is smaller than the node and every key in the right subtree is larger, which makes searching a matter of going left or right at each step, at a cost proportional to the height. If the tree is balanced the height is about $\\log_2 n$; if keys arrive in sorted order the tree degenerates into a chain of height $n - 1$ and searching becomes linear.",
+    "A hash table abandons order altogether. A hash function turns each key into an index in an array of $m$ slots, so a lookup goes straight to a slot instead of comparing keys. Two keys can land in the same slot, which is a collision; chaining stores the colliding keys in a list at that slot, while open addressing probes other slots according to a rule. Performance is governed by the load factor $\\alpha = n/m$, and the expected cost stays constant while $\\alpha$ stays below about one.",
+    "The exam rarely asks you to implement any of these. It asks for the outcome of a sequence of operations, the cost of one operation in the worst case, or the structure that makes a given task cheapest. So the working skill is to simulate on paper: draw the stack, the chain, the tree or the slot array, and apply each operation to the drawing in order."
+  ],
+  "analogy": {
+    "title": "One lunch hour in a canteen",
+    "text": "The canteen shows all five structures at once. Clean plates sit in a spring-loaded stack: you take the top one, which is the one placed last, and nobody lifts the whole pile to reach the bottom. Customers form a queue at the counter, served strictly in arrival order. Order slips are clipped onto a rail in a chain, each slip holding the clip of the next, so a rush order can be clipped at the front without moving any of the others, but finding slip number seven means walking the rail. The menu is a tree: sections, then dishes, then options, and you descend branch by branch. And when you hand in your bag you get a numbered token from a board of hooks, so on return you walk straight to hook 37 instead of searching every hook; if two bags share a number, one hangs behind the other and you check both. The exam question is always: which of these five is the canteen doing, and what does the next customer cost?"
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The five structures grouped by what they cost. The left branch is ordered-by-position (stack, queue, list), the right branch is ordered-by-key (tree, hash table), and the notes give the one operation each structure is best at. Follow an edge from a structure to see the price it charges.",
+    "nodes": [
+      {
+        "id": "coll",
+        "label": "Collection",
+        "note": "items plus a rule",
+        "group": "key"
+      },
+      {
+        "id": "stack",
+        "label": "Stack",
+        "note": "LIFO, push and pop in O(1)",
+        "group": "key"
+      },
+      {
+        "id": "queue",
+        "label": "Queue",
+        "note": "FIFO, enqueue and dequeue in O(1)",
+        "group": "key"
+      },
+      {
+        "id": "list",
+        "label": "Linked list",
+        "note": "O(1) at the head, O(n) to reach k",
+        "group": "key"
+      },
+      {
+        "id": "tree",
+        "label": "Binary search tree",
+        "note": "search in O(height)",
+        "group": "key"
+      },
+      {
+        "id": "hash",
+        "label": "Hash table",
+        "note": "expected O(1) lookup",
+        "group": "key"
+      },
+      {
+        "id": "bal",
+        "label": "Balanced",
+        "note": "height about log n"
+      },
+      {
+        "id": "degen",
+        "label": "Degenerate",
+        "note": "height n - 1"
+      },
+      {
+        "id": "load",
+        "label": "Load factor",
+        "note": "alpha = n / m",
+        "group": "key"
+      }
+    ],
+    "edges": [
+      {
+        "from": "coll",
+        "to": "stack",
+        "label": "last in first out"
+      },
+      {
+        "from": "coll",
+        "to": "queue",
+        "label": "first in first out"
+      },
+      {
+        "from": "coll",
+        "to": "list",
+        "label": "pointer chain"
+      },
+      {
+        "from": "coll",
+        "to": "tree",
+        "label": "ordered by key"
+      },
+      {
+        "from": "coll",
+        "to": "hash",
+        "label": "indexed by key"
+      },
+      {
+        "from": "tree",
+        "to": "bal",
+        "label": "best case"
+      },
+      {
+        "from": "tree",
+        "to": "degen",
+        "label": "worst case"
+      },
+      {
+        "from": "hash",
+        "to": "load",
+        "label": "cost set by"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A stack is a collection with operations push and pop at one end, so the most recently pushed item is the first removed. A queue inserts at the rear and removes from the front. A linked list is a sequence of nodes, each holding an element and a reference to the next node, with a head reference to the first. A binary tree is either empty or a node with a left and a right subtree; in a binary search tree every key in the left subtree of a node is less than the node's key and every key in the right subtree is greater, so search, insert and delete cost $\\Theta(h)$ where $h$ is the height. A hash table is an array of $m$ slots together with a hash function $h$ that maps a key to a slot index, with collisions resolved by chaining or probing.",
+    "formulas": [
+      {
+        "name": "Stack and queue operations",
+        "latex": "\\texttt{push}, \\texttt{pop}, \\texttt{enqueue}, \\texttt{dequeue} = \\Theta(1)",
+        "note": "Constant time when the stack is an array with a top index and the queue is circular or linked. Searching inside either is $\\Theta(n)$."
+      },
+      {
+        "name": "Array versus linked list",
+        "latex": "\\text{array: access } \\Theta(1),\\; \\text{insert at front } \\Theta(n) \\quad\\big|\\quad \\text{list: access } \\Theta(n),\\; \\text{insert at front } \\Theta(1)",
+        "note": "Both store $n$ items; the difference is which operation gets the cheap case."
+      },
+      {
+        "name": "Height of a binary search tree",
+        "latex": "\\lfloor \\log_2 n \\rfloor \\le h \\le n - 1",
+        "note": "The lower end needs a balanced tree; the upper end is reached when keys are inserted in sorted order, giving a chain."
+      },
+      {
+        "name": "Hash table cost",
+        "latex": "\\alpha = \\frac{n}{m}, \\qquad \\text{unsuccessful search with chaining} \\approx 1 + \\alpha",
+        "note": "With open addressing and linear probing the successful cost is about $\\tfrac{1}{2}\\left(1 + \\frac{1}{1-\\alpha}\\right)$, which explodes as $\\alpha \\to 1$."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Evaluate the postfix expression $\\texttt{5 1 2 + 4 * + 3 -}$ using a stack, showing the stack after every token. Then say what the same tokens would produce if the final operator were evaluated in the other operand order.",
+    "steps": [
+      {
+        "text": "Read tokens left to right. A number is pushed; an operator pops two values and pushes the result. Start with the first three tokens: 5, then 1, then 2, all pushed.",
+        "math": "\\texttt{[5, 1, 2]}"
+      },
+      {
+        "text": "The next token is $+$. Pop 2 and 1, add them to get 3, and push 3. The stack is now the 5 with a 3 on top.",
+        "math": "2 + 1 = 3 \\Rightarrow \\texttt{[5, 3]}"
+      },
+      {
+        "text": "Push 4. The stack becomes three items.",
+        "math": "\\texttt{[5, 3, 4]}"
+      },
+      {
+        "text": "The next token is $*$. Pop 4 and 3, multiply to get 12, push it.",
+        "math": "4 \\times 3 = 12 \\Rightarrow \\texttt{[5, 12]}"
+      },
+      {
+        "text": "The next token is $+$. Pop 12 and 5 and add: 17.",
+        "math": "5 + 12 = 17 \\Rightarrow \\texttt{[17]}"
+      },
+      {
+        "text": "Push 3, then apply the final $-$: pop 3 and 17 and compute $17 - 3 = 14$. One item remains, so 14 is the value of the expression.",
+        "math": "17 - 3 = 14 \\Rightarrow \\texttt{[14]}"
+      },
+      {
+        "text": "For an operator, the value popped first is the right operand. Reversing that order at the last step would give $3 - 17 = -14$, which is why the convention matters and why the negative value appears among the options.",
+        "math": "3 - 17 = -14"
+      }
+    ],
+    "answer": "The expression evaluates to 14, and the stack holds exactly one item at the end. The maximum stack depth reached was three, after pushing 5, 1 and 2. If the final subtraction were performed with the operands the wrong way round the result would be $-14$, which is the standard distractor."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Identify the structure first. Words like 'last in, first out', 'undo', 'recursion' or 'backtracking' mean a stack; 'arrival order', 'buffering' or 'round robin' mean a queue; 'next pointer' or 'no extra memory' means a linked list.",
+      "For a sequence of operations, draw the structure as boxes and redraw it after each operation. Never skip a step: the answer usually depends on the middle of the sequence, not the end.",
+      "For a postfix expression, push operands and, at each operator, pop the right operand first and the left operand second. The stack must end with exactly one item; if it does not, you have misread a token.",
+      "For a binary search tree, insert keys in the given order and compare at each node. Height is counted in edges, so a single node has height 0 and a chain of $n$ nodes has height $n - 1$.",
+      "For a hash table, compute the index for each key, then follow the stated collision rule — chaining, linear probing, quadratic probing or double hashing — exactly as written.",
+      "For a cost question, state which case is asked for. Insert at the head of a list is $\\Theta(1)$ while insert at the head of an array is $\\Theta(n)$; search in a balanced tree is $\\Theta(\\log n)$ while in a degenerate one it is $\\Theta(n)$.",
+      "Finish by checking the invariants: a stack's depth, a tree's in-order sequence (which must be sorted), and a hash table's slot count versus its number of keys."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Popping the operands of a postfix operator in the wrong order.",
+      "engineered": "For the final subtraction the options include both 14 and $-14$. Since subtraction and division are not commutative, the reversed order is a plausible-looking answer built purely from the same numbers.",
+      "fix": "Write 'second pop is the left operand' at the top of your rough work. Then $17 - 3$ follows mechanically. Do the check that one item remains on the stack."
+    },
+    {
+      "trap": "Counting the height of a tree in nodes instead of edges.",
+      "engineered": "The option list offers both $n - 1$ and $n$ for a degenerate tree of $n$ nodes, and both 2 and 3 for a three-level tree. Both readings are common in textbooks, so the question always means edges unless it says 'number of levels'.",
+      "fix": "Use edges by default: one node has height 0, a parent with one child has height 1. If the question says levels or depth of nodes, add one to every height."
+    },
+    {
+      "trap": "Assuming a binary search tree is automatically logarithmic.",
+      "engineered": "A question inserts 1, 2, 3, 4, 5 in that order and offers $\\Theta(\\log n)$ as the search cost. Every key goes to the right, so the tree is a chain and the cost is $\\Theta(n)$.",
+      "fix": "Check the insertion order before quoting any bound. Sorted or reverse-sorted input gives the worst case; a balanced or random order gives the good case."
+    },
+    {
+      "trap": "Using the wrong formula for the collision rule given.",
+      "engineered": "The chaining formula $1 + \\alpha$ and the linear-probing formula $\\tfrac{1}{2}(1 + 1/(1-\\alpha))$ are both offered, and they agree only when $\\alpha$ is small. Students who memorised one number pick it regardless of the rule.",
+      "fix": "Read the words 'chaining' or 'linear probing' and select the matching expression. Sanity-check at $\\alpha = 0.9$: chaining gives 1.9, linear probing gives about 5.5, and the two cannot be confused."
+    },
+    {
+      "trap": "Believing a queue built from two stacks is worst-case constant time.",
+      "engineered": "The option list offers $\\Theta(1)$ for every dequeue, because the amortised cost is constant. A single dequeue that has to move $k$ items across is $\\Theta(k)$ in the worst case.",
+      "fix": "Separate amortised from worst case. Say 'amortised $\\Theta(1)$, worst case $\\Theta(n)$' and name the operation that pays the bill."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "What is the value of the postfix expression $\\texttt{6 2 3 * - 4 +}$?",
+      "options": [
+        "$-4$",
+        "$0$",
+        "$4$",
+        "$8$"
+      ],
+      "answer": 2,
+      "solution": "Push 6, 2, 3. The $*$ pops 3 and 2 and pushes 6, so the stack is [6, 6]. The $-$ pops 6 and 6, giving $6 - 6 = 0$. Push 4 and add: $0 + 4 = 4$. Option B is the value before the last token, a common reading error."
+    },
+    {
+      "q": "The keys 1, 2, 3, 4, 5 are inserted into an initially empty binary search tree in that order. What is the height of the resulting tree, counted in edges?",
+      "options": [
+        "$2$",
+        "$3$",
+        "$4$",
+        "$5$"
+      ],
+      "answer": 2,
+      "solution": "Each key is larger than the previous one, so every insertion goes to the right child and the tree becomes a chain of five nodes. A chain of $n$ nodes has height $n - 1 = 4$. Option D counts nodes instead of edges."
+    },
+    {
+      "q": "A hash table with chaining has $m = 12$ slots and holds $n = 9$ keys. What is the expected number of comparisons for an unsuccessful search?",
+      "options": [
+        "$0.75$",
+        "$1.75$",
+        "$4.0$",
+        "$9$"
+      ],
+      "answer": 1,
+      "solution": "The load factor is $\\alpha = 9/12 = 0.75$, and an unsuccessful search with chaining costs about $1 + \\alpha = 1.75$ comparisons: one to reach the slot and $\\alpha$ on average inside the chain. Option A is the load factor itself, option C the linear-probing value."
+    },
+    {
+      "q": "Which operation costs $\\Theta(1)$ on a singly linked list that keeps only a head reference?",
+      "options": [
+        "Reading the $k$-th element",
+        "Inserting a new node at the front",
+        "Deleting the last node",
+        "Searching for a given value"
+      ],
+      "answer": 1,
+      "solution": "Inserting at the front is a new node whose next pointer is the old head, plus one reassignment: constant time. Reading the $k$-th element and searching both need a walk, and deleting the last node needs the second-to-last node, which requires a full traversal with only a head reference."
+    },
+    {
+      "q": "A queue is implemented with two stacks. What is the cost of a single dequeue in the worst case, and what is the amortised cost?",
+      "options": [
+        "Worst $\\Theta(1)$, amortised $\\Theta(1)$",
+        "Worst $\\Theta(n)$, amortised $\\Theta(1)$",
+        "Worst $\\Theta(n)$, amortised $\\Theta(n)$",
+        "Worst $\\Theta(\\log n)$, amortised $\\Theta(\\log n)$"
+      ],
+      "answer": 1,
+      "solution": "When the output stack is empty, every item must be popped from the input stack and pushed onto the output stack, which is $\\Theta(n)$ for that one call. Each item moves at most once in each direction over the whole sequence, so the total over $n$ dequeues is $\\Theta(n)$ and the amortised cost is constant."
+    }
+  ]
+}

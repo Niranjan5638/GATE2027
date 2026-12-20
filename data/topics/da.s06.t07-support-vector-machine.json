@@ -1,0 +1,263 @@
+{
+  "id": "da.s06.t07-support-vector-machine",
+  "title": "support vector machine",
+  "whatItIs": [
+    "A support vector machine separates two groups with the widest possible gap. Among all the straight lines that keep the two groups apart, it chooses the one that leaves the most empty space on both sides.",
+    "The idea starts with a fact about counting. When two groups can be separated by a line, there are usually infinitely many lines that do it. All of them classify the training data perfectly, so the training data alone cannot choose between them. Something else has to break the tie, and the support vector machine breaks it by demanding the widest gap.",
+    "The gap is measured as a distance, and the distance is measured from the points closest to the boundary. Those few points are called the support vectors, because they alone hold the boundary in place. Move a point far from the boundary and nothing changes; move a support vector by a millimetre and the boundary moves. This is why the method is said to be sparse: the answer depends on a handful of cases, not on all of them.",
+    "Real data usually overlap, so a hard demand for a clean gap fails. The soft-margin version allows points to sit inside the gap or on the wrong side, and charges a penalty for each one. A knob called $C$ sets the exchange rate between the width of the gap and the total penalty. A large $C$ means violations are expensive, so the gap narrows and the fit chases the data; a small $C$ means violations are cheap, so the gap widens and more points are tolerated inside it.",
+    "The straight-line version is only the beginning. The same calculation can be written in terms of dot products between pairs of points, and a dot product can be replaced by a similarity function that behaves like a dot product in a much larger space. That substitution lets a straight boundary in the larger space appear as a curve in the original space. This is the kernel trick, and it is the reason a support vector machine can draw a circular boundary while remaining a linear method underneath.",
+    "In exam terms the topic is small and quantitative: given a few points, state the constraints, find the weights, compute the margin, identify the support vectors, and say what a change in $C$ or in the kernel would do. The dual form supplies the multipliers, and the KKT conditions supply the rule that support vectors are exactly the points with a non-zero multiplier."
+  ],
+  "analogy": {
+    "title": "Paving a road between two villages",
+    "text": "Two villages sit on either side of a valley and you must pave the widest possible straight road between them without touching a single house. You walk the two facing edges of the villages and find the pair of houses that are closest together; the road's width is fixed by that pair and by nothing else. Houses set back from the edge do not constrain you at all, which is why only a few houses — the support vectors — decide the whole road. Now suppose one village has an outlying barn that juts into the valley. A strict surveyor refuses to pave anything, because no straight road clears every building. A practical surveyor paves the widest road anyway and accepts that the barn sits on the tarmac, paying a small fine for it. The size of the fine is $C$: raise the fine and the road is squeezed to avoid the barn; lower it and the road stays wide and simply runs over the barn. Finally, if the two villages wrap around each other in a ring, no straight road works — but you can measure the distance between houses as if the valley were curved, and in that curved measure a straight road appears again."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "Follow the middle column from the geometric demand to the optimisation problem that delivers it, then take the two side branches: the soft-margin knob on the right and the kernel substitution at the bottom.",
+    "nodes": [
+      {
+        "id": "gap",
+        "label": "Widest gap between classes",
+        "group": "key"
+      },
+      {
+        "id": "sv",
+        "label": "Support vectors",
+        "note": "the closest points",
+        "group": "key"
+      },
+      {
+        "id": "con",
+        "label": "Margin constraints at least 1",
+        "group": "key"
+      },
+      {
+        "id": "opt",
+        "label": "Minimise half squared norm",
+        "group": "key"
+      },
+      {
+        "id": "margin",
+        "label": "Margin from norm of w",
+        "group": "key"
+      },
+      {
+        "id": "soft",
+        "label": "Slack and penalty C",
+        "note": "overlapping data",
+        "group": "detail"
+      },
+      {
+        "id": "dual",
+        "label": "Dual: multipliers on pairs",
+        "group": "detail"
+      },
+      {
+        "id": "kernel",
+        "label": "Kernel replaces the dot product",
+        "note": "curved boundaries",
+        "group": "detail"
+      }
+    ],
+    "edges": [
+      {
+        "from": "gap",
+        "to": "con",
+        "label": "formalised as"
+      },
+      {
+        "from": "con",
+        "to": "opt",
+        "label": "solved by"
+      },
+      {
+        "from": "sv",
+        "to": "con",
+        "label": "are the tight ones"
+      },
+      {
+        "from": "opt",
+        "to": "margin",
+        "label": "gives"
+      },
+      {
+        "from": "soft",
+        "to": "con",
+        "label": "relaxes"
+      },
+      {
+        "from": "opt",
+        "to": "dual",
+        "label": "Lagrange"
+      },
+      {
+        "from": "dual",
+        "to": "kernel",
+        "label": "only dot products"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "The hard-margin support vector machine, for labelled points $(x_i, y_i)$ with $y_i \\in \\{-1,+1\\}$, solves $\\min_{w,b} \\tfrac{1}{2}\\lVert w \\rVert^2$ subject to $y_i(w^{\\top}x_i + b) \\ge 1$ for all $i$. The solution defines the decision function $f(x) = \\operatorname{sign}(w^{\\top}x + b)$, and the geometric margin between the two classes is $2/\\lVert w \\rVert$. The soft-margin version adds slack variables $\\xi_i \\ge 0$ and replaces the constraints by $y_i(w^{\\top}x_i+b) \\ge 1 - \\xi_i$, with the objective $\\tfrac{1}{2}\\lVert w\\rVert^2 + C\\sum_i \\xi_i$. Points with a non-zero Lagrange multiplier are the support vectors; by the KKT conditions every other training point could be deleted without changing the solution.",
+    "formulas": [
+      {
+        "name": "Margin and constraints",
+        "latex": "y_i\\left(w^{\\top}x_i + b\\right) \\ge 1, \\qquad \\text{margin} = \\frac{2}{\\lVert w \\rVert}",
+        "note": "The right-hand side is fixed at $1$ by convention; scaling $w$ and $b$ together does not change the boundary, so the scale is chosen to put the margin lines at $\\pm 1$."
+      },
+      {
+        "name": "Primal problem (hard margin)",
+        "latex": "\\min_{w,b}\\ \\tfrac{1}{2}\\lVert w\\rVert^{2} \\quad \\text{subject to}\\quad y_i(w^{\\top}x_i+b)\\ge 1 \\ \\ \\forall i",
+        "note": "A convex quadratic objective with linear constraints, so the optimum is unique in $w$ and the margin is as large as the data allow."
+      },
+      {
+        "name": "Soft margin with slack",
+        "latex": "\\min_{w,b,\\xi}\\ \\tfrac{1}{2}\\lVert w\\rVert^{2} + C\\sum_{i=1}^{n}\\xi_i \\quad \\text{s.t.}\\ \\ y_i(w^{\\top}x_i+b)\\ge 1-\\xi_i,\\ \\ \\xi_i \\ge 0",
+        "note": "Equivalently, minimise $\\tfrac{1}{2}\\lVert w\\rVert^2 + C\\sum_i \\max(0, 1 - y_i f(x_i))$, the hinge loss. Large $C$ approaches the hard margin; small $C$ widens the gap and tolerates violations."
+      },
+      {
+        "name": "Dual form with a kernel",
+        "latex": "\\max_{\\alpha}\\ \\sum_i \\alpha_i - \\tfrac{1}{2}\\sum_i\\sum_j \\alpha_i\\alpha_j y_i y_j K(x_i,x_j) \\quad \\text{s.t.}\\ \\ 0\\le\\alpha_i\\le C,\\ \\sum_i \\alpha_i y_i = 0",
+        "note": "The prediction is $f(x) = \\operatorname{sign}\\big(\\sum_i \\alpha_i y_i K(x_i,x) + b\\big)$, so only support vectors, with $\\alpha_i > 0$, enter. A linear kernel gives $K = x_i^{\\top}x_j$; a Gaussian kernel gives $K = e^{-\\gamma\\lVert x_i - x_j\\rVert^2}$."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Four labelled points: class $+1$ at $(2,1)$ and $(3,3)$, class $-1$ at $(1,0)$ and $(0,0)$. They are linearly separable. Find the maximum-margin boundary, its margin, the support vectors, and the dual multipliers.",
+    "steps": [
+      {
+        "text": "Write the two constraints per class, using $y_i(w_1x_{i1}+w_2x_{i2}+b) \\ge 1$. For $(2,1)$: $2w_1+w_2+b \\ge 1$. For $(3,3)$: $3w_1+3w_2+b \\ge 1$. For $(1,0)$: $-(w_1+b) \\ge 1$, that is $w_1+b \\le -1$. For $(0,0)$: $-b \\ge 1$, that is $b \\le -1$.",
+        "math": "2w_1+w_2+b\\ge 1,\\quad 3w_1+3w_2+b\\ge 1,\\quad w_1+b\\le -1,\\quad b\\le -1"
+      },
+      {
+        "text": "Find the closest pair of points across the two classes, since the widest gap is set by them. The gap between $(2,1)$ and $(1,0)$ is $\\sqrt{1^2+1^2} = \\sqrt2 \\approx 1.414$, which is smaller than the gap from $(2,1)$ to $(0,0)$, namely $\\sqrt{4+1} = \\sqrt5 \\approx 2.236$. So the margin is at most $\\sqrt2$.",
+        "math": "\\lVert(2,1)-(1,0)\\rVert = \\sqrt{2} \\approx 1.414"
+      },
+      {
+        "text": "Take the two closest points as support vectors and solve for equality: $w^{\\top}(2,1)+b = +1$ and $w^{\\top}(1,0)+b = -1$. Subtracting gives $w^{\\top}\\big((2,1)-(1,0)\\big) = 2$, so $w_1 + w_2 = 2$.",
+        "math": "w_1 + w_2 = 2"
+      },
+      {
+        "text": "The normal $w$ points along the line joining the two support vectors, so $w$ is a multiple of $(1,1)$. With $w_1 = w_2$ and $w_1+w_2 = 2$ we get $w = (1,1)$. Then from $(1,0)$: $1 + b = -1$, so $b = -2$. The boundary is $x_1 + x_2 = 2$.",
+        "math": "w = (1,1),\\qquad b = -2,\\qquad x_1+x_2 = 2"
+      },
+      {
+        "text": "Verify every constraint. $(2,1)$ gives $2+1-2 = 1$, exactly on the margin. $(3,3)$ gives $3+3-2 = 4 \\ge 1$. $(1,0)$ gives $1+0-2 = -1$, exactly on the margin. $(0,0)$ gives $0+0-2 = -2 \\le -1$. All four hold.",
+        "math": "1,\\ 4,\\ -1,\\ -2"
+      },
+      {
+        "text": "Compute the margin: $\\lVert w\\rVert = \\sqrt{1^2+1^2} = \\sqrt2 \\approx 1.414$, so the margin is $2/\\lVert w\\rVert = 2/\\sqrt2 = \\sqrt2 \\approx 1.414$. The distance from the support vector $(2,1)$ to the boundary is $\\lvert 2+1-2 \\rvert/\\sqrt2 = 1/\\sqrt2 \\approx 0.707$, exactly half the margin.",
+        "math": "\\text{margin} = \\frac{2}{\\sqrt2} = \\sqrt2 \\approx 1.414"
+      },
+      {
+        "text": "Recover the multipliers from $w = \\sum_i \\alpha_i y_i x_i$. Only the two support vectors have $\\alpha > 0$: $\\alpha_1$ for $(2,1)$ with $y = +1$, and $\\alpha_2$ for $(1,0)$ with $y = -1$. The second coordinate gives $\\alpha_1(1) + 0 = 1$, so $\\alpha_1 = 1$. The first coordinate gives $2\\alpha_1 - \\alpha_2 = 1$, so $2 - \\alpha_2 = 1$ and $\\alpha_2 = 1$.",
+        "math": "\\alpha_1 = 1,\\qquad \\alpha_2 = 1,\\qquad \\sum_i \\alpha_i y_i = 1-1 = 0"
+      },
+      {
+        "text": "Check the hinge loss on the non-support point $(3,3)$: its score is $+4$ for the correct class, so $\\max(0, 1-4) = 0$. The non-support points contribute nothing to the objective, which is why deleting them would not change the answer.",
+        "math": "\\max(0,\\,1-4) = 0"
+      }
+    ],
+    "answer": "The maximum-margin boundary is $x_1 + x_2 = 2$, that is $w = (1,1)$ and $b = -2$. Its margin is $\\sqrt2 \\approx 1.414$, the support vectors are $(2,1)$ and $(1,0)$, and the dual multipliers are $\\alpha_1 = \\alpha_2 = 1$, summing to $\\sum_i \\alpha_i y_i = 0$ as the dual requires. The other two points sit strictly outside the gap and play no part in the solution."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Write the constraint set first, one line per point, with the class sign attached to the whole expression. Most errors in this topic are sign errors in that first line, not in the later algebra.",
+      "Find which points can be support vectors by looking for the closest pair across the two classes. In a two-dimensional hand problem the answer is almost always decided by one point from each side.",
+      "Solve the two equalities obtained by making the constraints tight for those points. Subtract one from the other to eliminate $b$, solve for $w$, then substitute back for $b$.",
+      "Verify every point against the constraints, including the ones you did not use. If a non-support point violates the constraint, the pair you chose was wrong and you must pick a different pair.",
+      "Compute the margin as $2/\\lVert w \\rVert$. If the question asks for the distance from a point to the boundary, use $\\lvert w^{\\top}x+b\\rvert/\\lVert w\\rVert$ and expect half the margin for a support vector.",
+      "If multipliers are asked for, use $w = \\sum_i \\alpha_i y_i x_i$ together with $\\sum_i \\alpha_i y_i = 0$, and set $\\alpha_i = 0$ for every point that is not on the margin. Solve the small linear system that remains.",
+      "If the question asks about $C$ or about overlapping data, answer in words plus the objective: larger $C$ narrows the margin and fits more points correctly, smaller $C$ widens it and allows violations. Never claim a larger $C$ gives a wider margin.",
+      "If the question mentions a kernel, say what changes and what does not: the optimisation is the same with dot products replaced by $K$, the boundary stays linear in the transformed space, and the cost grows with the number of support vectors at prediction time."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Reading $C$ backwards.",
+      "engineered": "The options pair 'large $C$' with 'wide margin' and 'small $C$' with 'narrow margin', which sounds plausible because large usually means more of a good thing. It is the opposite: large $C$ punishes violations, so the margin narrows.",
+      "fix": "Anchor on the extremes: $C \\to \\infty$ is the hard margin, which is the narrowest possible fit to the data; $C \\to 0$ ignores the data and the margin grows."
+    },
+    {
+      "trap": "Thinking every training point is a support vector.",
+      "engineered": "A question says the model uses all the data and offers 'all points are support vectors'. Only points on or inside the margin have $\\alpha_i > 0$; the rest could be deleted.",
+      "fix": "Say 'support vectors are the points with non-zero multipliers, and there are usually few of them'. If the question asks what happens when a far-away point is removed, the answer is 'nothing'."
+    },
+    {
+      "trap": "Forgetting the constraint scale when computing the margin.",
+      "engineered": "The options include $1/\\lVert w\\rVert$ and $2/\\lVert w\\rVert$ side by side. The first is half the margin, the distance from the boundary to one margin line.",
+      "fix": "The margin is the full width of the empty band, so it is $2/\\lVert w \\rVert$. The distance from a support vector to the boundary is half of that."
+    },
+    {
+      "trap": "Claiming a kernel makes the classifier nonlinear in the original space, so the optimisation is no longer convex.",
+      "engineered": "The options offer 'the kernel makes the problem non-convex'. The kernel changes the feature space, not the shape of the optimisation.",
+      "fix": "The dual problem stays a convex quadratic program for any valid kernel, because the kernel only replaces a dot product. Only the shape of the boundary in the original space changes."
+    },
+    {
+      "trap": "Scaling inputs and expecting the answer to be unchanged.",
+      "engineered": "A question stretches one coordinate by a factor of ten and offers 'the boundary is the same, only relabelled'. The margin is measured in the scaled space, so the maximum-margin direction changes.",
+      "fix": "State that the geometry depends on the units, so inputs are standardised before fitting. This is the same reason ridge regression and nearest neighbour need standardisation."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "For the worked example with $w = (1,1)$ and $b = -2$, what is the margin?",
+      "options": [
+        "$1/\\sqrt2 \\approx 0.707$",
+        "$\\sqrt2 \\approx 1.414$",
+        "$2$",
+        "$4$"
+      ],
+      "answer": 1,
+      "solution": "The margin is $2/\\lVert w\\rVert = 2/\\sqrt2 = \\sqrt2 \\approx 1.414$. Option A is the distance from a support vector to the boundary, which is half the margin."
+    },
+    {
+      "q": "Which points are the support vectors in the worked example?",
+      "options": [
+        "All four points",
+        "$(2,1)$ and $(1,0)$",
+        "$(3,3)$ and $(0,0)$",
+        "$(2,1)$ and $(0,0)$"
+      ],
+      "answer": 1,
+      "solution": "The constraints are tight, at value $\\pm 1$, exactly for $(2,1)$ and $(1,0)$; the other two give $+4$ and $-2$, so they are outside the margin and have $\\alpha = 0$."
+    },
+    {
+      "q": "What happens to the margin of a soft-margin support vector machine as $C$ increases?",
+      "options": [
+        "The margin widens, because more violations are allowed",
+        "The margin narrows, because violations become more expensive",
+        "The margin is unchanged, since $C$ only affects the bias",
+        "The margin becomes infinite"
+      ],
+      "answer": 1,
+      "solution": "The objective trades $\\tfrac12\\lVert w\\rVert^2$ against $C\\sum\\xi_i$. Raising $C$ makes slack costly, so the optimiser prefers a smaller $\\lVert w \\rVert$, which means a narrower margin. At $C \\to \\infty$ the hard-margin solution is recovered."
+    },
+    {
+      "q": "The dual objective contains the term $\\sum_i\\sum_j \\alpha_i\\alpha_j y_i y_j K(x_i,x_j)$. What does replacing the linear kernel by a Gaussian kernel change?",
+      "options": [
+        "The problem becomes non-convex",
+        "The boundary can curve in the original input space while the problem stays convex",
+        "The number of support vectors becomes zero",
+        "The constraint $\\sum_i \\alpha_i y_i = 0$ is dropped"
+      ],
+      "answer": 1,
+      "solution": "The kernel only changes the similarity values inside a convex quadratic program, so the optimisation stays convex and the constraint stays. The decision boundary in the original space can now be curved."
+    },
+    {
+      "q": "In the worked example, the point $(3,3)$ is correctly classified with score $+4$. What is its hinge loss $\\max(0, 1 - y f(x))$?",
+      "options": [
+        "0",
+        "1",
+        "3",
+        "4"
+      ],
+      "answer": 0,
+      "solution": "With $y = +1$ and $y f(x) = 4$, the expression is $\\max(0, 1-4) = \\max(0,-3) = 0$. Points outside the margin pay nothing, which is why they do not affect the fit."
+    }
+  ]
+}

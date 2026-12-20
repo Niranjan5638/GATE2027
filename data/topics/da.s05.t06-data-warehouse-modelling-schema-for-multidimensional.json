@@ -1,0 +1,260 @@
+{
+  "id": "da.s05.t06-data-warehouse-modelling-schema-for-multidimensional",
+  "title": "data warehouse modelling: schema for multidimensional data models, concept hierarchies",
+  "whatItIs": [
+    "A data warehouse is a second copy of an organisation's data, kept for asking questions rather than for recording sales. The system that records the sales must stay fast while thousands of people use it, so it is not the place to read through a long stretch of history. The warehouse is loaded from those operational systems on a schedule, cleaned, and reshaped so that analysis is cheap.",
+    "Almost every question a warehouse answers has the same shape: a number, broken down by a few things. How much did we sell, of these products, in these regions, in these months. The number is called a measure. The things we break it down by are called dimensions. Modelling a warehouse means deciding which tables hold the measures and which hold the dimensions, and how those tables are joined.",
+    "The commonest layout is the star schema. One central fact table holds one row per recorded event, such as one row per sale line, with a foreign key into each dimension plus the numeric measures. Each dimension is a single wide table with all its descriptive columns already in place, so a query touches the fact table and one table per dimension. A star has few joins and some repeated text.",
+    "The alternative is the snowflake schema. The dimension tables are normalised, so a product dimension points to a category table, which points to a department table. This removes the repeated text but adds a join for every level climbed. A star is usually preferred for query speed and a snowflake for storage and for keeping a long hierarchy consistent.",
+    "A multidimensional model, or data cube, is the same information seen as a grid. Each dimension is an axis with its values along it, and each cell of the grid holds one measure value. On this grid four operations are defined: roll-up moves a dimension to a coarser level and adds up, drill-down moves to a finer level, slice fixes one dimension to one value, and dice fixes ranges on several dimensions.",
+    "Moving between levels needs a concept hierarchy: an ordered path inside a dimension from fine to coarse, such as day to month to quarter to year, or item to category to department. The hierarchy is what makes roll-up well defined, and its levels are the reason the number of possible views of a cube is finite. A dimension with no hierarchy can only be sliced, never rolled up."
+  ],
+  "analogy": {
+    "title": "The attendance register and the wall chart",
+    "text": "A school keeps a register with one line per student per day: the date, the student, the class, and a tick or a cross. Nobody tries to read the future out of that stack of lines. Instead the office keeps a wall chart with months along the top and classes down the side, and each square holds a percentage. The register is the fact table — every line is one event, with pointers to the date, the student and the class, plus the one thing being counted. The date list, the class list and the student list are the dimension tables. The wall chart is a roll-up: it has climbed from day to month and from student to class, adding up as it goes, and the path it climbed is the concept hierarchy. If the class list were split into a separate sheet holding the class teacher and the room number, so that reading the chart needed two lookups instead of one, the school would have built a snowflake."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "A star schema, with one fact table in the middle and one table per dimension around it. Follow the edge from Date to Concept hierarchy to see the roll-up path; follow the edge from Product to the snowflake variant to see where a normalised dimension splits into a second table.",
+    "nodes": [
+      {
+        "id": "fact",
+        "label": "Fact Sales",
+        "note": "four keys + measures",
+        "group": "key"
+      },
+      {
+        "id": "date",
+        "label": "Dim Date",
+        "note": "day, month, quarter, year"
+      },
+      {
+        "id": "prod",
+        "label": "Dim Product",
+        "note": "item, brand, category"
+      },
+      {
+        "id": "store",
+        "label": "Dim Store",
+        "note": "store, city, state"
+      },
+      {
+        "id": "cust",
+        "label": "Dim Customer",
+        "note": "customer, segment"
+      },
+      {
+        "id": "hier",
+        "label": "Concept hierarchy",
+        "note": "the roll-up path"
+      },
+      {
+        "id": "snow",
+        "label": "Snowflake variant",
+        "note": "category split into its own table"
+      },
+      {
+        "id": "cell",
+        "label": "Cube cell",
+        "note": "one measure at one combination"
+      }
+    ],
+    "edges": [
+      {
+        "from": "fact",
+        "to": "date",
+        "label": "date_key"
+      },
+      {
+        "from": "fact",
+        "to": "prod",
+        "label": "product_key"
+      },
+      {
+        "from": "fact",
+        "to": "store",
+        "label": "store_key"
+      },
+      {
+        "from": "fact",
+        "to": "cust",
+        "label": "customer_key"
+      },
+      {
+        "from": "date",
+        "to": "hier",
+        "label": "day to year"
+      },
+      {
+        "from": "prod",
+        "to": "snow",
+        "label": "normalise one level"
+      },
+      {
+        "from": "fact",
+        "to": "cell",
+        "label": "sum of measures"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A multidimensional data model is a pair $(F, D_1,\\dots,D_d)$ where $F$ is a fact table and each $D_i$ is a dimension with a finite set of values and a concept hierarchy $L_i^0 \\to L_i^1 \\to \\dots \\to L_i^{m_i}$ from finest to coarsest. Each row of $F$ has a foreign key into every $D_i$ and one or more numeric measures. A star schema joins $F$ directly to one table per dimension; a snowflake schema decomposes at least one dimension into a chain of tables following its hierarchy. A cuboid is the aggregate of $F$ over a choice of level for each dimension, and a measure is distributive, algebraic or holistic according to how it can be aggregated.",
+    "formulas": [
+      {
+        "name": "Number of cuboids in a full cube",
+        "latex": "|\\mathcal{C}| = 2^{d}",
+        "note": "With $d$ dimensions, each dimension either appears grouped or collapsed to 'all', giving $2^d$ views including the base cuboid and the single-cell apex."
+      },
+      {
+        "name": "Size of the base cuboid",
+        "latex": "|C_{\\text{base}}| = \\prod_{i=1}^{d} |L_i^{0}|",
+        "note": "The product of the finest level cardinalities. Most cells are empty in practice, so the stored fact table is far smaller than this upper bound."
+      },
+      {
+        "name": "Join count, star versus snowflake",
+        "latex": "J_{\\text{star}} = k, \\qquad J_{\\text{snow}} = \\sum_{i=1}^{k} m_i",
+        "note": "For a query that touches $k$ dimensions, a star needs one join per dimension, while a snowflake needs $m_i$ joins to climb dimension $i$ through $m_i$ tables."
+      },
+      {
+        "name": "Roll-up of a distributive measure",
+        "latex": "M(L^{j}) = f\\bigl(M(L^{j+1}_1), \\dots, M(L^{j+1}_{t})\\bigr)",
+        "note": "Roll-up is only this cheap when $f$ is distributive, as with SUM, COUNT, MIN and MAX. AVERAGE needs the sum and the count as well."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A retail chain plans a warehouse with a fact table Sales of 2,000,000 rows. The dimensions are Date (365 days, 12 months, 4 quarters, 1 year), Product (500 items, 20 categories, 4 departments), Store (40 stores, 10 cities, 3 states) and Customer (50,000 customers, 5 segments). Find the number of cuboids, the size of the base cuboid, the joins needed by a star and by a fully snowflaked schema for a query on category, state and year, and roll monthly sales up to quarters using Jan 12, Feb 9, Mar 15, Apr 20, May 21, Jun 19, and 45 and 59 for the last two quarters.",
+    "steps": [
+      {
+        "text": "Fix the grain first. One row of the fact table is one sale line, so the four keys identify date, product, store and customer, and the measures are quantity and amount. The grain is the finest level of every dimension, which is what the base cuboid counts.",
+        "math": "\\text{grain} = (\\text{day},\\ \\text{item},\\ \\text{store},\\ \\text{customer})"
+      },
+      {
+        "text": "Count the cuboids. There are four dimensions, so each may be grouped or collapsed, giving $2^4=16$ views from the base cuboid to the single grand-total cell.",
+        "math": "2^{4}=16"
+      },
+      {
+        "text": "Compute the upper bound on base cells by multiplying the finest cardinalities: 365 days times 500 items times 40 stores times 50,000 customers.",
+        "math": "365 \\times 500 = 182{,}500;\\quad 182{,}500 \\times 40 = 7{,}300{,}000;\\quad 7{,}300{,}000 \\times 50{,}000 = 3.65\\times 10^{11}"
+      },
+      {
+        "text": "Compare that bound with reality. Only 2,000,000 cells are occupied, which is about one cell in 182,500 of the possible grid. The cube is extremely sparse, and that is why a fact table stores rows rather than a dense array.",
+        "math": "\\frac{2\\times 10^{6}}{3.65\\times 10^{11}} \\approx 5.5\\times 10^{-6}"
+      },
+      {
+        "text": "Count joins for the query 'sales by category, by state, by year'. In a star, each of the three dimensions is one table with all its levels as columns, so the query joins the fact table to Product, Store and Date: 3 joins.",
+        "math": "J_{\\text{star}} = 3"
+      },
+      {
+        "text": "Count the same query on a fully snowflaked schema. Date needs 4 tables (day, month, quarter, year), Product needs 3 (item, category, department) and Store needs 3 (store, city, state). The sum is 10 joins, more than three times the star's cost.",
+        "math": "J_{\\text{snow}} = 4 + 3 + 3 = 10"
+      },
+      {
+        "text": "Roll up months to quarters. Quarter 1 sums January, February and March. Quarter 2 sums April, May and June. The last two quarters are given directly.",
+        "math": "Q_1 = 12+9+15 = 36,\\quad Q_2 = 20+21+19 = 60,\\quad Q_3 = 45,\\quad Q_4 = 59"
+      },
+      {
+        "text": "Roll up quarters to the year, and check that the year total equals the sum of all twelve months, which it must for a distributive measure.",
+        "math": "\\text{Year} = 36+60+45+59 = 200 = 12+9+15+20+21+19+45+59"
+      }
+    ],
+    "answer": "16 cuboids, a base cuboid of at most 365,000,000,000 cells against 2,000,000 stored rows, so the cube is about 0.00055% dense. The star answers the category-state-year query with 3 joins; the fully snowflaked schema needs 10. Rolled up, the quarters are 36, 60, 45 and 59, and the year is 200."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Decide the grain before anything else. Write 'one row per ...' in a single line. Every later count, every key and every measure depends on this sentence, and that line is usually credited on its own.",
+      "Sort the given attributes into measures and dimensions. A measure is numeric and additive across rows; a dimension is a label you group by. Price per unit is usually a dimension attribute; amount sold is a measure.",
+      "Draw the star. Put the fact table in the middle with one foreign key per dimension, then attach one box per dimension and write its levels inside the box in order from fine to coarse.",
+      "If the question asks for a snowflake, split each dimension at the level named in the question into its own table, then recount the joins along each chain. A snowflake never has fewer joins than the star for the same query.",
+      "Count cuboids as $2^d$ and base cells as the product of the finest cardinalities. Say explicitly that the base count is an upper bound and that the stored table is sparse.",
+      "For a roll-up, add the children of each parent group and show the arithmetic line by line. Never average averages; if the measure is an average, roll up the sum and the count separately and divide at the end.",
+      "State the answer in the units asked for: joins, cells, cuboids, or a rolled-up number. Then add one sentence naming which schema you would choose and why, since that comparison is usually the final part."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Putting a descriptive attribute in the fact table.",
+      "engineered": "A candidate design lists product_name and city as columns of the fact table. The distractor question asks how many columns the fact table has, and the count is one too high. Names belong to dimensions; the fact table holds keys and measures.",
+      "fix": "Apply the test: does the column get summed, counted or averaged? If yes it is a measure. If it is a label you filter or group by, it is a dimension attribute and must move out of the fact table."
+    },
+    {
+      "trap": "Counting cuboids as $2d$ or as $d!$ instead of $2^d$.",
+      "engineered": "With four dimensions the options are 8, 16, 24 and 4. Each wrong option is a plausible formula: $2d=8$, $4!=24$, $d=4$. The correct count is $2^4=16$ because each dimension independently either is grouped or is collapsed.",
+      "fix": "Write the choice per dimension — 'grouped or all' — as a binary flag, then multiply the flags. The apex where every dimension is collapsed counts as one of the $2^d$, and the base cuboid counts as another."
+    },
+    {
+      "trap": "Rolling up an average by averaging the child averages.",
+      "engineered": "A question gives monthly average order values of 100, 250 and 400 with different order counts and offers 250 as the quarterly average. Averaging the three averages gives 250, but the true answer weights by the counts.",
+      "fix": "Roll up the sum and the count, then divide once. If the counts are 3, 2 and 5, the correct average is $(100\\cdot3+250\\cdot2+400\\cdot5)/10=280$, not 250."
+    },
+    {
+      "trap": "Believing a snowflake is faster because it stores less.",
+      "engineered": "The options pair 'fewer joins' with 'snowflake' and 'less redundancy' with 'star', swapping the two. Snowflake saves storage and repetition; star saves joins and is the faster read layout.",
+      "fix": "Anchor on one sentence: star = one table per dimension = fewest joins; snowflake = normalised dimensions = more joins, less repetition. Storage is the snowflake's gain, query time is the star's."
+    },
+    {
+      "trap": "Reversing roll-up and drill-down.",
+      "engineered": "The question asks which operation takes month totals down to day totals, and offers 'roll-up' first in the list. Roll-up goes from fine to coarse, so month to day is drill-down.",
+      "fix": "Fix the direction with a physical image: rolling up folds the detail away and gives fewer, larger numbers; drilling down drills into the detail and gives more, smaller numbers. Fewer rows means roll-up."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A warehouse has 5 dimensions. How many cuboids does the full data cube contain?",
+      "options": [
+        "10",
+        "25",
+        "32",
+        "120"
+      ],
+      "answer": 2,
+      "solution": "Each of the 5 dimensions is either grouped or collapsed, so the count is $2^5=32$, including the base cuboid and the apex. Option A is $2d$, option B is $d^2$, and option D is $5!$."
+    },
+    {
+      "q": "A fact table has keys for Date, Product and Store, and measures quantity and amount. Which set of columns belongs in the fact table?",
+      "options": [
+        "date_key, product_key, store_key, quantity, amount",
+        "date_key, product_name, store_city, amount",
+        "product_key, quantity, unit_price_list",
+        "date_key, product_key, store_key, product_name, amount"
+      ],
+      "answer": 0,
+      "solution": "The fact table holds one foreign key per dimension plus the numeric measures. Names and cities are dimension attributes and must not be repeated in the fact table; option C puts a descriptive attribute in the fact table, and option D mixes the two."
+    },
+    {
+      "q": "Monthly average order values are 40, 45 and 30, over 3, 2 and 5 orders respectively. What is the average order value for the quarter?",
+      "options": [
+        "36",
+        "38.33",
+        "115",
+        "30"
+      ],
+      "answer": 0,
+      "solution": "The quarter's sales are $40\\cdot3=120$, $45\\cdot2=90$ and $30\\cdot5=150$, totalling 360 over $3+2+5=10$ orders, so the average is $360/10=36$. Option B is the mean of the three monthly averages, $(40+45+30)/3=38.33$, which wrongly gives each month equal weight. Option C is a plain sum, not an average."
+    },
+    {
+      "q": "Which statement about a snowflake schema is true?",
+      "options": [
+        "It has fewer joins than a star for the same query",
+        "It stores more redundant text than a star",
+        "It normalises dimension tables into chains of related tables",
+        "It cannot support concept hierarchies"
+      ],
+      "answer": 2,
+      "solution": "A snowflake decomposes each dimension along its hierarchy, so Product points to Category, which points to Department. That removes repeated text, which makes option B false, and it adds joins rather than removing them, which makes option A false. Hierarchies are exactly what a snowflake encodes, so option D is backwards."
+    },
+    {
+      "q": "Roll-up on the Date dimension moves from month to quarter. Which operation moves from quarter to month?",
+      "options": [
+        "Roll-up",
+        "Drill-down",
+        "Slice",
+        "Pivot"
+      ],
+      "answer": 1,
+      "solution": "Drill-down moves to a finer level of the hierarchy, giving more rows and smaller numbers. Roll-up is the opposite direction, slice fixes one dimension to a single value, and pivot only rotates the axes without changing the level."
+    }
+  ]
+}

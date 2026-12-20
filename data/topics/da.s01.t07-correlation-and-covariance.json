@@ -1,0 +1,258 @@
+{
+  "id": "da.s01.t07-correlation-and-covariance",
+  "title": "correlation, and covariance",
+  "whatItIs": [
+    "Two quantities often move together. Taller people tend to weigh more, hotter days tend to sell more ice cream, and more study hours tend to produce higher marks. Covariance and correlation are two numbers that measure how strong that joint movement is, and how to tell a real pattern from noise.",
+    "Covariance works by pairing each observation's distance from its own mean. For every data point you ask two questions: is $x$ above or below its average, and is $y$ above or below its average? If both are usually above together and below together, the products of the two distances are mostly positive, and the sum is positive. If one tends to be high when the other is low, the products are mostly negative. The average of those products is the covariance.",
+    "The problem with covariance is that its size depends on the units. Measure height in centimetres instead of metres and the covariance multiplies by 100 without anything about the relationship changing. That makes it useless for comparing two different pairs of variables. Correlation fixes this by dividing the covariance by the two standard deviations, which cancels the units and squeezes the result into a fixed range between minus one and plus one.",
+    "The sign of either number tells you the direction and the magnitude of the correlation tells you the tightness. A correlation near plus one means the points lie close to an upward-sloping straight line. Near minus one means a downward-sloping line. Near zero means no linear pattern, which is important: it does not mean no relationship, only no straight-line relationship. A perfect U-shape has correlation zero and an obvious dependence.",
+    "There is a second distinction the exam tests hard. Correlation measures association, not causation. Two variables can be strongly correlated because a third variable drives both, or by coincidence in a small sample. Nothing in the arithmetic can distinguish those cases; the number only reports that the two columns of data move together.",
+    "Two computational facts make the arithmetic fast. Covariance is symmetric, so the covariance of $X$ with $Y$ equals the covariance of $Y$ with $X$. And covariance is bilinear, so the variance of a sum is the sum of the variances plus twice the covariance. That last identity is why correlated variables can have a sum that varies more, or less, than either part, and it is the bridge from this topic to portfolios and to the variance of averages."
+  ],
+  "analogy": {
+    "title": "Two students marking each other's test scores",
+    "text": "Imagine plotting two students' scores across ten tests, with student A's score on the horizontal axis and student B's on the vertical. Draw a vertical line at A's average and a horizontal line at B's average; the two lines cut the page into four quadrants. Now put a dot for each test. In the top-right quadrant both students scored above their own averages, and in the bottom-left both scored below. In the other two quadrants one did well while the other did badly. If most dots land in the top-right and bottom-left, the scores move together and the covariance is positive. If most land in the top-left and bottom-right, one student does well exactly when the other does badly, and the covariance is negative. If the dots are scattered evenly across all four quadrants, the positive and negative contributions cancel and the covariance is near zero. The correlation is the same idea with the axes rescaled so that each student's spread is one unit, which is why it no longer depends on whether the tests were out of 20 or out of 100."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "How the two measures are built and what each one can and cannot tell you. The bottom-right node is the one examiners use for conceptual questions, so read its note carefully.",
+    "nodes": [
+      {
+        "id": "data",
+        "label": "Paired data (x, y)",
+        "note": "Always paired; keep the pairs together",
+        "group": "key"
+      },
+      {
+        "id": "dev",
+        "label": "Deviations from means",
+        "note": "Sign of each tells the quadrant",
+        "group": "key"
+      },
+      {
+        "id": "cov",
+        "label": "Covariance",
+        "note": "Average of the products of deviations",
+        "group": "rule"
+      },
+      {
+        "id": "sd",
+        "label": "Standard deviations",
+        "note": "Used to cancel the units",
+        "group": "rule"
+      },
+      {
+        "id": "corr",
+        "label": "Correlation r",
+        "note": "Covariance divided by both SDs",
+        "group": "rule"
+      },
+      {
+        "id": "sign",
+        "label": "Sign and strength",
+        "note": "Sign gives direction, size gives tightness",
+        "group": "rule"
+      },
+      {
+        "id": "vsum",
+        "label": "Var(X + Y)",
+        "note": "Variances plus twice the covariance",
+        "group": "rule"
+      },
+      {
+        "id": "limits",
+        "label": "What it cannot say",
+        "note": "Not causation, and not no-relationship",
+        "group": "check"
+      }
+    ],
+    "edges": [
+      {
+        "from": "data",
+        "to": "dev",
+        "label": "subtract each mean"
+      },
+      {
+        "from": "dev",
+        "to": "cov",
+        "label": "multiply pairs, average"
+      },
+      {
+        "from": "data",
+        "to": "sd",
+        "label": "spread of each column"
+      },
+      {
+        "from": "cov",
+        "to": "corr",
+        "label": "divide"
+      },
+      {
+        "from": "sd",
+        "to": "corr",
+        "label": "divide"
+      },
+      {
+        "from": "corr",
+        "to": "sign",
+        "label": "read off"
+      },
+      {
+        "from": "cov",
+        "to": "vsum",
+        "label": "enters as 2Cov"
+      },
+      {
+        "from": "corr",
+        "to": "limits",
+        "label": "misread as cause"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "For paired observations $(x_1, y_1), \\ldots, (x_n, y_n)$ with means $\\bar{x}$ and $\\bar{y}$, the sample covariance is $s_{xy} = \\frac{1}{n-1}\\sum_{i=1}^{n}(x_i - \\bar{x})(y_i - \\bar{y})$ and the population covariance is the same sum divided by $n$. The Pearson correlation coefficient is $r = s_{xy}/(s_x s_y)$, where $s_x$ and $s_y$ are the corresponding standard deviations. Equivalently $r$ is the covariance of the standardised variables $(x_i - \\bar{x})/s_x$ and $(y_i - \\bar{y})/s_y$. The coefficient always satisfies $-1 \\le r \\le 1$, with equality only when all the points lie exactly on a straight line, and $r$ is unchanged by adding constants to either variable or by multiplying either by a positive constant.",
+    "formulas": [
+      {
+        "name": "Covariance, definition",
+        "latex": "\\operatorname{Cov}(X,Y) = E\\big[(X - \\mu_X)(Y - \\mu_Y)\\big] = E[XY] - E[X]E[Y]",
+        "note": "The second form is the fast one for hand computation. If $X$ and $Y$ are independent the covariance is zero, but zero covariance does not imply independence."
+      },
+      {
+        "name": "Sample covariance and correlation",
+        "latex": "s_{xy} = \\frac{\\sum (x_i - \\bar{x})(y_i - \\bar{y})}{n-1}, \\qquad r = \\frac{s_{xy}}{s_x s_y}",
+        "note": "The $n-1$ cancels between numerator and denominator in $r$, so the correlation is identical whether you use $n$ or $n-1$. That is a useful check on your arithmetic."
+      },
+      {
+        "name": "Computational form of r",
+        "latex": "r = \\frac{n\\sum x_i y_i - \\sum x_i \\sum y_i}{\\sqrt{\\big(n\\sum x_i^{2} - (\\sum x_i)^{2}\\big)\\big(n\\sum y_i^{2} - (\\sum y_i)^{2}\\big)}}",
+        "note": "Use this when the data are large and the means are not round numbers. Every quantity in it is an integer sum, so the arithmetic stays exact."
+      },
+      {
+        "name": "Variance of a sum",
+        "latex": "\\operatorname{Var}(X \\pm Y) = \\operatorname{Var}(X) + \\operatorname{Var}(Y) \\pm 2\\operatorname{Cov}(X,Y)",
+        "note": "The minus case is why negatively correlated variables can cancel each other's noise. Setting the covariance to zero recovers the independence case."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Five students record hours of revision $x$ and marks $y$: $(1,2)$, $(2,4)$, $(3,5)$, $(4,4)$, $(5,5)$. Find the covariance, both standard deviations, and the correlation coefficient.",
+    "steps": [
+      {
+        "text": "Compute the means. The $x$ values sum to 1+2+3+4+5 = 15, so $\\bar{x} = 3$. The $y$ values sum to 2+4+5+4+5 = 20, so $\\bar{y} = 4$.",
+        "math": "\\bar{x} = \\frac{15}{5} = 3, \\qquad \\bar{y} = \\frac{20}{5} = 4"
+      },
+      {
+        "text": "Write the deviations. For $x$: -2, -1, 0, 1, 2. For $y$: -2, 0, 1, 0, 1. Each list sums to zero, which is the check that the means are right.",
+        "math": "x - \\bar{x} = (-2,-1,0,1,2), \\quad y - \\bar{y} = (-2,0,1,0,1)"
+      },
+      {
+        "text": "Multiply the paired deviations: (-2)(-2) = 4, (-1)(0) = 0, (0)(1) = 0, (1)(0) = 0, (2)(1) = 2. Their sum is 6, which is positive, so the association is upward.",
+        "math": "\\sum (x_i - \\bar{x})(y_i - \\bar{y}) = 4 + 0 + 0 + 0 + 2 = 6"
+      },
+      {
+        "text": "Divide by $n - 1 = 4$ for the sample covariance: 6/4 = 1.5. The population covariance would be 6/5 = 1.2, and the difference matters only for the covariance, not for $r$.",
+        "math": "s_{xy} = \\frac{6}{4} = 1.5"
+      },
+      {
+        "text": "Square the deviations to get the variances. For $x$: 4 + 1 + 0 + 1 + 4 = 10, so $s_x^{2} = 10/4 = 2.5$ and $s_x = \\sqrt{2.5} \\approx 1.5811$. For $y$: 4 + 0 + 1 + 0 + 1 = 6, so $s_y^{2} = 6/4 = 1.5$ and $s_y = \\sqrt{1.5} \\approx 1.2247$.",
+        "math": "s_x^{2} = 2.5,\\; s_y^{2} = 1.5"
+      },
+      {
+        "text": "Divide the covariance by the product of the standard deviations. The product is $\\sqrt{2.5 \\times 1.5} = \\sqrt{3.75} \\approx 1.9365$. So $r = 1.5/1.9365 \\approx 0.7746$.",
+        "math": "r = \\frac{1.5}{\\sqrt{3.75}} = \\frac{6}{\\sqrt{60}} \\approx 0.7746"
+      },
+      {
+        "text": "Check with the exact integer form, which avoids rounding. $n\\sum xy = 5 \\times 66 = 330$ and $\\sum x \\sum y = 15 \\times 20 = 300$, so the numerator is 30. The $x$ factor is $5 \\times 55 - 225 = 275 - 225 = 50$ and the $y$ factor is $5 \\times 86 - 400 = 430 - 400 = 30$. Then $r = 30/\\sqrt{1500} = 30/38.7298 \\approx 0.7746$, matching.",
+        "math": "r = \\frac{30}{\\sqrt{50 \\times 30}} = \\frac{30}{\\sqrt{1500}} \\approx 0.7746"
+      }
+    ],
+    "answer": "$s_{xy} = 1.5$, $s_x \\approx 1.5811$, $s_y \\approx 1.2247$, and $r = 6/\\sqrt{60} \\approx 0.7746$. The correlation is positive and fairly strong but not perfect, so the five points sit roughly along an upward line without lying exactly on one. Note that the covariance 1.5 carries the units of hours times marks, whereas 0.7746 is a pure number."
+  },
+  "procedure": {
+    "title": "How to answer the standard correlation-and-covariance question",
+    "steps": [
+      "Lay the paired data out in a table with columns for $x$, $y$, $x - \\bar{x}$, $y - \\bar{y}$, their product, and the two squares. The table prevents the pairing errors that cause almost all mistakes here.",
+      "Compute both means first and write them down. Then verify that each deviation column sums to zero; if it does not, the mean is wrong and nothing downstream can be trusted.",
+      "Compute the cross-product sum and divide by $n-1$ for a sample or $n$ for a population, exactly as the question's wording demands. Note that for the correlation this choice cancels.",
+      "Compute the two sums of squares and divide similarly to get the two variances, then take square roots. Keep the variances as fractions if they are not clean, so that the final division can be done exactly.",
+      "For the correlation, divide the covariance by the product of the standard deviations, or use the integer formula. Both must agree, and agreement to three decimals is a strong check.",
+      "Verify the result satisfies $-1 \\le r \\le 1$ and that its sign matches the sign of the cross-product sum. A correlation outside the range means an arithmetic slip, not a surprising finding.",
+      "If the question asks for $\\operatorname{Var}(X + Y)$ or a related combination, use the bilinear identity with the covariance you already have rather than recomputing from the raw data.",
+      "Interpret in one sentence: direction from the sign, strength from the magnitude, and a reminder that association is not causation if the question invites interpretation."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Reporting the covariance as though it were the correlation.",
+      "engineered": "The question asks for the strength of the linear relationship and the options include 1.5 and 0.7746. The covariance 1.5 is the number the candidate has just computed, and it looks like a strong relationship because it is larger than one.",
+      "fix": "Covariance has units and is unbounded, so it can never express strength on its own. Only $r$ is bounded by plus and minus one. If the options contain a value outside that range, it is a covariance offered as a distractor."
+    },
+    {
+      "trap": "Concluding that a correlation near zero means the variables are unrelated.",
+      "engineered": "An option states that $r = 0$ implies $X$ and $Y$ are independent. With a symmetric U-shaped relationship the correlation is genuinely zero while $Y$ is a deterministic function of $X$, so the option is a statement about linear association being passed off as a statement about all association.",
+      "fix": "Zero correlation rules out a linear relationship only. For jointly normal variables zero correlation does imply independence, and that is the one important special case worth stating."
+    },
+    {
+      "trap": "Swapping $n$ and $n-1$ in the covariance while keeping it in the correlation.",
+      "engineered": "The options offer $r$ computed two ways, one with 6/4 = 1.5 in the numerator and one with 6/5 = 1.2, and the second produces a slightly different $r$. Readers who use $n$ in the numerator and $n-1$ in the denominators get a value that is close to correct but not equal to it.",
+      "fix": "Be consistent, and remember that the divisor cancels in $r$ only when the same one is used everywhere. Simplest safe route: compute $r$ from the integer formula, which contains no divisor at all."
+    },
+    {
+      "trap": "Assuming a large correlation implies causation.",
+      "engineered": "A conceptual option says that because $r = 0.95$ the change in $X$ must be causing the change in $Y$. The number is high enough to feel like proof, and the option is phrased as an inference from the statistic.",
+      "fix": "A third variable can drive both, and correlation cannot separate that from a direct effect. Say only what the number supports: the two move together in a linear way."
+    },
+    {
+      "trap": "Changing units and expecting the correlation to change.",
+      "engineered": "The data are converted from marks out of 100 to marks out of 10, and an option states that $r$ falls by a factor of 10 along with the standard deviations. The covariance does fall, but the correlation does not move at all.",
+      "fix": "Adding a constant shifts a variable and leaves both the covariance and the correlation unchanged. Multiplying by a positive constant scales the covariance and the standard deviations by the same factor, so $r$ is unchanged. Only a negative multiplier flips the sign of both covariance and correlation."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "For the data in the worked example, what is the correlation coefficient?",
+      "options": [
+        "1.5",
+        "0.7746",
+        "0.6",
+        "-0.7746"
+      ],
+      "answer": 1,
+      "solution": "$r = s_{xy}/(s_x s_y) = 1.5/\\sqrt{2.5 \\times 1.5} = 1.5/1.9365 \\approx 0.7746$. Option A is the covariance, which is not bounded by one, and option D has the right magnitude with the wrong sign."
+    },
+    {
+      "q": "$\\operatorname{Var}(X) = 9$, $\\operatorname{Var}(Y) = 16$ and $\\operatorname{Cov}(X,Y) = 6$. What is $\\operatorname{Var}(X + Y)$?",
+      "options": [
+        "25",
+        "37",
+        "13",
+        "30"
+      ],
+      "answer": 1,
+      "solution": "$\\operatorname{Var}(X+Y) = 9 + 16 + 2(6) = 37$. Option A omits the covariance term, which is the independence formula applied when the variables are not independent, and option C subtracts instead of adding."
+    },
+    {
+      "q": "If $\\operatorname{Var}(X) = 9$, $\\operatorname{Var}(Y) = 16$ and $\\operatorname{Cov}(X,Y) = 12$, what is $r$?",
+      "options": [
+        "1",
+        "0.75",
+        "1.33",
+        "0.5"
+      ],
+      "answer": 0,
+      "solution": "$r = 12/(3 \\times 4) = 12/12 = 1$. A correlation of exactly one means the points lie on a straight line with positive slope. Option C is impossible since $r$ cannot exceed 1, which is a useful thing to notice before computing."
+    },
+    {
+      "q": "Which statement is true?",
+      "options": [
+        "Zero covariance implies independence",
+        "Correlation is unchanged if every $x$ is increased by 5",
+        "Correlation has the units of $x$ times the units of $y$",
+        "Doubling every $y$ leaves the covariance unchanged"
+      ],
+      "answer": 1,
+      "solution": "Shifting all $x$ values changes $\\bar{x}$ by the same amount, so the deviations and hence $r$ are unaffected. Option A is false in general, option C describes covariance rather than correlation, and option D is false because doubling $y$ doubles the covariance."
+    }
+  ]
+}

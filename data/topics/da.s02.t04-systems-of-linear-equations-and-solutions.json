@@ -1,0 +1,268 @@
+{
+  "id": "da.s02.t04-systems-of-linear-equations-and-solutions",
+  "title": "systems of linear equations and solutions; Gaussian elimination",
+  "whatItIs": [
+    "Two straight lines drawn on a page can meet at exactly one point, never meet at all, or lie exactly on top of each other. Those three pictures are the three possible answers to a pair of equations in two unknowns, and the whole of this topic is that picture in more dimensions.",
+    "A system of linear equations is a list like $x + y + z = 6$, $2x - y + z = 3$, $x + 2y - 3z = -4$. Each equation describes a flat surface — a line in the plane, a plane in space — and solving the system means finding the points common to all of them. Writing the unknowns as a column $x$ and the coefficients as a matrix $A$, the list becomes the single equation $Ax = b$, where $b$ collects the right-hand sides.",
+    "The question is never only 'what is $x$'. It is first 'is there a solution', and only then 'how many'. Three cases exist: no solution (the system is inconsistent), exactly one, or infinitely many. Nothing else can happen, because the solution set is either empty or a translated copy of a subspace, and a subspace is either a single point or infinite.",
+    "Gaussian elimination is the procedure that answers both questions at once. You may add a multiple of one equation to another, swap two equations, or multiply an equation by a non-zero number, and none of these changes the solution set. Doing them on the augmented matrix $[A \\mid b]$ drives the coefficient part to staircase form, and then back substitution finishes. The number of pivots is the rank $r$ of $A$.",
+    "Consistency is a rank comparison. If $\\operatorname{rank} A < \\operatorname{rank}[A \\mid b]$ the extra column has brought in a pivot in the last position, which reads $0 = $ something non-zero, and the system is inconsistent. If the two ranks are equal, solutions exist; then the answer is unique exactly when $r$ equals the number of unknowns $n$, and otherwise there are $n - r$ free parameters and infinitely many solutions.",
+    "Homogeneous systems, where $b = 0$, are always consistent because $x = 0$ works. The interesting statement is that a homogeneous system has a non-zero solution exactly when $r < n$. In that case the full solution set of any consistent system $Ax = b$ is one particular solution plus the whole null space of $A$, which is why 'find the general solution' always produces one vector plus $n - r$ free parameters."
+  ],
+  "analogy": {
+    "title": "Three lamps and a single switch panel",
+    "text": "Think of a fuse box with three lamps on the front and three switches behind it, wired so that each switch changes several lamps at once. You are told which lamps should end up lit, and you have to work out the switch settings. Flipping one switch is an elementary row operation: it changes the readings but not the underlying wiring, so the answer to 'which settings light exactly these lamps' is untouched. Elimination is the trick of flipping switches one at a time to isolate a single lamp, then reading its switch off directly — that is the pivot. If two different switch settings produce identical lamp patterns, then one switch is redundant and you have a free parameter: infinitely many settings light the same lamps. If the lamps are asked to show a pattern the wiring cannot produce, no setting exists and the system is inconsistent, which is the $0 = 5$ row."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The decision path for a linear system. Reduce the augmented matrix, compare the two ranks, and the number of free variables follows immediately.",
+    "nodes": [
+      {
+        "id": "sys",
+        "label": "Ax = b",
+        "note": "m equations, n unknowns",
+        "group": "key"
+      },
+      {
+        "id": "aug",
+        "label": "Augmented matrix",
+        "note": "[A | b], row reduce",
+        "group": "step"
+      },
+      {
+        "id": "piv",
+        "label": "Pivots = rank r",
+        "note": "count them in the staircase",
+        "group": "core"
+      },
+      {
+        "id": "cmp",
+        "label": "Compare ranks",
+        "note": "rank A versus rank [A | b]",
+        "group": "test"
+      },
+      {
+        "id": "no",
+        "label": "No solution",
+        "note": "0 = non-zero row appears",
+        "group": "case"
+      },
+      {
+        "id": "one",
+        "label": "Unique solution",
+        "note": "r = n, back substitute",
+        "group": "case"
+      },
+      {
+        "id": "inf",
+        "label": "Infinitely many",
+        "note": "n − r free parameters",
+        "group": "case"
+      },
+      {
+        "id": "hom",
+        "label": "Homogeneous b = 0",
+        "note": "always consistent, x = 0 works",
+        "group": "special"
+      },
+      {
+        "id": "gen",
+        "label": "Particular + null space",
+        "note": "x = xp + xh",
+        "group": "result"
+      }
+    ],
+    "edges": [
+      {
+        "from": "sys",
+        "to": "aug",
+        "label": "write out"
+      },
+      {
+        "from": "aug",
+        "to": "piv",
+        "label": "eliminate"
+      },
+      {
+        "from": "piv",
+        "to": "cmp",
+        "label": "read off"
+      },
+      {
+        "from": "cmp",
+        "to": "no",
+        "label": "r(A) < r([A|b])"
+      },
+      {
+        "from": "cmp",
+        "to": "one",
+        "label": "equal, r = n"
+      },
+      {
+        "from": "cmp",
+        "to": "inf",
+        "label": "equal, r < n"
+      },
+      {
+        "from": "hom",
+        "to": "inf",
+        "label": "r < n ⇒ non-zero x"
+      },
+      {
+        "from": "inf",
+        "to": "gen",
+        "label": "add particular solution"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A linear system is $Ax = b$ with $A \\in \\mathbb{R}^{m \\times n}$, $x \\in \\mathbb{R}^n$ and $b \\in \\mathbb{R}^m$; its augmented matrix is $[A \\mid b] \\in \\mathbb{R}^{m \\times (n+1)}$. The system is consistent if at least one $x$ satisfies it. Gaussian elimination applies the three elementary row operations — swap two rows, add a multiple of one row to another, scale a row by a non-zero number — to reach row echelon form, then solves by back substitution. The system is homogeneous when $b = 0$.",
+    "formulas": [
+      {
+        "name": "Consistency criterion",
+        "latex": "Ax = b \\text{ is consistent} \\iff \\operatorname{rank} A = \\operatorname{rank}[A \\mid b]",
+        "note": "If the ranks differ, the last column contains a pivot and the corresponding row reads $0 = c$ with $c \\ne 0$."
+      },
+      {
+        "name": "Counting solutions",
+        "latex": "r = \\operatorname{rank} A: \\quad r < \\operatorname{rank}[A|b] \\Rightarrow 0 \\text{ solutions}, \\quad r = n \\Rightarrow 1 \\text{ solution}, \\quad r < n \\Rightarrow \\infty \\text{ solutions}",
+        "note": "The count of free parameters is $n - r$, where $n$ is the number of unknowns — not the number of equations."
+      },
+      {
+        "name": "General solution",
+        "latex": "x = x_p + x_h, \\qquad x_h \\in \\mathcal{N}(A), \\qquad \\dim \\mathcal{N}(A) = n - r",
+        "note": "$x_p$ is any one solution of $Ax = b$; $x_h$ runs over all solutions of $Ax = 0$."
+      },
+      {
+        "name": "Elimination cost",
+        "latex": "\\approx \\frac{n^{3}}{3} \\text{ multiplications for an } n \\times n \\text{ system}",
+        "note": "Back substitution adds only $\\approx n^2/2$, so the elimination dominates. This is why solving for a new right-hand side is cheap once a factorisation is known."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Solve the system $x + y + z = 6$, $2x - y + z = 3$, $x + 2y - 3z = -4$ by Gaussian elimination, and state whether the solution is unique.",
+    "steps": [
+      {
+        "text": "Write the augmented matrix, keeping the right-hand side in its own column so that every row operation is applied to it too.",
+        "math": "\\left[\\begin{array}{ccc|c} 1 & 1 & 1 & 6 \\\\ 2 & -1 & 1 & 3 \\\\ 1 & 2 & -3 & -4 \\end{array}\\right]"
+      },
+      {
+        "text": "Clear the first column below the pivot. Row 2 minus twice row 1 gives $(0,-3,-1 \\mid -9)$. Row 3 minus row 1 gives $(0,1,-4 \\mid -10)$.",
+        "math": "R_2 \\leftarrow R_2 - 2R_1, \\qquad R_3 \\leftarrow R_3 - R_1"
+      },
+      {
+        "text": "The matrix is now in the staircase shape, with pivots 1 and $-3$. Clear the entry below the second pivot: row 3 plus one third of row 2 gives $(0,0,-4 - \\tfrac{1}{3} \\mid -10 - 3) = (0,0,-\\tfrac{13}{3} \\mid -13)$.",
+        "math": "\\left[\\begin{array}{ccc|c} 1 & 1 & 1 & 6 \\\\ 0 & -3 & -1 & -9 \\\\ 0 & 0 & -\\tfrac{13}{3} & -13 \\end{array}\\right]"
+      },
+      {
+        "text": "There are three pivots, so $\\operatorname{rank} A = 3 = \\operatorname{rank}[A \\mid b]$, and the number of unknowns is also 3. The system is consistent with a unique solution. (The product of the pivots, $1 \\cdot (-3) \\cdot (-\\tfrac{13}{3}) = 13$, equals $\\det A$, which confirms no arithmetic slip.)",
+        "math": "r = 3 = n, \\qquad \\det A = 13"
+      },
+      {
+        "text": "Back substitute from the bottom row: $-\\tfrac{13}{3}z = -13$, so $z = 3$.",
+        "math": "z = 3"
+      },
+      {
+        "text": "Second row: $-3y - z = -9$, so $-3y - 3 = -9$, giving $-3y = -6$ and $y = 2$.",
+        "math": "y = 2"
+      },
+      {
+        "text": "First row: $x + y + z = 6$, so $x + 2 + 3 = 6$ and $x = 1$.",
+        "math": "x = 1"
+      },
+      {
+        "text": "Check in all three original equations: $1 + 2 + 3 = 6$; $2(1) - 2 + 3 = 3$; $1 + 4 - 9 = -4$. All hold, so the solution is correct and unique.",
+        "math": "x = 1, \\; y = 2, \\; z = 3"
+      }
+    ],
+    "answer": "The unique solution is $x = 1$, $y = 2$, $z = 3$. The coefficient matrix has rank 3, equal to the number of unknowns, so there are no free parameters and no other solution."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Write the augmented matrix with a vertical bar before the last column. Never row-reduce $A$ alone and then try to patch in $b$ — the bar is what makes the consistency test visible.",
+      "Pick the first pivot in column 1 and, if a zero sits there, swap rows rather than dividing by zero. Choosing the largest available entry in the column is partial pivoting and it keeps the arithmetic clean.",
+      "Eliminate downwards only, column by column, always applying the same operation to the augmented column. Write each multiplier down beside the row so you can re-check.",
+      "Stop when the coefficient part is in staircase form. Count the pivots in the coefficient part: that is $r$. Then look at whether the last column has a pivot.",
+      "If the last column has a pivot, the system is inconsistent — say so, give the offending row as the witness, and stop. Do not continue to back substitution.",
+      "If it does not, the system is consistent. If $r = n$ the solution is unique: back substitute from the bottom row upwards. If $r < n$, name $n - r$ variables as free parameters, express the rest in terms of them, and write the general solution as a particular vector plus multiples of the null-space vectors.",
+      "For a parameter question, reduce with the parameter kept as a symbol and identify the value that makes a pivot vanish. That value is where the rank drops and the answer changes character.",
+      "Finish by substituting the answer back into one original equation. One line of checking catches almost every sign error in elimination."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Assuming a square system always has a unique solution.",
+      "engineered": "Three equations in three unknowns are shown with coefficients that make the rows dependent, and 'unique solution' is the first option. The determinant is zero, the rank is 2, and the system is either inconsistent or has a line of solutions.",
+      "fix": "For a square system, compute $\\det A$ first. If it is zero, compare $\\operatorname{rank} A$ with $\\operatorname{rank}[A \\mid b]$ to separate 'no solution' from 'infinitely many'."
+    },
+    {
+      "trap": "Counting free variables as $n$ minus the number of equations.",
+      "engineered": "A system of 4 equations in 3 unknowns of rank 2 is given, and $-1$ or $1$ appears as an option from $3 - 4$. The correct count is $n - r = 3 - 2 = 1$ free parameter, whatever the number of equations.",
+      "fix": "Free parameters equal unknowns minus rank. Always write $n$ = number of columns of $A$ (excluding the augmented column) and $r$ = number of pivots."
+    },
+    {
+      "trap": "Reading a zero row as 'the system has no solution'.",
+      "engineered": "Elimination produces the row $(0,0,0 \\mid 0)$ and the options include 'inconsistent'. That row says $0 = 0$, which is true and merely signals a free variable; inconsistency needs $(0,0,0 \\mid c)$ with $c \\ne 0$.",
+      "fix": "Check the augmented entry, not just the zero pattern. All-zero on both sides means a redundant equation; zero on the left with non-zero on the right means no solution."
+    },
+    {
+      "trap": "Forgetting to apply row operations to the right-hand side.",
+      "engineered": "A student eliminates correctly on the coefficient block and then back-substitutes using the original $b$. The answer differs from the true one in the last digit or sign, and the wrong value appears among the options.",
+      "fix": "Treat the augmented column as part of every row operation. Rewrite the whole augmented matrix after each step rather than editing the coefficient block alone."
+    },
+    {
+      "trap": "Believing 'infinitely many solutions' means every vector is a solution.",
+      "engineered": "A consistent system with $n = 3$ and $r = 2$ is given, and 'all of $\\mathbb{R}^3$' is an option. The solution set is a line, not the whole space: it has dimension 1.",
+      "fix": "The solution set is a particular solution plus the null space, whose dimension is $n - r$. With $r < n$ it is an infinite but thin set — a line or a plane, never everything."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A system $Ax = b$ has $A$ of size $4 \\times 3$ with $\\operatorname{rank} A = 2$ and $\\operatorname{rank}[A \\mid b] = 3$. The system has:",
+      "options": [
+        "a unique solution",
+        "infinitely many solutions",
+        "no solution",
+        "exactly two solutions"
+      ],
+      "answer": 2,
+      "solution": "Unequal ranks mean the last column carries a pivot, so some row reads $0 = c$ with $c \\ne 0$. No solution. Note that rank 2 with 3 unknowns would have given infinitely many if the ranks had matched."
+    },
+    {
+      "q": "For a homogeneous system of 5 equations in 4 unknowns, which statement is always true?",
+      "options": [
+        "it has a unique solution",
+        "it is inconsistent for some coefficient matrix",
+        "it has a non-zero solution if the rank is less than 4",
+        "it has a non-zero solution if the rank is 4"
+      ],
+      "answer": 2,
+      "solution": "A homogeneous system is always consistent because $x = 0$ solves it, so it can never be inconsistent. Non-zero solutions exist exactly when there is a free variable, that is $r < n = 4$. With $r = 4$ the only solution is $x = 0$."
+    },
+    {
+      "q": "Elimination on a $3 \\times 3$ system produces the row $(0, 0, 0 \\mid 0)$ as its last row. What follows?",
+      "options": [
+        "the system is inconsistent",
+        "the system has infinitely many solutions",
+        "the system has a unique solution",
+        "the determinant of $A$ is 1"
+      ],
+      "answer": 1,
+      "solution": "The row $0 = 0$ is true, so the system is consistent, but it means the rank is at most 2 with 3 unknowns, so there is at least one free parameter and hence infinitely many solutions. The determinant is 0, not 1."
+    },
+    {
+      "q": "How many free parameters does a consistent system with 3 unknowns and coefficient rank 2 have?",
+      "options": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "answer": 1,
+      "solution": "Free parameters equal $n - r = 3 - 2 = 1$. Option C comes from $3 - 1$, subtracting the wrong quantity; option A would need $r = 3$."
+    }
+  ]
+}

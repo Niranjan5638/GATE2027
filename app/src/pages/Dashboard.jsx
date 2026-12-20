@@ -49,6 +49,13 @@ function TrendLine({ code }) {
   const [id, setId] = useState(a.topicSeries.find((t) => t.total > 0)?.id || a.topicSeries[0]?.id)
   const series = a.topicSeries.find((t) => t.id === id)
   if (!series) return <p className="small muted">No topics to plot.</p>
+  if (!series.total) {
+    return (
+      <p className="small muted">
+        <strong>{series.display}</strong> has no marks recorded in any session in the uploads, so there is no line to draw.
+      </p>
+    )
+  }
   const max = Math.max(1, ...series.series.map((s) => s.marks))
   const X = (i) => 40 + (i / Math.max(1, series.series.length - 1)) * 420
   const Y = (v) => 150 - (v / max) * 120

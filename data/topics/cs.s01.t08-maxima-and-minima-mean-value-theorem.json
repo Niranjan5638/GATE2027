@@ -1,0 +1,257 @@
+{
+  "id": "cs.s01.t08-maxima-and-minima-mean-value-theorem",
+  "title": "Maxima and minima, Mean value theorem, Integration",
+  "whatItIs": [
+    "The slope of a curve at a point tells you how fast the curve is climbing or falling there. Where the climbing stops and the falling begins, the curve has reached a top or a bottom, and that is what maximum and minimum questions are looking for.",
+    "The slope is measured by the derivative $f'$. A point where $f'(x)=0$ is called a stationary point, and every smooth interior maximum or minimum must be one, because at the top of a smooth hill the tangent is flat. This gives a search procedure: solve $f'(x)=0$, collect the candidates, and then decide which are tops, which are bottoms, and which are neither.",
+    "There is a subtlety that decides these questions. A stationary point need not be an extreme point at all: for $f(x)=x^3$ the slope is zero at $x=0$ yet the curve keeps rising through that point, so it is a resting place, not a peak. And on a closed interval $[a,b]$ the largest and smallest values may sit at the endpoints, where the slope is not required to be zero. A complete answer therefore checks the stationary points and both endpoints.",
+    "The mean value theorem turns a statement about averages into a statement about an instant. If a car covers 120 km in 2 hours, its average speed is 60 km/h, and the theorem says that at some instant the speedometer read exactly 60. Formally, for a function continuous on $[a,b]$ and differentiable inside it, there is some interior point $c$ where the instantaneous slope equals the average slope over the interval. Rolle's theorem is the special case where the two endpoints have the same height, so the average slope is zero and the tangent must be flat somewhere.",
+    "Integration is the reverse operation, and geometrically it accumulates area. The definite integral $\\int_a^b f(x)\\,dx$ adds up signed strips of height $f(x)$ and width $dx$ between $a$ and $b$; regions below the axis count as negative. The fundamental theorem of calculus links the two ideas: if $F$ is any antiderivative of $f$, then the integral equals $F(b)-F(a)$, so finding areas becomes a matter of finding antiderivatives.",
+    "In practice three techniques cover most questions: substitution, which reverses the chain rule; integration by parts, which reverses the product rule; and splitting a fraction into simpler pieces. Definite integrals also have properties worth knowing, such as linearity and the fact that swapping the limits changes the sign. When a question asks for the area between curves, subtract the lower curve from the upper one and integrate the difference."
+  ],
+  "analogy": {
+    "title": "Walking a ridge with a steepness gauge",
+    "text": "You walk along a mountain ridge with a gauge that shows how steeply the ground is rising. On the way up the gauge reads positive, at the summit it reads exactly zero, and on the way down it reads negative. That zero reading is a stationary point, and the gauge alone cannot tell you whether you are on a summit or in a dip — you have to look at whether the reading was falling to zero and then rising, or the other way round. Now the mean value theorem: if you start at 1,200 m, walk 4 km and finish at 1,600 m, you gained 400 m over 4 km, an average gradient of 100 m per km. The theorem promises that at some moment your gauge read exactly 100 m per km, even if you ran up and down along the way and never held that gradient for long. Integration is the same walk read backwards: add up the gauge reading times each small step of distance, and you recover the total climb."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "Follow the derivative down the left side and the integral up the right. The two branches meet at the fundamental theorem, which says that accumulating slope recovers the original change in height.",
+    "nodes": [
+      {
+        "id": "f",
+        "label": "Function f on [a, b]",
+        "group": "key"
+      },
+      {
+        "id": "deriv",
+        "label": "Derivative f'",
+        "note": "slope at a point",
+        "group": "key"
+      },
+      {
+        "id": "stat",
+        "label": "Stationary points",
+        "note": "solve f' = 0",
+        "group": "key"
+      },
+      {
+        "id": "test",
+        "label": "Second derivative test",
+        "note": "sign of f''",
+        "group": "key"
+      },
+      {
+        "id": "end",
+        "label": "Endpoints a and b",
+        "note": "always check"
+      },
+      {
+        "id": "mvt",
+        "label": "Mean value theorem",
+        "note": "slope equals average slope"
+      },
+      {
+        "id": "rolle",
+        "label": "Rolle's theorem",
+        "note": "equal heights case"
+      },
+      {
+        "id": "int",
+        "label": "Definite integral",
+        "note": "signed area",
+        "group": "key"
+      },
+      {
+        "id": "ftc",
+        "label": "F(b) minus F(a)",
+        "note": "antiderivative at limits"
+      }
+    ],
+    "edges": [
+      {
+        "from": "f",
+        "to": "deriv"
+      },
+      {
+        "from": "deriv",
+        "to": "stat"
+      },
+      {
+        "from": "stat",
+        "to": "test"
+      },
+      {
+        "from": "test",
+        "to": "end",
+        "label": "compare values"
+      },
+      {
+        "from": "deriv",
+        "to": "mvt"
+      },
+      {
+        "from": "mvt",
+        "to": "rolle"
+      },
+      {
+        "from": "f",
+        "to": "int"
+      },
+      {
+        "from": "int",
+        "to": "ftc"
+      },
+      {
+        "from": "deriv",
+        "to": "ftc",
+        "label": "reverse"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A point $c$ in the interior of the domain of $f$ is a stationary point when $f'(c)=0$. It is a local maximum if $f(c)\\ge f(x)$ for all $x$ near $c$ and a local minimum if $f(c)\\le f(x)$ nearby; the absolute maximum on a set is the largest value attained anywhere on it. The mean value theorem states that if $f$ is continuous on $[a,b]$ and differentiable on $(a,b)$, then there exists $c\\in(a,b)$ with $f'(c)=\\big(f(b)-f(a)\\big)/(b-a)$; Rolle's theorem is the case $f(a)=f(b)$. For an integrable $f$, the definite integral $\\int_a^b f(x)\\,dx$ is the signed area between the graph and the axis, and the fundamental theorem of calculus states that it equals $F(b)-F(a)$ for any antiderivative $F$ of $f$ on $[a,b]$.",
+    "formulas": [
+      {
+        "name": "Second derivative test",
+        "latex": "f'(c)=0:\\quad f''(c)>0\\Rightarrow\\text{local minimum},\\qquad f''(c)<0\\Rightarrow\\text{local maximum},\\qquad f''(c)=0\\Rightarrow\\text{test fails}",
+        "note": "When $f''(c)=0$ you must fall back on the sign of $f'$ on either side of $c$. For $x^3$ at 0 the slope has the same sign on both sides, so there is no extremum."
+      },
+      {
+        "name": "Mean value theorem",
+        "latex": "f'(c)=\\frac{f(b)-f(a)}{b-a}\\quad\\text{for some }c\\in(a,b)",
+        "note": "Requires continuity on the closed interval and differentiability on the open one. Both hypotheses are needed: $f(x)=|x|$ on $[-1,1]$ fails the second."
+      },
+      {
+        "name": "Fundamental theorem of calculus",
+        "latex": "\\int_a^b f(x)\\,dx=F(b)-F(a),\\qquad \\frac{d}{dx}\\int_a^x f(t)\\,dt=f(x)",
+        "note": "The first form turns areas into antiderivatives. The second says the integral with a moving upper limit differentiates back to the integrand."
+      },
+      {
+        "name": "Integration by parts and the mean value of an integral",
+        "latex": "\\int u\\,dv=uv-\\int v\\,du,\\qquad \\frac{1}{b-a}\\int_a^b f(x)\\,dx=f(c)",
+        "note": "The second identity is the integral form of the mean value theorem for continuous $f$: some interior point attains the average height."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "For $f(x)=x^3-3x$ on the closed interval $[-2,2]$, find all stationary points and classify them, find the absolute maximum and minimum on the interval, verify the mean value theorem on $[0,2]$, and evaluate $\\int_0^2 (x^3-3x)\\,dx$.",
+    "steps": [
+      {
+        "text": "Differentiate: the derivative of $x^3$ is $3x^2$ and the derivative of $3x$ is 3, so $f'(x)=3x^2-3$. Setting it to zero gives $3x^2=3$, that is $x^2=1$, so the stationary points are $x=1$ and $x=-1$, both inside the interval.",
+        "math": "f'(x)=3x^2-3=0\\;\\Rightarrow\\;x=\\pm1"
+      },
+      {
+        "text": "Second derivative: $f''(x)=6x$. At $x=1$ this is 6, which is positive, so $x=1$ is a local minimum. At $x=-1$ it is $-6$, which is negative, so $x=-1$ is a local maximum.",
+        "math": "f''(1)=6>0,\\qquad f''(-1)=-6<0"
+      },
+      {
+        "text": "Evaluate the function at every candidate: $f(1)=1-3=-2$; $f(-1)=-1+3=2$; and at the endpoints $f(-2)=-8+6=-2$ and $f(2)=8-6=2$.",
+        "math": "f(1)=-2,\\;f(-1)=2,\\;f(-2)=-2,\\;f(2)=2"
+      },
+      {
+        "text": "Compare the four numbers. The largest value is 2, reached at $x=-1$ and again at $x=2$. The smallest is $-2$, reached at $x=1$ and again at $x=-2$. So the absolute maximum on the interval is 2 and the absolute minimum is $-2$, and both occur twice — once inside, once at an endpoint.",
+        "math": "\\max_{[-2,2]}f=2,\\qquad \\min_{[-2,2]}f=-2"
+      },
+      {
+        "text": "Mean value theorem on $[0,2]$: the average slope is $(f(2)-f(0))/(2-0)=(2-0)/2=1$. Setting the derivative equal to this average gives $3c^2-3=1$, so $3c^2=4$ and $c^2=4/3$, that is $c=\\pm 2/\\sqrt3$. The positive root $c=2/\\sqrt3\\approx1.155$ lies in $(0,2)$, so the theorem is satisfied there.",
+        "math": "3c^2-3=1\\;\\Rightarrow\\;c=\\frac{2}{\\sqrt3}\\approx1.155\\in(0,2)"
+      },
+      {
+        "text": "Integrate term by term: an antiderivative of $x^3$ is $x^4/4$ and an antiderivative of $3x$ is $3x^2/2$. Evaluate at the limits: at $x=2$ we get $16/4-3(4)/2=4-6=-2$; at $x=0$ both terms vanish, giving 0.",
+        "math": "F(x)=\\frac{x^4}{4}-\\frac{3x^2}{2}"
+      },
+      {
+        "text": "Subtract: $F(2)-F(0)=-2-0=-2$. The signed area is negative because between $x=0$ and $x=\\sqrt3$ the curve lies below the axis, and the part below outweighs the small positive piece. The geometric area, if the question asks for it, would be the sum of the absolute pieces, not this number.",
+        "math": "\\int_0^2(x^3-3x)\\,dx=-2"
+      }
+    ],
+    "answer": "The stationary points are $x=1$, a local minimum with $f(1)=-2$, and $x=-1$, a local maximum with $f(-1)=2$. On $[-2,2]$ the absolute maximum is 2, attained at $x=-1$ and at the endpoint $x=2$, and the absolute minimum is $-2$, attained at $x=1$ and at the endpoint $x=-2$. The mean value theorem is satisfied at $c=2/\\sqrt3\\approx1.155$, and the definite integral equals $-2$."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on maxima, minima and integration",
+    "steps": [
+      "Read whether the interval is closed or open, and whether the question asks for local or absolute extremes. This decides whether endpoints are part of the answer.",
+      "Differentiate carefully, then solve $f'(x)=0$ exactly. Keep the roots as fractions or surds rather than decimals, because later comparisons need precision.",
+      "Classify each root with $f''$, and if $f''$ is zero there, test the sign of $f'$ just to the left and just to the right.",
+      "List every candidate value — the roots plus both endpoints — and tabulate $f$ at each. The largest entry is the absolute maximum and the smallest is the absolute minimum.",
+      "For a mean value theorem question, compute the average slope $(f(b)-f(a))/(b-a)$ first, then solve $f'(c)=$ that number. Reject any root outside $(a,b)$ and say why the surviving one is admissible.",
+      "For a definite integral, find an antiderivative, then substitute the upper limit minus the lower limit. Watch the sign: if the function is negative on part of the range, the integral is not the geometric area.",
+      "For an area-between-curves question, find the intersection points to get the limits, decide which curve is on top on each piece, and integrate the difference. Split the range wherever the curves cross.",
+      "Finish with a one-line sanity check: the integral of a positive function over a positive-width interval must be positive, and a maximum must be at least as large as every value you tabulated."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Treating $f'(c)=0$ as proof of an extremum.",
+      "engineered": "For $f(x)=x^3$ the paper states that $f'(0)=0$ and offers 'local minimum at 0'. The slope is zero but the curve passes straight through, rising on both sides, so no extremum exists.",
+      "fix": "Zero slope is only a candidate. Always apply a second test: the sign of $f''$, or the sign of $f'$ on either side. Equal signs on both sides means neither maximum nor minimum."
+    },
+    {
+      "trap": "Ignoring the endpoints of a closed interval.",
+      "engineered": "A function on $[0,3]$ whose stationary point gives a value of 4 while the right endpoint gives 7 is offered with 4 as the maximum. The stationary point is only the interior winner.",
+      "fix": "Write the interval at the top of your working and put both endpoints in the candidate table before you compare. Endpoints cannot be stationary points, so no derivative test will ever find them."
+    },
+    {
+      "trap": "Using the mean value theorem without checking its hypotheses.",
+      "engineered": "The function $f(x)=1/x$ on $[-1,1]$ is printed, and the average slope of 0 is offered as achieved somewhere. The function is not continuous at 0, so the theorem simply does not apply and no such point exists.",
+      "fix": "State the two hypotheses — continuous on the closed interval, differentiable on the open one — before quoting the conclusion. If either fails, the conclusion is not available."
+    },
+    {
+      "trap": "Reporting a definite integral as if it were an area.",
+      "engineered": "For a curve that dips below the axis the paper offers the signed integral and the geometric area as two options. Both are computed correctly, but only one answers the question asked.",
+      "fix": "Read the wording: 'evaluate the integral' means signed, 'find the area' means take absolute values piece by piece. For $\\int_0^2(x^3-3x)dx$ the value is $-2$, while the area enclosed between the curve and the axis is $2.25+0.25=2.5$."
+    },
+    {
+      "trap": "Dropping the constant of integration or mis-substituting the limits.",
+      "engineered": "An indefinite integral is asked for and an option without the constant is offered beside one with it. In a definite integral the reverse trap appears: substituting the limits in the wrong order flips the sign of the answer.",
+      "fix": "Write '+ C' for every indefinite integral. For definite integrals, write the antiderivative in brackets with the limits attached, then substitute upper minus lower in that order."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "What is the minimum value of $f(x)=x^2-4x+7$?",
+      "options": [
+        "3",
+        "4",
+        "7",
+        "11"
+      ],
+      "answer": 0,
+      "solution": "$f'(x)=2x-4=0$ gives $x=2$, and $f''=2>0$ so it is a minimum. Then $f(2)=4-8+7=3$. Option C is $f(0)$, the value at the axis, which is not the minimum."
+    },
+    {
+      "q": "For $f(x)=x^3$ on $[-1,1]$, which statement is correct?",
+      "options": [
+        "$f$ has a local minimum at 0",
+        "$f'(0)=0$ but 0 is not an extremum",
+        "$f$ has no stationary point",
+        "$f$ has a local maximum at 0"
+      ],
+      "answer": 1,
+      "solution": "$f'(x)=3x^2$ vanishes at 0, so 0 is stationary. But $f'$ is positive on both sides, so the function increases through 0 and there is no extremum. The absolute extremes on the interval are at the endpoints, $-1$ and $1$."
+    },
+    {
+      "q": "What is $\\int_0^1 3x^2\\,dx$?",
+      "options": [
+        "1",
+        "3",
+        "$\\tfrac13$",
+        "0"
+      ],
+      "answer": 0,
+      "solution": "An antiderivative of $3x^2$ is $x^3$. Substituting the limits gives $1^3-0^3=1$. Option B is the integrand at $x=1$, which is a common substitution error."
+    },
+    {
+      "q": "For $f(x)=x^2$ on $[0,2]$, at which point does the mean value theorem hold?",
+      "options": [
+        "$c=1$",
+        "$c=2$",
+        "$c=\\sqrt2$",
+        "$c=0$"
+      ],
+      "answer": 0,
+      "solution": "The average slope is $(f(2)-f(0))/2=(4-0)/2=2$. Setting $f'(c)=2c=2$ gives $c=1$, which lies inside $(0,2)$. Options B and D are the endpoints, where the theorem makes no claim."
+    }
+  ]
+}

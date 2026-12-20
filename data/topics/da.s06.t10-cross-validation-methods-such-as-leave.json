@@ -1,0 +1,259 @@
+{
+  "id": "da.s06.t10-cross-validation-methods-such-as-leave",
+  "title": "cross-validation methods such as leave-one-out (LOO) cross-validation, k-folds cross-validation",
+  "whatItIs": [
+    "A model is only worth something if it works on cases it has not seen. So to judge a model you need a set of cases it was not trained on, and the simplest way to get one is to hold part of your data back. The trouble is that holding data back throws it away, and with a small table every held-back row is expensive.",
+    "Cross-validation solves that by rotating the held-back part. You divide the data into pieces, train on all but one piece, test on the piece you kept out, and repeat until every piece has been the test piece exactly once. The average of the test results is your estimate of how the model will do on new cases. Nothing is wasted, because every row is tested exactly once, and almost every row is used for training many times.",
+    "The two standard versions differ only in the size of the piece you hold back. In $k$-fold cross-validation you cut the data into $k$ equal pieces, called folds, and run $k$ rounds. In leave-one-out cross-validation the fold size is one row, so there are as many rounds as there are rows: train on $n-1$, test on the single row left out, and repeat for every row in turn.",
+    "The two are not equally good, and the difference is a genuine bias-variance question. Leave-one-out trains on almost all the data every time, so each model is nearly the final model and the estimate has very little bias — but the $n$ training sets overlap almost completely, so the $n$ test results are highly correlated with each other and the estimate is unstable. With $k$ folds, each model sees only $(k-1)/k$ of the data, so it is slightly pessimistic, but the $k$ results are much more independent and the estimate is steadier. Leave-one-out also costs $n$ full fits, which is why it is used mainly when $n$ is small or when the fit is cheap.",
+    "Cross-validation is used for two different jobs, and it is worth keeping them apart. The first is estimation: report a number for how good a fixed model is. The second is selection: try many settings, keep the one with the best cross-validated score. The second job quietly breaks the first, because the winner was chosen using the same scores, so a score from a selection run is optimistic. The clean fix is nested cross-validation — an inner loop to choose settings and an outer loop to report the score.",
+    "Two structural choices matter more than people expect. The folds should be formed at random, not by taking consecutive rows, unless the data has a natural order you must respect. And when the rows come in groups — several records per patient, several days per shop — the whole group must sit in one fold, or the model will be tested on rows whose twins it trained on, and the score will be far too good."
+  ],
+  "analogy": {
+    "title": "Ten practice papers with the answer key kept in a drawer",
+    "text": "You have ten past practice papers and a drawer of answer sheets. If you work every paper and then check yourself against the same drawer, the score tells you nothing about the real exam, because you have already seen those exact questions. So you hide one sheet, work the other nine papers, and score the tenth from the hidden sheet — that score is honest, because that paper was unseen. Then you put that sheet back, hide a different one, and repeat ten times, so each paper gets one honest score and you end up with an average over all ten. That is leave-one-out. Hiding two sheets at a time and rotating gives five rounds instead of ten — quicker, each round slightly harder because you studied from eight papers rather than nine, and the five scores are less alike."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The rotation that makes cross-validation work, and where the estimate is used for reporting versus for choosing settings.",
+    "nodes": [
+      {
+        "id": "data",
+        "label": "All rows",
+        "note": "the only data you have",
+        "group": "key"
+      },
+      {
+        "id": "folds",
+        "label": "k folds",
+        "note": "equal pieces, formed at random",
+        "group": "key"
+      },
+      {
+        "id": "train",
+        "label": "Train on k-1",
+        "note": "the model is refitted each round",
+        "group": "key"
+      },
+      {
+        "id": "test",
+        "label": "Test on 1",
+        "note": "the held-back fold, unseen",
+        "group": "key"
+      },
+      {
+        "id": "loo",
+        "label": "LOO",
+        "note": "k = n, fold size one row"
+      },
+      {
+        "id": "avg",
+        "label": "Average the k scores",
+        "note": "the cross-validated estimate",
+        "group": "key"
+      },
+      {
+        "id": "select",
+        "label": "Select settings",
+        "note": "pick the best score across models"
+      },
+      {
+        "id": "nested",
+        "label": "Nested loop",
+        "note": "inner selects, outer reports"
+      }
+    ],
+    "edges": [
+      {
+        "from": "data",
+        "to": "folds",
+        "label": "split"
+      },
+      {
+        "from": "folds",
+        "to": "train",
+        "label": "hold one out"
+      },
+      {
+        "from": "folds",
+        "to": "test",
+        "label": "the held-out one"
+      },
+      {
+        "from": "train",
+        "to": "test",
+        "label": "predict"
+      },
+      {
+        "from": "test",
+        "to": "avg",
+        "label": "score"
+      },
+      {
+        "from": "avg",
+        "to": "select",
+        "label": "used for choosing"
+      },
+      {
+        "from": "select",
+        "to": "nested",
+        "label": "guard against optimism"
+      },
+      {
+        "from": "loo",
+        "to": "folds",
+        "label": "special case"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "Let the data be $n$ pairs $(x_i, y_i)$ and let $L$ be a loss function. Partition the index set into $k$ disjoint folds $F_1, \\dots, F_k$ of roughly equal size. For each fold $j$, fit the model on the complement $F_{-j}$ to obtain $\\hat{f}_{-j}$, and score it on the held-out fold. The $k$-fold cross-validated risk is the average of those $k$ scores. Leave-one-out is the case $k = n$, where each $F_j$ is a single row. The estimate is used either to report the performance of a fixed procedure or to choose among procedures, the latter requiring a nested loop if the reported number is not to be optimistic.",
+    "formulas": [
+      {
+        "name": "k-fold cross-validated risk",
+        "latex": "\\mathrm{CV}_{k} = \\frac{1}{k}\\sum_{j=1}^{k} \\frac{1}{|F_j|}\\sum_{i \\in F_j} L\\left(y_i,\\, \\hat{f}_{-j}(x_i)\\right)",
+        "note": "When the folds are equal in size the inner average is over the same number of rows each time, so the formula reduces to the mean of the k fold scores."
+      },
+      {
+        "name": "Leave-one-out risk",
+        "latex": "\\mathrm{CV}_{\\mathrm{LOO}} = \\frac{1}{n}\\sum_{i=1}^{n} L\\left(y_i,\\, \\hat{f}_{-i}(x_i)\\right)",
+        "note": "Exactly the k-fold formula with k = n and one row per fold. It needs n fits, and the n training sets differ by a single row, so the test errors are strongly correlated."
+      },
+      {
+        "name": "Cost of the two methods",
+        "latex": "k\\text{-fold: } k \\text{ fits}, \\qquad \\mathrm{LOO: } n \\text{ fits}",
+        "note": "With n = 1,000 rows, 10-fold costs 10 fits and leave-one-out costs 1,000. The gap is the whole reason k-fold is the default."
+      },
+      {
+        "name": "Standard error of an accuracy estimate",
+        "latex": "\\mathrm{SE} \\approx \\sqrt{\\frac{\\hat{p}(1-\\hat{p})}{n_{\\mathrm{test}}}}",
+        "note": "Treats the test predictions as independent, which is optimistic for cross-validation because the folds share training data. Use it as a rough scale for how much two scores must differ to matter."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Ten roadside hubs stand at kilometre posts 1, 2, 4, 7, 8, 11, 12, 15, 19 and 20. Their labels, in that order, are A, A, A, A, A, A, B, B, A, A: a long run of A, two B in the middle, then two A at the far end. A 1-nearest-neighbour classifier is evaluated twice, once by leave-one-out and once by 5-fold cross-validation with consecutive pairs as folds, {1,2}, {4,7}, {8,11}, {12,15} and {19,20}. Count the errors under each method and explain the gap.",
+    "steps": [
+      {
+        "text": "Leave-one-out removes one hub and lets the classifier look at the nearest remaining hub. Hub 1 is removed, so hub 2 is the nearest left and its label A is correct. Hub 2 is removed, hub 1 is nearest, correct. Hub 4 is removed, hub 2 is at distance 2 and hub 7 at distance 3, so hub 2 wins and the label A is correct. Hub 7 is removed, hub 8 is at distance 1, label A, correct.",
+        "math": "x = 1,2,4,7 \\Rightarrow \\hat{y} = A,A,A,A \\quad (4\\ \\text{correct})"
+      },
+      {
+        "text": "Hub 8 is removed, hub 7 is nearest at distance 1, label A, correct. Hub 11 is removed, and now hub 12 is nearest at distance 1 with label B, so the prediction B is wrong. Hub 12 is removed, hub 11 is nearest at distance 1 with label A, so the prediction A is wrong. The two B hubs sit next to each other with no other B in reach, so each is misled by the other.",
+        "math": "x = 11 \\Rightarrow B\\ \\text{(error)},\\qquad x = 12 \\Rightarrow A\\ \\text{(error)}"
+      },
+      {
+        "text": "Hub 15 is removed and its nearest remaining hub is 12 at distance 3, label B, correct. Hubs 19 and 20 look at each other at distance 1, both A, so both are correct. Leave-one-out makes 2 errors out of 10, an accuracy of 80%.",
+        "math": "\\mathrm{CV}_{\\mathrm{LOO}} = \\frac{2}{10} = 20\\%\\ \\text{error}"
+      },
+      {
+        "text": "Now 5-fold. Fold {1,2} is tested against hubs 4 to 20. Hub 1's nearest available hub is 4, label A, correct; hub 2's nearest is also 4, correct. No errors.",
+        "math": "\\text{fold } \\{1,2\\}: 0\\ \\text{errors}"
+      },
+      {
+        "text": "Fold {4,7} is tested against the rest. Hub 4's nearest available hub is 2 (A), correct; hub 7's nearest available is 8 (A), correct. Fold {8,11}: hub 8's nearest available is 7 (A), correct; hub 11's nearest available is 12, label B, so hub 11 is an error.",
+        "math": "\\text{fold } \\{4,7\\}: 0,\\qquad \\text{fold } \\{8,11\\}: 1"
+      },
+      {
+        "text": "Fold {12,15} removes both B hubs at once. Hub 12's nearest available hub is 11, label A, so the prediction A is wrong; hub 15's nearest available is also 11, label A, so it is wrong too. Two errors, where leave-one-out made one in the same place.",
+        "math": "\\text{fold } \\{12,15\\}: 2\\ \\text{errors}"
+      },
+      {
+        "text": "Fold {19,20} removes both trailing A hubs. Hub 19's nearest available hub is 15, label B, so the prediction B is wrong; hub 20's nearest available is also 15, wrong for the same reason. Two more errors.",
+        "math": "\\text{fold } \\{19,20\\}: 2\\ \\text{errors}"
+      },
+      {
+        "text": "Total for 5-fold: 0 + 0 + 1 + 2 + 2 = 5 errors out of 10, an accuracy of 50% against 80% for leave-one-out. The mechanism is visible in the folds: whenever a whole block is removed, the two hubs at its edges lose the neighbour that would have carried their label, so they are judged against a hub from the other side of the boundary. Leave-one-out never removes a neighbour, which is why its training sets are almost the full data and why its errors are concentrated at the two points that mislead each other.",
+        "math": "\\text{5-fold error} = \\frac{5}{10} = 50\\%,\\qquad \\text{LOO error} = \\frac{2}{10} = 20\\%"
+      }
+    ],
+    "answer": "Leave-one-out makes 2 errors, both at the two B hubs 11 and 12, giving 80% accuracy. Five-fold makes 5 errors, at hubs 11, 12, 15, 19 and 20, giving 50% accuracy. The k-fold figure is worse because each round deletes a whole block, so boundary hubs lose their nearest neighbour and are predicted from the far side; leave-one-out keeps that neighbour and so flatters the classifier. Both numbers are honest answers to slightly different questions, which is why a cross-validated score means nothing unless the fold size is reported with it."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Write down n and k, then the fold size. For k-fold with n not divisible by k, state how the remainder is distributed: the usual rule is that the first few folds take one extra row.",
+      "For leave-one-out, do not simulate the fits one by one from scratch. The only rows whose prediction can change are those whose nearest neighbour is the row being removed, so check just those.",
+      "Build the fold table: one row per round, listing the training rows and the held-out rows. This prevents the commonest error, which is letting a test row leak into the training set of the same round.",
+      "Score each round separately and keep the per-round counts. The average of the rounds is the answer, and a question that asks for the variance or the spread of the rounds needs them individually.",
+      "Compare the result against the alternatives the question offers: resubstitution error (train and test on the same rows) is always the most optimistic, leave-one-out the least pessimistic for small data, and small k the most pessimistic of the three.",
+      "If the question asks which method to prefer, answer with the reason rather than the name: leave-one-out for very small n where every row matters, k-fold (often k = 5 or 10) for cost and stability, and grouped folds whenever rows come in clusters that must not be split.",
+      "For a selection question, add the nesting: an inner loop chooses settings, an outer loop reports. A single loop that both chooses and reports gives an optimistic number.",
+      "State the answer in the unit asked for: a count of errors, a percentage accuracy, or a named method with its justification."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Standardising, imputing or selecting features on the whole dataset before splitting.",
+      "engineered": "The question describes a pipeline where the mean and spread are computed once on all rows and then k-fold is run, and asks why the score is too high. The option \"because k is too small\" is offered, but the real fault is that the test rows influenced the scaling.",
+      "fix": "Every preprocessing step is part of the model, so it must be refitted inside each fold on the training part only. If a step touched the held-out rows, the score is contaminated no matter what k is."
+    },
+    {
+      "trap": "Believing leave-one-out is always the most accurate estimate.",
+      "engineered": "The options pair \"leave-one-out, because it trains on the most data\" with \"k-fold, because its estimates are less variable\". The first half is true and is exactly why the option looks right, but training on almost all the data makes the n training sets nearly identical, so the estimate is unstable.",
+      "fix": "Say both halves: leave-one-out has the least bias and the most variance, and costs n fits. Choose it for tiny n, not as a default."
+    },
+    {
+      "trap": "Using the same cross-validation loop to choose the settings and to report the score.",
+      "engineered": "The question reports the best score over twenty settings and asks for the expected performance of the chosen model, offering that best score as the answer.",
+      "fix": "The maximum of many noisy estimates is biased upward. Use nested cross-validation, or hold out a separate final test set that plays no part in the choice."
+    },
+    {
+      "trap": "Splitting grouped data at random.",
+      "engineered": "The rows are several readings per patient and the folds are drawn row by row; the reported accuracy is high and an option says the method is sound because the folds are random.",
+      "fix": "Keep each group inside one fold. Otherwise the model is tested on rows whose near-duplicates it trained on, and the score measures memorisation, not generalisation."
+    },
+    {
+      "trap": "Reporting the training error as if it were cross-validated.",
+      "engineered": "A 1-nearest-neighbour classifier scores 100% on its own training rows, and an option offers that figure as the cross-validated accuracy.",
+      "fix": "A 1-nearest-neighbour model always reproduces its training labels exactly, so its training error is zero by construction. Only held-out scoring says anything."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A dataset has 100 rows and 10-fold cross-validation is used. How many times is the model fitted, and how many rows does each fitted model see?",
+      "options": [
+        "10 fits, 90 rows each",
+        "100 fits, 99 rows each",
+        "10 fits, 10 rows each",
+        "1 fit, 90 rows"
+      ],
+      "answer": 0,
+      "solution": "Each of the 10 rounds holds out one fold of 10 rows and trains on the remaining 90, so there are 10 fits of 90 rows. Option B describes leave-one-out on the same data, and option C confuses the size of the training set with the size of the test fold."
+    },
+    {
+      "q": "In the worked example, how many errors does the fold {12,15} make, and why?",
+      "options": [
+        "0, because both hubs are predicted from their own side",
+        "1, the same as leave-one-out",
+        "2, because removing both B hubs leaves only A hubs nearby",
+        "2, because the fold size is too small to train on"
+      ],
+      "answer": 2,
+      "solution": "Fold {12,15} holds the only two B hubs. With both removed, the training set holds A up to hub 11 and A again from hub 19, so the nearest available hub to 12 is 11 (distance 1, label A) and to 15 is also 11 (distance 3, label A). Both predictions are A and both true labels are B, so the fold contributes 2 errors."
+    },
+    {
+      "q": "Which is the main reason 10-fold cross-validation is usually preferred to leave-one-out on a dataset of 5,000 rows?",
+      "options": [
+        "It has lower bias",
+        "It needs far fewer model fits",
+        "It never overfits",
+        "It removes the need for a test set entirely"
+      ],
+      "answer": 1,
+      "solution": "Ten fits against five thousand is the deciding practical difference. Leave-one-out actually has slightly lower bias, so option A is backwards; no estimate is immune to overfitting when it is also used for selection; and cross-validation estimates performance, it does not replace the need to think about a final held-out check."
+    },
+    {
+      "q": "A model is chosen by taking the best of 20 configurations, each scored by the same 5-fold loop, and the best score is 91%. What is the honest reading?",
+      "options": [
+        "The chosen model will score about 91% on new data",
+        "The chosen model will score above 91% on new data",
+        "91% is optimistic, because it is the maximum of 20 noisy estimates",
+        "91% is pessimistic, because each fold trains on only 80% of the data"
+      ],
+      "answer": 2,
+      "solution": "The maximum of many noisy estimates sits above their common mean by construction, so the selected score is biased upward. The fold-size effect in option D does pull the other way, but it is not what dominates here; the fix is nested cross-validation or a separate untouched test set."
+    }
+  ]
+}

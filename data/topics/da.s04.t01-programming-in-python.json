@@ -1,0 +1,277 @@
+{
+  "id": "da.s04.t01-programming-in-python",
+  "title": "Programming in Python",
+  "whatItIs": [
+    "A program is a list of instructions that a machine carries out one after another, in order, until the list runs out. Python is a language for writing that list in words close to English, so the same text can be read by a person and run by a machine. Nothing in it needs to be declared in advance: you write a name, give it a value, and use it.",
+    "The one idea that decides most questions here is that a name is a label, not a box. When you write $a = [1, 2, 3]$ Python builds a list object somewhere in memory and ties the name $a$ to it. The statement $b = a$ does not copy the list; it ties a second label to the very same object. Change the list through either label and the change is visible through both. Copying needs an explicit act, such as $c = a[:]$ or $c = list(a)$. Almost every 'what does this print' question is a test of whether you noticed this.",
+    "Numbers come in two kinds that matter: integers, which have no size limit, and floats, which are binary approximations and therefore sometimes print $0.30000000000000004$ where you expected $0.3$. The operator $/$ always produces a float, $//$ performs floor division, and $\\%$ gives the remainder with the sign of the divisor, so $-7 // 2$ is $-4$ and $7 \\%\\, (-3)$ is $-2$. The power operator $**$ groups from the right, so $2 ** 3 ** 2$ means $2^{9} = 512$ and not $8^2$.",
+    "Control flow is written with indentation rather than brackets. An $\\texttt{if}$ block runs when its condition is true, with optional $\\texttt{elif}$ and $\\texttt{else}$ branches. A $\\texttt{for}$ loop walks over the items of a sequence or over the numbers produced by $\\texttt{range}$, and $\\texttt{range}(a, b, s)$ produces $a, a+s, a+2s, \\dots$ stopping before $b$. A $\\texttt{while}$ loop repeats while a condition holds. $\\texttt{break}$ leaves the loop early and $\\texttt{continue}$ skips to the next iteration.",
+    "Functions package a block under a name. Arguments are passed by tying the parameter names to the same objects the caller used, which is why a function can modify a list it was given but cannot rebind the caller's name. Default values are evaluated once, when the function is defined, so a default that is a list is shared by every call that does not supply its own — a genuine source of surprising output. A function without an explicit $\\texttt{return}$ hands back the special value $\\texttt{None}$.",
+    "Sequences finish the picture. Strings and tuples cannot be changed after creation; lists can. Slicing $x[i:j:k]$ takes items from $i$ up to but not including $j$, stepping by $k$, and negative indices count from the end. Dictionaries map keys to values with average constant-time lookup, sets store unique items, and a comprehension builds a sequence in one line. In data science this is the layer everything else sits on: a list is an array, a dictionary is a sparse lookup table, and a comprehension is a vectorised loop you can read."
+  ],
+  "analogy": {
+    "title": "Two keys to one school locker",
+    "text": "The school gives you a locker and one key. Your friend asks to borrow your notes, so you have a duplicate key cut: now two people hold keys, but there is still only one locker, and if your friend leaves a jacket inside, you will find it. That is $b = a$ — two names, one object. If instead you photocopy the contents and put the photocopy in your own bag, you have made a real copy: adding a page to your copy does not touch the locker. That is $c = a[:]$. Most of the confusion in this topic disappears once you ask, for every assignment, whether a new key was cut or a photocopy was made. And the mutable default argument is the locker that the school reuses for every student who forgets to ask for their own."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The pieces of a Python program and how they feed each other. Names point at objects, objects have types and a mutability rule, statements change state, and functions wrap statements. Read it as a checklist for tracing any snippet: find the objects first, then follow the names.",
+    "nodes": [
+      {
+        "id": "names",
+        "label": "Names",
+        "note": "labels, not boxes",
+        "group": "key"
+      },
+      {
+        "id": "objects",
+        "label": "Objects",
+        "note": "int, float, str, list, dict",
+        "group": "key"
+      },
+      {
+        "id": "mut",
+        "label": "Mutability",
+        "note": "list changes, str and tuple do not",
+        "group": "key"
+      },
+      {
+        "id": "ops",
+        "label": "Operators",
+        "note": "/ // % ** precedence",
+        "group": "key"
+      },
+      {
+        "id": "ctrl",
+        "label": "Control flow",
+        "note": "if, for, while",
+        "group": "key"
+      },
+      {
+        "id": "func",
+        "label": "Functions",
+        "note": "parameters share objects",
+        "group": "key"
+      },
+      {
+        "id": "seq",
+        "label": "Sequences",
+        "note": "index, slice, comprehension"
+      },
+      {
+        "id": "alias",
+        "label": "Aliasing",
+        "note": "b = a cuts a second key"
+      },
+      {
+        "id": "copy",
+        "label": "Copy",
+        "note": "a[:] or list(a) makes a new one"
+      }
+    ],
+    "edges": [
+      {
+        "from": "names",
+        "to": "objects",
+        "label": "bound to"
+      },
+      {
+        "from": "objects",
+        "to": "mut",
+        "label": "has a rule"
+      },
+      {
+        "from": "names",
+        "to": "alias",
+        "label": "second label"
+      },
+      {
+        "from": "alias",
+        "to": "copy",
+        "label": "fix with"
+      },
+      {
+        "from": "objects",
+        "to": "ops",
+        "label": "combined by"
+      },
+      {
+        "from": "ops",
+        "to": "ctrl",
+        "label": "tested by"
+      },
+      {
+        "from": "ctrl",
+        "to": "func",
+        "label": "packaged into"
+      },
+      {
+        "from": "func",
+        "to": "seq",
+        "label": "consumes"
+      },
+      {
+        "from": "mut",
+        "to": "seq",
+        "label": "decides slicing"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A Python program is a sequence of statements executed in order by an interpreter. A name is bound to an object; assignment rebinds the name, while mutation changes the object that existing names point to. Objects are either immutable (numbers, strings, tuples, frozensets) or mutable (lists, dictionaries, sets). For integers $a$ and $b \\neq 0$, floor division and modulo satisfy $a = (a \\,//\\, b)\\,b + (a \\,\\%\\, b)$ with the remainder taking the sign of $b$. Iteration over $\\texttt{range}(a, b, s)$ yields the values $a + ks$ that lie strictly before $b$.",
+    "formulas": [
+      {
+        "name": "Division identity",
+        "latex": "a = \\left(a \\,//\\, b\\right) b + \\left(a \\,\\%\\, b\\right), \\qquad \\text{sign}(a \\,\\%\\, b) = \\text{sign}(b)",
+        "note": "Check it on $a = -7$, $b = 2$: $-7 = (-4)(2) + 1$, so $-7 // 2 = -4$ and $-7 \\% 2 = 1$."
+      },
+      {
+        "name": "Length of a range",
+        "latex": "\\left|\\texttt{range}(a, b, s)\\right| = \\max\\!\\left(0, \\left\\lceil \\frac{b - a}{s} \\right\\rceil\\right)",
+        "note": "The stop value is excluded. $\\texttt{range}(1, 8, 2)$ gives 1, 3, 5, 7, which is 4 values."
+      },
+      {
+        "name": "Length of a slice",
+        "latex": "\\left| x[i:j:k] \\right| = \\max\\!\\left(0, \\left\\lceil \\frac{j - i}{k} \\right\\rceil\\right) \\quad (k > 0)",
+        "note": "Negative steps count backwards and the defaults become $i = n-1$, $j = -1$; $x[::-1]$ is the reverse."
+      },
+      {
+        "name": "Cost of nested loops",
+        "latex": "\\sum_{i=1}^{n} \\sum_{j=1}^{m} 1 = nm \\;\\Rightarrow\\; \\Theta(nm)",
+        "note": "Count iterations, not statements. Two nested loops over the same range give $n^2$, which is why a comprehension is still quadratic when it is nested."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "State exactly what this program prints, and explain each value:\n\na = [1, 2, 3]\nb = a\nb += [4]\nc = a[:]\nc.append(5)\ns = \"PYTHONIC\"\ntotal = 0\nfor i in range(1, 8, 2):\n    total += i * i\nprint(len(a), len(c), a is b, s[4:], total)",
+    "steps": [
+      {
+        "text": "Line 1 builds one list object and ties $a$ to it. Line 2 ties $b$ to the same object, so there is one list with two names, not two lists.",
+        "math": "a \\to [1,2,3] \\leftarrow b"
+      },
+      {
+        "text": "Line 3 uses $+=$ on a list, which mutates in place by appending 4. Because $b$ points at the same object, both names now see the longer list, and $\\texttt{len}(a)$ is 4.",
+        "math": "a = b = [1,2,3,4], \\quad \\texttt{len}(a) = 4"
+      },
+      {
+        "text": "Line 4 slices the whole list, and a full slice always returns a new list, so $c$ is an independent copy. Line 5 appends 5 to the copy only, giving length 5 while $a$ stays at length 4.",
+        "math": "c = [1,2,3,4,5], \\quad \\texttt{len}(c) = 5"
+      },
+      {
+        "text": "The test $a\\ \\texttt{is}\\ b$ asks about identity, not equality. Since both names point at the same object, it is $\\texttt{True}$. Note that $a\\ \\texttt{is}\\ c$ would be $\\texttt{False}$ even though the lists start with the same contents.",
+        "math": "a\\ \\texttt{is}\\ b = \\texttt{True}"
+      },
+      {
+        "text": "The string has 8 characters at indices 0 to 7: P, Y, T, H, O, N, I, C. The slice $s[4:]$ starts at index 4 and runs to the end, giving 'ONIC'.",
+        "math": "s[4:] = \\texttt{'ONIC'}"
+      },
+      {
+        "text": "The loop runs over $\\texttt{range}(1, 8, 2)$, which yields 1, 3, 5, 7 — four values, stopping before 8. The body adds the square of each: $1 + 9 + 25 + 49$.",
+        "math": "1^2 + 3^2 + 5^2 + 7^2 = 1 + 9 + 25 + 49"
+      },
+      {
+        "text": "Adding those four numbers gives 84, so $\\texttt{total} = 84$. The five printed items are therefore 4, 5, True, ONIC and 84.",
+        "math": "\\texttt{total} = 84"
+      }
+    ],
+    "answer": "The program prints $4\\ 5\\ \\texttt{True}\\ \\texttt{ONIC}\\ 84$. The list has length 4 because $+=$ mutated the single shared object; the copy has length 5 because the slice made a new list; identity holds because no copy was made for $b$; the slice of the string is 'ONIC'; and the loop sums four squares to 84."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Write a table with one column per name and one row per line of code. Never trace in your head; the fourth line is where hand-tracing usually goes wrong.",
+      "For every assignment, decide whether a new object was created or an existing one was relabelled. $=$, $+=$ on a list, $\\texttt{append}$ and $\\texttt{sort}$ behave differently, and only some of them mutate.",
+      "Evaluate arithmetic in the right order: brackets, then $**$ from the right, then unary minus, then $*$ and $/$, $//$, $\\%$, then $+$ and $-$. Write intermediate values down.",
+      "For a loop, list the values the iterable actually produces before running the body. $\\texttt{range}(a, b)$ excludes $b$, and $\\texttt{range}(a, b, s)$ excludes any value at or beyond $b$.",
+      "Count iterations rather than statements when a complexity is asked for. One loop is linear, two nested loops over $n$ give $n^2$, and a loop that halves its counter each time is logarithmic.",
+      "For a function, follow the objects: a parameter receives the same object as the argument, so mutation is visible to the caller and rebinding is not.",
+      "Watch defaults: a mutable default is created once at definition time and reused, so state carries from call to call. If the question shows two calls, that is what it is testing.",
+      "Read the print statement last and match its items to your table one at a time. Most wrong options differ in a single item, so a mismatch tells you exactly which line you got wrong."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Assuming $b = a$ copies a list.",
+      "engineered": "The printed lengths in the options differ by one, exactly as they would if the second name held an independent copy. The option with the smaller length is built for anyone who treats assignment as copying.",
+      "fix": "Assignment never copies. Only a slice, $\\texttt{list}(a)$, $\\texttt{dict}(a)$ or $\\texttt{copy.copy}$ creates a new object. Ask 'how many objects exist' before 'what are the values'."
+    },
+    {
+      "trap": "Confusing $+=$ with $b = b + [\\,]$.",
+      "engineered": "Both look like adding an item, but $+=$ on a list calls the in-place method and changes the shared object, while $b = b + [4]$ builds a new list and rebinds only $b$. The distractor option keeps the original length.",
+      "fix": "Remember that augmented assignment on a mutable object mutates it. If you want a fresh list, write the explicit addition."
+    },
+    {
+      "trap": "Forgetting that a mutable default argument is shared across calls.",
+      "engineered": "For a function with $\\texttt{acc}=[\\,]$ the second call is offered as returning only the new item, which is what a fresh default would produce. The real answer accumulates.",
+      "fix": "Assume the default list persists unless the function is defined with $\\texttt{acc}=\\texttt{None}$ and a fresh list built inside. Two calls in one snippet is a deliberate signal."
+    },
+    {
+      "trap": "Truncating instead of flooring in integer division.",
+      "engineered": "$-7 // 2$ is offered as $-3$, because truncation towards zero is what many languages do. Python floors, so the answer is $-4$.",
+      "fix": "Use the identity $a = (a // b)b + (a \\% b)$ and check that the remainder has the sign of $b$. For $-7$ and $2$ the remainder is $1$, so the quotient must be $-4$."
+    },
+    {
+      "trap": "Miscounting the values produced by $\\texttt{range}$.",
+      "engineered": "$\\texttt{range}(1, 8, 2)$ is offered with five values because the reader counts 1, 3, 5, 7, 8 and includes the stop. The stop value is never produced.",
+      "fix": "Write the produced values in a list before the loop, and stop as soon as the next value would reach or pass the stop. Count the list, not the arithmetic."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "What does $\\texttt{print}(2 ** 3 ** 2)$ output?",
+      "options": [
+        "64",
+        "512",
+        "128",
+        "18"
+      ],
+      "answer": 1,
+      "solution": "$**$ groups from the right, so the expression is $2^{(3^2)} = 2^9 = 512$. Option A is $(2^3)^2 = 64$, the left-to-right reading, which is the intended trap."
+    },
+    {
+      "q": "What is the value of $-7 // 2$ in Python?",
+      "options": [
+        "$-3$",
+        "$-3.5$",
+        "$-4$",
+        "$3$"
+      ],
+      "answer": 2,
+      "solution": "Floor division rounds down to the next integer, and $-3.5$ rounded down is $-4$. The check is $-7 = (-4)(2) + 1$, with remainder $1$, which matches Python's rule that the remainder takes the sign of the divisor. Option A is truncation towards zero."
+    },
+    {
+      "q": "What does this print?\n\ndef f(x, acc=[]):\n    acc.append(x)\n    return acc\n\nprint(f(1), f(2))",
+      "options": [
+        "[1] [2]",
+        "[1] [1, 2]",
+        "[1, 2] [1, 2]",
+        "[1, 2] [2]"
+      ],
+      "answer": 2,
+      "solution": "The default list is created once, when the function is defined, and shared by every call that omits the argument. The first call leaves it as [1]; the second appends 2 to the same object, giving [1, 2]. Because both returned objects are the same list, both printed values show [1, 2]."
+    },
+    {
+      "q": "How many values does $\\texttt{range}(10, 0, -3)$ produce?",
+      "options": [
+        "3",
+        "4",
+        "5",
+        "0"
+      ],
+      "answer": 1,
+      "solution": "It produces 10, 7, 4, 1 and stops because the next value would be $-2$, which is not after the stop of 0 in the direction of travel. That is 4 values. Option A is the count if you wrongly include 0."
+    },
+    {
+      "q": "For $s = \\texttt{'PYTHONIC'}$, what is $s[::-2]$?",
+      "options": [
+        "'CNHY'",
+        "'YHNC'",
+        "'ONIC'",
+        "'CI'"
+      ],
+      "answer": 0,
+      "solution": "A step of $-2$ starts at the last index and moves back two at a time: index 7 gives 'C', index 5 gives 'N', index 3 gives 'H', index 1 gives 'Y'. The result is 'CNHY'. Option B is the same four characters read forwards, the usual slip with a negative step; option C is the plain slice $s[4:]$."
+    }
+  ]
+}

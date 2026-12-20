@@ -1,0 +1,185 @@
+{
+  "id": "cs.s10.t05-ipv4-fragmentation-cidr-notation-network-address",
+  "title": "IPv4 - Fragmentation, CIDR Notation, Network Address Translation",
+  "whatItIs": [
+    "Every device on the Internet has a number that identifies it, and every message is chopped into pieces small enough for each connection it must cross. This topic is about how those two facts are managed: how a large piece is cut down when a link cannot carry it, how a block of addresses is written and divided, and how a private network shares one public address with the outside world.",
+    "An IPv4 address is 32 bits, written as four decimal numbers separated by dots. Every address is split into a network part, which identifies the block, and a host part, which identifies the machine inside the block. Classless inter-domain routing, written as a slash followed by a number, states exactly how many leading bits are the network part: 192.168.10.0/24 means the first 24 bits identify the block and the last 8 bits identify hosts within it. The slash number is called the prefix length, and the remaining bits are the host bits.",
+    "Fragmentation exists because different links accept different maximum frame sizes. The largest payload a link will carry is its maximum transmission unit, or MTU. When a router must forward a datagram onto a link whose MTU is smaller than the datagram, it splits the datagram into fragments, each with its own IP header, and marks them so the destination can reassemble the original. The identification field says which original datagram a fragment belongs to, the fragment offset says where the fragment's data starts, measured in 8-byte units, and the more-fragments flag says whether more pieces follow. Only the destination reassembles; routers never do.",
+    "Network address translation lets a whole private network share one public address. The router at the boundary keeps a table mapping each internal address and port to the single public address and a port it has chosen. Outgoing packets have their source rewritten, incoming packets have their destination rewritten back, and the table entry is what makes the return trip possible. This is why an unsolicited connection from outside cannot reach an internal machine: there is no table entry to match it against.",
+    "The three parts of this topic are asked in three recognisable ways. Fragmentation questions give a datagram size and an MTU and ask for the fragment sizes, the offsets, or the flag values. CIDR questions give a block and ask how many subnets of a given size fit, what the broadcast address is, or which two blocks can be aggregated. NAT questions give a table and a packet and ask what the addresses look like after translation, in each direction.",
+    "The one habit that keeps all of this straight is to work in bits and in multiples of eight. Offsets are counted in 8-byte units, block sizes are powers of two, and the number of host bits is 32 minus the prefix length. Every error in this topic comes from a stray factor of eight or a miscounted bit."
+  ],
+  "analogy": {
+    "title": "One flat, one building number, and a reception desk",
+    "text": "Think of an IPv4 address as a building number plus a flat number. The prefix length tells you how many digits of the address name the building: a /24 is like saying the first three digits identify the building and the last two identify flats inside it, so all flats sharing those three digits are in the same block. Fragmenting is what a courier does when a parcel is too big for the letterbox: she splits the contents into smaller boxes, numbers them one, two, three, and writes on each box how many boxes there are, so you can stack them back into one parcel on your doorstep. Network address translation is the reception desk of an office building with a single street address. Everyone inside sends post out through the desk, which writes the building's address on the envelope and remembers who really sent it; replies come back to the building and the desk looks up its list to decide which floor gets them. A stranger posting something to the building with no name on it gets nowhere, because the desk has no entry for them."
+  },
+  "diagram": {
+    "kind": "lab",
+    "component": "subnet",
+    "caption": "Use the prefix slider to move the network boundary and watch three numbers change together: the number of subnets inside the parent block, the number of usable host addresses in each, and the dotted-decimal broadcast address of the first subnet. Start from a /24 and move to /26: the block count goes from 1 to 4, hosts per subnet from 254 to 62, and the first subnet ends at .63. Then raise the MTU and lower it again to see when a fixed-size datagram needs one fragment rather than two.",
+    "params": {
+      "address": "192.168.10.0",
+      "prefix": 24,
+      "showSubnets": true,
+      "datagramSize": 4000,
+      "mtu": 1500,
+      "headerBytes": 20
+    }
+  },
+  "formal": {
+    "definition": "An IPv4 address is a 32-bit identifier written in dotted decimal. With prefix length $p$, the first $p$ bits are the network prefix and the remaining $32-p$ bits are host bits; the block contains $2^{32-p}$ addresses, of which the all-zeros host part is the network address and the all-ones host part is the directed broadcast address. A router forwarding a datagram of total length $L$ onto a link with maximum transmission unit $M$ must fragment it if $L > M$; each fragment carries at most $\\lfloor (M-20)/8 \\rfloor \\times 8$ bytes of payload, the fragment offset of a fragment is the byte offset of its first payload byte divided by 8, and the more-fragments flag is set on every fragment except the last. Network address translation rewrites the source address and source port of outbound datagrams to a public address and a chosen port, records the mapping, and rewrites the destination of inbound datagrams by looking up that mapping.",
+    "formulas": [
+      {
+        "name": "Block size and host count",
+        "latex": "\\text{addresses} = 2^{32-p}, \\qquad \\text{usable hosts} = 2^{32-p} - 2",
+        "note": "Two addresses in every block are not assignable to hosts: the network address and the broadcast address. A /30 has 4 addresses and 2 usable hosts, which is why point-to-point links use /30 or /31."
+      },
+      {
+        "name": "Largest fragment payload",
+        "latex": "P_{\\max} = \\left\\lfloor \\frac{M - 20}{8} \\right\\rfloor \\times 8",
+        "note": "The MTU includes the 20-byte IPv4 header, and the payload must be a multiple of 8 because the offset field counts 8-byte units. If $(M-20)$ is already a multiple of 8, the floor changes nothing."
+      },
+      {
+        "name": "Number of fragments",
+        "latex": "n = \\left\\lceil \\frac{D}{P_{\\max}} \\right\\rceil",
+        "note": "$D$ is the payload to be carried, not the total datagram length. The last fragment carries whatever is left and may be shorter."
+      },
+      {
+        "name": "Fragment offset and flags",
+        "latex": "\\text{offset}_i = \\frac{(i-1)P_{\\max}}{8}, \\qquad \\text{MF} = 1 \\text{ for } i < n, \\; 0 \\text{ for } i = n",
+        "note": "The offset is in 8-byte units, so the first fragment always has offset 0 and the second has offset $P_{\\max}/8$. Only the final fragment clears the more-fragments flag."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A 4000-byte IPv4 datagram (20-byte header, 3980 bytes of data) must cross a link whose MTU is 1500 bytes. Give the size, the payload length, the fragment offset and the more-fragments flag of every fragment.",
+    "steps": [
+      {
+        "text": "Find the largest payload one fragment may carry: the MTU of 1500 minus the 20-byte header gives 1480 bytes, and 1480 is already a multiple of 8, so the floor changes nothing.",
+        "math": "P_{\\max} = \\left\\lfloor \\frac{1500 - 20}{8} \\right\\rfloor \\times 8 = 1480"
+      },
+      {
+        "text": "Divide the 3980 data bytes by 1480: 3980/1480 = 2.69, so three fragments are needed. Two full fragments carry 2 times 1480 = 2960 bytes, and the third carries 3980 - 2960 = 1020 bytes.",
+        "math": "n = \\left\\lceil \\frac{3980}{1480} \\right\\rceil = 3,\\quad 3980 - 2960 = 1020"
+      },
+      {
+        "text": "Fragment 1 carries the first 1480 bytes. Its offset is 0/8 = 0, more fragments follow, so MF = 1. Its total length field is 1480 + 20 = 1500 bytes.",
+        "math": "\\text{offset}_1 = 0,\\; \\text{MF}=1,\\; L_1 = 1500"
+      },
+      {
+        "text": "Fragment 2 starts at data byte 1480. Its offset is 1480/8 = 185, MF = 1, and its total length is again 1500 bytes. Note the offset is 185, not 1480: the field counts 8-byte units.",
+        "math": "\\text{offset}_2 = \\frac{1480}{8} = 185,\\; \\text{MF}=1,\\; L_2 = 1500"
+      },
+      {
+        "text": "Fragment 3 starts at data byte 2960. Its offset is 2960/8 = 370, it carries the remaining 1020 bytes, its total length is 1020 + 20 = 1040 bytes, and because nothing follows it MF = 0.",
+        "math": "\\text{offset}_3 = \\frac{2960}{8} = 370,\\; \\text{MF}=0,\\; L_3 = 1040"
+      },
+      {
+        "text": "Check the arithmetic. The payloads add back to the original: 1480 + 1480 + 1020 = 3980. The offsets are consistent: 0 + 1480 = 1480, and 1480 + 1480 = 2960, which is the third fragment's start. Both checks pass.",
+        "math": "1480 + 1480 + 1020 = 3980"
+      },
+      {
+        "text": "Now suppose one of those 1500-byte fragments, the first one, later hits a link with MTU 576. Its payload of 1480 must again be split, with a maximum of $\\lfloor (576-20)/8 \\rfloor \\times 8 = 552$ bytes. That gives 552, 552 and 376 bytes of payload, with offsets 0, 69 and 138 and total lengths 572, 572 and 396. The second split's offsets are still counted from the start of the original datagram's data, and all three keep MF = 1, because fragments two and three of the original datagram still follow.",
+        "math": "\\text{offset}_2 = \\frac{552}{8} = 69,\\quad \\text{offset}_3 = \\frac{1104}{8} = 138"
+      }
+    ],
+    "answer": "Three fragments are produced. Fragment 1: total length 1500, payload 1480, offset 0, MF = 1. Fragment 2: total length 1500, payload 1480, offset 185, MF = 1. Fragment 3: total length 1040, payload 1020, offset 370, MF = 0. The payloads sum to 3980, the original data length, and only the last fragment clears the more-fragments flag."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on IPv4 addressing",
+    "steps": [
+      "Classify the question: an MTU and a datagram size means fragmentation, a slash notation means CIDR, and a table with two addresses means NAT. Each has its own recipe, so decide before computing.",
+      "For fragmentation, subtract the 20-byte header from the MTU and round the result down to a multiple of 8. That single number drives the whole answer.",
+      "Divide the data length by that payload size and round up to get the fragment count. Then list fragments with three columns: payload bytes, offset in 8-byte units, and MF. Fill the offset by running a cumulative sum of payload bytes and dividing by 8.",
+      "Set MF = 1 on every fragment except the last, and never on the last. Verify by adding the payloads back to the original data length.",
+      "For CIDR, write the prefix length, then the host bits as 32 minus that. The block size is two to the power of the host bits, the usable host count is that minus two, and the number of subnets when you borrow $b$ bits is two to the power of $b$.",
+      "To find a subnet's range, start from the network address and add the block size repeatedly; each boundary is the start of the next subnet, and the address just below a boundary is the broadcast address.",
+      "For NAT, draw two columns and label them clearly: internal address and port, external address and port. Translate outbound by changing the source, and inbound by changing the destination using the same row of the table, then state which side of the router each packet is on.",
+      "Finish with a units check. Offsets are small numbers in 8-byte units, total lengths are in bytes and include the header, block sizes are powers of two, and a prefix length can never exceed 32."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Writing the fragment offset in bytes instead of 8-byte units.",
+      "engineered": "For the second fragment of the example the paper offers both 1480 and 185. The field is 13 bits wide and counts 8-byte units, so 1480 bytes is recorded as 185.",
+      "fix": "Divide the byte offset by 8 every time, and check that the result is an integer. If it is not, your fragment sizes were not multiples of 8 and you have made an earlier mistake."
+    },
+    {
+      "trap": "Setting the more-fragments flag on the last fragment.",
+      "engineered": "Options list MF values as (1,1,1) and (1,1,0) side by side. The last fragment must clear the flag, because the destination uses a zero to know that reassembly can start.",
+      "fix": "Say the rule out loud: MF answers 'is anything after me?'. Only the final piece answers no."
+    },
+    {
+      "trap": "Forgetting that the MTU includes the IP header.",
+      "engineered": "With MTU 1500 the paper offers a payload of 1500 bytes and 1480 bytes. Only 1480 fits, because the header is part of the 1500.",
+      "fix": "Always subtract 20 for the header before dividing. If a question mentions options in the header, subtract those as well."
+    },
+    {
+      "trap": "Reading a NAT table in the wrong direction.",
+      "engineered": "A question gives the mapping 10.0.0.5:3000 to 203.0.113.7:40000 and asks for the destination address of a packet arriving from the Internet. Options offer the private address with port 3000 and the public address with port 40000; the inbound packet arrives addressed to the public address and port, and only then is rewritten.",
+      "fix": "Write 'outbound changes source, inbound changes destination' above your working. For an inbound packet the address before translation is the public one."
+    },
+    {
+      "trap": "Subtracting two hosts from a block of size 2 and getting zero usable addresses.",
+      "engineered": "A /31 is offered with 2 usable hosts, and a /32 with 1. The subtract-two rule applies to ordinary subnets; a /31 is used for point-to-point links by special agreement and a /32 is a single host route.",
+      "fix": "Use $2^{32-p} - 2$ for normal blocks and note the exception explicitly if the question raises it, rather than silently applying a formula that gives a negative number."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A 3000-byte IPv4 datagram (20-byte header) crosses a link with MTU 800. What are the payload sizes of the fragments?",
+      "options": [
+        "780, 780, 780, 640",
+        "776, 776, 776, 652",
+        "800, 800, 800, 580",
+        "776, 776, 776, 660"
+      ],
+      "answer": 1,
+      "solution": "The payload limit is 800 - 20 = 780 bytes, rounded down to a multiple of 8 gives 776. The data is 3000 - 20 = 2980 bytes, so three fragments of 776 carry 2328 bytes and the last carries 2980 - 2328 = 652 bytes. Option A uses 780, which is not a multiple of 8 and so cannot be encoded in the offset field, and option D mis-adds the remainder."
+    },
+    {
+      "q": "How many usable host addresses does the block 172.16.32.0/27 provide?",
+      "options": [
+        "32",
+        "30",
+        "27",
+        "62"
+      ],
+      "answer": 1,
+      "solution": "Host bits are 32 - 27 = 5, so the block has 32 addresses, of which the network address and the broadcast address are unusable, leaving 30. Option D is the /26 count."
+    },
+    {
+      "q": "In the fragmentation of a 4000-byte datagram through an MTU of 1500, what is the fragment offset field of the third fragment?",
+      "options": [
+        "2960",
+        "370",
+        "3700",
+        "1480"
+      ],
+      "answer": 1,
+      "solution": "The third fragment begins at data byte 2960, and the field counts 8-byte units, so 2960/8 = 370. Option A is the byte offset and option D is the offset of the second fragment."
+    },
+    {
+      "q": "A host at 10.0.0.5 port 3000 sends to the Internet through a NAT router, which maps it to 203.0.113.7 port 40000. Which rewriting happens on the reply that comes back?",
+      "options": [
+        "Source 203.0.113.7:40000 becomes 10.0.0.5:3000",
+        "Destination 203.0.113.7:40000 becomes 10.0.0.5:3000",
+        "Source 10.0.0.5:3000 becomes 203.0.113.7:40000",
+        "Destination 10.0.0.5:3000 becomes 203.0.113.7:40000"
+      ],
+      "answer": 1,
+      "solution": "The reply arrives addressed to the public address and the chosen port, and the router rewrites the destination to the internal host and original port. Option C is the outbound rewrite, which happens on the way out, not on the way back."
+    },
+    {
+      "q": "Two blocks, 200.1.4.0/24 and 200.1.5.0/24, are to be summarised by one prefix. Which is correct?",
+      "options": [
+        "200.1.4.0/23",
+        "200.1.4.0/22",
+        "200.1.5.0/23",
+        "200.1.4.0/25"
+      ],
+      "answer": 0,
+      "solution": "The two blocks differ only in the last bit of the third octet, so the common prefix is 23 bits and the summarised block is 200.1.4.0/23, covering 200.1.4.0 to 200.1.5.255. A /22 would need four consecutive /24 blocks to be present."
+    }
+  ]
+}

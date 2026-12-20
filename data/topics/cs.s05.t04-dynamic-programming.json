@@ -1,0 +1,255 @@
+{
+  "id": "cs.s05.t04-dynamic-programming",
+  "title": "dynamic programming",
+  "whatItIs": [
+    "Dynamic programming solves a big problem by solving many small versions of it and writing each answer down so it is never worked out a second time. The writing down is the whole idea.",
+    "A plain recursive solution to such a problem repeats itself enormously: the same small version is asked for again and again, along different branches, and each time it is recomputed from scratch. If instead you keep the answer to each small version in a table and look it up, the repeated work disappears and the cost falls from exponential to roughly the number of distinct small versions. That table, and the order in which you fill it, is what the exam asks you to produce.",
+    "Two properties must hold for the technique to apply. The problem must have optimal substructure — the best answer for the whole is built from best answers for its parts, so a single number per subproblem is enough. And the subproblems must overlap — the same subproblem must be needed by more than one parent. Optimal substructure alone gives divide and conquer; overlap is what makes storing answers worthwhile.",
+    "The design has four parts, and writing them down in this order prevents almost every mistake. Define the state: exactly what the indices of your table mean, in words. Write the recurrence: how the entry at one state is computed from states that are already known. Fix the base cases: the smallest states, filled without any recurrence. Choose the fill order: an order in which every state is computed only after everything it depends on. The answer is then one particular cell, named in advance.",
+    "There are two implementations of the same recurrence. Memoisation keeps the natural recursion and consults a cache before recursing, so it computes only the states that are actually reached. Tabulation throws the recursion away and fills the table in a loop, which is usually faster and can often be shrunk to a couple of rows because the recurrence only looks one or two rows back. Both give the same answers; the exam distinguishes them by memory and by whether unreachable states are computed.",
+    "Cost is counted, never guessed. If a table has $S$ states and each state is computed from a constant number of earlier ones, the running time is $\\Theta(S)$. For a knapsack with $n$ items and capacity $W$ that is $\\Theta(nW)$; for a longest common subsequence of strings of length $m$ and $n$ it is $\\Theta(mn)$; for all-pairs shortest paths on $V$ vertices it is $\\Theta(V^3)$. When the table size is not polynomial in the input length — as with $W$ written in binary — the algorithm is called pseudo-polynomial, and saying so is usually expected."
+  ],
+  "analogy": {
+    "title": "Toll costs written on a road map",
+    "text": "You are driving from Pune to Goa and you want the cheapest toll bill to every town on the way. You do not try every possible route from Pune to each town. You work outwards: the cheapest bill to the first town is known, then for each later town you look only at the towns with a road into it, add that road's toll to the bill already written on the map, and keep the smallest total. You write that number next to the town in ink. When a second route reaches the same town, you compare against the number already in ink instead of recomputing the whole journey. By the time you reach Goa, every town carries one number, no town was solved twice, and if someone asks for the route as well as the price you can walk the numbers backwards from Goa to Pune. The ink on the map is the table; the rule for updating a town is the recurrence; the starting town is the base case."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "Read it left to right. The state is the only creative decision; once the state is named, the base cases and the fill order follow mechanically, and the answer is a named cell rather than a search.",
+    "nodes": [
+      {
+        "id": "state",
+        "label": "State",
+        "note": "what one table cell means",
+        "group": "key"
+      },
+      {
+        "id": "overlap",
+        "label": "Overlapping subproblems",
+        "note": "same cell wanted twice",
+        "group": "input"
+      },
+      {
+        "id": "sub",
+        "label": "Optimal substructure",
+        "note": "best of whole from best of parts",
+        "group": "input"
+      },
+      {
+        "id": "base",
+        "label": "Base cases",
+        "note": "first row and column",
+        "group": "step"
+      },
+      {
+        "id": "rec",
+        "label": "Recurrence",
+        "note": "cell from earlier cells",
+        "group": "step"
+      },
+      {
+        "id": "order",
+        "label": "Fill order",
+        "note": "dependencies first",
+        "group": "step"
+      },
+      {
+        "id": "table",
+        "label": "Table",
+        "note": "memo or bottom-up array",
+        "group": "key"
+      },
+      {
+        "id": "ans",
+        "label": "Answer cell",
+        "note": "plus backtracking for the choice",
+        "group": "output"
+      }
+    ],
+    "edges": [
+      {
+        "from": "overlap",
+        "to": "table",
+        "label": "makes it worth"
+      },
+      {
+        "from": "sub",
+        "to": "rec",
+        "label": "justifies"
+      },
+      {
+        "from": "state",
+        "to": "base"
+      },
+      {
+        "from": "state",
+        "to": "rec"
+      },
+      {
+        "from": "base",
+        "to": "order"
+      },
+      {
+        "from": "rec",
+        "to": "order",
+        "label": "fixes"
+      },
+      {
+        "from": "order",
+        "to": "table",
+        "label": "fills"
+      },
+      {
+        "from": "table",
+        "to": "ans",
+        "label": "read one cell"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "Dynamic programming applies to optimisation or counting problems whose solutions are built from solutions to overlapping subproblems. Formally, one defines a state function $K$ on a set of states closed under the recurrence, gives $K$ a value on the base states by direct computation, and defines $K$ elsewhere as the optimum (or sum) over transitions into that state from states already determined. If the transition graph on states is acyclic, the states can be ordered so every value is available when needed; the algorithm's cost is the number of states times the work per state, and the optimum is $K$ at the goal state.",
+    "formulas": [
+      {
+        "name": "Fibonacci with base cases",
+        "latex": "F(0)=0,\\; F(1)=1,\\qquad F(n)=F(n-1)+F(n-2)\\ \\text{ for } n \\ge 2",
+        "note": "Plain recursion takes about $\\varphi^n$ calls, where $\\varphi \\approx 1.618$; storing the last two values makes it $\\Theta(n)$ time and $\\Theta(1)$ space."
+      },
+      {
+        "name": "0/1 knapsack recurrence",
+        "latex": "K(i,w)=\\max\\bigl(K(i-1,w),\\; v_i + K(i-1,\\,w-w_i)\\bigr)",
+        "note": "Base cases $K(0,w)=0$ for all $w$ and $K(i,w)=0$ for $w<0$. The two terms are 'leave item $i$' and 'take item $i$'. Table is $(n+1)\\times(W+1)$, so $\\Theta(nW)$."
+      },
+      {
+        "name": "Longest common subsequence",
+        "latex": "L(i,j)=\\begin{cases} 0 & i=0 \\text{ or } j=0 \\\\ L(i-1,j-1)+1 & x_i = y_j \\\\ \\max\\bigl(L(i-1,j),\\,L(i,j-1)\\bigr) & x_i \\ne y_j \\end{cases}",
+        "note": "Fill row by row; every cell needs only the cell above, the cell to the left and the diagonal. $\\Theta(mn)$ time, and $\\Theta(\\min(m,n))$ space if only the length is wanted."
+      },
+      {
+        "name": "Cost of any DP",
+        "latex": "T = \\Theta\\bigl(\\#\\text{states} \\times \\text{work per state}\\bigr)",
+        "note": "Count states first, then the transitions out of one state. This single line answers most complexity questions on this topic."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Fill the 0/1 knapsack table for items A(weight 2, value 3), B(3, 4), C(4, 5), D(5, 6) and capacity W = 7. Give the table row by row, the best value, and which items produce it.",
+    "steps": [
+      {
+        "text": "Set up the table. Rows are items 0 to 4, columns are capacities 0 to 7. Row 0 is the base case: with no items allowed, every capacity holds value 0.",
+        "math": "K(0,w)=0 \\text{ for } w=0,\\dots,7"
+      },
+      {
+        "text": "Row 1, item A (weight 2, value 3). For $w<2$ the item cannot fit, so the cell copies the row above, which is 0. For $w \\ge 2$ we compare leaving A (0) with taking A (3 + K(0,w-2) = 3 + 0 = 3).",
+        "math": "K(1,\\cdot) = 0,0,3,3,3,3,3,3"
+      },
+      {
+        "text": "Row 2, item B (weight 3, value 4). For $w<3$ copy row 1: 0, 0, 3. At $w=3$: leave gives 3, take gives 4 + K(1,0) = 4, so 4. At $w=4$: leave 3, take 4 + K(1,1) = 4 + 0 = 4, so 4. At $w=5$: leave 3, take 4 + K(1,2) = 4 + 3 = 7, so 7. At $w=6$: take 4 + K(1,3) = 4 + 3 = 7, leave 3, so 7. At $w=7$: take 4 + K(1,4) = 4 + 3 = 7, so 7.",
+        "math": "K(2,\\cdot) = 0,0,3,4,4,7,7,7"
+      },
+      {
+        "text": "Row 3, item C (weight 4, value 5). $w<4$ copies row 2: 0, 0, 3, 4. At $w=4$: leave 4, take 5 + K(2,0) = 5, so 5. At $w=5$: leave 7, take 5 + K(2,1) = 5 + 0 = 5, so 7. At $w=6$: leave 7, take 5 + K(2,2) = 5 + 3 = 8, so 8. At $w=7$: leave 7, take 5 + K(2,3) = 5 + 4 = 9, so 9.",
+        "math": "K(3,\\cdot) = 0,0,3,4,5,7,8,9"
+      },
+      {
+        "text": "Row 4, item D (weight 5, value 6). $w<5$ copies row 3: 0, 0, 3, 4, 5. At $w=5$: leave 7, take 6 + K(3,0) = 6, so 7. At $w=6$: leave 8, take 6 + K(3,1) = 6 + 0 = 6, so 8. At $w=7$: leave 9, take 6 + K(3,2) = 6 + 3 = 9, so 9.",
+        "math": "K(4,\\cdot) = 0,0,3,4,5,7,8,9"
+      },
+      {
+        "text": "Read the answer cell $K(4,7) = 9$. To recover the items, walk backwards. At $(4,7)$ the take value 9 equals the cell, so D would be included, but check: $K(4,7) = K(3,7) = 9$, so the max came from the 'leave' branch and D is not used. At $(3,7)$ the take value 9 (C plus $K(2,3) = 5 + 4$) equals 9, so C is in. At $(2,3)$ the take value 4 (B plus $K(1,0) = 4 + 0$) equals 4, so B is in. At $(1,0)$ nothing fits. Items B and C, weight 3 + 4 = 7, value 4 + 5 = 9.",
+        "math": "w(B)+w(C)=3+4=7,\\quad v=4+5=9"
+      },
+      {
+        "text": "Sanity-check the alternative optimum. A + D has weight 2 + 5 = 7 and value 3 + 6 = 9 as well, so the optimum value 9 is attained twice, while the value is unique. The table cost is 5 rows times 8 columns = 40 cells, each doing one comparison, so about 40 operations.",
+        "math": "5 \\times 8 = 40 \\text{ cells}"
+      }
+    ],
+    "answer": "The best value is 9, reached by items B and C (weight 3 + 4 = 7, value 4 + 5 = 9) and also by items A and D (weight 2 + 5 = 7, value 3 + 6 = 9). Note that the greedy pick 'best value first' would take D alone, worth 6, which is strictly worse — the reason this problem needs a table and not a rule."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on dynamic programming",
+    "steps": [
+      "Read what the question asks you to return: a number (length, value, count) or a sequence. If it is a number, plan a table of numbers; if it is a sequence, plan the table plus a backtracking pass.",
+      "Write the state in one sentence with every index named, for example '$L(i,j)$ is the LCS length of the first $i$ characters of $x$ and the first $j$ characters of $y$'. If you cannot say it in one sentence, the state is wrong and no amount of arithmetic will save it.",
+      "Write the recurrence and immediately write the base row and base column. Most lost credit on this topic comes from a missing base case, which turns into a wrong first row and then a wrong answer everywhere.",
+      "Draw the table with its row and column headers before filling anything. Fill in a strict order that respects dependencies: top to bottom, left to right, or by increasing diagonal when the recurrence reaches diagonals.",
+      "Fill cell by cell, writing the two candidate values in the cell before choosing the larger. Never write only the winner; if the arithmetic is challenged you need the losing branch visible.",
+      "For the answer, name the cell and read it. Then, if items or characters are asked for, walk backwards from that cell and record each decision; do not try to guess the set from the values.",
+      "State the complexity as states times work per state, then substitute: $O(nW)$ for knapsack, $O(mn)$ for LCS or edit distance, $O(V^3)$ for all-pairs shortest paths. Say 'pseudo-polynomial' when a table dimension is a numeric value rather than an input size.",
+      "Cross-check the answer against a bound you can compute independently: the value cannot exceed the sum of all values, the LCS cannot exceed the shorter string, and the coin count cannot exceed the amount when a unit coin exists."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Applying a greedy rule to a problem that needs a table.",
+      "engineered": "The 0/1 knapsack is given with items whose value per unit weight ranks in a different order from their total value, and the paper offers the best-single-item value or the best-ratio-first total. Both come from a rule that is correct only when items can be split.",
+      "fix": "Ask whether a locally attractive item can block a better combination. If yes, write the recurrence and fill the table. The greedy value is then a useful lower bound, never the answer."
+    },
+    {
+      "trap": "Filling the table in an order that reads a cell before it is computed.",
+      "engineered": "In the knapsack recurrence, taking item $i$ needs $K(i-1, w-w_i)$, which lies in the previous row and to the left. Filling column by column across rows, or filling the current row left to right while reading the current row, produces values that silently include item $i$ twice — the unbounded-knapsack answer.",
+      "fix": "Write the dependency direction next to the recurrence: 'previous row, any earlier column'. Then fill row by row and the read cell is always ready. If the recurrence needs the current row, you are solving the unbounded version."
+    },
+    {
+      "trap": "Reporting the size of the recursion tree as the cost.",
+      "engineered": "For Fibonacci the paper offers $O(2^n)$ next to $O(n)$. Naive recursion is exponential, but the memoised version has only $n+1$ distinct states, so the cost is $O(n)$.",
+      "fix": "Count distinct states, not calls. The number of states is the number of table cells you would draw; the number of calls is irrelevant once answers are stored."
+    },
+    {
+      "trap": "Treating $O(nW)$ as polynomial in the input.",
+      "engineered": "A question states that knapsack is solvable in polynomial time and offers $O(nW)$ as the justification. The capacity $W$ is written in binary, so it can be exponential in the number of input bits; the algorithm is pseudo-polynomial, and knapsack is NP-hard.",
+      "fix": "Say 'pseudo-polynomial, polynomial in $n$ and in the numeric value $W$'. For a genuinely polynomial claim you need a different algorithm."
+    },
+    {
+      "trap": "Believing memoisation and tabulation can differ in the answer.",
+      "engineered": "The options offer 'memoisation is faster because it skips states' and 'memoisation gives a different result on unreachable states'. The first is sometimes true about running time, the second is false.",
+      "fix": "Both evaluate the same recurrence, so they agree on every state that is reachable. They differ only in memory layout, constant factors, and whether unreachable states get computed at all."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "What is the length of the longest common subsequence of \"AGGTAB\" and \"GXTXAYB\"?",
+      "options": [
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "answer": 1,
+      "solution": "The subsequence G, T, A, B occurs in both: positions 2, 4, 5, 6 of the first string and 2, 4, 5, 7 of the second. Four characters. The strings are of length 6 and 7, and no common subsequence of length 5 exists, so 4 is the answer."
+    },
+    {
+      "q": "Matrix-chain multiplication has to be solved for 4 matrices $A_1 A_2 A_3 A_4$. How many distinct states $m[i][j]$ with $i \\le j$ are there?",
+      "options": [
+        "6",
+        "8",
+        "10",
+        "16"
+      ],
+      "answer": 2,
+      "solution": "States are pairs with $1 \\le i \\le j \\le 4$: the count is $4 + 3 + 2 + 1 = 10$, which is $4 \\times 5/2$. Option 16 counts all ordered pairs including $i > j$, which are not states."
+    },
+    {
+      "q": "What is the edit distance between \"kitten\" and \"sitting\"?",
+      "options": [
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "answer": 1,
+      "solution": "Substitute k→s, substitute e→i, and insert g at the end: three operations. Two are impossible because the strings differ in length by one and in at least two aligned positions, so the answer is 3."
+    },
+    {
+      "q": "The 0/1 knapsack is solved by the recurrence $K(i,w) = \\max(K(i-1,w), v_i + K(i-1, w-w_i))$ for $n$ items and capacity $W$. What is the time complexity?",
+      "options": [
+        "$\\Theta(n \\log W)$",
+        "$\\Theta(nW)$",
+        "$\\Theta(2^n)$",
+        "$\\Theta(n + W)$"
+      ],
+      "answer": 1,
+      "solution": "There are $(n+1)(W+1)$ states and each takes constant work, so $\\Theta(nW)$. It is pseudo-polynomial because $W$ is a value, not an input length. $\\Theta(2^n)$ is the cost of the brute-force enumeration of subsets."
+    }
+  ]
+}

@@ -1,0 +1,261 @@
+{
+  "id": "cs.s01.t09-random-variables-uniform-normal-exponential-poisson",
+  "title": "Random variables, Uniform, normal, exponential, Poisson and binomial distributions",
+  "whatItIs": [
+    "A random variable is a number that a chance experiment produces, different each time you repeat it. Tossing two coins and counting how many land heads gives a random variable that can come out as 0, 1 or 2, with different likelihoods for each.",
+    "Random variables come in two kinds. A discrete one takes separated values you can list, such as 0, 1, 2, and its behaviour is described by a probability mass function that gives the probability of each value; those probabilities must be non-negative and add to 1. A continuous one can take any value in an interval, such as a waiting time, so the chance of any single exact value is zero and probabilities are found by integrating a density over a range instead. In both cases the cumulative distribution function $F(x)=P(X\\le x)$ collects the probabilities up to a point.",
+    "Two summaries describe almost any distribution. The expectation $E[X]$ is the long-run average if you repeated the experiment forever, and the variance measures how widely the results scatter around that average. For a discrete variable the expectation is the sum of each value times its probability; for a continuous one the sum becomes an integral. Variance is computed as the average of the square minus the square of the average, which avoids subtracting large nearly equal numbers.",
+    "The named distributions are families of models, and choosing the right family is the real skill. Count how many successes occur in a fixed number of independent attempts with the same success chance and you need the binomial distribution. Count how many events happen in a fixed stretch of time or space when they occur at a steady rate independently of each other and you need the Poisson distribution. Measure the time until the next event in that same steady stream and you need the exponential distribution. Rounding errors or measurement noise that pile up symmetrically around a mean give the normal distribution, and a variable equally likely anywhere in a range gives the uniform distribution.",
+    "Each family has a small set of numbers worth memorising because they answer questions instantly. For the binomial with $n$ trials and success probability $p$, the mean is $np$ and the variance is $np(1-p)$. For the Poisson with rate $\\lambda$, both the mean and the variance equal $\\lambda$, which is a useful check on whether a Poisson model is plausible at all. For the exponential with rate $\\lambda$, the mean is $1/\\lambda$ and so is the standard deviation. For the uniform on $[a,b]$, the mean is the midpoint and the variance is $(b-a)^2/12$.",
+    "The normal distribution has no closed-form integral, so questions about it are answered by standardising. Subtract the mean and divide by the standard deviation to get $z=(x-\\mu)/\\sigma$, then use the fact that roughly 68 percent of the mass lies within one standard deviation, 95 percent within two, and 99.7 percent within three. The exponential distribution also has a property the others lack: it is memoryless, meaning the chance of waiting another hour does not depend on how long you have already waited."
+  ],
+  "analogy": {
+    "title": "Waiting at a bus stop",
+    "text": "You stand at a bus stop for ten minutes. The number of buses that arrive in those ten minutes is a count in a fixed window, arriving independently at a steady rate, so it is a Poisson variable. The time until the very next bus is a waiting time, so it is exponential — and if buses really did arrive at a perfectly steady random rate, the fact that you have already waited eight minutes would tell you nothing about how much longer you must wait. Now suppose five buses are scheduled and each independently has a 20 percent chance of being late; the number of late buses out of five is binomial, because the count is bounded and each bus is a separate yes-or-no. If instead you ask how far the bus stops at from a fixed lamp post, with no preferred distance, that is uniform on the stretch of road. Finally, the arrival times of thousands of passengers at a busy station, added up, cluster symmetrically around the average in the familiar bell shape."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "Start at the top and ask two questions in order: is the variable discrete or continuous, and what is being counted? Each branch ends at one named distribution with its mean.",
+    "nodes": [
+      {
+        "id": "rv",
+        "label": "Random variable X",
+        "group": "key"
+      },
+      {
+        "id": "disc",
+        "label": "Discrete",
+        "note": "listable values",
+        "group": "key"
+      },
+      {
+        "id": "cont",
+        "label": "Continuous",
+        "note": "any value in a range",
+        "group": "key"
+      },
+      {
+        "id": "bin",
+        "label": "Binomial",
+        "note": "successes in n trials, mean np"
+      },
+      {
+        "id": "pois",
+        "label": "Poisson",
+        "note": "events per interval, mean = var = lambda"
+      },
+      {
+        "id": "unif",
+        "label": "Uniform",
+        "note": "equally likely, mean (a+b)/2"
+      },
+      {
+        "id": "exp",
+        "label": "Exponential",
+        "note": "waiting time, mean 1/lambda"
+      },
+      {
+        "id": "norm",
+        "label": "Normal",
+        "note": "bell shape, standardise with z"
+      },
+      {
+        "id": "ev",
+        "label": "E[X] and Var(X)",
+        "note": "centre and spread"
+      }
+    ],
+    "edges": [
+      {
+        "from": "rv",
+        "to": "disc"
+      },
+      {
+        "from": "rv",
+        "to": "cont"
+      },
+      {
+        "from": "disc",
+        "to": "bin",
+        "label": "fixed n, same p"
+      },
+      {
+        "from": "disc",
+        "to": "pois",
+        "label": "rate per interval"
+      },
+      {
+        "from": "cont",
+        "to": "unif",
+        "label": "no preferred value"
+      },
+      {
+        "from": "cont",
+        "to": "exp",
+        "label": "time until next event"
+      },
+      {
+        "from": "cont",
+        "to": "norm",
+        "label": "symmetric noise"
+      },
+      {
+        "from": "bin",
+        "to": "ev"
+      },
+      {
+        "from": "pois",
+        "to": "ev"
+      },
+      {
+        "from": "norm",
+        "to": "ev"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A random variable $X$ is a real-valued function on a sample space. It is discrete when it takes countably many values $x_k$ with probabilities $p_k=P(X=x_k)$ summing to 1, and continuous when it has a density $f$ with $P(a\\le X\\le b)=\\int_a^b f(x)\\,dx$. In both cases $E[X]=\\sum_k x_kp_k$ or $E[X]=\\int x f(x)\\,dx$, and $\\operatorname{Var}(X)=E[X^2]-(E[X])^2$. The binomial distribution counts successes in $n$ independent trials with common success probability $p$; the Poisson distribution counts events in an interval when they occur independently at constant rate $\\lambda$; the exponential distribution is the waiting time between successive events of such a stream; the uniform distribution spreads mass evenly over $[a,b]$; and the normal distribution with mean $\\mu$ and variance $\\sigma^2$ has the symmetric bell density.",
+    "formulas": [
+      {
+        "name": "Expectation and variance",
+        "latex": "E[X]=\\sum_k x_kp_k,\\qquad \\operatorname{Var}(X)=E[X^2]-\\big(E[X]\\big)^2,\\qquad \\sigma=\\sqrt{\\operatorname{Var}(X)}",
+        "note": "The second form is the one to use in calculations: average the squares, then subtract the square of the average. Variance is in squared units; the standard deviation is back in the original units."
+      },
+      {
+        "name": "Binomial distribution",
+        "latex": "P(X=k)=\\binom{n}{k}p^k(1-p)^{n-k},\\qquad E[X]=np,\\qquad \\operatorname{Var}(X)=np(1-p)",
+        "note": "For $n$ independent trials each with success probability $p$. The probabilities sum to 1 by the binomial theorem, which is the quickest sanity check on a computed table."
+      },
+      {
+        "name": "Poisson distribution",
+        "latex": "P(X=k)=\\frac{e^{-\\lambda}\\lambda^k}{k!},\\qquad E[X]=\\operatorname{Var}(X)=\\lambda",
+        "note": "Mean equal to variance is the signature of a Poisson model; if a data set has variance far above its mean, the Poisson model is a poor fit."
+      },
+      {
+        "name": "Continuous densities and standardisation",
+        "latex": "f_{\\text{unif}}=\\frac{1}{b-a},\\qquad f_{\\text{exp}}=\\lambda e^{-\\lambda x},\\qquad f_{\\text{norm}}=\\frac{1}{\\sigma\\sqrt{2\\pi}}e^{-(x-\\mu)^2/(2\\sigma^2)},\\qquad z=\\frac{x-\\mu}{\\sigma}",
+        "note": "Uniform has mean $(a+b)/2$ and variance $(b-a)^2/12$; exponential has mean and standard deviation both $1/\\lambda$; normal probabilities are read off after converting to $z$."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Calls arrive at a helpline independently at an average rate of 3 per minute. Using a Poisson model, find the probabilities of exactly 0, 1 and 2 calls in a minute and the probability of at least one call. Then, separately, five machines each fail independently with probability 0.2; find the probability that at least one fails, together with the mean and variance of the number that fail.",
+    "steps": [
+      {
+        "text": "Fix the model. Calls arrive at a constant rate independently, in a fixed one-minute window, so the count is Poisson with $\\lambda=3$. The key constant is $e^{-3}=0.049787$.",
+        "math": "\\lambda=3,\\qquad e^{-3}\\approx0.049787"
+      },
+      {
+        "text": "Zero calls: substitute $k=0$ into the formula. Both $\\lambda^0$ and $0!$ equal 1, so the probability is just $e^{-3}=0.0498$.",
+        "math": "P(X=0)=e^{-3}\\frac{3^0}{0!}=0.0498"
+      },
+      {
+        "text": "One call: $k=1$ gives $\\lambda^1=3$ over $1!=1$, so multiply 3 by 0.049787 to get 0.1494.",
+        "math": "P(X=1)=e^{-3}\\cdot3=0.1494"
+      },
+      {
+        "text": "Two calls: $\\lambda^2=9$ over $2!=2$ is 4.5, so the probability is $4.5\\times0.049787=0.2240$. Adding the three, $0.0498+0.1494+0.2240=0.4232$, which is comfortably below 1 as it must be.",
+        "math": "P(X=2)=e^{-3}\\frac{9}{2}=0.2240"
+      },
+      {
+        "text": "At least one call is the complement of none, so subtract from 1: $1-0.0498=0.9502$. Computing it as the sum of infinitely many terms would be impossible; the complement is the whole point of this step.",
+        "math": "P(X\\ge1)=1-P(X=0)=0.9502"
+      },
+      {
+        "text": "Now the machines: the count of failures out of five with the same probability 0.2 is binomial with $n=5$, $p=0.2$. At least one failure is again a complement: $1-(1-p)^n=1-0.8^5$. Now $0.8^2=0.64$, $0.8^4=0.4096$, so $0.8^5=0.32768$.",
+        "math": "P(Y\\ge1)=1-0.8^5=1-0.32768=0.67232"
+      },
+      {
+        "text": "Mean and variance follow from the binomial formulas: $np=5(0.2)=1$ failure on average, and $np(1-p)=1(0.8)=0.8$, so the standard deviation is $\\sqrt{0.8}\\approx0.894$.",
+        "math": "E[Y]=1,\\qquad \\operatorname{Var}(Y)=0.8,\\qquad \\sigma\\approx0.894"
+      }
+    ],
+    "answer": "With $\\lambda=3$ calls per minute, $P(X=0)=0.0498$, $P(X=1)=0.1494$, $P(X=2)=0.2240$ and $P(X\\ge1)=0.9502$. For the five machines, $P(\\text{at least one fails})=0.67232$, with mean 1 failure, variance 0.8 and standard deviation about 0.894. Note that the two models were chosen by the structure of the question — a rate over a fixed window gave Poisson, a bounded count of yes-or-no trials gave binomial."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on distributions",
+    "steps": [
+      "Decide first whether the variable is a count or a measurement. Counts in a fixed number of trials are binomial; counts in a fixed interval of time or space are Poisson; waiting times are exponential; a value equally likely across a range is uniform.",
+      "Write the parameters down explicitly before computing anything: $n$ and $p$ for binomial, $\\lambda$ and the length of the interval for Poisson, $\\lambda$ for exponential, $a$ and $b$ for uniform.",
+      "Check the parameters make sense. A binomial needs $0\\le p\\le1$ and an integer $n$; a Poisson rate must be scaled to the interval actually asked about, so 3 per minute becomes 6 per two minutes.",
+      "For 'at least one' or 'at most one' questions, use the complement. $P(X\\ge1)=1-P(X=0)$ saves almost all the arithmetic.",
+      "For continuous variables, integrate the density between the limits. For a range written as $P(X>a)$, integrate from $a$ to infinity, which for the exponential collapses to $e^{-\\lambda a}$.",
+      "For normal questions, convert to $z=(x-\\mu)/\\sigma$ and use the symmetry of the bell curve plus the 68, 95, 99.7 landmarks. State the landmark you used, since the exact table value is rarely needed.",
+      "Finish with a plausibility check: probabilities must lie between 0 and 1, the whole distribution must sum or integrate to 1, and the mean and variance must have the right units — calls and calls squared, not minutes."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Using the Poisson rate for the wrong interval length.",
+      "engineered": "The rate is given per minute and the question asks about a five-minute window, with both $\\lambda=3$ and $\\lambda=15$ appearing among the options. The un-scaled rate produces a perfectly plausible but wrong number.",
+      "fix": "Write the rate with its unit, then multiply by the window length before substituting. 3 per minute over 5 minutes is $\\lambda=15$, so $P(\\text{none})=e^{-15}$."
+    },
+    {
+      "trap": "Confusing the density with a probability.",
+      "engineered": "For a continuous variable a density value such as 1.5 is printed and offered as the probability of a single point. A density can exceed 1 and is never the probability of a value.",
+      "fix": "Probabilities for continuous variables are always areas under the density, so integrate over an interval. The chance of one exact value is 0, and the density at that value is irrelevant on its own."
+    },
+    {
+      "trap": "Applying the binomial when trials are not independent or $p$ is not constant.",
+      "engineered": "A question draws two cards without replacement from a deck and asks for the chance both are aces, offering the binomial answer. The binomial needs the success chance to be identical on every trial.",
+      "fix": "Ask whether each trial restores the situation. Without replacement, multiply the conditional probabilities instead, which is what the hypergeometric setting demands."
+    },
+    {
+      "trap": "Assuming the exponential is memoryless in the wrong direction, or forgetting the mean is $1/\\lambda$.",
+      "engineered": "The question gives a mean waiting time of 4 minutes and offers $\\lambda=4$ as the rate. The rate is the reciprocal, so $\\lambda=0.25$ per minute and the answer changes completely.",
+      "fix": "Keep the two apart: mean $=1/\\lambda$ and $P(X>t)=e^{-\\lambda t}$. If a mean is given, invert it before using any formula, and check that the answer's units match the question's."
+    },
+    {
+      "trap": "Forgetting that variance is in squared units.",
+      "engineered": "The standard deviation is asked for and the variance is offered as an option. Both numbers are computed correctly, but only one has the right units.",
+      "fix": "Read whether the question says variance or standard deviation, then take the square root or not. Report the standard deviation with the original units and the variance with squared units."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A Poisson variable has mean 2. What is $P(X=0)$?",
+      "options": [
+        "$e^{-2}\\approx0.135$",
+        "$2e^{-2}\\approx0.271$",
+        "$0.5$",
+        "$e^{2}\\approx7.39$"
+      ],
+      "answer": 0,
+      "solution": "$P(X=0)=e^{-\\lambda}\\lambda^0/0!=e^{-2}\\approx0.1353$. Option B is $P(X=1)$; option D wrongly uses a positive exponent, and no probability can exceed 1."
+    },
+    {
+      "q": "A fair coin is tossed 6 times. What is the probability of exactly 2 heads?",
+      "options": [
+        "$\\tfrac{15}{64}$",
+        "$\\tfrac{2}{6}$",
+        "$\\tfrac{1}{64}$",
+        "$\\tfrac{6}{64}$"
+      ],
+      "answer": 0,
+      "solution": "Binomial with $n=6$, $p=\\tfrac12$: the count is $\\binom{6}{2}=15$ and each arrangement has probability $(\\tfrac12)^6=\\tfrac{1}{64}$, so the total is $\\tfrac{15}{64}\\approx0.234$. Option C counts a single specific arrangement."
+    },
+    {
+      "q": "A random variable is uniform on $[0,10]$. What is its variance?",
+      "options": [
+        "$\\tfrac{100}{12}\\approx8.33$",
+        "$25$",
+        "$\\tfrac{10}{12}$",
+        "$100$"
+      ],
+      "answer": 0,
+      "solution": "For the uniform on $[a,b]$ the variance is $(b-a)^2/12=100/12\\approx8.33$. Option B is $5^2$, the square of the mean, which is not the variance; option D is the square of the interval width."
+    },
+    {
+      "q": "If $X$ is exponential with mean 4, what is $P(X>4)$?",
+      "options": [
+        "$e^{-1}\\approx0.368$",
+        "$0.5$",
+        "$e^{-4}\\approx0.018$",
+        "$0.25$"
+      ],
+      "answer": 0,
+      "solution": "The mean is $1/\\lambda$, so $\\lambda=0.25$. Then $P(X>4)=e^{-0.25\\times4}=e^{-1}\\approx0.368$. Option C uses the mean as if it were the rate, which is the standard parameter mix-up."
+    }
+  ]
+}

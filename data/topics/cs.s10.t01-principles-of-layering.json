@@ -1,0 +1,266 @@
+{
+  "id": "cs.s10.t01-principles-of-layering",
+  "title": "Principles of Layering",
+  "whatItIs": [
+    "A network is too complicated to build as one single piece of software. So engineers divide the work into a short stack of separate jobs, where each job handles one narrow responsibility and never looks inside the others. The formal name for that arrangement is layering, and each job in the stack is called a layer.",
+    "Every layer offers a service to the layer above it and consumes the service of the layer below it. The rules that two machines follow when their matching layers talk are called a protocol. The dividing line between adjacent layers, meaning exactly what one layer may assume about the other, is the interface. The block of data a layer hands down is its protocol data unit, or PDU, and the PDU is renamed at each step: message at the application layer, segment at the transport layer, packet or datagram at the network layer, frame at the data link layer, and bits at the physical layer.",
+    "Data moves down the sender's stack and up the receiver's. Going down, a layer takes the whole block from above, treats it as payload, and prepends its own header; the data link layer also appends a short trailer. Going up, a layer strips exactly the header that its peer added and passes the remainder upward. This wrapping is called encapsulation, and it is the mechanical heart of the topic. A useful way to remember it is that the header of layer $n$ sits inside the header of layer $n-1$, so a receiver must peel from the outside in, like opening nested envelopes.",
+    "Layering earns its keep in three ways. First, each layer can be redesigned alone: swapping a wired link for a radio link changes only the bottom layers and leaves the application untouched. Second, the number of separate pieces of software needed collapses. If $N$ functions are implemented as one monolith, each function must understand every other function and you need on the order of $N(N-1)/2$ pieces of interaction logic; if the same $N$ functions are stacked with clean interfaces, you need only $N$ protocols. Third, layering gives a shared vocabulary for locating a fault, which is why every network tool you will ever read output from names its layer.",
+    "The exam rarely asks you to recite the seven-layer reference model. It asks you to do something with the stack: compute the overhead added by a chain of headers, compute the fraction of the transmitted bits that carry real data, say which layer a device or a function belongs to, or decide whether a claim is end-to-end or per-link. Those are arithmetic and classification questions, and both are easy once the nesting picture is firm in your head.",
+    "The habit that makes all of it reliable: whenever a question mentions a quantity, ask which layer owns it. Bandwidth and bit errors belong to the physical layer, framing and MAC addresses to the data link layer, addressing and routing to the network layer, ports and reliability to the transport layer, and meaning to the application. Almost every wrong answer on this topic is a right answer placed one layer too high or too low."
+  ],
+  "analogy": {
+    "title": "The parcel relay desk",
+    "text": "You walk into a courier office holding a book you want delivered. The clerk at the counter does not know or care what is in the parcel: she fills in a form, wraps the book in paper, and writes an address on the wrapper. That wrapped parcel goes to the loading bay, where a different worker puts it inside a sack and ties a destination tag to the sack. The sack is thrown into a truck, whose driver only ever looks at the route sheet, never at your address. At the far end the sequence runs backwards: the driver hands over the sack, the bay worker cuts the tag off and pulls the parcel out, the local clerk removes the paper wrapper and reads the address on the form, and a delivery person finally puts the book in your hand. Four separate workers, four separate labels, and each one reads only its own label. That is exactly how a stack of network layers behaves, and it explains why a change in the trucking company never forces the clerk to learn a new form."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "Read this map from the top left downwards: each layer only touches its two neighbours in the stack, and only its own peer on the far machine. Follow the encapsulation node to see that the block handed down gets a new header at every rung, which is why the PDU name changes as you descend.",
+    "nodes": [
+      {
+        "id": "app",
+        "label": "Application",
+        "note": "HTTP, DNS, SMTP: meaning",
+        "group": "key"
+      },
+      {
+        "id": "transport",
+        "label": "Transport",
+        "note": "TCP, UDP: process to process",
+        "group": "key"
+      },
+      {
+        "id": "network",
+        "label": "Network",
+        "note": "IP: host to host, best effort",
+        "group": "key"
+      },
+      {
+        "id": "link",
+        "label": "Data link",
+        "note": "frames, MAC, error checks"
+      },
+      {
+        "id": "phys",
+        "label": "Physical",
+        "note": "bits on the medium"
+      },
+      {
+        "id": "enc",
+        "label": "Encapsulation",
+        "note": "add a header going down, strip it going up",
+        "group": "key"
+      },
+      {
+        "id": "pdu",
+        "label": "PDU names",
+        "note": "message, segment, packet, frame, bits"
+      },
+      {
+        "id": "svc",
+        "label": "Service vs protocol",
+        "note": "what is offered vs how it is done"
+      }
+    ],
+    "edges": [
+      {
+        "from": "app",
+        "to": "transport",
+        "label": "message"
+      },
+      {
+        "from": "transport",
+        "to": "network",
+        "label": "segment"
+      },
+      {
+        "from": "network",
+        "to": "link",
+        "label": "packet"
+      },
+      {
+        "from": "link",
+        "to": "phys",
+        "label": "frame"
+      },
+      {
+        "from": "enc",
+        "to": "link",
+        "label": "header and trailer"
+      },
+      {
+        "from": "enc",
+        "to": "network",
+        "label": "header"
+      },
+      {
+        "from": "pdu",
+        "to": "enc",
+        "label": "renamed at each rung"
+      },
+      {
+        "from": "svc",
+        "to": "app",
+        "label": "interface above"
+      },
+      {
+        "from": "app",
+        "to": "app",
+        "label": "logical peer link"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A layered architecture is a set of $N$ layers numbered $1$ to $N$ in which layer $n$ provides a service to layer $n+1$ through a defined interface, and communicates with the layer $n$ of a remote host through a protocol by exchanging protocol data units. Formally, the PDU of layer $n$ is the concatenation $H_n \\Vert \\mathrm{SDU}_n$ where $H_n$ is the header added by layer $n$ and $\\mathrm{SDU}_n$ is the service data unit received from layer $n+1$; the data link layer additionally appends a trailer $T_n$. Communication between peer layers is logical only: no header of layer $n$ is ever read by layer $n-1$, and only layer 1 places signals on the medium.",
+    "formulas": [
+      {
+        "name": "Encapsulation growth",
+        "latex": "L_n = L_{n+1} + H_n",
+        "note": "Bytes handed down by layer $n$, when layer $n+1$ handed down $L_{n+1}$ and layer $n$ adds a header of $H_n$ bytes. Add the trailer separately at the data link layer."
+      },
+      {
+        "name": "Total bytes on the wire",
+        "latex": "L_{\\text{total}} = D + \\sum_{i=1}^{k} H_i + T",
+        "note": "$D$ is the application payload, the sum is over every header on the path through the stack, and $T$ is the trailer. For Ethernet, $T = 4$ bytes (the frame check sequence)."
+      },
+      {
+        "name": "Payload efficiency",
+        "latex": "\\eta = \\frac{D}{D + \\sum H_i + T}",
+        "note": "The fraction of transmitted bytes that are real data. Small messages through a tall stack have poor efficiency; that is why header compression exists."
+      },
+      {
+        "name": "Protocols needed",
+        "latex": "N \\text{ layered} \\quad \\text{versus} \\quad \\frac{N(N-1)}{2} \\text{ monolithic}",
+        "note": "$N$ functions stacked need $N$ protocols; the same $N$ functions tangled together need one protocol per pair. For $N = 7$ that is 7 against 21."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A web request carries $D = 1200$ bytes of application data. The transport layer adds a 20-byte header, the network layer a 20-byte header, and the data link layer a 14-byte header plus a 4-byte trailer. Find the size of the frame placed on the wire, the payload efficiency, and the time the frame occupies a 100 Mbps link.",
+    "steps": [
+      {
+        "text": "Start with the application payload and add headers one layer at a time, going down the stack. After the transport layer the block is 1200 + 20 = 1220 bytes.",
+        "math": "L_{\\text{transport}} = 1200 + 20 = 1220"
+      },
+      {
+        "text": "Add the network header: 1220 + 20 = 1240 bytes. This is the IP datagram.",
+        "math": "L_{\\text{network}} = 1220 + 20 = 1240"
+      },
+      {
+        "text": "Add the data link header and the trailer: 1240 + 14 + 4 = 1258 bytes. That is the complete frame.",
+        "math": "L_{\\text{frame}} = 1240 + 14 + 4 = 1258"
+      },
+      {
+        "text": "Compute the overhead: 1258 - 1200 = 58 bytes, which is 58/1200 = 4.83 percent of the payload. Payload efficiency is 1200/1258 = 0.9539, so 95.4 percent of the bytes on the wire are useful data.",
+        "math": "\\eta = \\frac{1200}{1258} = 0.9539"
+      },
+      {
+        "text": "Convert to bits: 1258 bytes times 8 bits per byte = 10064 bits. Dividing by 100 Mbps gives the transmission time.",
+        "math": "T_{tx} = \\frac{10064}{10^{8}} = 1.0064 \\times 10^{-4}\\,\\text{s}"
+      },
+      {
+        "text": "So the frame takes 100.64 microseconds to transmit. Note the unit discipline: 1258 bytes is 10064 bits, and forgetting the factor of 8 would make the answer 12.58 microseconds, which is wrong by a factor of eight.",
+        "math": "T_{tx} = 100.64\\,\\mu\\text{s}"
+      }
+    ],
+    "answer": "The frame is 1258 bytes, of which 58 bytes are overhead, giving a payload efficiency of 95.4 percent. On a 100 Mbps link it occupies the medium for 100.64 microseconds."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on layering",
+    "steps": [
+      "Write the stack down the page before touching the numbers: application, transport, network, data link, physical. Questions on this topic are nearly always bookkeeping, and the stack is your ledger.",
+      "For any size question, start at the application payload and add one header per layer on the way down. Never add two headers in one step, because the partial sums are usually one of the offered options.",
+      "Remember that the data link layer adds a trailer as well as a header. On Ethernet that is 4 more bytes, and forgetting it is a standard route to a wrong option.",
+      "For efficiency, put the payload in the numerator and the complete frame in the denominator, then convert to a percentage only at the very end.",
+      "For a timing question, convert bytes to bits first, then divide by the link rate. State the unit of the answer in the same breath, in seconds or microseconds.",
+      "For a classification question, ask which device or field is named, then place it: hub and repeater at the physical layer, switch and MAC address at the data link layer, router and IP address at the network layer, port numbers at the transport layer.",
+      "For an end-to-end versus per-link question, remember that the network layer is the lowest layer that runs end to end; everything below it terminates at each hop.",
+      "Finally, check that your answer respects nesting: a frame must be larger than the packet inside it, which must be larger than the segment inside it. If your numbers violate that, you have added something in the wrong direction."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Counting the same overhead twice.",
+      "engineered": "The paper gives a 1000-byte payload, a 20-byte TCP header, a 20-byte IP header and an 18-byte Ethernet header plus trailer, and offers both 1058 and 1078. The larger number comes from adding the IP header a second time as part of the Ethernet payload.",
+      "fix": "Build a running total, one line per layer, and never re-add a number you already used. The frame is the outermost object, so its size is the largest number in your working."
+    },
+    {
+      "trap": "Placing a switch or a MAC address at the network layer.",
+      "engineered": "Options offer 'network layer, because it forwards' for a switch. Forwarding by hardware address is a data link layer job; the network layer forwards by IP address.",
+      "fix": "Match the identifier, not the verb. MAC address means data link; IP address means network; port number means transport; domain name means application."
+    },
+    {
+      "trap": "Forgetting that the data link layer appends a trailer.",
+      "engineered": "Efficiency options are printed one trailer-width apart, for example 95.4 percent and 95.1 percent. Only the version that includes the 4-byte frame check sequence is right.",
+      "fix": "Write the data link layer as 'header plus trailer' every time you draw the stack, so the trailer is never invisible to you."
+    },
+    {
+      "trap": "Believing a header is read by every layer on the way down.",
+      "engineered": "A question asks which layers examine the destination IP address and offers 'all layers below the network layer'. Encapsulation hides the inner header from the outer layers.",
+      "fix": "Say the sentence out loud: each layer reads only its own header. A router looks at the IP header and nothing above it; a switch looks at the frame header and nothing above that."
+    },
+    {
+      "trap": "Treating the number of layers as the number of protocols in a monolithic design.",
+      "engineered": "With 7 functions the paper offers 7, 21 and 42 side by side. The tangled design needs one protocol per ordered pair, which is 21, not 7.",
+      "fix": "Use $N(N-1)/2$ for the monolithic count and $N$ for the layered count, and substitute $N = 7$ only after writing the formula."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A 500-byte application payload passes through a transport header of 20 bytes, a network header of 20 bytes and a data link header of 14 bytes with a 4-byte trailer. What fraction of the transmitted bytes is payload?",
+      "options": [
+        "500/558 ≈ 89.6 percent",
+        "500/540 ≈ 92.6 percent",
+        "500/520 ≈ 96.2 percent",
+        "500/554 ≈ 90.3 percent"
+      ],
+      "answer": 0,
+      "solution": "The frame is 500 + 20 + 20 + 14 + 4 = 558 bytes, so the fraction is 500/558 = 0.8961. Option D omits the trailer, option B omits the data link header, and option C counts only one header."
+    },
+    {
+      "q": "Seven network functions are implemented as one monolith instead of a seven-layer stack. How many interaction protocols are needed, and how many with the stack?",
+      "options": [
+        "7 and 7",
+        "21 and 7",
+        "42 and 7",
+        "21 and 14"
+      ],
+      "answer": 1,
+      "solution": "Every pair of the 7 functions needs its own protocol, giving 7 times 6 divided by 2 = 21. In a stack each layer talks to exactly two neighbours' services, so 7 protocols suffice. Option C doubles the monolithic count by counting ordered pairs."
+    },
+    {
+      "q": "Which layer of the reference stack is the lowest one that operates end to end between the two communicating hosts?",
+      "options": [
+        "Data link layer",
+        "Network layer",
+        "Transport layer",
+        "Physical layer"
+      ],
+      "answer": 1,
+      "solution": "The network layer is the lowest layer whose header is created by the source and read unchanged by the destination; the data link and physical layers terminate at every hop. The transport layer is also end to end but sits above the network layer, so it is not the lowest."
+    },
+    {
+      "q": "A router receives a frame and forwards the packet inside it. Which headers does the router necessarily read?",
+      "options": [
+        "Only the frame header",
+        "Only the IP header",
+        "The frame header and the IP header",
+        "The frame, IP and TCP headers"
+      ],
+      "answer": 2,
+      "solution": "A router must first accept the frame, which requires reading the frame header, and then read the IP header to choose the next hop. It does not read the TCP header, so option D is wrong; it does read more than one header, so options A and B are each incomplete."
+    },
+    {
+      "q": "An application sends 100 bytes of data over a stack whose headers total 60 bytes and whose trailer is 4 bytes. What is the payload efficiency?",
+      "options": [
+        "100/164 ≈ 61.0 percent",
+        "100/160 = 62.5 percent",
+        "100/104 ≈ 96.2 percent",
+        "100/60 ≈ 166 percent"
+      ],
+      "answer": 0,
+      "solution": "Total transmitted bytes are 100 + 60 + 4 = 164, so efficiency is 100/164 = 0.6098. Option B forgets the trailer, and option D inverts the ratio, which cannot exceed 100 percent."
+    }
+  ]
+}

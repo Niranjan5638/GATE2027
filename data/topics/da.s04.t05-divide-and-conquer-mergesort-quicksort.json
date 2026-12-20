@@ -1,0 +1,267 @@
+{
+ "id": "da.s04.t05-divide-and-conquer-mergesort-quicksort",
+ "title": "divide and conquer: mergesort, quicksort",
+ "whatItIs": [
+  "Divide and conquer is a way of finishing a big job by breaking it into smaller copies of itself, solving each copy, and joining the answers back up. A long list sorted this way costs far less than sorting it in one go from the front. The formal name for “split, solve, join” is recursion, and the two algorithms on this page are its standard examples: merge sort and quick sort.",
+  "Merge sort splits the list into two halves, sorts each half by calling itself, and then merges the two sorted halves into one sorted list. The merge is the only real work: you look at the two front elements and repeatedly take the smaller one. Splitting costs nothing and the recursion stops when a piece has one element or none, which is already sorted. Every level of the recursion does $\\Theta(n)$ work in total and there are $\\log_2 n$ levels, so the total is $\\Theta(n \\log n)$.",
+  "Quick sort takes a different route. It chooses one element as a pivot, rearranges the list so that everything smaller sits to its left and everything larger to its right, and then sorts the two sides by calling itself. The pivot ends up in its final position after that single pass, so it never moves again. No second array is needed, which is why quick sort is called in-place, but the split is only as good as the pivot: a pivot that is the smallest or largest element leaves one side empty and the other side of size $n-1$.",
+  "The two algorithms trade guarantees for constants. Merge sort is $\\Theta(n \\log n)$ on every input, needs $\\Theta(n)$ extra memory, and is stable, meaning equal keys keep their original relative order. Quick sort is $\\Theta(n \\log n)$ on average, $\\Theta(n^2)$ in the worst case, needs only $\\Theta(\\log n)$ stack space, is not stable, and in practice runs faster than merge sort because it touches memory in a friendly order.",
+  "Most questions on this topic are one of three shapes: solve the recurrence, trace the algorithm on a given array and count comparisons or swaps, or argue about the shape of the recursion tree. All three are answered by drawing the tree. The tree of merge sort is always balanced and every node splits its range exactly in half; the tree of quick sort is balanced only if the pivots happen to fall near the middle, and it degenerates into a chain when they do not.",
+  "Keep one number in mind as a check: on an array of $n$ elements the worst case for quick sort makes $n(n-1)/2$ comparisons, which for $n = 8$ is 28, while merge sort's worst case at $n = 8$ is $8 \\cdot 3 - 8 + 1 = 17$. If a trace of quick sort on sorted input gives you far fewer comparisons than that, you have used the wrong pivot rule."
+ ],
+ "analogy": {
+  "title": "Two ways to sort a shuffled deck at one table",
+  "text": "Two people are sorting a shuffled deck of 52 cards into order. The first splits the deck into two piles of 26, gives one pile to the second person, and each of them repeats the split until everyone holds a single card. Then they join back up: two sorted piles are merged by looking only at the top card of each and putting the smaller one down first, over and over. That merge needs a clear second table to build the new pile on, and that second table is exactly the extra memory merge sort asks for. The alternative is one person with one table: pick a card value, say 7, deal every lower card to the left of it and every higher card to the right, then do the same inside each pile. Nothing leaves the table, but if the deck arrives already in order and you always pick the top card as the reference, every card lands on the same side and you have done 51 passes instead of about 6."
+ },
+ "diagram": {
+  "kind": "concept-map",
+  "component": "concept-map",
+  "caption": "The two divide-and-conquer sorts share the top half of this map and part company at the bottom. Follow the arrow from the pivot to the skewed split: that single edge is the whole difference between $\\Theta(n \\log n)$ and $\\Theta(n^2)$.",
+  "nodes": [
+   {
+    "id": "dc",
+    "label": "Divide and conquer",
+    "note": "split, solve, join",
+    "group": "key"
+   },
+   {
+    "id": "split",
+    "label": "Divide",
+    "note": "cut the range in two"
+   },
+   {
+    "id": "base",
+    "label": "Base case",
+    "note": "0 or 1 element is sorted"
+   },
+   {
+    "id": "combine",
+    "label": "Combine",
+    "note": "merge two sorted halves"
+   },
+   {
+    "id": "tree",
+    "label": "Recursion tree",
+    "note": "levels × work per level"
+   },
+   {
+    "id": "ms",
+    "label": "Merge sort",
+    "note": "always halves"
+   },
+   {
+    "id": "qs",
+    "label": "Quick sort",
+    "note": "splits at a pivot"
+   },
+   {
+    "id": "part",
+    "label": "Partition",
+    "note": "small left, large right"
+   },
+   {
+    "id": "skew",
+    "label": "Skewed split",
+    "note": "$n-1$ and 0"
+   }
+  ],
+  "edges": [
+   {
+    "from": "dc",
+    "to": "split"
+   },
+   {
+    "from": "dc",
+    "to": "base"
+   },
+   {
+    "from": "dc",
+    "to": "combine"
+   },
+   {
+    "from": "dc",
+    "to": "tree"
+   },
+   {
+    "from": "ms",
+    "to": "combine",
+    "label": "needs a buffer"
+   },
+   {
+    "from": "qs",
+    "to": "part",
+    "label": "in place"
+   },
+   {
+    "from": "part",
+    "to": "skew",
+    "label": "bad pivot"
+   },
+   {
+    "from": "tree",
+    "to": "skew",
+    "label": "becomes a chain"
+   }
+  ]
+ },
+ "formal": {
+  "definition": "A divide-and-conquer sorting algorithm sorts a range $A[lo..hi]$ by (1) dividing the range into two sub-ranges, (2) recursively sorting each sub-range, and (3) combining the results. Merge sort divides at the midpoint $mid = \\lfloor (lo+hi)/2 \\rfloor$ and combines with a linear merge that repeatedly takes the smaller of the two front elements; it is stable and needs $\\Theta(n)$ auxiliary space. Quick sort divides by partitioning around a pivot $p$: after the pass, every element left of $p$'s final index is $\\le p$ and every element right of it is $\\ge p$, and the two sides are then sorted recursively. Merge sort's recursion tree has height $\\lceil \\log_2 n \\rceil$ whatever the data; quick sort's height is between $\\lceil \\log_2 n \\rceil$ and $n-1$ depending on the pivots chosen.",
+  "formulas": [
+   {
+    "name": "Merge sort recurrence",
+    "latex": "T(n) = 2T\\!\\left(\\tfrac{n}{2}\\right) + \\Theta(n) \\;\\Rightarrow\\; T(n) = \\Theta(n \\log n)",
+    "note": "Master theorem with $a=2$, $b=2$, $f(n)=\\Theta(n)$: $n^{\\log_2 2} = n$ matches $f(n)$, so the answer is $\\Theta(n \\log n)$. Levels $\\log_2 n$, work $n$ per level."
+   },
+   {
+    "name": "Quick sort average case",
+    "latex": "T(n) = \\frac{1}{n}\\sum_{k=0}^{n-1}\\bigl(T(k)+T(n-1-k)\\bigr) + \\Theta(n) \\;\\Rightarrow\\; T(n) = \\Theta(n \\log n)",
+    "note": "Averaged over all pivot positions the cost is about $1.39\\, n \\log_2 n$, a constant factor above merge sort but with a smaller constant in practice."
+   },
+   {
+    "name": "Quick sort worst case",
+    "latex": "T(n) = T(n-1) + \\Theta(n) \\;\\Rightarrow\\; T(n) = \\Theta(n^2)",
+    "note": "Reached when every pivot is the minimum or maximum, e.g. first or last element as pivot on already-sorted input. Comparisons total $n(n-1)/2$."
+   },
+   {
+    "name": "Merge cost of two sorted lists",
+    "latex": "|L_1| + |L_2| = n \\;\\Rightarrow\\; \\text{at most } n-1 \\text{ comparisons}",
+    "note": "The last element never needs a comparison, because once one list is exhausted the rest is copied. Merging 4 and 4 costs at most 7."
+   }
+  ]
+ },
+ "worked": {
+  "prompt": "Sort $A = [8, 3, 7, 4, 9, 2, 6, 5]$ with quick sort, using the last element of the range as the pivot and Lomuto partitioning (indices counted from 1). Show the array after the first partition, the pivot's final position, the recursive calls, and the total number of element-to-pivot comparisons.",
+  "steps": [
+   {
+    "text": "Set the pivot to the last element, $p = A[8] = 5$, and keep a pointer $i = 0$ marking the end of the 'smaller than pivot' block. Scan $j$ from 1 to 7; each element is compared once with the pivot, so this pass costs 7 comparisons.",
+    "math": "p = 5,\\; i = 0"
+   },
+   {
+    "text": "$j = 1$: $8 > 5$, skip. $j = 2$: $3 \\le 5$, so increment $i$ to 1 and swap $A[1]$ with $A[2]$. The smaller block is now $[3]$.",
+    "math": "[3, 8, 7, 4, 9, 2, 6, 5]"
+   },
+   {
+    "text": "$j = 3$: $7 > 5$, skip. $j = 4$: $4 \\le 5$, so $i$ becomes 2 and $A[2]$ swaps with $A[4]$. The smaller block is $[3, 4]$.",
+    "math": "[3, 4, 7, 8, 9, 2, 6, 5]"
+   },
+   {
+    "text": "$j = 5$: $9 > 5$, skip. $j = 6$: $2 \\le 5$, so $i$ becomes 3 and $A[3]$ swaps with $A[6]$. $j = 7$: $6 > 5$, skip.",
+    "math": "[3, 4, 2, 8, 9, 7, 6, 5]"
+   },
+   {
+    "text": "Place the pivot: swap $A[i+1] = A[4]$ with $A[8]$. The pivot now sits at index 4, everything to its left is smaller and everything to its right is larger, and it never moves again. First call: 7 comparisons.",
+    "math": "[3, 4, 2, 5, 9, 7, 6, 8]"
+   },
+   {
+    "text": "Recurse on $[3,4,2]$ with pivot 2: both elements are larger, so the pivot swaps to the front, giving $[2,4,3]$ and a sub-call on $[4,3]$ with pivot 3, which becomes $[3,4]$. That is $2 + 1 = 3$ comparisons.",
+    "math": "[2, 3, 4]"
+   },
+   {
+    "text": "Recurse on $[9,7,6,8]$ with pivot 8: 7 and 6 move left of it, 9 stays right, giving $[7,6,8,9]$ and a sub-call on $[7,6]$ with pivot 6, which becomes $[6,7]$. That is $3 + 1 = 4$ comparisons.",
+    "math": "[6, 7, 8, 9]"
+   },
+   {
+    "text": "Add the comparisons: $7 + 3 + 4 = 14$ in total, over 5 partition calls. The recursion is 3 levels deep at most, because the splits came out close to balanced.",
+    "math": "7 + 3 + 4 = 14"
+   }
+  ],
+  "answer": "The array ends as $[2, 3, 4, 5, 6, 7, 8, 9]$. The first partition put the pivot 5 at index 4 using 7 comparisons, and the whole sort used 14 comparisons over 5 partition calls. The worst case for $n = 8$ is $8 \\cdot 7 / 2 = 28$ comparisons, so this input sits well below it — the pivots happened to split the ranges roughly in half."
+ },
+ "procedure": {
+  "title": "How to answer the standard exam question on divide and conquer sorting",
+  "steps": [
+   "Decide the question type first. A recurrence in the stem means 'solve it'; an array plus a pivot rule means 'trace it'; a statement about best, worst or average means 'argue about the tree'. Each type is answered with a different artefact: algebra, a table, or a drawing.",
+   "For a recurrence of the form $T(n) = aT(n/b) + \\Theta(n^d)$, compute $n^{\\log_b a}$ and compare it with $n^d$. Merge sort has $a = b = 2$ and $d = 1$, so $n^{\\log_2 2} = n = n^d$ and the answer gains a factor of $\\log n$: $\\Theta(n \\log n)$.",
+   "For merge sort, write the two facts you need: height $\\lceil \\log_2 n \\rceil$ and $n$ work per level, giving $n\\lceil \\log_2 n \\rceil$ operations and $\\Theta(n)$ extra cells. If the question asks for comparisons, use the merge bound $|L_1| + |L_2| - 1$.",
+   "For quick sort, ask what the pivot rule does on the stated input. First or last element on sorted or reverse-sorted data gives the split $0$ and $n-1$; then $T(n) = T(n-1) + (n-1)$ and the comparisons are $n(n-1)/2$. A random or median pivot gives $\\Theta(n \\log n)$ expected.",
+   "To trace a partition, write the array on one line, mark $i$ and $j$ under it, and apply the rule mechanically without reordering anything. After every swap, check that everything up to $i$ is on the correct side of the pivot.",
+   "After the pass, swap the pivot into slot $i+1$ and record that index. Split the array there and repeat on each side, drawing the recursion tree as you go so the depth is visible.",
+   "Count comparisons as 'one comparison per scanned element per call' and add them over all calls. Count swaps separately, because the two are asked for separately and differ by a lot.",
+   "Sanity-check: the output must be sorted, the number of partition calls for distinct keys equals the number of distinct keys, and the deepest chain cannot exceed $n-1$ calls. If your tree is deeper than that, the trace is wrong."
+  ]
+ },
+ "traps": [
+  {
+   "trap": "Saying merge sort is in-place because it is the 'better' algorithm.",
+   "engineered": "The options pair 'in-place, $\\Theta(n\\log n)$ worst case' with 'not in-place, $\\Theta(n\\log n)$ worst case'. The first looks like the ideal algorithm, so it attracts answers. Merge sort needs a buffer of size $n$ for the merge.",
+   "fix": "Attach one property to one algorithm every time: merge sort — stable, $\\Theta(n)$ extra space, guaranteed $n \\log n$. Quick sort — not stable, $\\Theta(\\log n)$ stack, $n\\log n$ only on average."
+  },
+  {
+   "trap": "Assuming quick sort is $\\Theta(n \\log n)$ in the worst case because that is the usual figure.",
+   "engineered": "The stem gives a sorted array and 'first element as pivot', and the options include $\\Theta(n\\log n)$ twice with different constants. The stem is a disguised worst case: the split is $0$ and $n-1$ at every level.",
+   "fix": "Read the pivot rule and the input shape together. Sorted input with a first or last pivot is the textbook quadratic case: $n(n-1)/2$ comparisons. Only randomised or median-of-three pivots restore the expected bound."
+  },
+  {
+   "trap": "Treating quick sort as stable.",
+   "engineered": "The option 'both are stable' is offered next to 'only merge sort is stable', and a partition does look like it preserves order locally. It does not: the long-range swap of the pivot moves an element past many others.",
+   "fix": "Partitioning swaps elements that are far apart, so equal keys can change relative order. Merge sort is stable because the merge takes from the left list on a tie."
+  },
+  {
+   "trap": "Solving $T(n) = 2T(n/2) + n$ as $\\Theta(n)$.",
+   "engineered": "The term $n^{\\log_2 2} = n$ equals $f(n)$, and stopping at 'the answer is $f(n)$' gives $\\Theta(n)$. The options usually include $\\Theta(n)$, $\\Theta(n \\log n)$ and $\\Theta(n^2)$ side by side.",
+   "fix": "When $f(n)$ matches $n^{\\log_b a}$ exactly, the Master theorem adds a factor of $\\log n$. $\\Theta(n)$ is the work of one level, not of the whole tree."
+  },
+  {
+   "trap": "Using $n$ comparisons to merge two lists of total size $n$.",
+   "engineered": "The number of elements is $n$, so $n$ comparisons feels right, and the option '$n$' is printed next to '$n-1$'. The last element of the merged list is never compared; it is copied.",
+   "fix": "Merge cost is at most $|L_1| + |L_2| - 1$. Merging 4 with 4 costs at most 7 comparisons, not 8."
+  }
+ ],
+ "quiz": [
+  {
+   "q": "An array of $n$ elements is sorted by merge sort. Which statement is true for every input?",
+   "options": [
+    "It makes $\\Theta(n \\log n)$ comparisons but needs $\\Theta(n)$ extra space",
+    "It makes $\\Theta(n)$ comparisons if the input is already sorted",
+    "It makes $\\Theta(n^2)$ comparisons in the worst case",
+    "It needs no extra space because the merge happens in the original array"
+   ],
+   "answer": 0,
+   "solution": "Merge sort always splits at the midpoint, so the tree is balanced for every input: $\\log_2 n$ levels of $n$ work. The merge writes into a buffer, so $\\Theta(n)$ extra space is needed. It cannot be linear on sorted input, because it never looks at whether the input is sorted."
+  },
+  {
+   "q": "Quick sort uses the last element as pivot and Lomuto partitioning. On the sorted array $[1,2,3,4,5,6,7,8]$, how many comparisons does the whole sort make?",
+   "options": [
+    "24",
+    "28",
+    "14",
+    "64"
+   ],
+   "answer": 1,
+   "solution": "Every pivot is the maximum, so the split is always (7 elements, 0 elements): the recursion is a chain of depth 7. Comparisons are $7 + 6 + 5 + 4 + 3 + 2 + 1 = 28 = n(n-1)/2$. Option A is the $n\\log_2 n$ figure, which does not apply to this pivot rule on this input."
+  },
+  {
+   "q": "Two sorted lists, one of 5 elements and one of 4, are merged into one list. What is the maximum number of comparisons the merge can make?",
+   "options": [
+    "4",
+    "8",
+    "9",
+    "20"
+   ],
+   "answer": 1,
+   "solution": "The merge makes at most $|L_1| + |L_2| - 1 = 5 + 4 - 1 = 8$ comparisons: the last remaining element is copied without a comparison. Option C is the total number of elements, the classic off-by-one."
+  },
+  {
+   "q": "Which single change makes quick sort's worst case $\\Theta(n \\log n)$ with high probability?",
+   "options": [
+    "Choosing the pivot uniformly at random from the range",
+    "Choosing the first element as pivot",
+    "Making the partition stable",
+    "Sorting the array first and then running quick sort"
+   ],
+   "answer": 0,
+   "solution": "A random pivot makes the expected split near the middle on every input, so the expected depth is $\\Theta(\\log n)$ and the expected time $\\Theta(n \\log n)$ whatever order the data arrives in. Option D makes things worse: sorted input with a fixed pivot is the quadratic case."
+  },
+  {
+   "q": "In quick sort, after one partition pass on a range of 10 elements, the pivot lands at position 4 of that range (1-based). How many elements are in the left sub-range?",
+   "options": [
+    "3",
+    "4",
+    "5",
+    "6"
+   ],
+   "answer": 0,
+   "solution": "The pivot is at position 4, so positions 1, 2 and 3 are to its left: 3 elements. The right sub-range holds the remaining $10 - 3 - 1 = 6$ elements. Counting the pivot as a left element is the mistake option B is built on."
+  }
+ ]
+}

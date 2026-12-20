@@ -1,0 +1,263 @@
+{
+  "id": "cs.s03.t05-i-o-interface",
+  "title": "I/O interface (interrupt and DMA)",
+  "whatItIs": [
+    "A computer has to talk to things that live outside it: a keyboard, a disk, a network card, a temperature sensor. Those parts are made by different people, run at wildly different speeds, and speak in different formats. So the processor is never wired straight to them.",
+    "Something in between has to translate, hold data for a moment, and slow the conversation to a pace both sides can follow. That something is the input/output interface, and almost every question on this topic is about how much of the processor's time the conversation costs.",
+    "The interface has four jobs. It decodes the addresses the processor uses to reach the device, so a load from one address means 'read the keyboard' and a store to another means 'start the motor'. It holds status bits (ready, busy, error) and control bits (start, enable, direction) in registers the processor can read and write. It buffers data in both directions, because the device produces a byte long before the bus is free, or the bus is free long before the device can accept a byte. And it converts between the device's signalling and the bus protocol, which for a serial device means turning a stream of bits into parallel words and back.",
+    "Once the interface exists, the processor has two ways of learning that a device needs attention. In polling, the processor sits in a loop reading the status register and asking 'ready yet?', which is simple and wastes the whole processor while it waits. In an interrupt, the interface raises a request line only when it has data; the processor finishes the current instruction, saves its state, jumps to a handler routine, and returns afterwards. Interrupts can be vectored, where the device supplies the address of its own handler, or non-vectored, where the processor has a fixed entry point and must work out who called. Priority and masking decide which of several simultaneous requests is served first.",
+    "Interrupts are fine for a keyboard, which needs service a few times a second, but hopeless for a disk that moves millions of bytes. One interrupt per byte means one saved context per byte, and the overhead dwarfs the data. The answer is direct memory access: a separate controller is programmed once with a start address in memory, a word count and a direction, and then moves words between the device and memory by itself, updating the address and decrementing the count as it goes. The processor is interrupted exactly once, when the block is finished.",
+    "There is a cost that is easy to miss. The DMA controller and the processor share the same memory bus, so while a word is being moved the processor cannot use the bus. In burst mode the controller holds the bus for the whole block, and the processor waits. In cycle stealing the controller takes one bus cycle at a time, letting the processor run between them, which slows the processor by the fraction of cycles stolen rather than stopping it."
+  ],
+  "analogy": {
+    "title": "The delivery entrance of an office",
+    "text": "Parcels for a busy office arrive at a delivery entrance, and a receptionist stands there as the interface between the courier and the staff. Polling is the receptionist phoning upstairs every two minutes to ask whether anyone wants to come down, whether or not a parcel has arrived. An interrupt is the receptionist buzzing only when a parcel is actually on the desk, so the staff keep working until then. Now imagine a lorry arrives with four hundred boxes: buzzing four hundred times is absurd, so the receptionist signs for the whole load and a porter with a trolley carries the pallet to the storeroom, telling the staff only when the last box is shelved. That porter is the DMA controller, and the corridor he uses is the bus — the staff cannot walk down it while the trolley is in the way."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The interface in the middle with its registers and buffer, and the two routes by which the processor learns about data: an interrupt line, or a DMA controller that talks to memory directly.",
+    "nodes": [
+      {
+        "id": "dev",
+        "label": "Device",
+        "note": "slow, own format",
+        "group": "input"
+      },
+      {
+        "id": "intf",
+        "label": "I/O interface",
+        "note": "translate and buffer",
+        "group": "key"
+      },
+      {
+        "id": "regs",
+        "label": "Status and control",
+        "note": "ready, busy, start"
+      },
+      {
+        "id": "buf",
+        "label": "Data buffer",
+        "note": "one word in flight"
+      },
+      {
+        "id": "irq",
+        "label": "Interrupt request",
+        "note": "raised when ready",
+        "group": "key"
+      },
+      {
+        "id": "isr",
+        "label": "Interrupt handler",
+        "note": "save, serve, return"
+      },
+      {
+        "id": "dma",
+        "label": "DMA controller",
+        "note": "address + count",
+        "group": "key"
+      },
+      {
+        "id": "bus",
+        "label": "System bus",
+        "note": "shared resource"
+      },
+      {
+        "id": "mem",
+        "label": "Main memory",
+        "note": "block destination"
+      }
+    ],
+    "edges": [
+      {
+        "from": "dev",
+        "to": "intf",
+        "label": "data"
+      },
+      {
+        "from": "intf",
+        "to": "regs"
+      },
+      {
+        "from": "intf",
+        "to": "buf"
+      },
+      {
+        "from": "regs",
+        "to": "irq",
+        "label": "when ready"
+      },
+      {
+        "from": "irq",
+        "to": "isr",
+        "label": "CPU takes it"
+      },
+      {
+        "from": "intf",
+        "to": "dma",
+        "label": "block mode"
+      },
+      {
+        "from": "dma",
+        "to": "bus",
+        "label": "requests it"
+      },
+      {
+        "from": "bus",
+        "to": "mem"
+      },
+      {
+        "from": "buf",
+        "to": "bus",
+        "label": "programmed I/O"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "An I/O interface is the logic between the system bus and a peripheral that decodes the addresses at which the processor reaches the device, holds status and control bits, buffers data in both directions, converts between the device's signalling and the bus protocol, and asserts an interrupt request when service is required. Direct memory access is a transfer mode in which a dedicated controller, once programmed with a memory start address, a word count and a direction, transfers words between the device and main memory without processor involvement in each word, taking the bus either for one cycle at a time (cycle stealing) or for the whole block (burst), and raising a single interrupt when the count reaches zero.",
+    "formulas": [
+      {
+        "name": "Interrupt-driven transfer time",
+        "latex": "T_{\\text{irq}} = n \\left(t_{\\text{overhead}} + t_{\\text{transfer}}\\right)",
+        "note": "$n$ words, each costing a context save and restore plus the move itself. The overhead term is usually several times the transfer term, which is the whole argument for DMA."
+      },
+      {
+        "name": "DMA transfer time",
+        "latex": "T_{\\text{dma}} = t_{\\text{setup}} + n\\,t_{\\text{cycle}}",
+        "note": "One setup for the block, then one bus cycle per word. The processor is blocked only for the cycles actually stolen."
+      },
+      {
+        "name": "Fraction of bus cycles stolen",
+        "latex": "f = \\frac{n\\,t_{\\text{cycle}}}{T_{\\text{total}}}",
+        "note": "If the device delivers a word every $T_d$ and each word costs one cycle, then $f = t_{\text{cycle}}/T_d$. A device feeding one word every 40 cycles steals 2.5%."
+      },
+      {
+        "name": "Maximum sustained rate",
+        "latex": "R_{\\text{irq}} = \\frac{1}{t_{\\text{overhead}}+t_{\\text{transfer}}}, \\qquad R_{\\text{dma}} = \\frac{1}{t_{\\text{cycle}}}",
+        "note": "The fastest rate a device can be served, in words per second. Multiplying by the word size gives bytes per second."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A disk must transfer a 4 MiB block into memory, four bytes per bus transfer. The processor runs at 1 GHz, so one cycle is 1 ns. With an interrupt per transfer the processor spends 50 cycles saving and restoring context and 5 cycles moving the word. With DMA it spends 500 cycles on setup and steals one bus cycle per word. (a) How many word transfers are there? (b) What is the processor time for the interrupt-driven transfer? (c) What is it for DMA? (d) What is the speedup? (e) If the disk delivers a four-byte word every 40 ns, what fraction of bus cycles does the controller steal?",
+    "steps": [
+      {
+        "text": "Part (a): 4 MiB is 4 times 1,048,576 = 4,194,304 bytes. At four bytes per transfer that is 4,194,304 divided by 4 = 1,048,576 word transfers.",
+        "math": "\\frac{4 \\times 2^{20}}{4} = 2^{20} = 1{,}048{,}576"
+      },
+      {
+        "text": "Part (b): each word costs 50 + 5 = 55 cycles of processor time. Multiply by the number of words: 1,048,576 times 55 = 57,671,680 cycles. At 1 ns per cycle that is 57.67 ms.",
+        "math": "1{,}048{,}576 \\times 55 = 57{,}671{,}680\\ \\text{cycles} = 57.67\\ \\text{ms}"
+      },
+      {
+        "text": "Part (c): with DMA the setup is 500 cycles and then one cycle per word: 500 + 1,048,576 = 1,049,076 cycles, which is 1.049 ms. The processor is blocked for exactly those cycles, not for the whole transfer.",
+        "math": "500 + 1{,}048{,}576 = 1{,}049{,}076\\ \\text{cycles} \\approx 1.05\\ \\text{ms}"
+      },
+      {
+        "text": "Part (d): divide the two times: 57.67 divided by 1.049 = 54.97, so DMA is about 55 times cheaper in processor time. The ratio is close to 55 because 55 cycles per word collapsed to 1 cycle per word.",
+        "math": "S = \\frac{57.67}{1.049} \\approx 55"
+      },
+      {
+        "text": "Part (e): the disk supplies one word every 40 ns, that is every 40 processor cycles, and each word costs the controller 1 cycle. So the fraction stolen is 1 divided by 40 = 0.025, or 2.5%. The processor keeps 97.5% of the bus and runs almost at full speed.",
+        "math": "f = \\frac{1}{40} = 0.025"
+      }
+    ],
+    "answer": "1,048,576 word transfers; 57.67 ms of processor time with an interrupt per word against about 1.05 ms with DMA, a factor of roughly 55; and the controller steals 2.5% of bus cycles at the stated data rate. The lesson is that the per-word overhead, not the data movement, is what makes interrupts unusable for fast devices."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Convert the block size into words first, using the transfer width given. The commonest slip on this topic is mixing bytes and words, so write the word count on its own line.",
+      "For an interrupt-driven transfer, add the overhead cycles to the transfer cycles to get cost per word, then multiply by the word count. If the overhead is given in microseconds and the clock in gigahertz, convert everything to cycles before multiplying.",
+      "For DMA, add the one-time setup to the word count times the per-word cycle cost. Do not multiply the setup by the number of words.",
+      "For a comparison, divide the two totals and say what the ratio means in words: how many times less processor time, or what fraction of the processor the device now occupies.",
+      "For cycle stealing, divide the number of stolen cycles by the total cycles in the same interval; if the device gives a data rate, the interval per word is the reciprocal of that rate.",
+      "For a conceptual question, ask which of the three modes is described: programmed (processor waits), interrupt (processor is told per word) or DMA (controller moves the block). Name the mode before reasoning.",
+      "Finish by stating the assumption you used — usually that the bus can carry one word per cycle and that no other device competes for it."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Believing DMA frees the processor completely.",
+      "engineered": "An option says the processor is idle for the whole DMA transfer, and another says it is idle only for the stolen cycles. The first sounds like the textbook phrase 'without processor intervention', and it is wrong.",
+      "fix": "DMA removes the per-word software overhead, not the bus contention. Say 'the processor is blocked for the cycles the controller takes'."
+    },
+    {
+      "trap": "Multiplying the DMA setup cost by the number of words.",
+      "engineered": "Numbers like 500 cycles and 1,048,576 words are printed together, and a distractor is built by multiplying them, giving a total in the hundreds of millions of cycles.",
+      "fix": "Setup happens once per block. Only the per-word term is multiplied by the word count."
+    },
+    {
+      "trap": "Mixing bytes and words in the transfer count.",
+      "engineered": "The question gives a block in MiB and a bus width in bytes, and offers both 4,194,304 and 1,048,576 as the count. Both are real numbers in the problem, and only one is the number of transfers.",
+      "fix": "Write 'transfers = bytes / bytes-per-transfer' explicitly before using the number anywhere."
+    },
+    {
+      "trap": "Confusing interrupt latency with interrupt service time.",
+      "engineered": "Options list 'time to reach the handler' and 'time to save state, run the handler and return'. Both are called 'interrupt overhead' in loose speech.",
+      "fix": "Latency is the delay before the first handler instruction; service time is the whole handler. Only the second belongs in a per-word transfer cost."
+    },
+    {
+      "trap": "Thinking memory-mapped I/O needs special instructions.",
+      "engineered": "An option says memory-mapped I/O requires an IN instruction while port-mapped I/O uses ordinary loads. That is the reverse of the usual arrangement.",
+      "fix": "Memory-mapped I/O uses ordinary load and store instructions on reserved addresses; isolated or port-mapped I/O needs special instructions and a separate address space."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A device transfers 1 MiB in 4-byte words. Interrupt handling costs 40 cycles per word and the transfer itself 4 cycles. How many cycles does the processor spend in total?",
+      "options": [
+        "11,534,336",
+        "11,000,000",
+        "10,485,760",
+        "262,144"
+      ],
+      "answer": 0,
+      "solution": "1 MiB / 4 = 262,144 words. Each costs 40 + 4 = 44 cycles, so 262,144 times 44 = 11,534,336. Option C counts only the 40 overhead cycles per word, and option D is the word count."
+    },
+    {
+      "q": "Which statement about DMA is correct?",
+      "options": [
+        "DMA eliminates the need for an interrupt at the end of the block",
+        "The DMA controller shares the memory bus with the processor",
+        "DMA requires the processor to move each word into a register first",
+        "DMA can only be used with slow devices"
+      ],
+      "answer": 1,
+      "solution": "The controller and the processor contend for the same bus, which is why cycle stealing costs the processor time. DMA still raises one interrupt at the end of the block, does not route data through the processor, and is used precisely for fast devices."
+    },
+    {
+      "q": "A DMA controller steals one bus cycle per word, and the device supplies a word every 25 bus cycles. What fraction of bus cycles is lost to the processor?",
+      "options": [
+        "1%",
+        "2.5%",
+        "4%",
+        "25%"
+      ],
+      "answer": 2,
+      "solution": "One cycle out of every 25 is 1/25 = 0.04, that is 4%. Option D is the interval itself, not the fraction."
+    },
+    {
+      "q": "Which is the main reason a keyboard uses interrupts rather than DMA?",
+      "options": [
+        "Interrupts are faster than DMA for every device",
+        "The keyboard produces data far too slowly to justify a block controller",
+        "DMA cannot be used with byte-oriented devices",
+        "Interrupts do not need an interface"
+      ],
+      "answer": 1,
+      "solution": "DMA pays a setup cost per block, which is only worth it when blocks are large and arrive quickly. A keyboard sends a byte when a key is pressed, so a single interrupt per byte is cheap and a controller would be wasted."
+    },
+    {
+      "q": "In cycle stealing, how does the processor behave during a block transfer?",
+      "options": [
+        "It halts until the block is complete",
+        "It runs, losing one bus cycle per word moved",
+        "It runs at full speed because the bus is duplicated",
+        "It executes the transfer itself in software"
+      ],
+      "answer": 1,
+      "solution": "Cycle stealing takes the bus for one word at a time, so the processor runs between steals and is slowed only by the stolen cycles. Halting for the whole block is burst mode, not cycle stealing."
+    }
+  ]
+}

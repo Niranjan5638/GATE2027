@@ -1,0 +1,188 @@
+{
+  "id": "da.s03.t03-maxima-and-minima-optimization-involving-a",
+  "title": "maxima and minima, optimization involving a single variable",
+  "whatItIs": [
+    "Some questions are not about what a curve is worth at one point but about where it climbs highest or drops lowest. On the profile of a hill, the summit and the floor of the valley are special places: for a moment, as you walk across them, the ground is level.",
+    "That level moment is the clue. If the ground is still rising under your feet you have not reached the top yet, and if it is still falling you have not reached the bottom. So at a highest or lowest point in the interior of the region the slope must be zero — or the slope must fail to exist, as at the sharp ridge of a tent. Points where the slope is zero, together with points where it is undefined, are the only interior candidates, and they are called critical points.",
+    "A critical point is a candidate, not a verdict. Level ground can also be a shelf that keeps going up on both sides, as with $x^3$ at $0$, which is neither a top nor a bottom. To decide, look at the slope just before and just after: falling then rising means a minimum, rising then falling means a maximum, and the same sign on both sides means neither. Equivalently, look at the bend: a curve bending upwards (second derivative positive) holds water and sits at a minimum, while one bending downwards (second derivative negative) sheds water and sits at a maximum.",
+    "There are two different prizes. A local maximum is higher than everything nearby; a global maximum is higher than everything in the region under discussion. On an open interval the global prize may not exist at all, but on a closed interval $[a,b]$ a continuous function always attains both its largest and smallest values, and they can occur at the endpoints. That is why the routine is: find the critical points, evaluate the function at those and at both endpoints, and compare the numbers.",
+    "Optimisation questions dress this up with words. A farmer has a fixed length of fence and wants the largest pen; a box maker has a fixed sheet and wants the largest volume; a firm wants the smallest average cost. In each case you first write the quantity to be optimised as a formula in one variable, using the constraint to eliminate the second variable, then note the range the variable is allowed to take, then differentiate. The domain matters: a length cannot be negative, and an optimum outside the allowed range is not an answer.",
+    "In data science this is the whole of training. A loss function measures how wrong a model is, and fitting the model means finding the parameter where the loss is smallest. With one parameter the loss is a curve and the search is exactly the critical-point routine. With many parameters the same idea becomes gradient descent, which walks in the direction of the negative slope, and the second-derivative test becomes the condition that a critical point of a multi-variable loss is a minimum rather than a saddle."
+  ],
+  "analogy": {
+    "title": "A hiker crossing a foggy ridge",
+    "text": "You are walking along a ridge in thick fog with no view. Your boots tell you the slope: while the ground still tilts up, keep going; the moment it goes flat under both feet, stop, because you may be on the summit. But flat ground is ambiguous in fog. It could be the summit, the floor of a hollow, or a shelf on the shoulder of the mountain where the ground levels briefly and then continues upwards. So you take two more steps: if the ground now falls away on both sides you were on the summit, if it rises on both sides you were in a hollow, and if it keeps rising you were only on the shelf. That second look is the second-derivative test. And if the fog clears only at the edge of your permitted area, the highest point you are allowed to stand on may be the boundary fence rather than any summit — which is why endpoints must always be checked."
+  },
+  "diagram": {
+    "kind": "sim",
+    "component": "gradient",
+    "caption": "A curve with a movable point on it. Drag the point along the curve and watch the tangent line and its slope reading: the slope is zero at the top of the hump and at the bottom of the dip, positive on the way up, negative on the way down. Then change the starting point and run the step-by-step descent, watching it settle into the dip from the left and from the right, and try starting exactly on the flat shelf to see it go nowhere.",
+    "params": {
+      "function": "x^3 - 3*x^2 + 4",
+      "domain": [
+        -1,
+        3
+      ],
+      "start": 2.6,
+      "step": 0.1,
+      "showTangent": true,
+      "showSlope": true
+    }
+  },
+  "formal": {
+    "definition": "A function $f$ has a local maximum at $c$ if $f(c) \\ge f(x)$ for all $x$ in some open interval around $c$, and a local minimum if the inequality reverses. If $f$ is differentiable at an interior point $c$ where a local extremum occurs, then $f'(c) = 0$; this is Fermat's necessary condition, and it is not sufficient, as $x^3$ at $0$ shows. A critical point is a point where $f'(c) = 0$ or $f'(c)$ does not exist. On a closed interval $[a,b]$, a function continuous there attains a global maximum and a global minimum, and each occurs either at a critical point inside or at an endpoint.",
+    "formulas": [
+      {
+        "name": "Necessary condition",
+        "latex": "f'(c) = 0 \\;\\; \\text{or} \\;\\; f'(c) \\text{ undefined} \\quad \\Longrightarrow \\quad c \\text{ is a candidate}",
+        "note": "A candidate only. Every interior extremum of a differentiable function is a critical point, but not every critical point is an extremum."
+      },
+      {
+        "name": "Second-derivative test",
+        "latex": "f'(c) = 0 \\;\\text{and}\\; f''(c) > 0 \\Rightarrow \\text{local minimum}, \\qquad f'(c) = 0 \\;\\text{and}\\; f''(c) < 0 \\Rightarrow \\text{local maximum}",
+        "note": "If $f''(c) = 0$ the test says nothing: $x^4$ has a minimum at $0$ and $x^3$ has neither, both with $f''(0) = 0$. Fall back then to the sign of $f'$: it changing from minus to plus means a minimum, from plus to minus a maximum."
+      },
+      {
+        "name": "Global search on a closed interval",
+        "latex": "\\max_{[a,b]} f = \\max\\bigl\\{ f(a),\\; f(b),\\; f(c_1), \\dots, f(c_k) \\bigr\\}",
+        "note": "Evaluate at the endpoints and at every critical point inside, then compare. Missing an endpoint is the commonest error in this topic."
+      },
+      {
+        "name": "Gradient step",
+        "latex": "x_{k+1} = x_k - \\eta\\, f'(x_k)",
+        "note": "The one-variable form of gradient descent. With a small step $\\eta > 0$ it moves downhill; it stops at a point where $f' = 0$."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Find every local extremum of $f(x) = x^3 - 3x^2 + 4$, then find its global maximum and global minimum on the closed interval $[-1, 3]$.",
+    "steps": [
+      {
+        "text": "Differentiate once: $f'(x) = 3x^2 - 6x$. Factor it as $3x(x - 2)$, which is zero exactly at $x = 0$ and $x = 2$. Both lie inside $[-1, 3]$, so both are genuine candidates.",
+        "math": "f'(x) = 3x(x-2) = 0 \\implies x = 0,\\; x = 2"
+      },
+      {
+        "text": "Differentiate again: $f''(x) = 6x - 6$. At $x = 0$ this is $-6$, which is negative, so the curve bends downwards there and $x = 0$ is a local maximum. At $x = 2$ it is $+6$, positive, so $x = 2$ is a local minimum.",
+        "math": "f''(0) = -6 < 0, \\qquad f''(2) = 6 > 0"
+      },
+      {
+        "text": "Compute the function values at the critical points: $f(0) = 0 - 0 + 4 = 4$, and $f(2) = 8 - 12 + 4 = 0$. So the hump reaches 4 and the dip reaches 0.",
+        "math": "f(0) = 4, \\qquad f(2) = 0"
+      },
+      {
+        "text": "Now the endpoints, which the interval forces us to check. At the left end, $f(-1) = -1 - 3 + 4 = 0$. At the right end, $f(3) = 27 - 27 + 4 = 4$.",
+        "math": "f(-1) = 0, \\qquad f(3) = 4"
+      },
+      {
+        "text": "Collect all four numbers and compare: $0, 4, 0, 4$. The largest is 4, the smallest is 0.",
+        "math": "\\{f(-1), f(0), f(2), f(3)\\} = \\{0, 4, 0, 4\\}"
+      },
+      {
+        "text": "Read off where the extremes occur. The global maximum 4 is attained at $x = 0$ (interior, a local maximum) and again at $x = 3$ (the right endpoint). The global minimum 0 is attained at $x = 2$ (interior, a local minimum) and again at $x = -1$ (the left endpoint).",
+        "math": "\\max = 4 \\text{ at } x = 0, 3; \\qquad \\min = 0 \\text{ at } x = -1, 2"
+      },
+      {
+        "text": "Confirm with a gradient step. Starting at $x_0 = 2.6$ with step $\\eta = 0.1$, the slope is $f'(2.6) = 3(2.6)(0.6) = 4.68$, so $x_1 = 2.6 - 0.468 = 2.132$. The slope there is $3(2.132)(0.132) \\approx 0.844$, giving $x_2 \\approx 2.048$, and the walk is closing in on the dip at $x = 2$.",
+        "math": "x_1 = 2.6 - 0.1(4.68) = 2.132"
+      }
+    ],
+    "answer": "Locally, $f$ has a maximum of 4 at $x = 0$ and a minimum of 0 at $x = 2$. On the closed interval $[-1, 3]$ the global maximum is 4, attained at both $x = 0$ and the right endpoint $x = 3$, and the global minimum is 0, attained at both $x = -1$ and $x = 2$. The two endpoint ties are the reason this question cannot be answered by the second-derivative test alone."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Write the function and the domain in one line, and mark whether the domain is open or closed. A closed bracket means endpoints are in play; a round one means they are not.",
+      "Differentiate once and factor. Set $f'(x) = 0$ and solve. Also record any interior point where $f'$ does not exist, such as a corner or a point where a denominator vanishes.",
+      "Discard candidates outside the domain. A negative length or a critical point beyond the stated range is not an answer, however clean the number looks.",
+      "Classify each surviving critical point with $f''$ where it is easy, and with the sign of $f'$ on either side where it is not. If $f''(c) = 0$, do not conclude anything; test the signs.",
+      "For a global question on a closed interval, evaluate $f$ at every critical point and at both endpoints, put the numbers in a table, and compare. Do not rely on the classification alone.",
+      "For a word problem, write the constraint first, use it to express the target quantity in one variable, state the allowed range from the story, and only then differentiate.",
+      "Check the second derivative at the answer to confirm it is a maximum or a minimum as the question demands, and check the physical meaning: a cost cannot be negative, an area cannot exceed the land available.",
+      "If the question offers options, evaluate the function at the option values rather than solving from scratch; comparison is faster and safer than algebra."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Forgetting to evaluate at the endpoints of a closed interval.",
+      "engineered": "For $x^3 - 3x^2 + 4$ on $[-1,3]$ the critical points give 4 and 0, which match the correct global extremes, so the mistake goes unpunished. Change the interval to $[0, 1]$ and the maximum is 4 at $x = 0$, still fine; use $[2, 3]$ and the minimum is 0 at $x = 2$ while the maximum 4 comes from the endpoint $x = 3$, which no critical point supplies.",
+      "fix": "Always build a table with a row for each endpoint and each critical point, then read the extremes off the table. Never quote a global extreme that did not come from the table."
+    },
+    {
+      "trap": "Treating $f''(c) = 0$ as proof that there is no extremum.",
+      "engineered": "For $f(x) = x^4$ at $0$ the paper offers 'no extremum, since $f''(0) = 0$'. In fact $x^4$ has a minimum there; the second-derivative test is simply silent, and $x^3$ is the case that genuinely has neither.",
+      "fix": "When $f''(c) = 0$, fall back to the first-derivative sign test. For $x^4$ the slope is negative then positive, so it is a minimum; for $x^3$ it is positive on both sides, so it is neither."
+    },
+    {
+      "trap": "Reversing the second-derivative test.",
+      "engineered": "Both classifications are offered for the same critical point, and students who memorise 'second derivative positive means maximum' choose the mirror image. The numbers $f(0) = 4$ and $f(2) = 0$ then contradict their own answer, but the arithmetic looks right.",
+      "fix": "Anchor it physically: positive second derivative means the curve bends up like a cup, so it holds water, so it is a minimum. Then check that the reported value is smaller than its neighbours."
+    },
+    {
+      "trap": "Differentiating before using the constraint.",
+      "engineered": "A question gives area $A = xy$ with perimeter fixed at 40, and the options include the answer from treating $x$ and $y$ as independent, which gives $x = y = 0$ or nonsense. The constraint must eliminate one variable first.",
+      "fix": "Substitute $y = 20 - x$ into the target before differentiating, so the target is a function of one variable. State the reduced formula on its own line."
+    },
+    {
+      "trap": "Reporting a local extremum when a global one was asked for, or the reverse.",
+      "engineered": "The option list mixes 'local maximum 4 at $x = 0$' with 'global maximum 4 at $x = 0$ and $x = 3$'. Both are true statements, but only one answers the question as put.",
+      "fix": "Underline the words 'local' or 'global' in the question. A global statement must mention every point where the value is attained, endpoints included."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Where does $f(x) = x^3 - 3x + 2$ have a local maximum?",
+      "options": [
+        "$x = 0$",
+        "$x = 1$",
+        "$x = -1$",
+        "$x = 2$"
+      ],
+      "answer": 2,
+      "solution": "$f'(x) = 3x^2 - 3 = 3(x-1)(x+1)$, so the critical points are $x = 1$ and $x = -1$. Also $f''(x) = 6x$, so $f''(-1) = -6 < 0$ (local maximum, value $1 + 3 + 2 = 6$) and $f''(1) = 6 > 0$ (local minimum, value $1 - 3 + 2 = 0$). Option B is the minimum."
+    },
+    {
+      "q": "What is the minimum value of $f(x) = x^2 - 4x + 7$?",
+      "options": [
+        "$3$",
+        "$4$",
+        "$7$",
+        "$-3$"
+      ],
+      "answer": 0,
+      "solution": "$f'(x) = 2x - 4 = 0$ gives $x = 2$, and $f''(2) = 2 > 0$ confirms a minimum. The value is $4 - 8 + 7 = 3$. Option C is $f(0)$, the value at the axis, which is not the minimum."
+    },
+    {
+      "q": "On the closed interval $[0, 2]$, what are the maximum and minimum values of $f(x) = x^3 - 3x$?",
+      "options": [
+        "max $2$, min $-2$",
+        "max $0$, min $-2$",
+        "max $2$, min $0$",
+        "max $2$, min $-3$"
+      ],
+      "answer": 0,
+      "solution": "Critical points: $3x^2 - 3 = 0$ gives $x = \\pm 1$, and only $x = 1$ lies in $[0,2]$, with $f(1) = 1 - 3 = -2$. Endpoints: $f(0) = 0$ and $f(2) = 8 - 6 = 2$. Comparing $-2, 0, 2$ gives max $2$ at $x = 2$ and min $-2$ at $x = 1$. Option B forgets the endpoint $x = 2$."
+    },
+    {
+      "q": "For $f(x) = x^4$, which statement about $x = 0$ is correct?",
+      "options": [
+        "$f'(0) = 0$ and it is a local minimum",
+        "$f'(0) = 0$ and it is a local maximum",
+        "$f'(0) = 0$ and there is no extremum",
+        "$f'(0) \\neq 0$ so the test does not apply"
+      ],
+      "answer": 0,
+      "solution": "$f'(x) = 4x^3$, so $f'(0) = 0$. Since $f''(x) = 12x^2$ gives $f''(0) = 0$, the second-derivative test is inconclusive, but the slope is negative for $x < 0$ and positive for $x > 0$, so $0$ is a minimum with value $0$."
+    },
+    {
+      "q": "Minimise $g(x) = x + \\dfrac{4}{x}$ for $x > 0$. What is the minimum value?",
+      "options": [
+        "$2$",
+        "$4$",
+        "$4.25$",
+        "$8$"
+      ],
+      "answer": 1,
+      "solution": "$g'(x) = 1 - 4/x^2 = 0$ gives $x^2 = 4$, so $x = 2$ (the negative root is outside the domain). Then $g''(x) = 8/x^3$ is positive at $x = 2$, confirming a minimum, and $g(2) = 2 + 2 = 4$. Option A comes from using $x = 1$, a common guess rather than a solution."
+    }
+  ]
+}

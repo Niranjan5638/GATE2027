@@ -1,0 +1,264 @@
+{
+  "id": "cs.s04.t04-trees-binary-search-trees-binary-heaps",
+  "title": "trees, binary search trees, binary heaps",
+  "whatItIs": [
+    "A tree is a collection of items joined by lines in which there is no loop anywhere, so from any one item there is exactly one route to any other. When each item is allowed at most two branches below it, one drawn to the left and one to the right, the tree is called a binary tree.",
+    "Trees are drawn top-down out of habit, but the drawing is not the point. What matters is that each item has a parent above it and children below it, that exactly one item has no parent (the root), and that the rest form smaller trees hanging off the root. That last observation is what makes almost every tree algorithm recursive.",
+    "A binary search tree adds an ordering rule. For every item, everything in its left subtree is smaller and everything in its right subtree is larger. The rule is applied at every node, not just at the root, so a search can throw away one whole side at each step and the cost becomes the height of the tree rather than the number of items.",
+    "A binary heap adds a different rule. Every item is at least as large as its children (a max-heap) or at most as large as its children (a min-heap), and nothing is said about left versus right. That weaker rule is enough to keep the largest item at the root and nothing more, which is why a heap gives instant access to the maximum but cannot answer 'is 42 present' quickly.",
+    "The heap's great practical trick is that it needs no pointers at all. Filled level by level, left to right, a heap fits exactly into a plain array, and the parent and children of the item in slot $i$ are found by arithmetic on $i$. There is no wasted space and no link to follow.",
+    "What the exam asks: whether an array satisfies the heap property, which index holds the parent or the child of a given node, how many swaps a build-heap makes, the height or the number of leaves of a tree with a given number of nodes, the shape of a binary search tree after a list of insertions, and the traversal order that comes out sorted. Each of these is answered by drawing the tree or by applying the index formulas, and the arithmetic is short."
+  ],
+  "analogy": {
+    "title": "A filing cabinet that splits at every drawer, and a pile of boxes",
+    "text": "Think of a filing cabinet where every drawer has been fitted with a divider card holding one folder, with a left compartment and a right compartment beside it. To find a folder you open the drawer, read the divider card, and go left if your folder comes before it alphabetically and right if it comes after. Each compartment may itself contain a smaller drawer built the same way, so the search repeats on a smaller collection, and you stop when you find the folder or reach an empty compartment. That is a binary search tree, and it is fast exactly as long as the dividers are roughly in the middle: if someone had filed the folders in alphabetical order and put the divider card at the very front each time, every compartment would have only a right side and you would be back to reading the whole cabinet. Now picture instead a pile of boxes where the rule is only that each box must be at least as heavy as the two boxes it rests on, and the boxes are stacked level by level, filling each level from the left. You can grab the heaviest box instantly, because the rule forces it to the top, but you cannot find a medium-weight box without taking the pile apart. That is a heap: one property, kept cheaply, giving exactly one guarantee."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "A map of the three tree ideas and what each one buys. Follow the top row for the general tree, the middle for the search tree's ordering rule, and the bottom for the heap's shape and index arithmetic.",
+    "nodes": [
+      {
+        "id": "tree",
+        "label": "Tree",
+        "note": "no cycles, one root",
+        "group": "key"
+      },
+      {
+        "id": "bin",
+        "label": "Binary tree",
+        "note": "at most two children"
+      },
+      {
+        "id": "height",
+        "label": "Height",
+        "note": "longest root-to-leaf path"
+      },
+      {
+        "id": "bst",
+        "label": "Binary search tree",
+        "note": "left < node < right",
+        "group": "key"
+      },
+      {
+        "id": "inorder",
+        "label": "In-order walk",
+        "note": "gives sorted order"
+      },
+      {
+        "id": "search",
+        "label": "Search cost",
+        "note": "O(height)"
+      },
+      {
+        "id": "heap",
+        "label": "Binary heap",
+        "note": "parent >= children",
+        "group": "key"
+      },
+      {
+        "id": "array",
+        "label": "Array layout",
+        "note": "level order, no pointers"
+      },
+      {
+        "id": "idx",
+        "label": "Index formulas",
+        "note": "parent floor(i/2)"
+      }
+    ],
+    "edges": [
+      {
+        "from": "tree",
+        "to": "bin",
+        "label": "at most two"
+      },
+      {
+        "from": "bin",
+        "to": "height"
+      },
+      {
+        "from": "bin",
+        "to": "bst",
+        "label": "add ordering"
+      },
+      {
+        "from": "bst",
+        "to": "inorder"
+      },
+      {
+        "from": "bst",
+        "to": "search"
+      },
+      {
+        "from": "bin",
+        "to": "heap",
+        "label": "add heap rule"
+      },
+      {
+        "from": "heap",
+        "to": "array",
+        "label": "complete shape"
+      },
+      {
+        "from": "array",
+        "to": "idx"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A binary tree is either empty or a node with a left subtree and a right subtree that are themselves binary trees. Its height is the number of edges on the longest path from the root to a leaf; a single node has height 0. A binary search tree is a binary tree in which, for every node $x$, all keys in the left subtree of $x$ are less than the key of $x$ and all keys in the right subtree are greater, which implies that an in-order traversal lists the keys in sorted order. A binary heap is a complete binary tree — every level full except possibly the last, which is filled from the left — satisfying the heap property that the key at each node is at least the keys of its children (max-heap) or at most them (min-heap). Because it is complete, a heap of $n$ nodes is stored in an array of $n$ slots with no gaps, in level order.",
+    "formulas": [
+      {
+        "name": "Heap index arithmetic, 1-based array",
+        "latex": "\\text{parent}(i) = \\left\\lfloor \\frac{i}{2} \\right\\rfloor, \\qquad \\text{left}(i) = 2i, \\qquad \\text{right}(i) = 2i+1",
+        "note": "Valid for $2 \\le i \\le n$. A node is a leaf when $2i > n$. In a 0-based array the same relations become $\\lfloor (i-1)/2 \\rfloor$, $2i+1$ and $2i+2$."
+      },
+      {
+        "name": "Height of a binary tree with n nodes",
+        "latex": "\\left\\lfloor \\log_2 n \\right\\rfloor \\;\\le\\; h \\;\\le\\; n-1",
+        "note": "The lower bound is attained by a complete tree and the upper by a path. A binary search tree built from sorted insertions hits the upper bound, which is why it degrades to a list."
+      },
+      {
+        "name": "Cost of bottom-up build-heap",
+        "latex": "\\sum_{h=0}^{\\lfloor \\log_2 n \\rfloor} \\frac{n}{2^{h+1}}\\,O(h) = O\\!\\left(n \\sum_{h \\ge 0} \\frac{h}{2^{h}}\\right) = O(2n) = O(n)",
+        "note": "Level $h$ above the leaves has at most $n/2^{h+1}$ nodes and each sifts down at most $h$ levels. Since $\\sum h/2^{h} = 2$, the total is linear, not $n \\log n$. Building by $n$ successive insertions is the slower $O(n \\log n)$ route."
+      },
+      {
+        "name": "Search cost in a binary search tree",
+        "latex": "T(n) = \\Theta(h), \\qquad \\log_2(n+1) - 1 \\le h \\le n-1",
+        "note": "Best case is a balanced tree with $h \\approx \\log_2 n$; worst case is a chain with $h = n-1$ comparisons. The heap cannot do this search at all: the heap rule says nothing about which subtree holds a given key."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Build a max-heap from the array $A = [5, 3, 17, 10, 84, 19, 6, 22, 9]$ using the bottom-up method, treating index 1 as the root. Show each sift, count the comparisons and swaps, and check the result.",
+    "steps": [
+      {
+        "text": "Find the last internal node. With $n = 9$ nodes, nodes $1$ to $\\lfloor 9/2 \\rfloor = 4$ have at least one child, so the sift-down loop starts at index 4 and walks down to index 1. Leaves at 5 to 9 are already heaps of one node.",
+        "math": "\\lfloor n/2 \\rfloor = \\lfloor 9/2 \\rfloor = 4"
+      },
+      {
+        "text": "Sift at index 4: the key is 10, children are $A[8] = 22$ and $A[9] = 9$. The largest is 22, so swap 10 with 22. Node 8 is a leaf, so the sift stops. That is 2 comparisons and 1 swap.",
+        "math": "A = [5,3,17,22,84,19,6,10,9]"
+      },
+      {
+        "text": "Sift at index 3: key 17, children $A[6] = 19$ and $A[7] = 6$. The largest is 19, so swap. Node 6 has no children, so stop. 2 comparisons, 1 swap.",
+        "math": "A = [5,3,19,22,84,17,6,10,9]"
+      },
+      {
+        "text": "Sift at index 2: key 3, children $A[4] = 22$ and $A[5] = 84$. The largest is 84, so swap 3 down to index 5. Node 5 has no children. 2 comparisons, 1 swap.",
+        "math": "A = [5,84,19,22,3,17,6,10,9]"
+      },
+      {
+        "text": "Sift at index 1: key 5, children $A[2] = 84$ and $A[3] = 19$. Swap with 84, so 5 moves to index 2. At index 2 the children are $A[4] = 22$ and $A[5] = 3$; swap with 22, so 5 moves to index 4. At index 4 the children are $A[8] = 10$ and $A[9] = 9$; swap with 10, so 5 moves to index 8, which is a leaf. That is 2 comparisons per level over three levels: 6 comparisons and 3 swaps.",
+        "math": "A = [84,22,19,10,3,17,6,5,9]"
+      },
+      {
+        "text": "Total: $1+1+1+3 = 6$ swaps and $2+2+2+6 = 12$ comparisons, well inside the $2n = 18$ bound. Check the heap property at every internal node: 84 beats 22 and 19; 22 beats 10 and 3; 19 beats 17 and 6; 10 beats 5 and 9. All four hold.",
+        "math": "\\text{swaps} = 6, \\quad \\text{comparisons} = 12 \\le 2n = 18"
+      },
+      {
+        "text": "Check that this is a heap and not a sorted array. An in-order walk gives 5, 10, 9, 22, 3, 84, 17, 19, 6, which is not sorted — as expected, because the heap rule constrains parent against child only, not left against right.",
+        "math": "\\text{in-order} = 5,10,9,22,3,84,17,19,6"
+      }
+    ],
+    "answer": "The final array is $[84, 22, 19, 10, 3, 17, 6, 5, 9]$, a valid max-heap built with 6 swaps and 12 comparisons, inside the linear bound of about $2n = 18$ comparisons. The maximum 84 sits at index 1 and the array is not sorted: a heap guarantees only that each parent beats its children, so the third largest value 19 appears at index 3 while 17 appears at index 6."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on trees",
+    "steps": [
+      "Draw the tree. Every tree question on this topic is faster to answer on paper than in your head, and drawing costs fifteen seconds. For a heap, write the array and draw the same items as a tree so you can see the parent-child pairs.",
+      "Apply the rule at every node, not just at the root. For a heap check, test each internal node from $\\lfloor n/2 \\rfloor$ down to 1; for a binary search tree check that the whole left subtree is smaller, which is stricter than checking the immediate left child.",
+      "For an index question, decide first whether the array is 1-based or 0-based, then write the formula before substituting. Check the answer is a valid index: a child index above $n$ means that child does not exist.",
+      "For a build-heap question, start at the last internal node and work down to index 1, showing the array after each sift. Count comparisons as two per level sifted (one to find the larger child, one to compare it with the parent) unless the question says otherwise.",
+      "For a binary search tree question, insert keys in the given order, never in sorted order, because the insertion order decides the shape. Then read the height off the drawing, counting edges, not nodes.",
+      "Use the traversal that matches the rule: in-order for a binary search tree gives sorted output, level order gives the array layout of a heap, and pre-order gives the order in which a build from insertions created the nodes.",
+      "Sanity-check with the bounds: a tree of $n$ nodes cannot have height below $\\lfloor \\log_2 n \\rfloor$ or above $n-1$, and cannot have more than $2^{h}$ nodes at depth $h$. If your drawing violates one of these, the drawing is wrong."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Assuming the array of a heap is sorted, or nearly sorted.",
+      "engineered": "The paper shows a max-heap array whose first two entries are the two largest values and asks for the third largest, offering the entry at index 3. The third largest is not at index 3: it is whichever of the two children of the root is smaller, and it could sit anywhere in the heap.",
+      "fix": "Remember what the heap rule guarantees: parent beats children, nothing else. To find the third largest you must compare $A[2]$ and $A[3]$, and the smaller of them is third only if no deeper node can beat it — with a full level that is checkable, otherwise not."
+    },
+    {
+      "trap": "Using the 1-based index formulas on a 0-based array.",
+      "engineered": "A question states that the array is indexed from 0 and gives a node at index 5, then offers both 2 and 3 as its left child. The 1-based formula gives 10, the 0-based formula gives $2 \\times 5 + 1 = 11$; the plausible-looking small options come from a parent formula applied to the wrong base.",
+      "fix": "Write the base on the page before any arithmetic. 1-based: parent $\\lfloor i/2 \\rfloor$, children $2i$ and $2i+1$. 0-based: parent $\\lfloor (i-1)/2 \\rfloor$, children $2i+1$ and $2i+2$. Check one known pair, for example that the root's left child is index 2 in the first convention and index 1 in the second."
+    },
+    {
+      "trap": "Building a heap by repeated insertion and calling it linear.",
+      "engineered": "Both $\\Theta(n)$ and $\\Theta(n \\log n)$ appear as options for build-heap, and successive insertion really does work, so the slower figure looks safe. Successive insertion costs $O(n \\log n)$; the bottom-up method costs $O(n)$ because most nodes are near the bottom and sift very little.",
+      "fix": "Name the method in the question. Bottom-up heapify from $\\lfloor n/2 \\rfloor$ down to 1 is $\\Theta(n)$ worst case; $n$ successive insertions is $O(n \\log n)$. Both produce a valid heap, so the method, not the result, decides the answer."
+    },
+    {
+      "trap": "Confusing the height of a tree with its number of levels or its number of nodes.",
+      "engineered": "For a tree of 7 nodes the options include 2, 3 and 7. A perfect tree of 7 nodes has 3 levels, so 3 is a tempting answer, but height counted in edges is 2.",
+      "fix": "Fix the convention at the start: height in edges means a single node has height 0. Levels equal height plus one. If the question says 'levels' answer 3, if it says 'height' answer 2, and if it says 'nodes on the longest path' answer 3."
+    },
+    {
+      "trap": "Thinking a binary search tree search is logarithmic by definition.",
+      "engineered": "The question gives insertions in increasing order, 10, 20, 30, 40, and offers $O(\\log n)$ for the search. The tree built that way is a right-leaning chain of height 3, so the search is $O(n)$ in the worst case.",
+      "fix": "Check the shape before quoting the cost. Balanced tree: $O(\\log n)$. Chain, which is what sorted insertions create: $O(n)$. Only a balanced or self-balancing tree earns the logarithmic claim."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Which of these arrays, read as a 1-based binary tree in level order, is a valid max-heap?",
+      "options": [
+        "$[9, 8, 7, 6, 5]$",
+        "$[5, 9, 7, 6, 8]$",
+        "$[9, 7, 8, 6, 10]$",
+        "$[8, 9, 7, 6, 5]$"
+      ],
+      "answer": 0,
+      "solution": "Test every internal node, that is indices 1 and 2. For $[9,8,7,6,5]$: $9 \\ge 8$ and $9 \\ge 7$, then $8 \\ge 6$ and $8 \\ge 5$, so it holds. Option B fails at the root, since $5 < 9$. Option C fails at index 2, since $7 < 10$. Option D fails at the root, since $8 < 9$."
+    },
+    {
+      "q": "A max-heap of 10 items is stored in a 1-based array. Which indices hold the children of the node at index 4?",
+      "options": [
+        "2 and 3",
+        "8 and 9",
+        "9 and 10",
+        "5 and 6"
+      ],
+      "answer": 1,
+      "solution": "Children of index $i$ are $2i$ and $2i+1$, so $2 \\times 4 = 8$ and $2 \\times 4 + 1 = 9$. Both exist because the heap has 10 items. Option D would be right in a 0-based array."
+    },
+    {
+      "q": "What is the tight worst-case time to build a heap of $n$ items by the bottom-up method?",
+      "options": [
+        "$\\Theta(\\log n)$",
+        "$\\Theta(n)$",
+        "$\\Theta(n \\log n)$",
+        "$\\Theta(n^2)$"
+      ],
+      "answer": 1,
+      "solution": "Level $h$ above the leaves holds at most $n/2^{h+1}$ nodes, each sifting at most $h$ levels, so the total is bounded by $n\\sum h/2^{h} = 2n$, which is $\\Theta(n)$. Option C is the cost of building by $n$ successive insertions, which is a different method."
+    },
+    {
+      "q": "A complete binary tree has 1000 nodes. How many of them are leaves?",
+      "options": [
+        "499",
+        "500",
+        "501",
+        "512"
+      ],
+      "answer": 1,
+      "solution": "In a complete tree the internal nodes are exactly indices 1 to $\\lfloor n/2 \\rfloor$, so there are $\\lfloor 1000/2 \\rfloor = 500$ internal nodes and $1000 - 500 = 500$ leaves. Equivalently the leaves are $\\lceil n/2 \\rceil = 500$."
+    },
+    {
+      "q": "Keys 50, 30, 70, 20, 40, 60, 80 are inserted in that order into an empty binary search tree. What is the height of the resulting tree, counted in edges?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "6"
+      ],
+      "answer": 1,
+      "solution": "50 is the root; 30 goes left and 70 right; 20 and 40 hang off 30; 60 and 80 hang off 70. That is a perfect tree of three levels, so the longest root-to-leaf path is $50 \\to 30 \\to 20$, which has 2 edges. Option C counts levels instead of edges."
+    }
+  ]
+}

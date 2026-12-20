@@ -1,0 +1,284 @@
+{
+  "id": "cs.s09.t01-er-model",
+  "title": "ER-model",
+  "whatItIs": [
+    "Every record-keeping system begins with two questions that have nothing to do with computers: what kinds of things must be remembered, and which facts about each of them are worth writing down. Answer those, then ask how the things are connected to one another, and you have most of the design already done. The notation that puts those answers on one sheet of paper is the entity-relationship model, shortened to the ER model.",
+    "An ER model is a plan, not a place where data lives. You draw it once, argue about it with the people who will actually use the system, correct it, and only then convert it into tables. Because the drawing does not depend on any particular database product, the same diagram can be turned into tables almost anywhere. That is why it sits at the very start of the syllabus: the tables, keys, normal forms and indexes that come later are all consequences of the decisions taken here.",
+    "The vocabulary is small and worth fixing before anything else. An entity is one thing the system must remember, such as one student; an entity set is the collection of all such things, drawn as a rectangle. An attribute is a fact about an entity, drawn as an ellipse on the rectangle. Attributes come in flavours: simple or composite (an address made of street and city), single-valued or multivalued (one phone number versus a list of them, drawn with a double ellipse), and stored or derived (a date of birth versus an age computed from it, drawn with a dashed ellipse). A key attribute identifies an entity inside its set and is underlined. A relationship is an association between entity sets, drawn as a diamond, and a relationship set is the collection of all such associations.",
+    "Two numbers describe a relationship. The cardinality ratio says how many entities on one side can be linked to one entity on the other: one-to-one, one-to-many or many-to-many. The participation constraint says whether every entity must take part (total, drawn with a double line) or may sit out (partial, a single line). A weak entity is one that cannot be identified without its owner, so it has a partial key rather than a full one. Specialisation splits a set into subtypes, and aggregation treats a whole relationship as if it were an entity so that it can take part in another relationship.",
+    "Converting the drawing to tables is mechanical. Each strong entity set becomes a table with its attributes as columns. A many-to-many relationship becomes its own table holding the keys of both sides plus any relationship attribute. A one-to-many relationship does not get a table: its key is placed as a foreign key on the many side. A multivalued attribute becomes its own table, keyed by the owner's key plus the value. A weak entity becomes a table whose key is the owner's key joined with the partial key.",
+    "Exam questions on this topic almost always ask for a count or a correction: how many tables are needed at minimum, which attribute must be part of a key, which arrow is drawn in the wrong direction, or which relationship can be merged into an existing table. Read the scenario one sentence at a time, and treat each noun as a candidate entity set and each verb as a candidate relationship. The arithmetic of the count is then the easy part; the credit is in classifying each relationship correctly."
+  ],
+  "analogy": {
+    "title": "The wedding seating plan and the caterer's list",
+    "text": "You plan a wedding on one large sheet of paper. Down the left you write the names of the guests, and beside each name you note a phone number, whether the guest is vegetarian, and which table they sit at. In the middle you list the tables, each with a number and a seating capacity. Arrows run from guest to table. Now somebody says that guests are bringing children. You cannot squeeze a second child into the same box, so you start a separate list of children, each entry tied to its parent's name plus a number saying which child it is. That separate list is a multivalued attribute that has been forced out into its own entity. When you notice that a guest may sit at one table only while a table holds many guests, you have drawn a many-to-one relationship, and you realise the table number belongs in the guest row, not the other way round. When a table cannot be written down before the hall it stands in is known, the table has become dependent on the hall, and its entry needs the hall's name to be identified at all. Every rule of the ER model is one of these small bookkeeping discoveries, made on paper before anything is printed."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The ER vocabulary as a dependency chain. Read it left to right: an entity set owns attributes, one attribute subset is its key, entity sets join through relationship sets, and the cardinality of that relationship decides which table the foreign key lands in. Follow the two bottom arrows to see which constructs need a table of their own.",
+    "nodes": [
+      {
+        "id": "ent",
+        "label": "Entity set",
+        "note": "rectangle; one table",
+        "group": "key"
+      },
+      {
+        "id": "attr",
+        "label": "Attributes",
+        "note": "simple, composite, multivalued, derived",
+        "group": "key"
+      },
+      {
+        "id": "key",
+        "label": "Key attribute",
+        "note": "underlined; minimal unique subset"
+      },
+      {
+        "id": "rel",
+        "label": "Relationship set",
+        "note": "diamond; degree and cardinality",
+        "group": "key"
+      },
+      {
+        "id": "card",
+        "label": "Cardinality ratio",
+        "note": "1:1, 1:N or M:N"
+      },
+      {
+        "id": "part",
+        "label": "Participation",
+        "note": "total or partial"
+      },
+      {
+        "id": "weak",
+        "label": "Weak entity",
+        "note": "partial key + owner key"
+      },
+      {
+        "id": "multi",
+        "label": "Multivalued attribute",
+        "note": "double ellipse"
+      },
+      {
+        "id": "tab",
+        "label": "Relational tables",
+        "group": "key"
+      }
+    ],
+    "edges": [
+      {
+        "from": "ent",
+        "to": "attr",
+        "label": "has"
+      },
+      {
+        "from": "attr",
+        "to": "key",
+        "label": "one subset identifies"
+      },
+      {
+        "from": "ent",
+        "to": "rel",
+        "label": "participates in"
+      },
+      {
+        "from": "rel",
+        "to": "card",
+        "label": "constrained by"
+      },
+      {
+        "from": "rel",
+        "to": "part",
+        "label": "constrained by"
+      },
+      {
+        "from": "ent",
+        "to": "weak",
+        "label": "may be weak"
+      },
+      {
+        "from": "attr",
+        "to": "multi",
+        "label": "may repeat"
+      },
+      {
+        "from": "ent",
+        "to": "tab",
+        "label": "one table each"
+      },
+      {
+        "from": "rel",
+        "to": "tab",
+        "label": "M:N needs a junction table"
+      },
+      {
+        "from": "weak",
+        "to": "tab",
+        "label": "owner key + partial key"
+      },
+      {
+        "from": "multi",
+        "to": "tab",
+        "label": "own table"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "An ER schema is a tuple $(E, A, R, K)$ where $E$ is a finite set of entity sets, $A$ assigns to each entity set a set of attributes with a domain each, $R$ is a set of relationship sets over the entity sets with a cardinality ratio and a participation constraint for each side, and $K$ selects a key for each entity set. A relationship set $R$ over entity sets $E_1,\\dots,E_n$ is a subset of $E_1 \\times \\dots \\times E_n$; its cardinality ratio on side $i$ is the maximum number of $E_i$ entities associated with one combination of the other sides. A weak entity set $W$ has an identifying relationship to an owner $O$ and satisfies $\\text{key}(W) = \\text{key}(O) \\cup \\text{partial\\_key}(W)$.",
+    "formulas": [
+      {
+        "name": "Minimum number of tables",
+        "latex": "T = |E_{\\text{strong}}| + |E_{\\text{weak}}| + |R_{M:N}| + |A_{\\text{multivalued}}|",
+        "note": "One-to-many and one-to-one relationships are absorbed as a foreign key and add nothing. Specialisation adds a table only if it is not folded into the superclass table."
+      },
+      {
+        "name": "Cardinality ratio of a binary relationship",
+        "latex": "R \\subseteq E_1 \\times E_2,\\qquad \\text{ratio} \\in \\{1{:}1,\\; 1{:}N,\\; M{:}N\\}",
+        "note": "1:N means one $E_1$ entity is linked to many $E_2$ entities, so the key of $E_1$ becomes a foreign key inside the $E_2$ table."
+      },
+      {
+        "name": "Key of a weak entity",
+        "latex": "\\text{key}(W) = \\text{key}(O) \\;\\cup\\; \\text{partial\\_key}(W)",
+        "note": "The partial key is dashed-underlined. Section number 3 exists in every course, so the room is identified only by (course code, section number)."
+      },
+      {
+        "name": "Total participation",
+        "latex": "\\forall e \\in E_1\\;\\; \\exists r \\in R : e \\text{ participates in } r",
+        "note": "Drawn with a double line. Total participation on the many side forces a NOT NULL foreign key; total participation on both sides of a 1:1 may allow the two tables to be merged."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A coaching institute keeps this description. Each student has a unique roll number, a name, and any number of phone numbers. Each course has a unique code and a title. A student may join many courses and a course may have many students, and for each joining the grade is stored. Each course is taught in one or more sections; a section is identified by its number inside the course and also has a room. Each student is guided by exactly one faculty mentor, and a faculty member may mentor many students; faculty have a unique id and a name. Find the minimum number of tables needed and write out each table with its key.",
+    "steps": [
+      {
+        "text": "Underline the nouns to get candidate entity sets: STUDENT, COURSE, SECTION, FACULTY. Four entity sets, not four tables yet.",
+        "math": "E = \\{\\text{STUDENT}, \\text{COURSE}, \\text{SECTION}, \\text{FACULTY}\\}"
+      },
+      {
+        "text": "Find the key of each. Roll number identifies a student, code identifies a course, id identifies a faculty member. A section number is unique only inside its course, so SECTION has a partial key and depends on COURSE: it is a weak entity.",
+        "math": "\\text{key}(\\text{SECTION}) = \\{\\text{course code}, \\text{section no}\\}"
+      },
+      {
+        "text": "Flag the repeating attributes. A student may have several phone numbers, so phone is multivalued and cannot stay as a column of STUDENT.",
+        "math": "\\text{phone} \\rightarrow \\text{own table}"
+      },
+      {
+        "text": "Classify the three relationships. Joining is many-to-many with the attribute grade, so it needs a junction table. Mentoring is many-to-one from student to faculty, so it is absorbed as a foreign key in STUDENT. Taught-in is one-to-many from COURSE to SECTION and is identifying, so SECTION keeps its own table.",
+        "math": "M{:}N \\Rightarrow \\text{table};\\quad 1{:}N \\Rightarrow \\text{foreign key}"
+      },
+      {
+        "text": "Apply the count: 3 strong entity sets (STUDENT, COURSE, FACULTY) plus 1 weak entity set (SECTION) plus 1 many-to-many relationship (JOINS) plus 1 multivalued attribute (PHONE) gives 3 + 1 + 1 + 1 = 6 tables. The two one-to-many relationships add nothing.",
+        "math": "T = 3 + 1 + 1 + 1 = 6"
+      },
+      {
+        "text": "Write the tables. STUDENT(roll, name, mentor\\_id), STUDENT\\_PHONE(roll, phone), COURSE(code, title), FACULTY(id, name), SECTION(code, section\\_no, room), JOINS(roll, code, grade). Every foreign key points at a primary key already defined.",
+        "math": "\\text{mentor\\_id} \\to \\text{FACULTY.id},\\quad \\text{SECTION.code} \\to \\text{COURSE.code}"
+      },
+      {
+        "text": "Check for merges you have wrongly allowed. JOINS cannot fold into STUDENT because one student appears once per course; STUDENT\\_PHONE cannot fold into STUDENT because the number of phones varies. Nothing further collapses, so 6 is minimal.",
+        "math": "6 \\text{ is minimum}"
+      }
+    ],
+    "answer": "Six tables: STUDENT(roll, name, mentor\\_id), STUDENT\\_PHONE(roll, phone), FACULTY(id, name), COURSE(code, title), SECTION(code, section\\_no, room) and JOINS(roll, code, grade). The count is 3 strong entities + 1 weak entity + 1 many-to-many relationship + 1 multivalued attribute, and the two one-to-many relationships disappear into foreign keys."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Read the scenario twice and list every noun phrase. Each one is a candidate entity set; keep the list even for the ones you will later discard, because the discarded ones are exactly the traps.",
+      "Decide the key of each entity set. If the scenario gives a number or code that is unique, that is the key. If the unique part is only unique within something else, you have a weak entity, so write its key as owner key plus partial key.",
+      "Flag attributes that can repeat, such as phone numbers, addresses or skills. Each becomes its own table, keyed by the owner's key plus the value.",
+      "For every verb or possessive in the scenario, decide the cardinality ratio by asking the question twice: 'one X, how many Y?' and 'one Y, how many X?'. The answer that is 'many' on one side tells you where the foreign key goes.",
+      "Apply the counting rule: strong entities + weak entities + many-to-many relationships + multivalued attributes. Do not add one-to-many relationships, and do not add a table for a one-to-one relationship unless participation on both sides is total and the two are kept apart.",
+      "Write each table as a list of columns, then put the primary key first and underline it. Add the foreign keys and check that each one points at a primary key that already exists.",
+      "Test minimality: try merging each pair of tables and ask whether information is lost or duplicated. If a merge loses a row or repeats a value, the count stands.",
+      "State the number and then the table list. If the question asks only for the number, the list is your check that the number is right."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Counting a one-to-many relationship as its own table.",
+      "engineered": "The scenario says a department has many employees, so the option list offers 'one table for the department, one for the employee, one for the works-in relationship' — one too many. The distractor is always the count you get by treating every diamond as a table.",
+      "fix": "A one-to-many relationship is represented by a foreign key on the many side. Only a many-to-many relationship earns a table of its own."
+    },
+    {
+      "trap": "Giving a weak entity a primary key made only of its partial key.",
+      "engineered": "Section numbers 1, 2 and 3 appear in every course, so SECTION(section\\_no) looks like a key and is offered as the answer. It is not unique across the table, and the wrong option is always the short key.",
+      "fix": "Write the key as owner key plus partial key: (course code, section number). The partial key is dashed-underlined in the diagram for exactly this reason."
+    },
+    {
+      "trap": "Reversing the direction of a one-to-many relationship, and so putting the foreign key in the wrong table.",
+      "engineered": "The scenario says one faculty member mentors many students. The distractor places faculty\\_id inside the FACULTY table, which would let one faculty member have a single student.",
+      "fix": "Put the foreign key on the many side, so STUDENT holds mentor\\_id. Say the sentence aloud: many students share one mentor, therefore the student row must record which mentor."
+    },
+    {
+      "trap": "Leaving a multivalued attribute as an ordinary column.",
+      "engineered": "Keeping phone as a column of STUDENT gives a table that cannot store two numbers without a comma-separated cell, and the option that does this usually has one fewer table than the correct count.",
+      "fix": "Any attribute that can repeat needs its own table with the owner's key as part of its key. One table fewer than the correct answer is the signature of this mistake."
+    },
+    {
+      "trap": "Treating total participation as if it were a cardinality constraint.",
+      "engineered": "The scenario says every student must have a mentor, and the options offer 'one-to-one' because each student has exactly one. Total participation says nothing about how many students share a mentor.",
+      "fix": "Ask the two questions separately. Participation: must every entity take part? Cardinality: how many on each side? A student must have a mentor (total), and a mentor may have many students (one-to-many)."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "An ER design has entity sets A, B, C (all strong), one many-to-many relationship between A and B, one one-to-many relationship from C to A, and one multivalued attribute on B. What is the minimum number of tables?",
+      "options": [
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "answer": 1,
+      "solution": "Strong entities give 3 tables, the many-to-many gives 1, the multivalued attribute gives 1, and the one-to-many is absorbed as a foreign key. Total 3 + 1 + 1 = 5. Option A forgets the multivalued attribute, option C wrongly counts the one-to-many."
+    },
+    {
+      "q": "A section of a course is identified by its section number within that course. Which is the primary key of the SECTION table after mapping?",
+      "options": [
+        "section\\_no",
+        "course\\_code",
+        "(course\\_code, section\\_no)",
+        "(course\\_code, section\\_no, room)"
+      ],
+      "answer": 2,
+      "solution": "SECTION is a weak entity of COURSE, so its key is the owner key plus the partial key, giving (course\\_code, section\\_no). Adding room would not be minimal, since room is determined by the section."
+    },
+    {
+      "q": "Each employee works in exactly one department; each department has many employees; every department must have at least one employee. How many tables does the ER design need for this part, and where is the foreign key?",
+      "options": [
+        "1 table, with department columns repeated",
+        "2 tables, foreign key dept\\_id inside EMPLOYEE",
+        "3 tables, one for the relationship",
+        "2 tables, foreign key emp\\_id inside DEPARTMENT"
+      ],
+      "answer": 1,
+      "solution": "Two strong entity sets give two tables. The one-to-many relationship is absorbed on the many side, so EMPLOYEE carries dept\\_id. Option D reverses the direction, which would allow a department to have only one employee."
+    },
+    {
+      "q": "In an ER diagram a relationship between STUDENT and COURSE is drawn with a double line on the STUDENT side. What does that tell you?",
+      "options": [
+        "Every student must take part in the relationship",
+        "Each student relates to at most one course",
+        "The relationship is many-to-many",
+        "STUDENT is a weak entity of COURSE"
+      ],
+      "answer": 0,
+      "solution": "A double line is total participation: every entity on that side must appear in the relationship. Cardinality is shown by the ratio labels or arrowheads, not by the line style."
+    },
+    {
+      "q": "A student may have several email addresses. After mapping the ER diagram to tables, which statement is correct?",
+      "options": [
+        "One row of STUDENT holds all emails in one column",
+        "A separate EMAIL table keyed by (roll, email)",
+        "A separate EMAIL table keyed by email only",
+        "Emails are dropped because they are derived"
+      ],
+      "answer": 1,
+      "solution": "A multivalued attribute becomes its own table, keyed by the owner's key plus the value, so (roll, email). Keying by email alone would forbid the same address appearing under two students."
+    }
+  ]
+}

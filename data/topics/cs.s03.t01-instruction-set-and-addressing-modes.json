@@ -1,0 +1,258 @@
+{
+  "id": "cs.s03.t01-instruction-set-and-addressing-modes",
+  "title": "Instruction set and addressing modes",
+  "whatItIs": [
+    "A processor is told what to do one small step at a time. Each step is written as a short code that names an operation and says where the data for it lives. The complete list of steps a given processor understands is its instruction set, and the rule each step uses to point at its data is its addressing mode.",
+    "An instruction is a bit pattern with fields. The opcode field says which operation, and the remaining fields say where the operands are. How many operands are named changes the flavour of the machine: a three-address format names both sources and the destination explicitly, a two-address format overwrites one source, a one-address format assumes an implicit accumulator, and a zero-address format works on a stack. To compute $Z = X + Y$ the three-address machine needs one instruction, the two-address machine two, the one-address machine three (load, add, store) and the stack machine four (push, push, add, pop). Fewer instructions per expression is not automatically faster; it usually means longer instructions.",
+    "An addressing mode is the rule for turning the operand field into the actual data. Immediate mode puts the value itself in the field, so no memory is touched. Direct mode puts an address in the field and the operand is at that address. Indirect mode puts an address in the field and the operand is at the address stored there, which costs a second memory read. Register mode names a register instead of a memory word, and register indirect mode uses a register as the pointer. Indexed or base-plus-displacement mode adds a constant in the instruction to a register, which is exactly how an array element or a structure field is reached. Relative mode adds the constant to the program counter, which is how a branch stays correct when the program is moved. Autoincrement and autodecrement update the register as a side effect, which is how a loop walks a list.",
+    "So many modes exist because each one saves something. Immediate and register modes shorten the instruction and avoid a memory trip. Indirect and register indirect modes let one instruction reach data whose address is only known at run time, which is what pointers and linked lists need. Indexed mode turns a loop over an array into one instruction plus a changing register. Relative mode makes code relocatable, because a branch expressed as a distance from the program counter does not care where the program was loaded. Each mode also costs something, and the cost is visible in two places: the number of memory accesses needed to reach the operand, and the number of bits the mode field steals from the instruction.",
+    "The instruction set also decides how many operands can be registers at once. A load-store design keeps arithmetic strictly between registers and uses only load and store to touch memory; a memory-to-memory design lets an arithmetic instruction name memory directly. The first style, typical of reduced instruction sets, has fixed-length, simple-to-decode instructions and many registers. The second, typical of complex instruction sets, has variable-length instructions and fewer registers but does more per instruction. Two smaller conventions matter when you count memory: endianness fixes whether the lowest-addressed byte of a word is the least or the most significant, and alignment rules forbid a multi-byte operand from starting at an address that is not a multiple of its size.",
+    "Exam questions here are numerical. Compute the effective address for a given mode and given register contents. Count the memory accesses for a mode. Find how many bits an instruction needs, given the number of opcodes, registers and the size of the address field. Compare the total code size of the same program written in two instruction styles. Or trace a stack machine through a postfix expression. Every one is bookkeeping on a small diagram of registers and memory, so draw that diagram before computing."
+  ],
+  "analogy": {
+    "title": "Four delivery slips handed to a courier",
+    "text": "A courier is given a slip and must produce a parcel. On one slip the parcel itself is taped to the paper, so he hands it over without moving: that is immediate mode. On the second the full street address is printed, and he drives there once: that is direct mode. On the third is a phone number, and he must ring it to learn the address before driving: that is indirect mode, and it costs two trips' worth of time. On the fourth the slip says only 'six doors on from where you are standing', which he can follow without knowing the street name at all: that is relative mode, and it is why a courier can be dropped anywhere in the city and still deliver. The same slip format, four different amounts of driving."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "How one instruction word turns into an operand. The mode field decides which path is taken: the register path skips memory entirely, while every other path ends in an effective address that memory is read at, once for register indirect and twice for indirect.",
+    "nodes": [
+      {
+        "id": "iw",
+        "label": "Instruction word",
+        "note": "opcode plus operand field",
+        "group": "key"
+      },
+      {
+        "id": "op",
+        "label": "Opcode",
+        "note": "which operation"
+      },
+      {
+        "id": "mode",
+        "label": "Mode field",
+        "note": "how to find the data",
+        "group": "key"
+      },
+      {
+        "id": "ea",
+        "label": "Effective address",
+        "note": "computed, not stored",
+        "group": "key"
+      },
+      {
+        "id": "reg",
+        "label": "Register file",
+        "note": "no address needed"
+      },
+      {
+        "id": "mem",
+        "label": "Memory",
+        "note": "read at the effective address"
+      },
+      {
+        "id": "operand",
+        "label": "Operand",
+        "group": "key"
+      }
+    ],
+    "edges": [
+      {
+        "from": "iw",
+        "to": "op",
+        "label": "decode"
+      },
+      {
+        "from": "iw",
+        "to": "mode",
+        "label": "decode"
+      },
+      {
+        "from": "mode",
+        "to": "ea",
+        "label": "add base, index, PC"
+      },
+      {
+        "from": "mode",
+        "to": "reg",
+        "label": "register modes"
+      },
+      {
+        "from": "ea",
+        "to": "mem",
+        "label": "fetch"
+      },
+      {
+        "from": "mem",
+        "to": "operand",
+        "label": "one or two reads"
+      },
+      {
+        "from": "reg",
+        "to": "operand",
+        "label": "direct"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "An instruction set architecture is the contract between software and hardware: the set of instruction formats, the operations, the registers, the addressing modes and the memory model that a program may rely on. The effective address of an operand is the memory address that the instruction actually reads or writes, computed from the operand field and the contents of named registers. In base-plus-displacement mode it is $(R_b) + d$; in indexed mode $(R_x) + d$; in register indirect mode $(R_b)$; in direct mode $d$; in indirect mode $M[d]$; and in relative mode $(PC) + L + d$, where $L$ is the instruction length and $d$ is a signed displacement. Two instructions that look different therefore cost different numbers of memory cycles, and that count, not the mnemonic, is what a performance question is asking about.",
+    "formulas": [
+      {
+        "name": "Effective address, base plus displacement",
+        "latex": "EA = (R_b) + d",
+        "note": "The same form serves indexed mode with $R_x$ and $d$. $d$ is signed, so a negative displacement addresses backwards."
+      },
+      {
+        "name": "PC-relative effective address",
+        "latex": "EA = (PC) + L + d",
+        "note": "$PC$ holds the address of the current instruction and $L$ its length in addressable units, so the base is the next instruction. Using the current instruction's address instead is the classic error."
+      },
+      {
+        "name": "Instruction length",
+        "latex": "L = o + m + k\\left\\lceil \\log_2 R \\right\\rceil + a",
+        "note": "$o$ bits of opcode, $m$ bits of mode, $k$ register fields over $R$ registers, and $a$ bits of address. Adding one more opcode bit halves the number of opcodes the format can express."
+      },
+      {
+        "name": "Memory accesses for the operand",
+        "latex": "\\text{immediate} = 0,\\; \\text{register} = 0,\\; \\text{direct} = 1,\\; \\text{indirect} = 2",
+        "note": "Counts exclude the instruction fetch itself. Register indirect is 1 and indexed is 1."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A word-addressable machine has 16-bit words and 16-bit addresses. The instruction at address 0200H is one word long, its address field holds $A = 0400H$, and the registers are $R_1 = 1000H$ and $R_3 = 0100H$. Memory holds $M[0400H] = 1200H$, $M[1200H] = 0037H$, $M[1000H] = 0055H$, $M[0500H] = 0042H$ and $M[0601H] = 0099H$. Find the effective address, the operand and the number of operand memory accesses for six modes.",
+    "steps": [
+      {
+        "text": "Fix the program counter first, because one mode depends on it. The instruction occupies one word at 0200H, so after the fetch the next instruction starts at 0201H. Write $PC_{next} = 0201H$ and keep it separate from the instruction's own address.",
+        "math": "PC_{next} = 0200H + 1 = 0201H"
+      },
+      {
+        "text": "Immediate mode: the operand field is the operand. There is no address and no memory read, so $EA$ does not exist for this mode; the value is 0400H.",
+        "math": "\\text{operand} = A = 0400H, \\quad \\text{accesses} = 0"
+      },
+      {
+        "text": "Direct mode: the address field is the address. $EA = 0400H$, and the operand is the word stored there, 1200H. One memory read.",
+        "math": "EA = 0400H, \\quad \\text{operand} = M[0400H] = 1200H"
+      },
+      {
+        "text": "Indirect mode: the address field points at a pointer. The first read gives $M[0400H] = 1200H$, which becomes the effective address, and the second read gives the operand $M[1200H] = 0037H$. Two memory reads.",
+        "math": "EA = M[0400H] = 1200H, \\quad \\text{operand} = M[1200H] = 0037H"
+      },
+      {
+        "text": "Register indirect through $R_1$: the register is the pointer, so $EA = 1000H$ and the operand is $M[1000H] = 0055H$. One memory read, and the address field is not used at all.",
+        "math": "EA = (R_1) = 1000H, \\quad \\text{operand} = M[1000H] = 0055H"
+      },
+      {
+        "text": "Indexed mode with $R_3$: add the displacement in the instruction to the register. $0100H + 0400H = 0500H$, so the operand is $M[0500H] = 0042H$, one memory read.",
+        "math": "EA = (R_3) + A = 0100H + 0400H = 0500H"
+      },
+      {
+        "text": "PC-relative mode: add the displacement to the address of the next instruction, not to the address of this one. $0201H + 0400H = 0601H$, so the operand is $M[0601H] = 0099H$. Using 0200H here would give 0600H and the wrong word.",
+        "math": "EA = PC_{next} + A = 0201H + 0400H = 0601H"
+      },
+      {
+        "text": "Total the operand accesses across the six modes: 0, 1, 2, 0, 1 and 1, giving 5 reads for six instructions. If each memory read costs one cycle and the fetch costs one, the six instructions need 6 fetches plus 5 operand reads, that is 11 cycles on a machine that does not overlap them.",
+        "math": "\\text{reads} = 0+1+2+0+1+1 = 5, \\quad \\text{total} = 6 + 5 = 11"
+      }
+    ],
+    "answer": "Immediate gives the value 0400H with no access. Direct gives $EA = 0400H$ and operand 1200H. Indirect gives $EA = 1200H$ and operand 0037H with two reads. Register indirect through $R_1$ gives $EA = 1000H$ and operand 0055H. Indexed with $R_3$ gives $EA = 0500H$ and operand 0042H. PC-relative gives $EA = 0601H$ and operand 0099H."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on addressing modes",
+    "steps": [
+      "Draw the machine before computing: a box of registers with their values, a strip of memory with the words you were given, and the instruction's fields. Almost every error on this topic is a misread register, not a misread mode.",
+      "Decide whether the machine is word-addressable or byte-addressable, because it decides every increment. If words are 4 bytes and the machine is byte-addressable, consecutive words differ by 4, not by 1.",
+      "Name the mode explicitly and write its formula before substituting. Direct is $EA = A$; indirect is $EA = M[A]$; register indirect is $EA = (R)$; indexed is $(R_x) + A$; relative is $PC_{next} + A$; immediate has no $EA$ at all.",
+      "For a relative branch, compute the base as the address of the next instruction, which is the current address plus the instruction length. Then add the signed displacement, keeping the arithmetic in hexadecimal and borrowing properly.",
+      "Count memory accesses with the instruction fetch held separate. Immediate and register modes need none, direct, indexed and register indirect need one, indirect needs two, and autoincrement needs the same as its base mode.",
+      "For an encoding question, add the fields: opcode bits, mode bits, one field per register operand at $\\lceil \\log_2 R \\rceil$ bits each, and the address field. Subtract the total from the word size to find what is left, and check the leftover is not negative.",
+      "Check the answer against the address space. An effective address wider than the machine's address size means you have added a displacement to something you should have used directly.",
+      "State the answer as the question asks: effective address, operand value, or access count. Those are three different numbers and mixing them up costs the mark."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Computing a PC-relative address from the address of the current instruction.",
+      "engineered": "The two answers differ by exactly the instruction length, so both appear in the options and the wrong one looks tidier. For a 4-byte instruction at 1000H with offset $-16$, the right answer is $1004 - 16 = 0FF4H$ and the trap is $1000 - 16 = 0FF0H$.",
+      "fix": "Write $PC_{next} = PC + L$ on its own line before adding the displacement, and remember the displacement is signed."
+    },
+    {
+      "trap": "Counting indirect mode as one memory access.",
+      "engineered": "The question asks for the number of memory reads to fetch the operand and offers 1 and 2. One read fetches the pointer, and only the second read fetches the operand.",
+      "fix": "Ask how many boxes you must open: indirect opens two, direct opens one, register indirect opens one, immediate opens none."
+    },
+    {
+      "trap": "Assuming autoincrement adds 1 to the register.",
+      "engineered": "With 4-byte words and a 4-byte operand the register must advance by 4, and both 1004H and 1001H are offered.",
+      "fix": "The increment is the size of the operand in addressable units, not the number one. On a byte-addressable machine with a 4-byte operand, add 4."
+    },
+    {
+      "trap": "Treating the address field as the operand in direct mode, or as an address in immediate mode.",
+      "engineered": "Both modes carry a number in the same field, so a question that gives $A = 0400H$ and asks for the operand invites the answer 0400H in direct mode. In direct mode the operand is what lives at 0400H.",
+      "fix": "Say the mode's sentence out loud: immediate means the field is the value, direct means the field is the address. If the question asks for an effective address, immediate mode has none."
+    },
+    {
+      "trap": "Believing a machine with more addressing modes always executes a program faster.",
+      "engineered": "An option claims the richer instruction set finishes in fewer cycles. Richer modes usually mean a longer mode field, longer instructions and extra decode time, and the per-instruction advantage can be eaten by the extra fetch cycles.",
+      "fix": "Compare totals, not instruction counts: instructions $\\times$ cycles per instruction, plus the bytes fetched. Fewer, longer instructions can lose."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Ignoring the instruction fetch, how many memory accesses does an operand in indirect mode need?",
+      "options": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "answer": 2,
+      "solution": "The first access reads the address stored in the address field, and the second reads the operand at that address. Direct mode needs one, register indirect one, and immediate none."
+    },
+    {
+      "q": "A machine has $R_1 = 2000H$ used as a base register, an index register holding 0100H, and a displacement of 20H. What is the effective address of a base-plus-index operand?",
+      "options": [
+        "2020H",
+        "2120H",
+        "2200H",
+        "0200H"
+      ],
+      "answer": 1,
+      "solution": "$EA = (R_1) + (R_x) + d = 2000H + 0100H + 20H = 2120H$. Option A adds only the displacement, and option C ignores the displacement."
+    },
+    {
+      "q": "A branch instruction is 4 bytes long, starts at address 1000H, and contains a signed offset of $-16$. What is the target address?",
+      "options": [
+        "0FF4H",
+        "0FF0H",
+        "1010H",
+        "0FE4H"
+      ],
+      "answer": 0,
+      "solution": "The base is the next instruction, $1000H + 4 = 1004H$, and the offset is negative: $1004H - 10H = 0FF4H$. Option B uses the current address as the base, which is the standard trap."
+    },
+    {
+      "q": "An instruction is 32 bits long, has an 8-bit opcode, and names two register operands from a file of 16 registers. How many bits are available for an immediate value?",
+      "options": [
+        "8",
+        "12",
+        "16",
+        "20"
+      ],
+      "answer": 2,
+      "solution": "Each register field needs $\\lceil \\log_2 16 \\rceil = 4$ bits, so the two fields take 8 bits. That leaves $32 - 8 - 8 = 16$ bits for the immediate."
+    },
+    {
+      "q": "A register $R_2$ holds 1000H and is used in an autoincrement mode with a 4-byte operand on a byte-addressable machine. What does $R_2$ hold afterwards?",
+      "options": [
+        "1001H",
+        "1004H",
+        "1008H",
+        "1000H"
+      ],
+      "answer": 1,
+      "solution": "The register advances by the size of the operand it just addressed, which is 4 bytes, so $1000H + 4 = 1004H$. Option A assumes a one-byte operand and option C double-counts the size."
+    }
+  ]
+}

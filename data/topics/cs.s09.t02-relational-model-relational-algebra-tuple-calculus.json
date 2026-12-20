@@ -1,0 +1,273 @@
+{
+  "id": "cs.s09.t02-relational-model-relational-algebra-tuple-calculus",
+  "title": "Relational model: relational algebra, tuple calculus, SQL",
+  "whatItIs": [
+    "A table of rows and columns is such an ordinary object that it is easy to forget it has exact rules. Give that table a name, forbid two identical rows, and fix the order of the columns once and for all. Then the table stops being a casual arrangement of facts and becomes something with exact rules. In database language that upgraded table is a relation, and once relations are all you have, every question you want to ask of the data must be written as an operation that builds a new one out of old ones. The relational model is the study of those operations and of the languages built on them.",
+    "The model has three parts that examiners keep separate and readers keep confusing. The structure is the relation itself: a set of tuples over a fixed set of attributes, each attribute drawing values from a domain. The constraints are the rules the data must obey, chiefly that a designated set of attributes, the key, is unique. The languages are the ways of asking questions, and there are three of them in this topic: relational algebra, tuple relational calculus, and SQL.",
+    "Relational algebra is procedural: you say how to build the answer, step by step, out of six primitive operators. Selection, written sigma with a condition, keeps the rows that satisfy the condition. Projection, written pi with a list of attributes, keeps those columns and discards the rest. Cartesian product pairs every row of one relation with every row of another. Renaming changes a relation or attribute name. Union and set difference combine two relations that have the same attributes. Everything else — join, intersection, division, outer join — is defined in terms of these six.",
+    "Tuple relational calculus is declarative: you describe the answer as the set of all tuples that satisfy a logical formula, and you say nothing about how to find them. A query looks like the set of tuples t such that there exists a tuple s in some relation with t and s agreeing on certain attributes, and some condition holds. Because an unrestricted formula can describe an infinite set, the calculus carries a safety rule: every value mentioned must come from the domains of the relations involved. With that restriction, the calculus and the algebra describe exactly the same set of queries.",
+    "SQL is the language that databases actually speak, and it mixes all three ideas. A SELECT-FROM-WHERE block is a projection over a product with a selection, so it maps directly onto the algebra. GROUP BY and the aggregate functions do not exist in the pure algebra and are the one place where SQL is strictly more expressive in practice. Nested queries, EXISTS and NOT EXISTS let you write the calculus directly. NULL brings three-valued logic, where a comparison can be true, false or unknown, and that single fact explains most of the surprising answers SQL gives.",
+    "The exam question is nearly always a translation: here is an English sentence and some small tables, write the algebra expression, or the calculus expression, or the SQL, or say how many rows the expression returns. So the skill is mechanical translation plus row counting on concrete data. Draw the tables, apply the operations in order, and count the rows at each step; the count catches almost every error before you write the final answer."
+  ],
+  "analogy": {
+    "title": "A clerk, a stack of forms, and a set of cardboard stencils",
+    "text": "Picture an office clerk with a pile of admission forms and a drawer of cardboard stencils. One stencil has a narrow slot cut in it, and only the forms whose city is Pune fit through: that is selection, and the forms come out otherwise untouched. A second tool is a paper cutter that slices away columns, leaving only names and roll numbers: that is projection, and it can leave two identical slips behind, which is why projection must then drop duplicates. To answer 'which student took which subject', the clerk takes the student list and the subject list, lines them up so that matching roll numbers sit side by side, and staples each pair: that is a join, and the roll number appears on both lists, so one copy is thrown away. To merge two piles of forms of identical shape the clerk interleaves them and discards exact repeats: that is union. Then comes the question no single pass can answer, 'which students attended every one of the five camps'. The clerk cannot answer it by scanning once; they must hold each student's card against the full list of five camps and keep only those cards that survive all five comparisons. That slow comparison against a whole list is division, and it is the reason division is the operator people forget."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "How the operators stack. The six primitives at the top build everything else; join, intersection and division are derived. The two arrows on the right show that the same query can be written three ways — as an algebra expression, as a calculus formula, or as SQL — and the exam asks you to move between them.",
+    "nodes": [
+      {
+        "id": "rel",
+        "label": "Relation",
+        "note": "named set of tuples, fixed attributes",
+        "group": "key"
+      },
+      {
+        "id": "prim",
+        "label": "Six primitives",
+        "note": "sigma, pi, times, rho, union, minus",
+        "group": "key"
+      },
+      {
+        "id": "sel",
+        "label": "Selection sigma",
+        "note": "keeps rows"
+      },
+      {
+        "id": "proj",
+        "label": "Projection pi",
+        "note": "keeps columns, drops duplicates"
+      },
+      {
+        "id": "prod",
+        "label": "Cartesian product"
+      },
+      {
+        "id": "join",
+        "label": "Join",
+        "note": "product plus selection plus projection"
+      },
+      {
+        "id": "div",
+        "label": "Division",
+        "note": "'for all' questions"
+      },
+      {
+        "id": "trc",
+        "label": "Tuple calculus",
+        "note": "declarative, needs safety"
+      },
+      {
+        "id": "sql",
+        "label": "SQL",
+        "note": "SFW, GROUP BY, EXISTS",
+        "group": "key"
+      }
+    ],
+    "edges": [
+      {
+        "from": "rel",
+        "to": "prim",
+        "label": "queried by"
+      },
+      {
+        "from": "prim",
+        "to": "sel"
+      },
+      {
+        "from": "prim",
+        "to": "proj"
+      },
+      {
+        "from": "prim",
+        "to": "prod"
+      },
+      {
+        "from": "prod",
+        "to": "join",
+        "label": "with sigma and pi"
+      },
+      {
+        "from": "sel",
+        "to": "div"
+      },
+      {
+        "from": "proj",
+        "to": "div"
+      },
+      {
+        "from": "prim",
+        "to": "trc",
+        "label": "same expressive power"
+      },
+      {
+        "from": "trc",
+        "to": "sql",
+        "label": "EXISTS and NOT EXISTS"
+      },
+      {
+        "from": "join",
+        "to": "sql",
+        "label": "SELECT-FROM-WHERE"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A relation schema $R(A_1,\\dots,A_n)$ is a name with a set of attributes, each with a domain; a relation instance $r$ is a finite subset of $D(A_1)\\times\\dots\\times D(A_n)$. Relational algebra is the algebra over instances generated by selection $\\sigma_C$, projection $\\pi_L$, Cartesian product $\\times$, renaming $\\rho$, union $\\cup$ and difference $-$; a query is any expression built from these and returns an instance of the same kind. Tuple relational calculus expresses a query as $\\{t \\mid \\varphi(t)\\}$ where $\\varphi$ is a first-order formula over tuple variables ranging on relations; the query is safe if every value in the result comes from the active domain of the database or from a constant in $\\varphi$.",
+    "formulas": [
+      {
+        "name": "Natural join built from primitives",
+        "latex": "R \\bowtie S = \\pi_{A(R)\\cup A(S)}\\Big(\\sigma_{R.B_1=S.B_1 \\wedge \\dots \\wedge R.B_m=S.B_m}(R \\times S)\\Big)",
+        "note": "The $B_i$ are exactly the attributes common to $R$ and $S$. Each common attribute appears once in the result, which is why the projection has to name the union of the attribute sets."
+      },
+      {
+        "name": "Division",
+        "latex": "R(X,Y) \\div S(Y) = \\{x \\mid \\forall y \\in S,\\ (x,y) \\in R\\} = \\pi_X(R) - \\pi_X\\big((\\pi_X(R)\\times S) - R\\big)",
+        "note": "The identity on the right is the standard way to build division from the primitives: start with every candidate $x$, subtract those that miss at least one $y$."
+      },
+      {
+        "name": "Tuple calculus form",
+        "latex": "\\{t \\mid \\exists s \\in S\\ (t[A] = s[A] \\wedge \\varphi(t))\\}",
+        "note": "Exists corresponds to a join, for-all to division, and a negated exists to set difference. Safety requires every constant in $\\varphi$ to lie in the domain."
+      },
+      {
+        "name": "Cardinality of a Cartesian product",
+        "latex": "|R \\times S| = |R| \\cdot |S|,\\qquad |\\pi_L(R)| \\le |R|",
+        "note": "The product multiplies row counts; projection can only shrink or keep the count, and it shrinks exactly when two rows agree on the kept attributes."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "The tables are EMP(eid, name) = {(1, Asha), (2, Bimal), (3, Chen), (4, Divya)}, PROJ(pid, pname, dept) = {(p1, Apollo, R\\&D), (p2, Borealis, R\\&D), (p3, Cirrus, Ops)} and WORKS(eid, pid, hours) = {(1, p1, 10), (1, p2, 5), (2, p1, 8), (3, p1, 6), (3, p2, 4), (4, p3, 12)}. Write a relational-algebra expression and an equivalent SQL query for the names of employees who work on every project of department R\\&D, and give the result.",
+    "steps": [
+      {
+        "text": "Build the divisor: keep the R\\&D rows of PROJ and project their project ids. Two rows survive, so the divisor is {p1, p2}.",
+        "math": "D = \\pi_{pid}(\\sigma_{dept='R\\&D'}(PROJ)) = \\{p1, p2\\}"
+      },
+      {
+        "text": "Build the dividend: project WORKS onto the pair of attributes that will be compared, giving six pairs. Note that hours is irrelevant to the question and is projected away.",
+        "math": "\\pi_{eid,pid}(WORKS) = \\{(1,p1),(1,p2),(2,p1),(3,p1),(3,p2),(4,p3)\\}"
+      },
+      {
+        "text": "Divide. For each employee, ask whether the set of projects they work on contains both p1 and p2. Employee 1 has {p1, p2} yes; employee 2 has {p1} no; employee 3 has {p1, p2} yes; employee 4 has {p3} no.",
+        "math": "\\pi_{eid,pid}(WORKS) \\div D = \\{1, 3\\}"
+      },
+      {
+        "text": "Join the quotient back to EMP to obtain names, then project the name column. The join matches on eid, which is the only common attribute, so it is a natural join.",
+        "math": "\\pi_{name}\\big(EMP \\bowtie (\\pi_{eid,pid}(WORKS) \\div \\pi_{pid}(\\sigma_{dept='R\\&D'}(PROJ)))\\big)"
+      },
+      {
+        "text": "Read the answer off the join: eid 1 is Asha and eid 3 is Chen, so exactly two rows come back.",
+        "math": "\\{\\text{Asha}, \\text{Chen}\\}"
+      },
+      {
+        "text": "Write the SQL. The double NOT EXISTS is the mechanical translation of 'for all': there is no R\\&D project such that this employee has no row for it. The inner query refers to E.eid, so it is correlated.",
+        "math": "\\texttt{SELECT E.name FROM EMP E WHERE NOT EXISTS (SELECT * FROM PROJ P WHERE P.dept='R\\&D' AND NOT EXISTS (SELECT * FROM WORKS W WHERE W.eid=E.eid AND W.pid=P.pid))}"
+      },
+      {
+        "text": "Check the SQL against a group-by formulation: count the distinct R\\&D projects each employee works on and keep those equal to the divisor size, which is 2. Employee 1 gives 2, employee 3 gives 2, and no one else reaches 2, so the two formulations agree.",
+        "math": "\\texttt{HAVING COUNT(DISTINCT W.pid) = 2}"
+      }
+    ],
+    "answer": "Algebra: pi_name(EMP natural-join (pi_eid,pid(WORKS) div pi_pid(sigma_dept='R\\&D'(PROJ)))). SQL: the double NOT EXISTS query, or the GROUP BY version with HAVING COUNT(DISTINCT pid) = 2. Both return two rows, Asha and Chen."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Write the tables out on paper with their rows, even if the question prints them. Row counting is the only reliable check you have, and it needs the data in front of you.",
+      "Translate the English into the operations in the order the sentence forces. Words like 'whose', 'with' and 'greater than' are selections. Words like 'names of' and 'list the' are projections. Words like 'and also' or 'together with' are joins.",
+      "Decide the join condition before writing the join. If the two relations share an attribute name, a natural join is safe; if they do not, write a theta join with an explicit equality and then project.",
+      "For any 'for all' or 'every' in the question, reach for division, or for a double NOT EXISTS in SQL. 'Every' cannot be expressed by a single join, and any answer that tries is wrong however plausible it looks.",
+      "If the question asks for a count of rows, count at each stage: after the selection, after the projection with duplicates removed, after the join. A product multiplies counts, so a join that suddenly returns more rows than the larger input is usually a missing equality condition.",
+      "For SQL, keep NULL in mind. A condition on a nullable column silently discards rows, NOT IN against a list containing NULL returns nothing, and COUNT(*) counts rows while COUNT(col) skips NULLs.",
+      "Write the final expression with the outermost operation first: the last thing you do is project the answer columns, so pi belongs at the front of the expression even though it happens last.",
+      "Sanity-check the shape of the answer: the attribute list of your result should contain exactly the attributes the question asked for, no more and no fewer."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Losing or duplicating the join column in a natural join.",
+      "engineered": "Joining EMP(eid, name) with WORKS(eid, pid) gives three attributes, not four, because eid appears once. The distractor counts four columns and then projects 'eid twice'.",
+      "fix": "Count the columns as |A(R)| + |A(S)| minus the number of common attribute names. For a natural join of two relations sharing one name, that is 2 + 2 - 1 = 3."
+    },
+    {
+      "trap": "Projecting before selecting, and losing the attribute the condition needs.",
+      "engineered": "pi_name(sigma_salary>50000(EMP)) is correct; sigma_salary>50000(pi_name(EMP)) is not even well formed, because salary is gone. The option list prints both and they look symmetric.",
+      "fix": "Selection must be applied while the attributes it mentions still exist, so it goes inside. Only the final projection throws columns away."
+    },
+    {
+      "trap": "Using NOT IN against a subquery that can return NULL.",
+      "engineered": "The query asks for employees not in the set of managers. If one manager id is NULL, 'eid NOT IN (list)' evaluates to unknown for every row and the result is empty, which is offered as an option.",
+      "fix": "Use NOT EXISTS, or add a WHERE col IS NOT NULL inside the subquery. Remember that a comparison with NULL is never true."
+    },
+    {
+      "trap": "Assuming SQL treats duplicates the way relational algebra does.",
+      "engineered": "The algebra expression pi_dept(EMP) returns distinct departments, while SELECT dept FROM EMP returns one row per employee. The two options differ in count and both look right.",
+      "fix": "Algebra is set-based, so projection removes duplicates. SQL is bag-based unless you write SELECT DISTINCT or a set operation. UNION removes duplicates, UNION ALL does not."
+    },
+    {
+      "trap": "Trying to express 'works on all projects' with a join and a count that ignores duplicates.",
+      "engineered": "Counting rows in WORKS instead of distinct project ids lets an employee who logged two rows against p1 reach the count of 2 and appear in the answer.",
+      "fix": "Use COUNT(DISTINCT pid) and compare it with the size of the divisor set, or use the double NOT EXISTS, which cannot be fooled by duplicates."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "EMP has 5 rows and DEPT has 3 rows, with one attribute name in common. How many rows and columns does EMP natural-join DEPT have if every employee belongs to exactly one department and every department has at least one employee?",
+      "options": [
+        "15 rows, columns of both relations added",
+        "5 rows, columns added minus one",
+        "15 rows, columns added minus one",
+        "3 rows, columns added minus one"
+      ],
+      "answer": 1,
+      "solution": "A natural join with a foreign key matching every employee to exactly one department keeps all 5 employee rows, because each matches exactly one department. The common attribute appears once, so columns are added and one is subtracted. The 15-row options confuse a join with a product."
+    },
+    {
+      "q": "R(A,B) = {(1,2),(2,3),(3,4)} and S(A,B) = {(2,3),(3,4),(4,5)}. What is R - S?",
+      "options": [
+        "{(1,2)}",
+        "{(1,2),(4,5)}",
+        "{(2,3),(3,4)}",
+        "the empty relation"
+      ],
+      "answer": 0,
+      "solution": "Difference keeps the tuples of R that are not in S. Only (1,2) qualifies. Option B is the symmetric difference, which is not a relational-algebra operator."
+    },
+    {
+      "q": "A query returns the names of suppliers who supply every part in a given set of 4 parts. Which algebraic construction is needed?",
+      "options": [
+        "A join of SUPPLIES with the part set",
+        "Division of pi_sid,pid(SUPPLIES) by the part set",
+        "A projection of SUPPLIES onto pid",
+        "A set difference between SUPPLIES and the part set"
+      ],
+      "answer": 1,
+      "solution": "'Every' over a fixed set is division. The dividend is the supplier-part pairs and the divisor is the four part ids, so the quotient holds the suppliers whose part set contains all four."
+    },
+    {
+      "q": "SELECT dept FROM EMP returns 40 rows. EMP has 40 employees in 6 departments. What does pi_dept(EMP) return in relational algebra?",
+      "options": [
+        "40 rows",
+        "6 rows",
+        "46 rows",
+        "It is not a valid expression"
+      ],
+      "answer": 1,
+      "solution": "Algebra is set-based, so projection removes duplicate departments, leaving 6. The 40-row answer is the SQL bag semantics, which is the point of the comparison."
+    },
+    {
+      "q": "Which of these can tuple relational calculus NOT express that SQL can?",
+      "options": [
+        "A query with three nested quantifiers",
+        "A query using COUNT and GROUP BY",
+        "A query using set difference",
+        "A query with a for-all condition"
+      ],
+      "answer": 1,
+      "solution": "Pure tuple calculus has no aggregate functions, so counting and grouping are outside it. Nested quantifiers, difference and for-all conditions are all expressible in the calculus."
+    }
+  ]
+}

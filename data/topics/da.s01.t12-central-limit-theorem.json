@@ -1,0 +1,268 @@
+{
+  "id": "da.s01.t12-central-limit-theorem",
+  "title": "Central limit theorem",
+  "whatItIs": [
+    "Add up many small, unrelated amounts and something surprising happens: the total behaves like a bell, no matter what the individual amounts looked like. The individual amounts can be lopsided, chunky, or bounded on one side only. The sum still settles into the same symmetric shape.",
+    "This is the central limit theorem, and it is the reason the normal distribution appears everywhere in statistics. It says that if you take $n$ independent observations from any distribution with a finite mean $\\mu$ and finite variance $\\sigma^2$, then the sample mean $\\bar{X}$ is approximately normal with mean $\\mu$ and variance $\\sigma^2/n$, once $n$ is reasonably large.",
+    "Read that statement carefully, because each clause matters. Independence is required. A finite variance is required: distributions with such heavy tails that the variance does not exist are excluded. And 'approximately' is doing real work — the theorem is a limit statement, so for any particular $n$ the approximation is good to some degree, not exact.",
+    "The most important part is the variance $\\sigma^2/n$. Averaging shrinks the spread. The standard deviation of the sample mean is $\\sigma/\\sqrt{n}$, usually called the standard error, and it shrinks with the square root of the sample size. To halve the spread you must quadruple the sample: four times the data for half the error.",
+    "The theorem applies to sums as well as to means, because the two differ only by the factor $n$. If $S_n = X_1 + \\dots + X_n$, then $S_n$ is approximately normal with mean $n\\mu$ and variance $n\\sigma^2$. A question about a total, a total claim, or a total number of arrivals is a question about $S_n$.",
+    "The practical version is the one you use: standardise. Subtract the mean of the statistic, divide by its standard error, and compare with the standard normal table. The word 'approximately' is what makes the phrase 'assume the sample is large enough' appear in the question, and the usual rule of thumb is that $n$ around 30 is enough for a mildly skewed distribution and more is needed for a very skewed one. Standardise the statistic rather than the raw data, and the same table answers every version of the question. The theorem is a statement about the distribution of the statistic across repeated samples, not about any one sample you happen to hold."
+  ],
+  "analogy": {
+    "title": "The queue at a ticket counter",
+    "text": "Each customer takes an unpredictable time at the counter: most are quick, a few are slow, and the times have a hard floor at zero, so the distribution is skewed right. Now watch the total service time for a whole batch of 36 customers. The individual times are still lopsided, but the total is not: the fast customers and the slow ones average out, and the total ends up tightly concentrated around 36 times the mean. That is the central limit theorem in one scene. Two things are visible in it. The spread of the total grows only with the square root of the batch size, so the average time per customer becomes more predictable as the batch gets bigger. And the bell appears in the total even though no single customer's time was bell-shaped."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "Follow the top row: any population, sampled $n$ times, averaged. The bottom row is the conclusion — the average is approximately normal, centred on the population mean, with spread shrinking like one over root $n$. The two side boxes are the conditions that can break the theorem.",
+    "nodes": [
+      {
+        "id": "pop",
+        "label": "Any population",
+        "note": "mean mu, variance sigma^2",
+        "group": "key"
+      },
+      {
+        "id": "samp",
+        "label": "n independent draws",
+        "note": "same distribution",
+        "group": "key"
+      },
+      {
+        "id": "mean",
+        "label": "Sample mean",
+        "note": "the statistic",
+        "group": "key"
+      },
+      {
+        "id": "normal",
+        "label": "Approximately normal",
+        "note": "the conclusion",
+        "group": "key"
+      },
+      {
+        "id": "centre",
+        "label": "Mean mu",
+        "note": "unbiased"
+      },
+      {
+        "id": "se",
+        "label": "Standard error",
+        "note": "sigma over root n",
+        "group": "key"
+      },
+      {
+        "id": "indep",
+        "label": "Independence",
+        "note": "required"
+      },
+      {
+        "id": "fin",
+        "label": "Finite variance",
+        "note": "required"
+      },
+      {
+        "id": "z",
+        "label": "Standardise to Z",
+        "note": "then use the table"
+      }
+    ],
+    "edges": [
+      {
+        "from": "pop",
+        "to": "samp"
+      },
+      {
+        "from": "samp",
+        "to": "mean",
+        "label": "average"
+      },
+      {
+        "from": "mean",
+        "to": "normal",
+        "label": "as n grows"
+      },
+      {
+        "from": "normal",
+        "to": "centre"
+      },
+      {
+        "from": "normal",
+        "to": "se"
+      },
+      {
+        "from": "se",
+        "to": "z",
+        "label": "divide"
+      },
+      {
+        "from": "indep",
+        "to": "normal",
+        "label": "condition"
+      },
+      {
+        "from": "fin",
+        "to": "normal",
+        "label": "condition"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "Let $X_1, \\dots, X_n$ be independent random variables with the same distribution, mean $\\mu$ and finite variance $\\sigma^2$, and let $\\bar{X}_n = (X_1 + \\dots + X_n)/n$. Then as $n \\to \\infty$ the standardised mean converges in distribution to the standard normal: $P\\left(\\frac{\\bar{X}_n - \\mu}{\\sigma/\\sqrt{n}} \\le z\\right) \\to \\Phi(z)$ for every real $z$. For finite $n$ the statement is an approximation, whose quality improves with $n$ and is worse when the underlying distribution is strongly skewed.",
+    "formulas": [
+      {
+        "name": "Distribution of the sample mean",
+        "latex": "\\bar{X} \\approx N\\left(\\mu, \\frac{\\sigma^2}{n}\\right), \\qquad \\text{standard error} = \\frac{\\sigma}{\\sqrt{n}}",
+        "note": "The variance of the average is the variance of one observation divided by $n$. This is exact when the $X_i$ are normal and approximate otherwise."
+      },
+      {
+        "name": "Standardising the mean",
+        "latex": "Z = \\frac{\\bar{X} - \\mu}{\\sigma/\\sqrt{n}}",
+        "note": "This is the quantity to look up. Using $\\sigma$ instead of $\\sigma/\\sqrt{n}$ in the denominator is the most common single error in the topic."
+      },
+      {
+        "name": "The sum version",
+        "latex": "S_n = \\sum_{i=1}^{n} X_i \\approx N(n\\mu,\\, n\\sigma^2)",
+        "note": "A total is the mean multiplied by $n$, so its spread grows with $\\sqrt{n}$ while the spread of the mean shrinks."
+      },
+      {
+        "name": "When the population is normal",
+        "latex": "X_i \\sim N(\\mu,\\sigma^2) \\;\\Rightarrow\\; \\bar{X} \\sim N\\left(\\mu, \\frac{\\sigma^2}{n}\\right) \\text{ exactly}",
+        "note": "For normal data no approximation is involved at any $n$, even $n = 1$. The theorem is needed only when the population is not normal."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A machine fills packets with a mean of 20 grams and a standard deviation of 6 grams; individual fill weights are right-skewed. A sample of 36 packets is weighed. Find the probability that the sample mean lies between 18 and 22 grams, and the probability that it exceeds 22.5 grams.",
+    "steps": [
+      {
+        "text": "Note the population is not normal, so the normal model for the sample mean is an approximation justified by the theorem, with $n = 36$ and a mildly skewed population. State this rather than assuming normality silently.",
+        "math": "\\mu = 20, \\quad \\sigma = 6, \\quad n = 36"
+      },
+      {
+        "text": "Compute the standard error: the population standard deviation divided by the square root of the sample size. The square root of 36 is 6, so the standard error is exactly 1 gram.",
+        "math": "\\frac{\\sigma}{\\sqrt{n}} = \\frac{6}{\\sqrt{36}} = \\frac{6}{6} = 1"
+      },
+      {
+        "text": "Standardise the lower limit 18: it sits two standard errors below the mean.",
+        "math": "z_1 = \\frac{18 - 20}{1} = -2"
+      },
+      {
+        "text": "Standardise the upper limit 22 the same way; it sits two standard errors above.",
+        "math": "z_2 = \\frac{22 - 20}{1} = 2"
+      },
+      {
+        "text": "Use the standard normal areas. The area below 2 is 0.9772 and the area below $-2$ is 0.0228, so the area between them is the difference.",
+        "math": "P(18 \\le \\bar{X} \\le 22) = \\Phi(2) - \\Phi(-2) = 0.9772 - 0.0228 = 0.9544"
+      },
+      {
+        "text": "For the second question standardise 22.5, which is two and a half standard errors above the mean, then take the upper tail as one minus the area below.",
+        "math": "z = \\frac{22.5 - 20}{1} = 2.5, \\qquad P(\\bar{X} > 22.5) = 1 - \\Phi(2.5)"
+      },
+      {
+        "text": "The area below 2.5 is 0.9938, so the upper tail is 0.0062, about six in a thousand samples.",
+        "math": "1 - 0.9938 = 0.0062"
+      }
+    ],
+    "answer": "The sample mean lies between 18 and 22 grams with probability about 0.9544, and exceeds 22.5 grams with probability about 0.0062. Notice how tight the spread is: a single packet has standard deviation 6 grams, but the average of 36 has standard deviation 1 gram."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Decide what the statistic is: a single observation, a sample mean, or a sum. The standard error is different in each case — $\\sigma$ for one observation, $\\sigma/\\sqrt{n}$ for a mean, $\\sigma\\sqrt{n}$ for a sum.",
+      "Write down $\\mu$, $\\sigma$ and $n$, and convert a given variance to a standard deviation immediately. If the question gives the variance of the population, take the root before dividing by $\\sqrt{n}$.",
+      "Compute the standard error explicitly as its own line. This single line prevents the most common error, which is dividing by $n$ instead of $\\sqrt{n}$.",
+      "Standardise the boundary or boundaries with $z = (\\text{value} - \\mu)/\\text{standard error}$, where the value is in the same units as the statistic, not standardised already.",
+      "Translate the inequality into a table area: below a point is $\\Phi(z)$, above is $1 - \\Phi(z)$, between two points is $\\Phi(z_2) - \\Phi(z_1)$.",
+      "For a total, either standardise the total with mean $n\\mu$ and standard error $\\sigma\\sqrt{n}$, or divide everything by $n$ and use the mean version. Both give the same answer; pick one and do not mix them.",
+      "If the question gives a probability and asks for $n$ or for a threshold, invert: find $z$ from the area first, then solve the standardising equation for the unknown.",
+      "Check that the answer is plausible: a probability must lie in $[0,1]$, and an event several standard errors from the mean must have a small probability. A result like 0.99 for a value three standard errors out means the standard error was computed wrongly."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Dividing by $n$ instead of $\\sqrt{n}$.",
+      "engineered": "With $n = 36$ and $\\sigma = 6$ the two choices give standard errors 1 and $1/6$, so a probability that should be about 0.95 becomes almost 1. The distractor is offered as a number like 0.9999, which looks impressive and wrong.",
+      "fix": "Variance divides by $n$, standard deviation divides by $\\sqrt{n}$. Write the standard error line separately every time."
+    },
+    {
+      "trap": "Using the central limit theorem for a single observation.",
+      "engineered": "The question gives a skewed population and asks about one packet, and an option applies the normal model to it. The theorem says nothing about a single draw's shape.",
+      "fix": "The theorem describes the distribution of the mean or sum, not of one observation. If $n = 1$ and the population is skewed, no normal approximation is available."
+    },
+    {
+      "trap": "Assuming the theorem needs the population to be normal.",
+      "engineered": "An option states that the approximation is invalid because the population is skewed. The approximation degrades with heavy skew, but it does not require symmetry.",
+      "fix": "Only independence and finite variance are needed. Skew affects how large $n$ must be, not whether the result applies at all."
+    },
+    {
+      "trap": "Confusing the spread of the total with the spread of the mean.",
+      "engineered": "A total-over-36 question offers the standard error $\\sigma/\\sqrt{n}$ instead of $\\sigma\\sqrt{n}$. The two are reciprocals here, so the wrong answer is a tidy-looking number.",
+      "fix": "Totals get wider as $n$ grows, averages get narrower. Ask which direction the spread should move before substituting."
+    },
+    {
+      "trap": "Forgetting the independence requirement in a without-replacement sample.",
+      "engineered": "A sample is drawn without replacement from a finite batch and the question asks for the standard error of the mean. The usual formula is offered, but the draws are negatively correlated, so the true standard error is smaller.",
+      "fix": "Use $\\sigma/\\sqrt{n}$ for independent draws. Without replacement from a population of size $N$ the correction factor $\\sqrt{(N-n)/(N-1)}$ multiplies it, which is negligible only when $n$ is a small fraction of $N$."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A population has mean 100 and standard deviation 15. For samples of size 25, what is the standard error of the sample mean?",
+      "options": [
+        "3",
+        "0.6",
+        "15",
+        "75"
+      ],
+      "answer": 0,
+      "solution": "Standard error is $\\sigma/\\sqrt{n} = 15/\\sqrt{25} = 15/5 = 3$. The option 0.6 is $15/25$, dividing by $n$ instead of $\\sqrt{n}$; 75 is $15 \\times 5$, the standard error of the sum."
+    },
+    {
+      "q": "If the sample size is quadrupled, the standard error of the mean",
+      "options": [
+        "is quartered",
+        "is halved",
+        "is unchanged",
+        "is doubled"
+      ],
+      "answer": 1,
+      "solution": "The standard error is proportional to $1/\\sqrt{n}$, and $\\sqrt{4n} = 2\\sqrt{n}$, so the standard error is divided by 2. Quartering would require multiplying $n$ by 16."
+    },
+    {
+      "q": "For samples of size 36 from that population with mean 100 and standard deviation 15, what is $P(\\bar{X} > 103)$ approximately?",
+      "options": [
+        "0.1587",
+        "0.1151",
+        "0.8413",
+        "0.0228"
+      ],
+      "answer": 0,
+      "solution": "The standard error is 3, so $z = (103-100)/3 = 1$ and $P(Z > 1) = 1 - 0.8413 = 0.1587$. The option 0.8413 is the lower tail; 0.1151 corresponds to $z = 1.2$."
+    },
+    {
+      "q": "Which condition is NOT required for the central limit theorem to apply to the sample mean?",
+      "options": [
+        "Independence of the observations",
+        "A finite population variance",
+        "A normally distributed population",
+        "A sufficiently large sample for a good approximation"
+      ],
+      "answer": 2,
+      "solution": "The population may have any shape with a finite variance; normality of the population is not required. Independence and finite variance are genuine requirements, and the sample size controls only the quality of the approximation."
+    },
+    {
+      "q": "A sum of 100 independent observations has mean 5 each and standard deviation 2 each. What is the standard deviation of the sum?",
+      "options": [
+        "0.2",
+        "2",
+        "20",
+        "200"
+      ],
+      "answer": 2,
+      "solution": "The variance of the sum is $n\\sigma^2 = 100 \\times 4 = 400$, so the standard deviation is $\\sqrt{400} = 20$. The option 0.2 is the standard error of the mean, $2/10$."
+    }
+  ]
+}

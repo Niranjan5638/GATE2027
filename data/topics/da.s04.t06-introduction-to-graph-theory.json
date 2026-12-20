@@ -1,0 +1,259 @@
+{
+ "id": "da.s04.t06-introduction-to-graph-theory",
+ "title": "introduction to graph theory",
+ "whatItIs": [
+  "A graph is a drawing of things and the connections between them. Each thing is a dot, each connection is a line joining two dots, and almost every question about networks starts from that picture. The dots are called vertices and the lines are called edges; the number of edges meeting a dot is its degree.",
+  "Two flavours matter. In an undirected graph an edge has no direction, so 'road between A and B' is the same edge read either way. In a directed graph, also called a digraph, each edge has an arrow, so every vertex has an in-degree and an out-degree, and the two sums are equal to each other because each edge contributes exactly one to each.",
+  "A path is a sequence of edges that gets you from one vertex to another without repeating a vertex; a cycle is a path that returns to where it started. A graph is connected when a path exists between every pair of vertices, and a connected graph with no cycle is a tree, which is the sparsest connected shape possible: $n$ vertices and exactly $n-1$ edges. Remove connectivity and you get a forest, a collection of trees.",
+  "Graphs are stored in one of two ways, and the choice is a favourite exam question. An adjacency matrix is an $n \\times n$ table with a 1 in row $i$, column $j$ when the edge $i \\to j$ exists; it answers 'is there an edge?' in constant time and costs $\\Theta(n^2)$ memory even for a graph with three edges. An adjacency list stores, for each vertex, only its neighbours; it costs $\\Theta(n + m)$ memory and takes time proportional to the degree to find a neighbour.",
+  "Counting is what the exam actually tests. The sum of all degrees equals twice the number of edges, so a graph with 12 edges has degree sum 24. A simple undirected graph on $n$ vertices has at most $n(n-1)/2$ edges, reached by the complete graph $K_n$. A tree on $n$ vertices has degree sum $2n-2$. And a graph is bipartite, meaning its vertices split into two groups with edges only across, exactly when it contains no cycle of odd length."
+ ],
+ "analogy": {
+  "title": "Who has messaged whom in a class group",
+  "text": "Take one class of 40 students. Draw a dot for each student and put an arrow from A to B when A has sent B a private message. This is a directed graph, and the direction carries real information: the arrow tells you who started the conversation, so Asha messaging Bala and Bala messaging Asha are two separate arrows. A student's out-degree is the number of people they have messaged and the in-degree is the number they have heard from, and the two totals across the class are equal because every arrow has exactly one tail. Now ignore the direction and keep only 'these two have talked' as a single undirected line: the sum of degrees doubles, because each conversation is now counted at both ends. If everyone in the class has talked to everyone else you have drawn $K_{40}$, which is $40 \\times 39 / 2 = 780$ lines — the reason a group chat with 40 people has 780 possible one-to-one threads."
+ },
+ "diagram": {
+  "kind": "concept-map",
+  "component": "concept-map",
+  "caption": "Read this map from the top down. The two shapes on the left — degree and edge count — are the quantities you are asked to compute; the three shapes on the right are the structures those quantities detect.",
+  "nodes": [
+   {
+    "id": "g",
+    "label": "Graph",
+    "note": "vertices + edges",
+    "group": "key"
+   },
+   {
+    "id": "v",
+    "label": "Vertex",
+    "note": "a thing"
+   },
+   {
+    "id": "e",
+    "label": "Edge",
+    "note": "a connection"
+   },
+   {
+    "id": "deg",
+    "label": "Degree",
+    "note": "edges at a vertex"
+   },
+   {
+    "id": "hand",
+    "label": "Degree sum $= 2m$",
+    "note": "handshake lemma"
+   },
+   {
+    "id": "path",
+    "label": "Path and cycle"
+   },
+   {
+    "id": "conn",
+    "label": "Connected"
+   },
+   {
+    "id": "tree",
+    "label": "Tree",
+    "note": "$m = n-1$"
+   },
+   {
+    "id": "bip",
+    "label": "Bipartite",
+    "note": "no odd cycle"
+   }
+  ],
+  "edges": [
+   {
+    "from": "g",
+    "to": "v"
+   },
+   {
+    "from": "g",
+    "to": "e"
+   },
+   {
+    "from": "v",
+    "to": "deg"
+   },
+   {
+    "from": "deg",
+    "to": "hand",
+    "label": "sum over all"
+   },
+   {
+    "from": "e",
+    "to": "path"
+   },
+   {
+    "from": "path",
+    "to": "conn"
+   },
+   {
+    "from": "conn",
+    "to": "tree",
+    "label": "and acyclic"
+   },
+   {
+    "from": "path",
+    "to": "bip",
+    "label": "no odd cycle"
+   }
+  ]
+ },
+ "formal": {
+  "definition": "A graph $G = (V, E)$ is a set of vertices $V$ with $|V| = n$ and a set of edges $E$ with $|E| = m$, where each edge is a pair of vertices. In a simple graph the pairs are unordered, distinct, and no pair repeats, so $m \\le n(n-1)/2$. The degree $\\deg(v)$ is the number of edges incident to $v$. A path of length $k$ is a sequence $v_0, e_1, v_1, \\dots, e_k, v_k$ of distinct vertices and edges; a cycle is the same with $v_k = v_0$. $G$ is connected if every pair of vertices is joined by a path, and a tree is a connected acyclic graph. $G$ is bipartite if $V$ can be split into $V_1, V_2$ with every edge having one end in each part.",
+  "formulas": [
+   {
+    "name": "Handshake lemma",
+    "latex": "\\sum_{v \\in V} \\deg(v) = 2m",
+    "note": "Every edge is counted once at each end. Consequence: the number of vertices of odd degree is always even, so a degree sequence with three odd numbers is impossible."
+   },
+   {
+    "name": "Maximum edges in a simple graph",
+    "latex": "m \\le \\binom{n}{2} = \\frac{n(n-1)}{2}, \\qquad \\#\\{\\text{labelled graphs on } n \\text{ vertices}\\} = 2^{\\,n(n-1)/2}",
+    "note": "There are $\\binom{n}{2}$ possible pairs and each pair is either an edge or not, which gives the count $2^{\\binom{n}{2}}$."
+   },
+   {
+    "name": "Tree identity",
+    "latex": "G \\text{ connected and acyclic} \\iff m = n - 1 \\;\\Rightarrow\\; \\sum_v \\deg(v) = 2n-2",
+    "note": "Any two of 'connected', 'acyclic', '$m = n-1$' imply the third. A forest with $k$ components has $m = n-k$."
+   },
+   {
+    "name": "Walks from the adjacency matrix",
+    "latex": "\\left(A^k\\right)_{ij} = \\#\\{\\text{walks of length } k \\text{ from } i \\text{ to } j\\}",
+    "note": "In particular $(A^2)_{ii} = \\deg(i)$, so the trace of $A^2$ equals the degree sum $2m$."
+   }
+  ]
+ },
+ "worked": {
+  "prompt": "A simple undirected graph $G$ has vertex set $\\{1,2,3,4,5\\}$ and edge set $\\{12, 13, 14, 23, 24, 45\\}$. Find the degree of every vertex and the number of edges, decide whether $G$ is connected, whether it contains a cycle, and whether it is a tree, and count the walks of length 2 that start at vertex 5.",
+  "steps": [
+   {
+    "text": "Read off the degree of each vertex by counting the edges that mention it. Vertex 1 appears in 12, 13, 14, so $\\deg(1) = 3$; vertex 2 appears in 12, 23, 24, so $\\deg(2) = 3$; vertex 3 appears in 13, 23, so $\\deg(3) = 2$; vertex 4 appears in 14, 24, 45, so $\\deg(4) = 3$; vertex 5 appears only in 45, so $\\deg(5) = 1$.",
+    "math": "\\deg = (3,3,2,3,1)"
+   },
+   {
+    "text": "Add the degrees and halve, then compare with the edge list: $3+3+2+3+1 = 12$, so $m = 12/2 = 6$. The edge set has exactly six members, so the count agrees.",
+    "math": "\\sum \\deg = 12,\\; m = 6"
+   },
+   {
+    "text": "Check the parity rule: the odd degrees are 3, 3, 3 and 1 — four of them, an even number, so nothing is inconsistent. A hand count giving three odd degrees would mean an edge was missed.",
+    "math": "\\#\\{\\text{odd degrees}\\} = 4"
+   },
+   {
+    "text": "Test connectivity by walking: $5-4-1-2-3$ reaches every vertex, so $G$ is connected. It also contains the cycle $1-2-3-1$, so it is not acyclic.",
+    "math": "5 \\to 4 \\to 1 \\to 2 \\to 3"
+   },
+   {
+    "text": "Apply the tree test. A tree on 5 vertices needs $m = n-1 = 4$ edges; here $m = 6$. $G$ is connected but has 2 extra edges, which is exactly the number of independent cycles, so $G$ is not a tree.",
+    "math": "m = 6 \\ne 5-1 = 4"
+   },
+   {
+    "text": "Count walks of length 2 from vertex 5. The only neighbour of 5 is 4, so every such walk goes $5 \\to 4 \\to x$ for each neighbour $x$ of 4. The neighbours of 4 are 1, 2 and 5, giving three walks: $5-4-1$, $5-4-2$, $5-4-5$.",
+    "math": "\\left(A^2\\right)_{55} = \\deg(4) = 3"
+   },
+   {
+    "text": "Cross-check with the complement. $K_5$ has $\\binom{5}{2} = 10$ edges and $G$ has 6, so the complement has 4 edges: $15, 25, 34, 35$. Its degrees are $4 - \\deg = (1,1,2,1,3)$, summing to 8, which is $2 \\times 4$ as required.",
+    "math": "10 - 6 = 4"
+   }
+  ],
+  "answer": "The degree sequence is $(3,3,2,3,1)$ and $m = 6$; the degree sum $12 = 2m$ checks out. $G$ is connected and contains the triangle $1-2-3-1$, so it is not a tree (a tree on 5 vertices would have 4 edges). There are 3 walks of length 2 starting at vertex 5, all of them through vertex 4."
+ },
+ "procedure": {
+  "title": "How to answer the standard exam question on graph basics",
+  "steps": [
+   "Draw the graph before doing anything else. Put the vertices down first, then add the edges one at a time and tick them off the list; almost every error in this topic is a missed or double-counted edge.",
+   "Compute every degree by counting incident edges, then add them and divide by 2. Use the result as a check against the given edge count — if the two disagree, you have misread the edge list, not discovered a theorem.",
+   "If a degree sequence is given instead of a graph, run the two quick tests first: the sum must be even, and the number of odd degrees must be even. Then check the largest degree against $n-1$ and the sum against $n(n-1)$.",
+   "For 'is it a tree?', test connectivity (a walk or a traversal) and the edge count $m = n-1$. Report which of the two conditions fails, because the options usually separate them.",
+   "For 'is it bipartite?', two-colour the graph from any vertex. If you are ever forced to give a neighbour the same colour, you have found an odd cycle and the answer is no.",
+   "For walk and path counts, write the adjacency matrix and square it, or reason locally: the number of walks of length 2 from $u$ is the number of neighbours of $u$, and from $u$ to $v$ it is the number of common neighbours.",
+   "For extremal questions ('maximum edges such that...'), use the standard counts: simple graph $n(n-1)/2$, tree $n-1$, forest with $k$ parts $n-k$, complete bipartite with parts $p$ and $q$ exactly $pq$.",
+   "State the answer with the property named: 'connected but not acyclic, hence not a tree'. A bare 'no' throws away the reasoning that earns the credit."
+  ]
+ },
+ "traps": [
+  {
+   "trap": "Using $2m$ as the degree sum in a directed graph.",
+   "engineered": "The stem switches from an undirected to a directed graph in one clause, and the options include both $m$ and $2m$ for the sum of in-degrees. Students who memorised the handshake lemma without its condition pick $2m$.",
+   "fix": "In a digraph, $\\sum \\text{in-deg} = \\sum \\text{out-deg} = m$, and $\\sum (\\text{in} + \\text{out}) = 2m$. Check which sum the question names before dividing."
+  },
+  {
+   "trap": "Concluding 'tree' from $m = n-1$ alone.",
+   "engineered": "A graph with $n = 6$ and 5 edges is drawn as a triangle plus a separate path. The edge count matches a tree exactly, so '$m = n-1$, so it is a tree' is offered as an option.",
+   "fix": "The identity needs two of the three properties. $m = n-1$ with a cycle means the graph is disconnected: here a triangle (3 edges on 3 vertices) plus a path of 3 edges on 4 vertices."
+  },
+  {
+   "trap": "Counting the edges of $K_n$ as $n(n-1)$.",
+   "engineered": "The stem asks for the number of handshakes among $n$ people and the options are $n(n-1)$ and $n(n-1)/2$. The doubled figure is the degree sum, not the edge count.",
+   "fix": "Each of the $n$ vertices has degree $n-1$, so the degree sum is $n(n-1)$ and the edge count is half of that. For $n = 6$: 30 degrees, 15 edges."
+  },
+  {
+   "trap": "Assuming a graph with an even number of edges must have all even degrees, or that a bipartite graph cannot have cycles.",
+   "engineered": "The options pair 'bipartite' with 'acyclic' because both feel like 'nice' graphs. A 4-cycle is bipartite and has a cycle.",
+   "fix": "Bipartite forbids only odd cycles. A cycle of length 4 splits as two and two, so it colours with two colours; a cycle of length 3 cannot."
+  },
+  {
+   "trap": "Storing a sparse graph in an adjacency matrix and calling it efficient.",
+   "engineered": "The stem gives a graph with $n = 1000$ vertices and 1500 edges and asks for the storage of the adjacency matrix. The option '$\\Theta(n+m)$' is printed next to '$\\Theta(n^2)$'.",
+   "fix": "The matrix is $n^2$ cells whatever $m$ is: here a million cells for 1500 edges. The adjacency list is the $\\Theta(n+m)$ structure."
+  }
+ ],
+ "quiz": [
+  {
+   "q": "A simple undirected graph has 12 edges. What is the sum of the degrees of its vertices?",
+   "options": [
+    "6",
+    "12",
+    "24",
+    "144"
+   ],
+   "answer": 2,
+   "solution": "The handshake lemma gives $\\sum \\deg = 2m = 2 \\times 12 = 24$. Option B is the number of edges, the most common slip."
+  },
+  {
+   "q": "How many edges does the complete graph $K_6$ have?",
+   "options": [
+    "6",
+    "15",
+    "30",
+    "36"
+   ],
+   "answer": 1,
+   "solution": "$\\binom{6}{2} = 6 \\times 5 / 2 = 15$. Option C is the degree sum $6 \\times 5 = 30$, which counts every edge twice."
+  },
+  {
+   "q": "A tree has 20 vertices. What is the sum of the degrees of all its vertices?",
+   "options": [
+    "19",
+    "20",
+    "38",
+    "40"
+   ],
+   "answer": 2,
+   "solution": "A tree on $n$ vertices has $n-1 = 19$ edges, so the degree sum is $2 \\times 19 = 38$. Option A is the edge count."
+  },
+  {
+   "q": "In the 4-cycle $1-2-3-4-1$, how many walks of length 2 start at vertex 1 and end at vertex 3?",
+   "options": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "answer": 1,
+   "solution": "The neighbours of 1 are 2 and 4; the neighbours of 3 are 2 and 4. The common neighbours are 2 and 4, giving the two walks $1-2-3$ and $1-4-3$. In matrix terms $(A^2)_{13} = 2$."
+  },
+  {
+   "q": "How many different simple undirected graphs are there on 4 labelled vertices?",
+   "options": [
+    "16",
+    "32",
+    "64",
+    "256"
+   ],
+   "answer": 2,
+   "solution": "There are $\\binom{4}{2} = 6$ possible edges and each is present or absent, so $2^6 = 64$ graphs. Option A is $2^4$, which treats each vertex instead of each pair as the independent choice."
+  }
+ ]
+}

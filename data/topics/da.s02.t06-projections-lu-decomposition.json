@@ -1,0 +1,277 @@
+{
+  "id": "da.s02.t06-projections-lu-decomposition",
+  "title": "projections, LU decomposition",
+  "whatItIs": [
+    "Two everyday actions sit inside this topic: finding the nearest point on a flat surface, and solving a stack of equations in a fixed order. The first is called a projection and the second is a factorisation, and they meet because the cheapest way to compute a projection is to factorise first.",
+    "Projecting onto a subspace means throwing away everything that is not in it. If the subspace is the line through a vector $a$, the projected point is $\\hat{x} = a(a^Tx)/(a^Ta)$, and the matrix doing the job is $P = aa^T/(a^Ta)$. The leftover $x - Px$ is perpendicular to $a$; that perpendicularity is the whole content of 'nearest point', because moving along the subspace cannot shorten the leftover if the leftover is already at right angles to it.",
+    "For a subspace spanned by several vectors, collect them as the columns of a matrix $A$ and use $P = A(A^TA)^{-1}A^T$. The matrix $P$ is symmetric and idempotent, its rank and trace equal the dimension of the subspace, and $I - P$ is the projection onto the perpendicular complement. Two warnings come with it: $A^TA$ is invertible only when the columns of $A$ are independent, and $P$ is never computed by inverting $A^TA$ in practice, because that step loses accuracy.",
+    "LU decomposition is Gaussian elimination with the arithmetic kept. Writing $A = LU$ with $L$ unit lower triangular and $U$ upper triangular records every multiplier from the elimination in the matrix $L$, so the work never has to be repeated. The point is that solving $Ax = b$ then splits into two easy stages: solve $Ly = b$ downwards by forward substitution, then $Ux = y$ upwards by back substitution. Each stage is a triangular solve, which costs about $n^2/2$ operations instead of the $n^3/3$ of a fresh elimination.",
+    "Not every matrix has an LU factorisation as it stands. If a pivot turns out to be zero, the elimination stops, and the fix is to swap rows: with a permutation matrix $P$ you get $PA = LU$. Swapping also improves accuracy, because dividing by the largest available entry keeps the multipliers small; this is called partial pivoting, and it is what real software does by default.",
+    "The factorisation pays for itself in three places. The determinant is the product of the diagonal of $U$, up to a sign for each swap. Several right-hand sides are solved with one factorisation. And least-squares problems, which are projections in disguise, are solved by the normal equations $A^TA\\hat{x} = A^Tb$ — a linear system whose matrix can be factorised once and reused."
+  ],
+  "analogy": {
+    "title": "A plumb line and a set of stacked trays",
+    "text": "Hold a plumb line above a table and let it drop: the bob lands directly below your hand, at the point on the tabletop closest to it. The height was thrown away and the position on the table was kept, and dropping again from the landing point changes nothing — that is $P^2 = P$. The leftover is the height, which is perpendicular to the table, and that is why the landing point is the nearest one. Now think of a stack of three trays, each smaller than the one below, with the gaps between them fixed by the tray below. To find how high each tray sits you start at the bottom tray and work upwards, because each tray's height depends only on the ones beneath it. Solving $Ux = y$ is exactly that upward walk, and the first pass $Ly = b$ is the same walk in the other direction. Doing the walk once and writing the gaps on the side of the trays is the LU factorisation: the second time you need the heights, you just read them off."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "Two routes to the same computation. Projection answers a geometry question and LU answers an arithmetic one, and the least-squares problem is where they join.",
+    "nodes": [
+      {
+        "id": "x",
+        "label": "Vector x",
+        "note": "the point being projected",
+        "group": "key"
+      },
+      {
+        "id": "line",
+        "label": "Onto a line",
+        "note": "P = aaᵀ/(aᵀa)",
+        "group": "core"
+      },
+      {
+        "id": "sub",
+        "label": "Onto a subspace",
+        "note": "P = A(AᵀA)⁻¹Aᵀ",
+        "group": "core"
+      },
+      {
+        "id": "res",
+        "label": "Residual x − Px",
+        "note": "perpendicular to the subspace",
+        "group": "result"
+      },
+      {
+        "id": "A",
+        "label": "Matrix A",
+        "note": "needs a factorisation",
+        "group": "key"
+      },
+      {
+        "id": "lu",
+        "label": "A = LU",
+        "note": "multipliers stored in L",
+        "group": "core"
+      },
+      {
+        "id": "tri",
+        "label": "Ly = b then Ux = y",
+        "note": "forward then back substitution",
+        "group": "step"
+      },
+      {
+        "id": "piv",
+        "label": "PA = LU",
+        "note": "row swaps for zero or small pivots",
+        "group": "fix"
+      },
+      {
+        "id": "ls",
+        "label": "Normal equations",
+        "note": "AᵀA x̂ = Aᵀb, a projection",
+        "group": "join"
+      }
+    ],
+    "edges": [
+      {
+        "from": "x",
+        "to": "line",
+        "label": "one direction"
+      },
+      {
+        "from": "x",
+        "to": "sub",
+        "label": "many directions"
+      },
+      {
+        "from": "line",
+        "to": "res",
+        "label": "leftover"
+      },
+      {
+        "from": "sub",
+        "to": "res",
+        "label": "leftover"
+      },
+      {
+        "from": "A",
+        "to": "lu",
+        "label": "eliminate"
+      },
+      {
+        "from": "lu",
+        "to": "tri",
+        "label": "two triangular solves"
+      },
+      {
+        "from": "A",
+        "to": "piv",
+        "label": "zero pivot"
+      },
+      {
+        "from": "lu",
+        "to": "ls",
+        "label": "factor AᵀA once"
+      },
+      {
+        "from": "ls",
+        "to": "sub",
+        "label": "same projection"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "Let $\\mathcal{S}$ be a subspace of $\\mathbb{R}^n$ with orthogonal projection matrix $P$. Then $Px \\in \\mathcal{S}$, $x - Px \\perp \\mathcal{S}$, and $P$ is the unique symmetric idempotent matrix with column space $\\mathcal{S}$. For $\\mathcal{S} = \\mathcal{C}(A)$ with $A$ of full column rank, $P = A(A^TA)^{-1}A^T$. An LU decomposition of a square matrix $A$ is a factorisation $A = LU$ with $L$ unit lower triangular and $U$ upper triangular; with row interchanges it becomes $PA = LU$ for a permutation matrix $P$.",
+    "formulas": [
+      {
+        "name": "Projection onto a line",
+        "latex": "P = \\frac{a\\,a^{T}}{a^{T}a}, \\qquad \\hat{x} = Px, \\qquad (x - \\hat{x}) \\cdot a = 0",
+        "note": "Works for any non-zero $a$. The residual is perpendicular to the direction, which is what makes $\\hat{x}$ the closest point."
+      },
+      {
+        "name": "Projection onto a column space",
+        "latex": "P = A(A^{T}A)^{-1}A^{T}, \\qquad P^{2} = P, \\; P^{T} = P, \\; \\operatorname{rank}P = \\operatorname{tr}P = \\dim\\mathcal{C}(A)",
+        "note": "Requires the columns of $A$ to be independent so that $A^TA$ is invertible. Then $I - P$ projects onto the orthogonal complement."
+      },
+      {
+        "name": "LU and the two solves",
+        "latex": "A = LU, \\qquad Ly = b, \\qquad Ux = y, \\qquad \\det A = \\prod_i u_{ii}",
+        "note": "Forward substitution for $L$, back substitution for $U$. With $k$ row swaps the determinant picks up a factor $(-1)^k$."
+      },
+      {
+        "name": "Pivoting form",
+        "latex": "PA = LU, \\qquad A^{-1} = U^{-1}L^{-1}P",
+        "note": "Used whenever a diagonal pivot is zero or very small. Partial pivoting swaps in the largest available entry of the current column."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Factor $A = \\begin{bmatrix} 2 & 1 & 1 \\\\ 4 & 3 & 3 \\\\ 8 & 7 & 9 \\end{bmatrix}$ as $A = LU$, use it to solve $Ax = (1,5,12)^T$, and find $\\det A$. Then project $x = (3,0,0)^T$ onto the line through $a = (1,1,0)^T$.",
+    "steps": [
+      {
+        "text": "Eliminate below the first pivot 2. The multipliers are $4/2 = 2$ for row 2 and $8/2 = 4$ for row 3; these numbers are the first column of $L$ below the diagonal.",
+        "math": "l_{21} = 2, \\qquad l_{31} = 4"
+      },
+      {
+        "text": "Apply the row operations: row 2 minus twice row 1 gives $(0,1,1)$, and row 3 minus four times row 1 gives $(0,3,5)$.",
+        "math": "R_2 - 2R_1 = (0,1,1), \\qquad R_3 - 4R_1 = (0,3,5)"
+      },
+      {
+        "text": "The second pivot is 1, and the multiplier to clear the entry below it is $3/1 = 3$. Row 3 minus three times row 2 gives $(0,0,2)$.",
+        "math": "l_{32} = 3, \\qquad R_3 - 3R_2 = (0,0,2)"
+      },
+      {
+        "text": "Collect the results. $U$ is the final staircase and $L$ holds the multipliers with 1s on its diagonal.",
+        "math": "L = \\begin{bmatrix} 1 & 0 & 0 \\\\ 2 & 1 & 0 \\\\ 4 & 3 & 1 \\end{bmatrix}, \\qquad U = \\begin{bmatrix} 2 & 1 & 1 \\\\ 0 & 1 & 1 \\\\ 0 & 0 & 2 \\end{bmatrix}"
+      },
+      {
+        "text": "Verify the product by rebuilding the rows of $A$: row 2 is $2(2,1,1) + (0,1,1) = (4,3,3)$ and row 3 is $4(2,1,1) + 3(0,1,1) + (0,0,2) = (8,7,9)$. Both match, so the factorisation is correct.",
+        "math": "LU = \\begin{bmatrix} 2 & 1 & 1 \\\\ 4 & 3 & 3 \\\\ 8 & 7 & 9 \\end{bmatrix} = A"
+      },
+      {
+        "text": "Forward substitution on $Ly = b$ with $b = (1,5,12)^T$. First $y_1 = 1$; then $2(1) + y_2 = 5$ gives $y_2 = 3$; then $4(1) + 3(3) + y_3 = 12$ gives $y_3 = 12 - 13 = -1$.",
+        "math": "y = \\begin{bmatrix} 1 \\\\ 3 \\\\ -1 \\end{bmatrix}"
+      },
+      {
+        "text": "Back substitution on $Ux = y$. Bottom row: $2x_3 = -1$, so $x_3 = -\\tfrac{1}{2}$. Middle row: $x_2 + x_3 = 3$, so $x_2 = \\tfrac{7}{2}$. Top row: $2x_1 + x_2 + x_3 = 1$, so $2x_1 = 1 - 3 = -2$ and $x_1 = -1$.",
+        "math": "x = \\begin{bmatrix} -1 \\\\ 7/2 \\\\ -1/2 \\end{bmatrix}"
+      },
+      {
+        "text": "Check and take the determinant. $Ax$ gives $(2(-1) + 3.5 - 0.5, \\; 4(-1) + 3(3.5) + 3(-0.5), \\; 8(-1) + 7(3.5) + 9(-0.5)) = (1, 5, 12)$, correct. The determinant is the product of the diagonal of $U$: $2 \\cdot 1 \\cdot 2 = 4$.",
+        "math": "\\det A = 2 \\cdot 1 \\cdot 2 = 4"
+      },
+      {
+        "text": "For the projection, use the line formula with $a = (1,1,0)^T$: $a^Ta = 2$ and $a^Tx = 3$, so $\\hat{x} = \\tfrac{3}{2}(1,1,0)^T$. The residual is $(3,0,0) - (1.5,1.5,0) = (1.5,-1.5,0)$, whose dot product with $a$ is $1.5 - 1.5 = 0$, so it is perpendicular as required. Its length $\\sqrt{4.5} \\approx 2.12$ is shorter than $\\|x\\| = 3$, as a projection must be.",
+        "math": "\\hat{x} = \\tfrac{3}{2}\\begin{bmatrix} 1 \\\\ 1 \\\\ 0 \\end{bmatrix}, \\qquad (x - \\hat{x}) \\cdot a = 0"
+      }
+    ],
+    "answer": "$A = LU$ with $L = \\begin{bmatrix}1&0&0\\\\2&1&0\\\\4&3&1\\end{bmatrix}$ and $U = \\begin{bmatrix}2&1&1\\\\0&1&1\\\\0&0&2\\end{bmatrix}$, $\\det A = 4$, and the solution is $x = (-1, \\tfrac{7}{2}, -\\tfrac{1}{2})^T$. The projection of $(3,0,0)^T$ onto the line through $(1,1,0)^T$ is $(1.5, 1.5, 0)^T$."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "For an LU question, run ordinary Gaussian elimination downwards only, and write each multiplier in the position it will occupy in $L$. Never scale a row to make a pivot 1 — that changes the multipliers and the recorded factorisation.",
+      "If a pivot is zero, you must swap rows and say so. The factorisation then reads $PA = LU$; note the number of swaps, because it enters the determinant.",
+      "Verify by multiplying $L$ into $U$ and comparing with $A$ row by row. This takes a minute and catches every multiplier error before the solve.",
+      "To solve a system, do forward substitution on $Ly = b$ first, then back substitution on $Ux = y$. Doing them in the other order is the single most common mistake.",
+      "Read the determinant off $U$: multiply the diagonal entries and apply $(-1)^k$ for $k$ row swaps. Do not compute cofactors.",
+      "For a projection onto a line, use $P = aa^T/(a^Ta)$ and compute $a^Ta$ first — it is a scalar, so the whole matrix is a scalar multiple of $aa^T$.",
+      "For a projection onto a subspace, write $P = A(A^TA)^{-1}A^T$ only if the columns are independent; check by counting pivots in $A$. Then verify the answer with $P^2 = P$ and by confirming that $x - Px$ is perpendicular to every column of $A$.",
+      "State the residual as well as the projection when the question says 'closest point' or 'least squares' — the perpendicularity of the residual is the justification, and it is usually worth a step of the answer."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Using $AA^T$ or $A^TA$ instead of $A(A^TA)^{-1}A^T$ for a multi-column projection.",
+      "engineered": "A plane spanned by two non-orthogonal vectors is given, and $A(A^TA)^{-1}A^T$ is offered beside $A(A^TA)A^T$. The second is $(AA^T)^2$, which is not idempotent and scales the answer by the wrong amount, so it fails the check $P^2 = P$.",
+      "fix": "Memorise the shape: $A$, then the inverse of $A^TA$, then $A^T$. The middle object is a small square matrix of the size of the number of columns, and it is an inverse, not the product itself."
+    },
+    {
+      "trap": "Claiming every square matrix has an LU factorisation.",
+      "engineered": "A matrix whose leading $2 \\times 2$ block is singular, such as $\\begin{bmatrix} 0 & 1 \\\\ 1 & 1 \\end{bmatrix}$, is offered as a candidate. Elimination cannot start because the first pivot is 0.",
+      "fix": "Say 'with row interchanges, $PA = LU$'. For the zero-pivot case the swap is compulsory, and the answer must include the permutation."
+    },
+    {
+      "trap": "Solving the two triangular systems in the wrong order.",
+      "engineered": "The options include $Ux = b$ then $Ly = x$, which looks symmetrical but multiplies the wrong matrices in the wrong order.",
+      "fix": "From $Ax = LUx = b$, set $y = Ux$. Then $Ly = b$ comes first — and it is solvable downwards because $L$ is lower triangular."
+    },
+    {
+      "trap": "Forgetting the sign of the determinant when rows were swapped.",
+      "engineered": "A factorisation with one swap is shown, and the product of the diagonal of $U$ is offered as $\\det A$ with the wrong sign.",
+      "fix": "Each swap multiplies the determinant by $-1$. Count the swaps in $P$ — the number of rows out of place — and apply $(-1)^k$ to the product of $U$'s diagonal."
+    },
+    {
+      "trap": "Believing a projection can make a vector longer.",
+      "engineered": "A vector is projected onto a line at a sharp angle, and the option 'the projection has length greater than the original' is offered. Since $P^2 = P$ and $P$ is symmetric, $\\|Px\\| \\le \\|x\\|$ always.",
+      "fix": "Projection throws away a perpendicular component, so it can only shorten. Check with Pythagoras: $\\|x\\|^2 = \\|Px\\|^2 + \\|x - Px\\|^2$."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "If $A = LU$ with $L$ unit lower triangular and $U$ upper triangular having diagonal $2, 1, 2$, then $\\det A$ is:",
+      "options": [
+        "$2$",
+        "$4$",
+        "$5$",
+        "$1$"
+      ],
+      "answer": 1,
+      "solution": "The determinant of a triangular matrix is the product of its diagonal, and $\\det L = 1$ because $L$ has 1s on its diagonal. So $\\det A = 1 \\cdot (2 \\cdot 1 \\cdot 2) = 4$. Option C is the sum of the diagonal entries, which is the trace."
+    },
+    {
+      "q": "To solve $Ax = b$ given $A = LU$, the correct order is:",
+      "options": [
+        "solve $Ux = b$, then $Ly = x$",
+        "solve $Ly = b$, then $Ux = y$",
+        "solve $Lx = b$, then $Uy = x$",
+        "invert $L$ and $U$ separately and multiply"
+      ],
+      "answer": 1,
+      "solution": "Write $Ax = LUx = b$ and set $y = Ux$; then $Ly = b$ is a lower triangular system solved forwards, and $Ux = y$ is upper triangular, solved backwards. Option D works in theory but costs more than the triangular solves."
+    },
+    {
+      "q": "The projection of $(2,2,0)$ onto the line through $(1,0,0)$ is:",
+      "options": [
+        "$(2,2,0)$",
+        "$(2,0,0)$",
+        "$(1,1,0)$",
+        "$(0,0,0)$"
+      ],
+      "answer": 1,
+      "solution": "Here $a^Ta = 1$ and $a^Tx = 2$, so $\\hat{x} = 2a = (2,0,0)$. The residual $(0,2,0)$ is perpendicular to $a$, as required. Option A forgets to project at all."
+    },
+    {
+      "q": "For a projection matrix $P$ onto a 2-dimensional subspace of $\\mathbb{R}^5$, which is true?",
+      "options": [
+        "$\\operatorname{tr} P = 5$",
+        "$\\operatorname{tr} P = 2$ and $\\operatorname{rank} P = 2$",
+        "$\\operatorname{rank} P = 3$",
+        "$P$ is invertible"
+      ],
+      "answer": 1,
+      "solution": "A projection has eigenvalues 1 (once per dimension of the subspace) and 0, so the trace and the rank both equal 2. Option C is the dimension of the complement, which is the rank of $I - P$, not of $P$. $P$ is singular, so option D fails."
+    }
+  ]
+}

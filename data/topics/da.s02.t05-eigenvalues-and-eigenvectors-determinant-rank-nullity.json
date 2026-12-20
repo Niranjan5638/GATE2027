@@ -1,0 +1,190 @@
+{
+  "id": "da.s02.t05-eigenvalues-and-eigenvectors-determinant-rank-nullity",
+  "title": "eigenvalues and eigenvectors, determinant, rank, nullity",
+  "whatItIs": [
+    "Push an arrow through a grid of numbers and usually it comes out pointing somewhere new. A few special arrows come out pointing exactly the same way they started, only longer, shorter or reversed. Finding those arrows is the subject of this page.",
+    "Formally, a non-zero vector $v$ is an eigenvector of the square matrix $A$ if $Av = \\lambda v$ for some number $\\lambda$, and then $\\lambda$ is the eigenvalue belonging to $v$. The word means 'own': the matrix is allowed to stretch $v$ but not to turn it. Since $Av = \\lambda v$ is the same as $(A - \\lambda I)v = 0$, an eigenvector exists only when $A - \\lambda I$ is singular, which turns the search into the single polynomial equation $\\det(A - \\lambda I) = 0$.",
+    "For a $2 \\times 2$ matrix that equation is $\\lambda^2 - (\\operatorname{tr} A)\\lambda + \\det A = 0$, so the eigenvalues are fixed by two numbers you can read off the diagonal in a second. Two identities hold for every size: the eigenvalues add up to the trace, and they multiply to the determinant. The determinant is also the factor by which $A$ scales volumes, which is why a zero determinant means the matrix flattens space and cannot be undone.",
+    "Diagonalisation is the payoff. If $A$ has $n$ independent eigenvectors, put them in the columns of $P$ and their eigenvalues on the diagonal of $D$; then $A = PDP^{-1}$. Powers become easy, $A^k = PD^kP^{-1}$, because raising a diagonal matrix means raising each entry. Not every matrix allows this: $\\begin{bmatrix} 1 & 1 \\\\ 0 & 1 \\end{bmatrix}$ has the eigenvalue $1$ twice but only one independent eigenvector, so it is defective. Symmetric matrices never fail — they always have a full set of orthonormal eigenvectors and real eigenvalues.",
+    "Rank and nullity are the counting tools that go with all of this. The rank of $A$ is the dimension of its column space, the nullity is the dimension of the set of solutions of $Ax = 0$, and they always satisfy $\\operatorname{rank} A + \\operatorname{nullity} A = n$. Nullity is the number of zero eigenvalues counted with multiplicity only when $A$ is diagonalisable; in general the rank is at least the number of non-zero eigenvalues, with equality for diagonalisable matrices. A matrix such as $\\begin{bmatrix} 0 & 1 \\\\ 0 & 0 \\end{bmatrix}$ has rank 1 and both eigenvalues zero, which shows why the distinction matters.",
+    "In the paper these ideas appear as short computations: find the eigenvalues, decide whether the matrix is diagonalisable or orthogonal, compute the determinant from the eigenvalues rather than by cofactors, or use rank-nullity to get a nullity without solving anything. The exam rarely wants a long characteristic polynomial, so look for structure — triangular, block, symmetric, rank one — before expanding."
+  ],
+  "analogy": {
+    "title": "A rubber sheet with two grain directions",
+    "text": "Pin a square rubber sheet at its centre, mark two arrows on it at right angles, and pull the sheet so that it stretches more along one direction than the other. Most arrows drawn on the sheet come out both longer and rotated. But two arrows do not rotate at all: the one along the direction of maximum stretch and the one along the direction of minimum stretch. Those are the eigenvectors, and the two stretch factors are the eigenvalues. The area of the sheet grows by exactly the product of those two factors, which is the determinant — a stretch of 5 and a stretch of 2 multiply the area by 10. If one of the factors is zero, the sheet has been squashed flat along that direction and the area is gone; that is a zero eigenvalue, and it is exactly the direction in which the sheet has been crushed."
+  },
+  "diagram": {
+    "kind": "lab",
+    "component": "matrix",
+    "caption": "Open the matrix lab and type in the entries of a 2 by 2 matrix, starting with the one below. Watch the highlighted eigenvectors: drag the input vector around the circle and see it leave the matrix pointing in the same direction only at the two eigen-directions. Change one diagonal entry and watch how the determinant (the area scale) and the eigenvalues move together, then set the determinant to zero and see the two eigen-directions collapse onto one, so the rank drops to 1 and the nullity rises to 1.",
+    "params": {
+      "matrix": [
+        [
+          4,
+          1
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "size": 2,
+      "showEigen": true,
+      "showDet": true,
+      "showRankNullity": true
+    }
+  },
+  "formal": {
+    "definition": "Let $A \\in \\mathbb{R}^{n \\times n}$. A non-zero $v \\in \\mathbb{R}^n$ is an eigenvector of $A$ with eigenvalue $\\lambda$ if $Av = \\lambda v$. The eigenvalues are the roots of the characteristic polynomial $p(\\lambda) = \\det(A - \\lambda I)$, of degree $n$. The determinant is the scalar $\\det A$, equal to the signed volume scale factor of $A$; the rank is $\\operatorname{rank} A = \\dim \\mathcal{C}(A)$ and the nullity is $\\dim\\mathcal{N}(A)$, where $\\mathcal{N}(A) = \\{x : Ax = 0\\}$.",
+    "formulas": [
+      {
+        "name": "Eigenvalue equation",
+        "latex": "Av = \\lambda v, \\; v \\ne 0 \\qquad \\Longleftrightarrow \\qquad \\det(A - \\lambda I) = 0",
+        "note": "For a $2 \\times 2$ matrix this is $\\lambda^2 - (\\operatorname{tr}A)\\lambda + \\det A = 0$. The eigenvectors are the non-zero solutions of $(A - \\lambda I)v = 0$."
+      },
+      {
+        "name": "Trace and determinant",
+        "latex": "\\sum_{i=1}^{n} \\lambda_i = \\operatorname{tr} A, \\qquad \\prod_{i=1}^{n} \\lambda_i = \\det A",
+        "note": "Free cross-checks on any eigen-computation, and the fastest way to get $\\det A$ once the eigenvalues are known."
+      },
+      {
+        "name": "Diagonalisation",
+        "latex": "A = PDP^{-1}, \\qquad A^{k} = PD^{k}P^{-1}, \\qquad A^{-1} = PD^{-1}P^{-1}",
+        "note": "Valid when $A$ has $n$ independent eigenvectors, which the columns of $P$ are. A symmetric matrix always qualifies, with $P$ orthogonal."
+      },
+      {
+        "name": "Rank-nullity and determinant rules",
+        "latex": "\\operatorname{rank} A + \\operatorname{nullity} A = n, \\qquad \\det(AB) = \\det A\\det B, \\qquad \\det A = 0 \\iff A \\text{ singular}",
+        "note": "Also $\\det(A^T) = \\det A$ and $\\det(A^{-1}) = 1/\\det A$. For a triangular matrix the determinant is the product of the diagonal entries."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "For $A = \\begin{bmatrix} 4 & 1 \\\\ 2 & 3 \\end{bmatrix}$, find the eigenvalues and eigenvectors, verify each eigenpair by multiplication, write the diagonalisation $A = PDP^{-1}$, and state $\\det A$, $\\operatorname{rank} A$ and $\\operatorname{nullity} A$.",
+    "steps": [
+      {
+        "text": "Read off the two invariants: trace $= 4 + 3 = 7$ and determinant $= 4 \\cdot 3 - 1 \\cdot 2 = 12 - 2 = 10$.",
+        "math": "\\operatorname{tr}A = 7, \\qquad \\det A = 10"
+      },
+      {
+        "text": "Write the characteristic equation and factor it. The roots are 5 and 2, and indeed $5 + 2 = 7$ and $5 \\cdot 2 = 10$, matching step 1.",
+        "math": "\\lambda^{2} - 7\\lambda + 10 = (\\lambda - 5)(\\lambda - 2) = 0 \\;\\Rightarrow\\; \\lambda = 5, 2"
+      },
+      {
+        "text": "For $\\lambda = 5$, subtract $5I$ and solve $(A - 5I)v = 0$. The two rows say the same thing, $-x_1 + x_2 = 0$, so $x_1 = x_2$ and an eigenvector is $(1,1)^T$.",
+        "math": "A - 5I = \\begin{bmatrix} -1 & 1 \\\\ 2 & -2 \\end{bmatrix} \\;\\Rightarrow\\; v_1 = \\begin{bmatrix} 1 \\\\ 1 \\end{bmatrix}"
+      },
+      {
+        "text": "Verify by multiplication, which is the check the exam expects: $A(1,1)^T = (4 + 1, 2 + 3)^T = (5,5)^T = 5(1,1)^T$. Correct.",
+        "math": "\\begin{bmatrix} 4 & 1 \\\\ 2 & 3 \\end{bmatrix}\\begin{bmatrix} 1 \\\\ 1 \\end{bmatrix} = \\begin{bmatrix} 5 \\\\ 5 \\end{bmatrix} = 5\\begin{bmatrix} 1 \\\\ 1 \\end{bmatrix}"
+      },
+      {
+        "text": "For $\\lambda = 2$, subtract $2I$: both rows give $2x_1 + x_2 = 0$, so take $x_1 = 1$, $x_2 = -2$.",
+        "math": "A - 2I = \\begin{bmatrix} 2 & 1 \\\\ 2 & 1 \\end{bmatrix} \\;\\Rightarrow\\; v_2 = \\begin{bmatrix} 1 \\\\ -2 \\end{bmatrix}"
+      },
+      {
+        "text": "Verify the second pair: $A(1,-2)^T = (4 - 2, 2 - 6)^T = (2,-4)^T = 2(1,-2)^T$. Correct.",
+        "math": "\\begin{bmatrix} 4 & 1 \\\\ 2 & 3 \\end{bmatrix}\\begin{bmatrix} 1 \\\\ -2 \\end{bmatrix} = \\begin{bmatrix} 2 \\\\ -4 \\end{bmatrix} = 2\\begin{bmatrix} 1 \\\\ -2 \\end{bmatrix}"
+      },
+      {
+        "text": "Build $P$ from the eigenvectors as columns and $D$ from the eigenvalues. $\\det P = (1)(-2) - (1)(1) = -3$, so $P^{-1} = -\\tfrac{1}{3}\\begin{bmatrix} -2 & -1 \\\\ -1 & 1 \\end{bmatrix} = \\begin{bmatrix} 2/3 & 1/3 \\\\ 1/3 & -1/3 \\end{bmatrix}$.",
+        "math": "P = \\begin{bmatrix} 1 & 1 \\\\ 1 & -2 \\end{bmatrix}, \\quad D = \\begin{bmatrix} 5 & 0 \\\\ 0 & 2 \\end{bmatrix}, \\quad P^{-1} = \\frac{1}{3}\\begin{bmatrix} 2 & 1 \\\\ 1 & -1 \\end{bmatrix}"
+      },
+      {
+        "text": "Check the reconstruction. First $PD = \\begin{bmatrix} 5 & 2 \\\\ 5 & -4 \\end{bmatrix}$. Then multiply by $P^{-1}$: row 1 gives $(5 \\cdot 2 + 2 \\cdot 1)/3 = 4$ and $(5 \\cdot 1 - 2 \\cdot 1)/3 = 1$; row 2 gives $(5 \\cdot 2 - 4 \\cdot 1)/3 = 2$ and $(5 \\cdot 1 + 4 \\cdot 1)/3 = 3$. That is exactly $A$.",
+        "math": "PDP^{-1} = \\begin{bmatrix} 4 & 1 \\\\ 2 & 3 \\end{bmatrix} = A"
+      },
+      {
+        "text": "Finally the invariants. Both eigenvalues are non-zero, so $\\det A = 10 \\ne 0$ and $A$ is invertible: rank is 2 and nullity is $2 - 2 = 0$. As a bonus, the factorisation gives powers for free: $A^3 = PD^3P^{-1}$ with $D^3 = \\operatorname{diag}(125, 8)$.",
+        "math": "\\det A = 10, \\quad \\operatorname{rank} A = 2, \\quad \\operatorname{nullity} A = 0"
+      }
+    ],
+    "answer": "The eigenvalues are 5 and 2 with eigenvectors $(1,1)^T$ and $(1,-2)^T$, both verified by multiplication. $A = PDP^{-1}$ with $P = \\begin{bmatrix} 1 & 1 \\\\ 1 & -2 \\end{bmatrix}$ and $D = \\operatorname{diag}(5,2)$. Since $\\det A = 10 \\ne 0$, the rank is 2 and the nullity is 0."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "For a $2 \\times 2$ matrix, never write the characteristic polynomial from scratch. Compute trace and determinant, then solve $\\lambda^2 - (\\operatorname{tr})\\lambda + \\det = 0$. Factor it; if it does not factor, use the quadratic formula and expect surds or complex numbers.",
+      "For a $3 \\times 3$ matrix, look for a zero row or a block structure first. A triangular matrix has its eigenvalues on the diagonal, and a block diagonal matrix splits into smaller problems.",
+      "For each eigenvalue, form $A - \\lambda I$ and solve the two-row system by inspection. Cross-multiplying is faster than eliminating: for $\\begin{bmatrix} a & b \\\\ c & d \\end{bmatrix}$ an eigenvector is $(b, \\lambda - a)^T$ or $(\\lambda - d, c)^T$, whichever is non-zero.",
+      "Verify every eigenpair by multiplying $A$ into the vector. Two lines of arithmetic protect the whole answer, and a wrong eigenvalue is otherwise invisible.",
+      "Check the total: eigenvalues must sum to the trace and multiply to the determinant. If they do not, you have an arithmetic error, not a conceptual one.",
+      "To decide diagonalisability, compare the number of independent eigenvectors with $n$. Repeated eigenvalues are fine if they still yield enough eigenvectors; symmetric matrices always do.",
+      "For a rank or nullity question, get the rank by counting pivots, then subtract from $n$. Alternatively count non-zero eigenvalues, but only quote that as the rank when the matrix is known to be diagonalisable.",
+      "Use the factorisation if the question asks for a high power, an inverse, or a square root: $A^k = PD^kP^{-1}$ turns each eigenvalue into its own small problem."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Reporting the rank when the question asked for the nullity.",
+      "engineered": "A $3 \\times 3$ matrix of rank 2 is given and the options list both 2 and 1. The nullity is $3 - 2 = 1$, and 2 is the rank sitting in the same sentence.",
+      "fix": "Write $\\operatorname{nullity} = n - \\operatorname{rank}$ on its own line before answering, with $n$ the number of columns. Read the question again after computing."
+    },
+    {
+      "trap": "Assuming the rank equals the number of non-zero eigenvalues for every matrix.",
+      "engineered": "$\\begin{bmatrix} 0 & 1 \\\\ 0 & 0 \\end{bmatrix}$ has both eigenvalues 0 but rank 1, and the option 'rank 0' is offered. The matrix is not diagonalisable, so the eigenvalues do not see the rank.",
+      "fix": "The equality holds for diagonalisable (in particular symmetric) matrices. Otherwise compute the rank by pivots; the safe inequality is rank $\\ge$ number of non-zero eigenvalues."
+    },
+    {
+      "trap": "Expanding $\\det(A + B)$ as $\\det A + \\det B$.",
+      "engineered": "The question gives two matrices and asks for the determinant of their sum, with the sum of determinants as an option. For $A = I$ and $B = -I$ the answer would be 0, but $\\det(I) + \\det(-I) = 1 + 1 = 2$.",
+      "fix": "Only products behave nicely: $\\det(AB) = \\det A\\det B$. For a sum, add the matrices first and then compute the determinant."
+    },
+    {
+      "trap": "Treating a repeated eigenvalue as proof that the matrix is not diagonalisable, or as proof that it is.",
+      "engineered": "$\\begin{bmatrix} 2 & 0 \\\\ 0 & 2 \\end{bmatrix}$ has the eigenvalue 2 twice and is already diagonal, while $\\begin{bmatrix} 2 & 1 \\\\ 0 & 2 \\end{bmatrix}$ has it twice and is not. Options are written so that one answer must be wrong.",
+      "fix": "Count independent eigenvectors, not distinct eigenvalues. The matrix is diagonalisable exactly when the total count of independent eigenvectors is $n$."
+    },
+    {
+      "trap": "Believing the eigenvector is unique once the eigenvalue is known.",
+      "engineered": "The eigenvalue 5 is given with the eigenvector $(1,1)^T$, and the option 'the eigenvector is exactly $(1,1)^T$' is offered beside 'any non-zero multiple of $(1,1)^T$'. $(2,2)^T$ and $(-1,-1)^T$ work equally well.",
+      "fix": "Eigenvectors are defined up to a non-zero scalar multiple. When a question needs a specific one, normalise it — unit length, or a stated first entry."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "The eigenvalues of $\\begin{bmatrix} 4 & 1 \\\\ 2 & 3 \\end{bmatrix}$ are:",
+      "options": [
+        "4 and 3",
+        "5 and 2",
+        "10 and 1",
+        "$-5$ and $-2$"
+      ],
+      "answer": 1,
+      "solution": "Trace is 7 and determinant is 10, so $\\lambda^2 - 7\\lambda + 10 = 0$ gives 5 and 2. Option A reads the diagonal and ignores the off-diagonal entries; option C confuses the determinant with an eigenvalue."
+    },
+    {
+      "q": "A $4 \\times 4$ matrix has eigenvalues $3, 3, 0, 0$. Which statement is certainly true?",
+      "options": [
+        "the rank is 2",
+        "the nullity is at least 2",
+        "the matrix is diagonalisable",
+        "the determinant is 6"
+      ],
+      "answer": 1,
+      "solution": "Two zero eigenvalues mean the null space has dimension at least 2, so the nullity is at least 2 and the rank is at most 2. The rank could be smaller if the matrix is defective, so option A is not certain. The determinant is $3 \\cdot 3 \\cdot 0 \\cdot 0 = 0$, not 6."
+    },
+    {
+      "q": "If $\\lambda = 4$ is an eigenvalue of an invertible $A$, which is an eigenvalue of $A^{-1}$?",
+      "options": [
+        "$4$",
+        "$1/4$",
+        "$16$",
+        "$-4$"
+      ],
+      "answer": 1,
+      "solution": "From $Av = 4v$, multiply by $A^{-1}$: $v = 4A^{-1}v$, so $A^{-1}v = \\tfrac{1}{4}v$. Option C is the eigenvalue of $A^2$, and option D is the eigenvalue of $-A$."
+    },
+    {
+      "q": "$\\begin{bmatrix} 1 & 1 \\\\ 0 & 1 \\end{bmatrix}$ is:",
+      "options": [
+        "diagonalisable with eigenvalues 1 and 1",
+        "not diagonalisable",
+        "orthogonal",
+        "singular"
+      ],
+      "answer": 1,
+      "solution": "The only eigenvalue is 1, and $(A - I)v = 0$ forces $v_2 = 0$, so the eigenspace is one-dimensional. With $n = 2$ and only one independent eigenvector, the matrix is defective and not diagonalisable. It is invertible (determinant 1) and not orthogonal."
+    }
+  ]
+}

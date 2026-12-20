@@ -1,0 +1,272 @@
+{
+  "id": "cs.s01.t01-propositional-and-first-order-logic",
+  "title": "Propositional and first order logic",
+  "whatItIs": [
+    "Logic is the study of which sentences must be true once we agree that other sentences are true. It gives a mechanical way to check a chain of reasoning instead of arguing about it in words. The smallest unit it works with is a proposition: a declarative sentence that is either true or false and never both, such as \"seven is prime\" or \"the switch is on\". Questions, commands and sentences with a free variable are not propositions. Propositions are glued together with connectives: and, or, not, implies, if and only if, written $\\land$, $\\lor$, $\\neg$, $\\to$, $\\leftrightarrow$. A formula built from proposition letters and connectives is a propositional formula, and its meaning is fixed completely by a table that lists the truth value for every combination of inputs.",
+    "Because a formula with $n$ distinct letters has only $2^n$ input combinations, its entire behaviour fits in a truth table with $2^n$ rows. That finiteness is the whole point: it turns a question about meaning into a small piece of bookkeeping. A formula true in every row is a tautology, one false in every row is a contradiction, and one that is true in some rows and false in others is a contingency. Two formulas with identical columns are logically equivalent, written $\\equiv$, and equivalence is what lets you simplify an expression without changing what it says. A formula with at least one true row is satisfiable, so a tautology is satisfiable and its negation is not.",
+    "Propositional logic cannot see inside a sentence. \"Every student is registered\" and \"Ravi is a student\" together force \"Ravi is registered\", but as three unrelated letters that argument is invisible. First order logic fixes this by splitting a sentence into a predicate, a named property such as $P(x)$ meaning \"$x$ is a student\", plus a domain of objects over which the variable $x$ ranges. Two quantifiers then say how much of the domain a claim covers: $\\forall x$ means for every object in the domain, and $\\exists x$ means for at least one object. The domain is part of the question, not a detail: $\\forall x (x > 0)$ is true over the positive integers and false over the integers.",
+    "Order of quantifiers matters when they are mixed. $\\forall x \\exists y (x + y = 0)$ says every number has some partner that cancels it, which is true over the integers. $\\exists y \\forall x (x + y = 0)$ says there is one single number that cancels all of them, which is false. The second statement is strictly stronger: it implies the first, never the other way round. Negation flips each quantifier and moves the negation inwards, so $\\neg \\forall x\\, P(x)$ becomes $\\exists x\\, \\neg P(x)$. A variable that a quantifier binds is bound; a variable no quantifier binds is free, and a formula with a free variable has no truth value until you supply a value for it.",
+    "The exam asks the same few things every time. Build a truth table and say whether a formula is a tautology or a contradiction. Simplify a formula with the standard laws and say what it equals. Decide whether two formulas are equivalent, or whether a set of formulas is consistent. Put a formula into conjunctive normal form, the form that is an and of ors, because that is what a satisfiability solver eats. In first order logic, translate an English sentence into a quantified formula, or write down the negation of a quantified statement, or decide whether a formula with nested quantifiers is valid over a stated domain.",
+    "One habit carries all of it: before computing, write the model. How many letters, so how many rows. What is the domain, so what does $\\forall$ actually range over. Which connective is the outermost one. Most wrong answers come from a mis-read model, not from a mis-computed table. When a question offers a formula with three letters and you have time for only one check, pick the row that makes the most letters false, because that is where implication and disjunction hide their surprises."
+  ],
+  "analogy": {
+    "title": "Two switches and a security guard",
+    "text": "A proposition is a light switch: it is up or down, with nothing in between. A formula is a fixed circuit of switches wired with and, or and not, and the truth table is simply the list of what the lamp does for all four positions of two switches. Now add the guard. \"Everyone who enters shows a badge\" is a claim about a whole queue, and the guard checks it differently from \"someone in the queue showed a badge\": the first fails if one person slips through, the second needs only one badge to be seen. That is the difference between $\\forall$ and $\\exists$. Swap the order of the two guards in a rule and you get a different rule: \"for each visitor there is a locker\" is easy to honour, while \"there is one locker for all visitors\" is a much harder promise, and the second implies the first but not the reverse."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "Read it top to bottom. The left column is propositional logic: letters become formulas through connectives, formulas are read off a truth table, and the table classifies them as tautology, contradiction or contingency before equivalence laws simplify them into a normal form. The right column lifts the same machinery to first order logic by adding predicates and quantifiers, whose negation rules are the ones you apply most often.",
+    "nodes": [
+      {
+        "id": "prop",
+        "label": "Proposition",
+        "note": "true or false, nothing else",
+        "group": "key"
+      },
+      {
+        "id": "conn",
+        "label": "Connectives",
+        "note": "and, or, not, implies, iff"
+      },
+      {
+        "id": "form",
+        "label": "Formula",
+        "note": "letters joined by connectives"
+      },
+      {
+        "id": "table",
+        "label": "Truth table",
+        "note": "2^n rows"
+      },
+      {
+        "id": "class",
+        "label": "Tautology / contradiction",
+        "note": "all true or all false"
+      },
+      {
+        "id": "laws",
+        "label": "Equivalence laws",
+        "note": "De Morgan, distribution"
+      },
+      {
+        "id": "pred",
+        "label": "Predicate P(x)",
+        "note": "a property of objects"
+      },
+      {
+        "id": "quant",
+        "label": "Quantifiers",
+        "note": "for all, there exists"
+      },
+      {
+        "id": "negq",
+        "label": "Quantifier negation",
+        "note": "flip the symbol, negate the body"
+      }
+    ],
+    "edges": [
+      {
+        "from": "prop",
+        "to": "conn",
+        "label": "joined by"
+      },
+      {
+        "from": "conn",
+        "to": "form",
+        "label": "builds"
+      },
+      {
+        "from": "form",
+        "to": "table",
+        "label": "evaluated in"
+      },
+      {
+        "from": "table",
+        "to": "class",
+        "label": "classifies"
+      },
+      {
+        "from": "form",
+        "to": "laws",
+        "label": "rewritten by"
+      },
+      {
+        "from": "prop",
+        "to": "pred",
+        "label": "opens up into"
+      },
+      {
+        "from": "pred",
+        "to": "quant",
+        "label": "closed by"
+      },
+      {
+        "from": "quant",
+        "to": "negq",
+        "label": "negated by"
+      },
+      {
+        "from": "negq",
+        "to": "laws",
+        "label": "same laws"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A propositional formula is built from proposition letters by finitely many applications of $\\neg$, $\\land$, $\\lor$, $\\to$ and $\\leftrightarrow$. An interpretation assigns each letter a value in $\\{T, F\\}$ and extends to the formula by the usual tables, in particular $p \\to q$ is false only when $p$ is true and $q$ is false. A formula is a tautology if it is true under every interpretation, a contradiction if false under every one, and satisfiable if true under at least one; $\\varphi$ is valid exactly when $\\neg\\varphi$ is unsatisfiable. Two formulas are equivalent when they have the same value under every interpretation. In first order logic a formula is built from predicates applied to terms, plus $\\forall x$ and $\\exists x$; a formula is valid when it is true in every structure for its non-logical symbols, and the negation rules for quantifiers hold in every structure.",
+    "formulas": [
+      {
+        "name": "Number of truth-table rows",
+        "latex": "n \\text{ letters} \\;\\Rightarrow\\; 2^{n} \\text{ rows}",
+        "note": "Three letters give 8 rows, five give 32. Count distinct letters, not occurrences."
+      },
+      {
+        "name": "Implication as a disjunction",
+        "latex": "p \\to q \\;\\equiv\\; \\neg p \\lor q, \\qquad \\neg(p \\to q) \\;\\equiv\\; p \\land \\neg q",
+        "note": "The second identity is the one that appears most often: the negation of an implication is an and, not an implication."
+      },
+      {
+        "name": "De Morgan",
+        "latex": "\\neg(p \\land q) \\equiv \\neg p \\lor \\neg q, \\qquad \\neg(p \\lor q) \\equiv \\neg p \\land \\neg q",
+        "note": "Push the negation inwards and swap and with or. Applied twice it returns the original."
+      },
+      {
+        "name": "Quantifier negation",
+        "latex": "\\neg \\forall x\\, P(x) \\equiv \\exists x\\, \\neg P(x), \\qquad \\neg \\exists x\\, P(x) \\equiv \\forall x\\, \\neg P(x)",
+        "note": "Each quantifier flips. For $\\neg\\forall x (P(x)\\to Q(x))$ the answer is $\\exists x (P(x) \\land \\neg Q(x))$: flip, then negate the body."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Simplify the formula $\\neg(p \\to q) \\lor (p \\land q)$ as far as possible, then confirm the result with a truth table.",
+    "steps": [
+      {
+        "text": "Rewrite the implication inside the negation using $p \\to q \\equiv \\neg p \\lor q$. The formula becomes $\\neg(\\neg p \\lor q) \\lor (p \\land q)$.",
+        "math": "\\neg(\\neg p \\lor q) \\lor (p \\land q)"
+      },
+      {
+        "text": "Apply De Morgan to the negated bracket: $\\neg(\\neg p \\lor q) \\equiv \\neg\\neg p \\land \\neg q \\equiv p \\land \\neg q$. The formula is now $(p \\land \\neg q) \\lor (p \\land q)$.",
+        "math": "(p \\land \\neg q) \\lor (p \\land q)"
+      },
+      {
+        "text": "Factor out $p$ by distribution in reverse: $p \\land (\\neg q \\lor q)$.",
+        "math": "p \\land (\\neg q \\lor q)"
+      },
+      {
+        "text": "$\\neg q \\lor q$ is true in both rows of $q$, so it equals $T$. And $p \\land T \\equiv p$. The whole formula collapses to $p$.",
+        "math": "p \\land (\\neg q \\lor q) \\equiv p \\land T \\equiv p"
+      },
+      {
+        "text": "Check by truth table. With $p = T, q = T$: $p \\to q$ is $T$, so $\\neg(p\\to q)$ is $F$, and $p \\land q$ is $T$; $F \\lor T = T$, which matches $p$.",
+        "math": "p=T,\\ q=T:\\ F \\lor T = T"
+      },
+      {
+        "text": "With $p = T, q = F$: $p \\to q$ is $F$, so $\\neg(p \\to q)$ is $T$, and $p \\land q$ is $F$; $T \\lor F = T$, again matching $p$. With $p = F$ in both rows, $p \\to q$ is $T$, so the first disjunct is $F$ and $p \\land q$ is $F$; $F \\lor F = F$, matching $p$.",
+        "math": "p=T,q=F:\\ T \\lor F = T; \\quad p=F:\\ F \\lor F = F"
+      },
+      {
+        "text": "All four rows agree with the column of $p$, so the simplification is correct: the original formula and $p$ are logically equivalent, and the original is therefore neither a tautology nor a contradiction, since it is false exactly when $p$ is false.",
+        "math": "\\neg(p \\to q) \\lor (p \\land q) \\;\\equiv\\; p"
+      }
+    ],
+    "answer": "The formula is equivalent to $p$ alone. It is a contingency, not a tautology: it is false in the two rows where $p$ is false. Notice that the second disjunct $p \\land q$ did no work at all once the first was rewritten — it is swallowed by $p \\land \\neg q$ under the disjunction, which is exactly the kind of absorption the equivalence laws exist to find."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Classify the question before touching symbols. If it hands you a formula and asks true or false in all cases, it is a truth-table or equivalence question. If it mentions predicates, domains or \"for all\" and \"there exists\", it is first order and the domain is the first thing to write down.",
+      "For a truth table, count distinct letters and draw exactly $2^n$ rows in a fixed order, for example with the leftmost column alternating in blocks. Write a separate column for each subformula, working from the innermost brackets outwards. Never evaluate two nested connectives in one column.",
+      "For a tautology question, look for the single row that could break it before building the table. A formula whose top connective is $\\to$ can only fail where the antecedent is true and the consequent false, so test that row first and stop if it fails.",
+      "For an equivalence question, convert every implication to $\\neg p \\lor q$ first. Then apply De Morgan, distribution and absorption, one law per line, writing the law used in the margin. Simplify both sides to the same normal form instead of guessing.",
+      "For CNF, push negations inwards until only letters are negated, distribute $\\lor$ over $\\land$, and drop duplicate literals. For DNF do the reverse distribution. Check the result by evaluating it in one row of the original table.",
+      "For a quantified statement, substitute each element of the domain in turn. $\\forall$ is true only if every substitution gives true; $\\exists$ is true if at least one does. With two quantifiers, handle the outer one first and treat the inner formula as a claim about the remaining variable.",
+      "To negate, flip $\\forall$ with $\\exists$ left to right, then negate the body, converting $\\to$ to $\\land$ with a negated consequent. Check the answer by testing one element that made the original true.",
+      "State the answer in the vocabulary the question used: tautology, contradiction, satisfiable, valid, equivalent, or the simplified formula. A correct value with the wrong label does not answer the question that was asked."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Confusing \"satisfiable\" with \"valid\".",
+      "engineered": "A formula that is true in one row of eight is offered as \"valid, because it can be made true\". The option exists because both words sound like approval, but valid means true in every row and satisfiable means true in at least one.",
+      "fix": "Fix the two tests in words: valid is \"no false row at all\", satisfiable is \"at least one true row\". A formula is valid exactly when its negation is unsatisfiable, so negate and look for a model."
+    },
+    {
+      "trap": "Negating a quantified implication by negating only the quantifier.",
+      "engineered": "The options offer $\\forall x (P(x) \\land \\neg Q(x))$ for the negation of $\\forall x (P(x) \\to Q(x))$. It looks plausible because the body was negated correctly, but the quantifier was not flipped, so the option claims something about every element instead of one counterexample.",
+      "fix": "Flip the quantifier first, then negate the body, and rewrite $\\neg(P \\to Q)$ as $P \\land \\neg Q$. The correct negation is $\\exists x (P(x) \\land \\neg Q(x))$: one object that is a $P$ and not a $Q$."
+    },
+    {
+      "trap": "Treating $p \\to q$ as a claim that $p$ causes $q$, or as symmetric.",
+      "engineered": "A question gives \"$p$ is false and $q$ is false\" and offers the answer \"the implication is false\". That answer is built from everyday intuition, where an implication with a false start feels pointless. In the truth table, $F \\to F$ is true, which is called vacuous truth.",
+      "fix": "Memorise the one bad row: $p \\to q$ is false only for $p = T$, $q = F$. Everything else is true. And $p \\to q$ is not $q \\to p$; the reverse is the converse and has a different table."
+    },
+    {
+      "trap": "Swapping the order of mixed quantifiers.",
+      "engineered": "Over the integers the pair $\\forall x \\exists y (x + y = 0)$ and $\\exists y \\forall x (x + y = 0)$ are offered as \"both true\" or \"both false\". Only the first is true, and a reader who scans the symbols quickly reads them as the same sentence.",
+      "fix": "Read out loud, in order: \"for each $x$, some $y$\" allows $y$ to depend on $x$; \"some $y$, for all $x$\" does not. Whenever $y$ may depend on $x$, the statement is the weaker one."
+    },
+    {
+      "trap": "Reading \"or\" as exclusive, and forgetting that implication chains are not associative in the obvious way.",
+      "engineered": "An option computes $p \\lor q$ as true in exactly one of the two rows where a letter is true, which is exclusive or, written $\\oplus$. The exam's $\\lor$ is inclusive and true in three rows of four.",
+      "fix": "Unless the question says \"exactly one\", $\\lor$ includes the case where both are true. If you need exclusive or, write it as $(p \\lor q) \\land \\neg(p \\land q)$ and count the rows yourself."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "How many rows does the truth table of a formula with five distinct proposition letters have?",
+      "options": [
+        "5",
+        "10",
+        "32",
+        "64"
+      ],
+      "answer": 2,
+      "solution": "Each letter is independent and takes two values, so the rows number $2^5 = 32$. Option B is the count of letters doubled, and option D is $2^6$, the answer for six letters."
+    },
+    {
+      "q": "Which formula is logically equivalent to $\\neg(p \\to q)$?",
+      "options": [
+        "$\\neg p \\land q$",
+        "$p \\land \\neg q$",
+        "$p \\lor \\neg q$",
+        "$\\neg p \\lor q$"
+      ],
+      "answer": 1,
+      "solution": "$p \\to q \\equiv \\neg p \\lor q$, so the negation is $\\neg(\\neg p \\lor q) \\equiv p \\land \\neg q$ by De Morgan. Check the row $p = T, q = F$: the implication is false so its negation is true, and $p \\land \\neg q$ is also true. Option D is the implication itself."
+    },
+    {
+      "q": "The negation of $\\forall x (P(x) \\to Q(x))$ is:",
+      "options": [
+        "$\\forall x (P(x) \\land \\neg Q(x))$",
+        "$\\exists x (P(x) \\land \\neg Q(x))$",
+        "$\\exists x (\\neg P(x) \\land Q(x))$",
+        "$\\forall x (\\neg P(x) \\lor Q(x))$"
+      ],
+      "answer": 1,
+      "solution": "Flip the quantifier to $\\exists$ and negate the body: $\\neg(P \\to Q) \\equiv P \\land \\neg Q$. So the negation is $\\exists x (P(x) \\land \\neg Q(x))$ — one counterexample. Option A keeps $\\forall$, option C negates the wrong part of the body."
+    },
+    {
+      "q": "Over the domain of integers, which statement about the two formulas is correct?",
+      "options": [
+        "$\\forall x \\exists y (x + y = 0)$ is true and $\\exists y \\forall x (x + y = 0)$ is false",
+        "Both are true",
+        "Both are false",
+        "$\\forall x \\exists y (x + y = 0)$ is false and $\\exists y \\forall x (x + y = 0)$ is true"
+      ],
+      "answer": 0,
+      "solution": "For any integer $x$ take $y = -x$, so the first is true. The second demands a single integer $y$ with $x + y = 0$ for every $x$, which would force $y = -1$ and $y = -2$ at once, so it is false. The stronger statement implies the weaker one, never the reverse."
+    },
+    {
+      "q": "A formula is found to be false under exactly one of its eight interpretations. Which description fits?",
+      "options": [
+        "It is a tautology",
+        "It is a contradiction",
+        "It is satisfiable but not valid",
+        "It is unsatisfiable"
+      ],
+      "answer": 2,
+      "solution": "Seven rows are true, so it is true under at least one interpretation and is satisfiable; one row is false, so it is not true under all of them and is not valid. A tautology needs all eight rows true and a contradiction needs none."
+    }
+  ]
+}

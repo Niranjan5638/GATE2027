@@ -1,0 +1,281 @@
+{
+  "id": "da.s01.t14-z-test-t-test-chi-squared",
+  "title": "z-test, t-test, chi-squared test",
+  "whatItIs": [
+    "A test starts with a claim and asks whether the data are surprising enough to doubt it. The claim might be that a machine fills 500 grams on average, or that a die is fair. You measure, you compare what you saw with what the claim predicts, and you decide whether the gap is larger than ordinary luck would explain.",
+    "All three tests on this page follow the same four moves. State the claim, called the null hypothesis. Compute a statistic that measures how far the data sit from the claim. Compare that statistic with a reference distribution that says how far it would typically stray if the claim were true. Finally, decide whether the gap is too large to be chance.",
+    "The z-test and the t-test both compare a mean with a claimed value. They differ only in what is known about the spread. If the population standard deviation is known in advance, the statistic has a standard normal distribution and you use $z$. If the spread must be estimated from the same small sample, the extra uncertainty fattens the tails, the statistic has a t-distribution with $n-1$ degrees of freedom, and you use $t$.",
+    "The chi-squared test compares a whole set of counts with the counts a claim predicts. Instead of one mean, you have categories — six faces, four shifts, three quality grades — and the statistic adds up, over the categories, the squared gap between observed and expected, divided by the expected. Large values mean the observed pattern is far from the claimed one.",
+    "The decision rule is the same in every case. Either compare the statistic with a critical value taken from the table at the chosen significance level, or compute a p-value and compare it with that level. A p-value is the probability, assuming the claim is true, of seeing data at least as extreme as yours. It is not the probability that the claim is true, and it is not the probability that you are wrong.",
+    "The output is a decision, not a proof. Failing to reject means the data are compatible with the claim, not that the claim has been established. Rejecting means the data are unlikely under the claim, not that the claim is certainly false. Two-sided tests ask whether the value differs in either direction; one-sided tests ask about one direction only, and their critical values are smaller because all the risk sits in one tail."
+  ],
+  "analogy": {
+    "title": "A referee checking a die at a fairground stall",
+    "text": "A stall owner says the die is fair. The referee rolls it 120 times and writes down how often each face appeared. Two separate checks follow. The first looks at the whole pattern: each face should appear about 20 times, so the referee measures how far each count strays from 20 and adds the strays up — that is the chi-squared idea, and one face appearing too often is enough to raise the total. The second check ignores the pattern and looks only at the average face: if the die is fair, the average should be 3.5, and the referee asks how far the observed average of 3.617 is from 3.5 in units of how much an average normally wobbles. The two checks can disagree, because one is sensitive to a die that is lopsided in a way that keeps the average at 3.5. A referee who wants to catch everything runs both."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "A single pipeline: claim, statistic, reference distribution, decision. The branch in the middle is the only real choice — known spread sends you to the normal table, an estimated spread from a small sample sends you to the t table. The chi-squared branch handles counts rather than means.",
+    "nodes": [
+      {
+        "id": "h0",
+        "label": "Null hypothesis",
+        "note": "the claim",
+        "group": "key"
+      },
+      {
+        "id": "stat",
+        "label": "Test statistic",
+        "note": "gap in SE units",
+        "group": "key"
+      },
+      {
+        "id": "known",
+        "label": "Spread known?",
+        "note": "the branch",
+        "group": "key"
+      },
+      {
+        "id": "z",
+        "label": "z-test",
+        "note": "standard normal"
+      },
+      {
+        "id": "tt",
+        "label": "t-test",
+        "note": "df = n-1"
+      },
+      {
+        "id": "chi",
+        "label": "Chi-squared",
+        "note": "counts, df = k-1",
+        "group": "key"
+      },
+      {
+        "id": "ref",
+        "label": "Reference table",
+        "note": "critical value or p",
+        "group": "key"
+      },
+      {
+        "id": "alpha",
+        "label": "Significance level",
+        "note": "usually 0.05"
+      },
+      {
+        "id": "dec",
+        "label": "Reject or not",
+        "note": "the decision",
+        "group": "key"
+      }
+    ],
+    "edges": [
+      {
+        "from": "h0",
+        "to": "stat"
+      },
+      {
+        "from": "stat",
+        "to": "known",
+        "label": "choose table"
+      },
+      {
+        "from": "known",
+        "to": "z",
+        "label": "known"
+      },
+      {
+        "from": "known",
+        "to": "tt",
+        "label": "estimated"
+      },
+      {
+        "from": "h0",
+        "to": "chi",
+        "label": "counts claim"
+      },
+      {
+        "from": "z",
+        "to": "ref"
+      },
+      {
+        "from": "tt",
+        "to": "ref"
+      },
+      {
+        "from": "chi",
+        "to": "ref"
+      },
+      {
+        "from": "ref",
+        "to": "dec"
+      },
+      {
+        "from": "alpha",
+        "to": "dec",
+        "label": "threshold"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "For testing a claim about a mean, the test statistic is the gap between the sample mean and the claimed value, measured in standard errors. With a known population standard deviation it is $z = (\\bar{x} - \\mu_0)/(\\sigma/\\sqrt{n})$, referred to the standard normal; with an estimated $s$ it is $t = (\\bar{x} - \\mu_0)/(s/\\sqrt{n})$, referred to the t-distribution with $n-1$ degrees of freedom. For a goodness-of-fit test on $k$ categories with observed counts $O_i$ and expected counts $E_i$, the statistic is $\\chi^2 = \\sum (O_i - E_i)^2/E_i$, referred to the chi-squared distribution with $k-1$ degrees of freedom (fewer if parameters were estimated from the data). Reject the null hypothesis at level $\\alpha$ when the statistic exceeds the critical value, or equivalently when the p-value is below $\\alpha$.",
+    "formulas": [
+      {
+        "name": "z statistic for a mean",
+        "latex": "z = \\frac{\\bar{x} - \\mu_0}{\\sigma/\\sqrt{n}}",
+        "note": "Used when $\\sigma$ is known. For a two-sided test at 5%, reject when $|z| > 1.96$; for a one-sided test at 5%, reject when $z > 1.645$."
+      },
+      {
+        "name": "t statistic for a mean",
+        "latex": "t = \\frac{\\bar{x} - \\mu_0}{s/\\sqrt{n}}, \\qquad \\text{df} = n - 1",
+        "note": "Used when $s$ is estimated from the same sample. The critical value is always larger than the corresponding $z$, so the t-test is the more conservative of the two."
+      },
+      {
+        "name": "Chi-squared goodness of fit",
+        "latex": "\\chi^2 = \\sum_{i=1}^{k} \\frac{(O_i - E_i)^2}{E_i}, \\qquad \\text{df} = k - 1",
+        "note": "The $E_i$ must come from the null hypothesis, and each $E_i$ should be reasonably large — the usual advice is at least 5 — for the reference distribution to be accurate."
+      },
+      {
+        "name": "Decision rule and p-value",
+        "latex": "\\text{reject } H_0 \\iff |\\text{statistic}| > \\text{critical value} \\iff p < \\alpha",
+        "note": "The two forms are equivalent. The p-value is the tail area beyond the observed statistic under the null hypothesis, doubled for a two-sided test."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A die is rolled 120 times, giving counts 15, 18, 25, 22, 20, 20 for the faces 1 to 6. Test at the 5% level whether the die is fair, using the chi-squared goodness-of-fit test. Then test whether the mean face equals 3.5, given that a fair die has standard deviation 1.708.",
+    "steps": [
+      {
+        "text": "State the null hypothesis and the expected counts. If the die is fair, each of the six faces has probability $1/6$, so each expected count is 120/6 = 20. The degrees of freedom are the number of categories minus one.",
+        "math": "H_0: p_i = 1/6, \\quad E_i = 20, \\quad \\text{df} = 6 - 1 = 5"
+      },
+      {
+        "text": "Compute each squared gap divided by its expected count. Face 1 is 5 below, face 2 is 2 below, face 3 is 5 above, face 4 is 2 above, and faces 5 and 6 are exactly on target.",
+        "math": "\\frac{25}{20} = 1.25, \\; \\frac{4}{20} = 0.2, \\; \\frac{25}{20} = 1.25, \\; \\frac{4}{20} = 0.2, \\; 0, \\; 0"
+      },
+      {
+        "text": "Add the six terms to get the statistic.",
+        "math": "\\chi^2 = 1.25 + 0.2 + 1.25 + 0.2 = 2.9"
+      },
+      {
+        "text": "Compare with the critical value for 5 degrees of freedom at the 5% level, which is 11.07. Since 2.9 is far below it, the data are entirely compatible with a fair die and we do not reject.",
+        "math": "2.9 < 11.07 \\;\\Rightarrow\\; \\text{do not reject } H_0"
+      },
+      {
+        "text": "For the second test, first compute the observed mean face from the counts: multiply each face by its count, add, and divide by 120.",
+        "math": "\\bar{x} = \\frac{1(15) + 2(18) + 3(25) + 4(22) + 5(20) + 6(20)}{120} = \\frac{434}{120} \\approx 3.6167"
+      },
+      {
+        "text": "Compute the standard error: the known standard deviation of a fair die, 1.708, divided by the square root of 120, which is about 10.954. The result is about 0.1559.",
+        "math": "\\frac{1.708}{\\sqrt{120}} = \\frac{1.708}{10.954} \\approx 0.1559"
+      },
+      {
+        "text": "Form the z statistic: the gap between the observed mean and the claimed mean, divided by the standard error.",
+        "math": "z = \\frac{3.6167 - 3.5}{0.1559} = \\frac{0.1167}{0.1559} \\approx 0.749"
+      },
+      {
+        "text": "Compare with 1.96 for a two-sided test at 5%. The statistic is well inside the acceptance region, and the p-value is about 0.45, so again we do not reject the claim.",
+        "math": "|0.749| < 1.96, \\qquad p \\approx 2(1 - \\Phi(0.75)) \\approx 0.453"
+      }
+    ],
+    "answer": "The chi-squared statistic is 2.9 with 5 degrees of freedom, below the critical value 11.07, so the die is not shown to be unfair. The mean-face test gives $z \\approx 0.749$, far inside the two-sided 5% region, so the mean is not shown to differ from 3.5 either. Both tests fail to reject, and both conclusions are about lack of evidence rather than evidence of fairness."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Write the hypotheses explicitly, with the null always containing an equals sign. Decide from the wording whether the test is one-sided or two-sided; 'differs from' is two-sided, 'greater than' is one-sided.",
+      "Choose the test from the data type. A mean with a known spread gives a z-test; a mean with an estimated spread from a small sample gives a t-test; counts in categories give a chi-squared test.",
+      "Compute the standard error as its own line, then form the statistic as gap divided by standard error. Keep the sign of the gap even for a two-sided test, because a one-sided test needs it.",
+      "Get the degrees of freedom right: $n-1$ for a one-sample t, $k-1$ for a chi-squared goodness of fit, and $k-1$ minus the number of parameters estimated from the data when the null hypothesis was fitted to the sample.",
+      "Read the critical value at the stated significance level, or compute the p-value from the tail. For a two-sided test, double the one-sided tail area.",
+      "State the decision in the same sentence as the comparison: 'since the statistic exceeds the critical value, reject' or 'since it does not, fail to reject'. A bare number with no decision loses the credit for the conclusion.",
+      "Interpret in the language of the problem, not in symbols: say what it means about the machine, the die, or the batch, and add that failure to reject is not proof that the null is true.",
+      "For chi-squared, check the expected counts are each at least about 5 before trusting the reference distribution, and say so if they are not."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Using a one-sided critical value for a two-sided test.",
+      "engineered": "The question says 'differs from' and the option list contains the decision computed with 1.645 instead of 1.96. A statistic between the two values is rejected by the wrong rule and not by the right one, so the trap changes the answer rather than just the arithmetic.",
+      "fix": "Underline the direction words in the question first. 'Differs', 'changed', 'is it 500' are two-sided; 'exceeds', 'at least', 'improved' are one-sided."
+    },
+    {
+      "trap": "Interpreting a p-value as the probability that the null is true.",
+      "engineered": "An option states 'there is a 3% chance the machine is working correctly' for a p-value of 0.03. It reads like a plain-language summary and is the most common conceptual error in the topic.",
+      "fix": "A p-value is computed assuming the null is true; it cannot be the probability that the null is true. It measures how surprising the data are under that assumption."
+    },
+    {
+      "trap": "Reporting a chi-squared result with the wrong degrees of freedom.",
+      "engineered": "For six faces an option uses 6 or 5 wrongly, or for a contingency table uses the number of cells rather than $(r-1)(c-1)$. The statistic is identical, so only the table lookup exposes the error.",
+      "fix": "Goodness of fit with $k$ categories: $k-1$. Independence in an $r \\times c$ table: $(r-1)(c-1)$. Subtract one more for each parameter estimated from the data."
+    },
+    {
+      "trap": "Using z when the sample standard deviation was estimated.",
+      "engineered": "A small sample with $s$ given invites the 1.96 rule. With $n = 10$ the correct t critical value is 2.262, and a statistic of 2.1 sits on opposite sides of the two rules.",
+      "fix": "The z-test requires a known population standard deviation. If the spread came from the sample, use t with $n-1$ degrees of freedom, however tidy 1.96 looks."
+    },
+    {
+      "trap": "Saying the null hypothesis has been proved when the test fails to reject.",
+      "engineered": "An option concludes 'the die is fair' after a non-significant chi-squared. The data are consistent with fairness, but also consistent with small biases that 120 rolls cannot detect.",
+      "fix": "Use the wording 'there is insufficient evidence to reject'. Absence of evidence is not evidence of absence, and the test has no power to certify a claim."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A sample of 25 has mean 51.2 and the population standard deviation is known to be 5. Test $H_0: \\mu = 50$ against a two-sided alternative. What is the test statistic?",
+      "options": [
+        "1.2",
+        "1.0",
+        "0.24",
+        "6.0"
+      ],
+      "answer": 0,
+      "solution": "The standard error is $5/\\sqrt{25} = 1$, so $z = (51.2 - 50)/1 = 1.2$. The option 0.24 comes from skipping the division by $\\sqrt{n}$ and using the standard deviation 5 itself as the standard error, giving $1.2/5 = 0.24$; 6.0 comes from dividing by $n$ instead of $\\sqrt{n}$, which makes the standard error $0.2$."
+    },
+    {
+      "q": "For the test above at the 5% level, two-sided, the conclusion is",
+      "options": [
+        "reject, since 1.2 > 1.96",
+        "fail to reject, since 1.2 < 1.96",
+        "reject, since 1.2 > 1.645",
+        "cannot be determined without the sample variance"
+      ],
+      "answer": 1,
+      "solution": "The critical value for a two-sided 5% test is 1.96 and $|1.2| < 1.96$, so we fail to reject. The population standard deviation is given, so the sample variance is not needed."
+    },
+    {
+      "q": "A chi-squared goodness-of-fit test has 4 categories and no parameter was estimated. How many degrees of freedom?",
+      "options": [
+        "4",
+        "3",
+        "2",
+        "5"
+      ],
+      "answer": 1,
+      "solution": "Degrees of freedom are $k - 1 = 4 - 1 = 3$. Estimating a parameter from the data would reduce this by one more, to 2."
+    },
+    {
+      "q": "Observed counts are 30, 30 and 20 against expected counts of 20, 20 and 40. What is the chi-squared statistic?",
+      "options": [
+        "5",
+        "10",
+        "20",
+        "2.5"
+      ],
+      "answer": 2,
+      "solution": "Each term is the squared gap divided by the expected count: $(30-20)^2/20 = 100/20 = 5$, then $(30-20)^2/20 = 5$, then $(20-40)^2/40 = 400/40 = 10$. The total is $5 + 5 + 10 = 20$. The option 5 is a single term; 10 is the largest term alone; 2.5 is the first two terms with the gaps not squared, $10/20 + 10/20 = 1$, plus $20/40 = 0.5$, which is 1.5 — a reminder that the gaps must be squared."
+    },
+    {
+      "q": "A t-test is preferred over a z-test when",
+      "options": [
+        "the sample is large",
+        "the population standard deviation is unknown and estimated from the sample",
+        "the data are counts in categories",
+        "the population is known to be normal with a known variance"
+      ],
+      "answer": 1,
+      "solution": "The t-distribution accounts for the extra uncertainty of estimating the spread from the same small sample. With a known variance, or a large sample where the two tables nearly agree, z is fine. Counts in categories call for chi-squared."
+    }
+  ]
+}

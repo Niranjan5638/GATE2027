@@ -153,12 +153,12 @@ function analyticsFor(code) {
       const total = series.reduce((a, s) => a + s.marks, 0)
       const shareOf = (s) => (s && marksByYear[s.year] ? (100 * s.marks) / marksByYear[s.year] : 0)
       const change = earliest && latest ? +(shareOf(latest) - shareOf(earliest)).toFixed(2) : null
-      let trend = 'no marks recorded in the uploads'
+      let trend = 'No marks recorded in the uploads'
       if (total > 0) {
-        if (change === null) trend = 'appears in a single session only'
-        else if (change > 0.5) trend = `rising: ${shareOf(earliest).toFixed(1)}% → ${shareOf(latest).toFixed(1)}% of paper marks`
-        else if (change < -0.5) trend = `falling: ${shareOf(earliest).toFixed(1)}% → ${shareOf(latest).toFixed(1)}% of paper marks`
-        else trend = `steady: ${shareOf(earliest).toFixed(1)}% → ${shareOf(latest).toFixed(1)}% of paper marks`
+        if (change === null) trend = 'Appears in a single session only'
+        else if (change > 0.5) trend = `Rising: ${shareOf(earliest).toFixed(1)}% → ${shareOf(latest).toFixed(1)}% of paper marks`
+        else if (change < -0.5) trend = `Falling: ${shareOf(earliest).toFixed(1)}% → ${shareOf(latest).toFixed(1)}% of paper marks`
+        else trend = `Steady: ${shareOf(earliest).toFixed(1)}% → ${shareOf(latest).toFixed(1)}% of paper marks`
       }
       return {
         id: t.id,

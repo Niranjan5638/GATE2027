@@ -1,0 +1,176 @@
+{
+  "id": "da.s06.t11-multi-layer-perceptron-feed-forward-neural",
+  "title": "multi-layer perceptron, feed-forward neural network",
+  "whatItIs": [
+    "A neural network is a stack of very simple units, each of which does one small sum and then squashes the result. The units are arranged in layers, and every unit in one layer sends its output to every unit in the next. Information moves in one direction only, from the input layer to the output layer, which is what makes the network feed-forward.",
+    "One unit is easy to describe. It takes some numbers in, multiplies each by a weight, adds a bias, and passes the total through a fixed non-linear function. The weights and the bias are the unit's adjustable settings. The non-linear function — the activation — is what stops the whole stack from collapsing into one big linear formula, and that single fact is why depth buys anything at all.",
+    "A multi-layer perceptron is such a network with at least one hidden layer between input and output. The input layer just holds the features. The hidden layers build intermediate quantities: combinations of the inputs, then combinations of those combinations. The output layer produces the final answer, one unit for a regression or a single probability, several for a choice among classes.",
+    "Training is a loop of two passes. In the forward pass you push an input through the network to get a prediction and measure how wrong it is with a loss. In the backward pass you compute how much each weight contributed to that loss, working from the output layer back toward the input, and nudge each weight a little in the direction that lowers the loss. That backward computation is the chain rule applied layer by layer, and it is called backpropagation.",
+    "Two numbers govern the nudge. The learning rate sets how big a step each update takes: too small and training crawls, too large and the loss jumps around or blows up. The number of epochs sets how many times you sweep the training set. Modern practice also splits the data into small batches and updates after each batch, which makes each step cheaper and noisier.",
+    "The classical result that makes the architecture worth studying is that a network with a single hidden layer of enough units can approximate any continuous function on a bounded region to any desired accuracy. That is an existence statement, not a recipe: it says nothing about how many units you need or whether gradient descent will find them. What the exam tests is the arithmetic of one forward pass and one backward pass, the role of the activation, and the counting of parameters."
+  ],
+  "analogy": {
+    "title": "A relay of shop-floor supervisors passing a job up the line",
+    "text": "Picture a workshop with three ranks of people. The bottom rank each look at one part of the job and write a short note. The middle rank each read every note from the bottom rank, weight them by how much they trust each writer, and write a shorter note of their own. The top person reads the middle notes and signs off. When the customer complains that the sign-off was wrong, nobody can be told off in isolation: the complaint has to travel back down, and each supervisor's share of the blame depends on how loudly the person above them complained and on how much weight they had given each note below. That is backpropagation — blame flowing down the same wires the job came up, scaled by the weights. A supervisor who never passes anything new along, only repeats the note, adds nothing: that is a network without an activation."
+  },
+  "diagram": {
+    "kind": "sim",
+    "component": "gradient",
+    "caption": "A live gradient-descent run on a small network. Start by pressing step once to see a single weight update, then play. Change the learning rate and watch the loss curve: a small rate creeps down and never arrives, a large rate makes the curve jump or climb. Then change the number of hidden units and watch the decision boundary — too few units cannot bend enough to separate the classes, too many bend around single points. The number shown beside each wire is the weight, and the arrow beside it is the gradient that the next update will use.",
+    "params": {
+      "learningRate": 0.5,
+      "hiddenUnits": 2,
+      "activation": "sigmoid",
+      "epochs": 200
+    }
+  },
+  "formal": {
+    "definition": "A feed-forward network with one hidden layer computes $h = \\sigma(W_1 x + b_1)$ and $\\hat{y} = \\sigma(w_2^{\\top} h + b_2)$, where $x$ is the input vector, $W_1$ the matrix of input-to-hidden weights, $w_2$ the hidden-to-output weights, $b_1, b_2$ the biases and $\\sigma$ a fixed non-linear activation applied elementwise. A multi-layer perceptron is such a network with one or more hidden layers, trained by minimising a loss $L(y, \\hat{y})$ with gradient descent: each pass computes the loss forward, then propagates the derivative of the loss with respect to every parameter backward through the chain rule, and updates each parameter against its gradient.",
+    "formulas": [
+      {
+        "name": "Unit output",
+        "latex": "a_j = \\sigma\\left(\\sum_i w_{ji}\\, x_i + b_j\\right), \\qquad \\sigma(z) = \\frac{1}{1 + e^{-z}}",
+        "note": "The sigmoid squashes any real number into (0,1). Other standard choices are tanh, which squashes into (-1,1), and ReLU, max(0,z), which leaves positive values unchanged."
+      },
+      {
+        "name": "Derivative of the sigmoid",
+        "latex": "\\sigma'(z) = \\sigma(z)\\left(1 - \\sigma(z)\\right)",
+        "note": "The whole backward pass leans on this identity: the derivative is written in terms of the output already computed in the forward pass, so no extra exponential is needed. At z = 0 the derivative is 0.25, its maximum."
+      },
+      {
+        "name": "Backpropagation update rule",
+        "latex": "\\delta_{\\mathrm{out}} = (\\hat{y} - t)\\,\\hat{y}(1 - \\hat{y}), \\qquad \\delta_j = \\Big(\\sum_k v_{kj}\\,\\delta_k\\Big) h_j (1 - h_j), \\qquad w \\leftarrow w - \\eta\\,\\delta\\,a",
+        "note": "For sigmoid output units with the squared loss L = 0.5(t - y)^2, the output delta is (y - t) y(1 - y). Each hidden delta is the weighted sum of the deltas above it, times its own activation derivative. The update subtracts, because the gradient points uphill."
+      },
+      {
+        "name": "Parameter count for one hidden layer",
+        "latex": "\\#\\text{params} = (n_{\\mathrm{in}} + 1)\\,n_{\\mathrm{hid}} + (n_{\\mathrm{hid}} + 1)\\,n_{\\mathrm{out}}",
+        "note": "The +1 in each bracket is the bias of each unit in the layer above. A 4-3-2 network therefore has (4+1)x3 + (3+1)x2 = 15 + 8 = 23 parameters."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A network has two inputs, two sigmoid hidden units and one sigmoid output unit. The input is $x_1 = 1$, $x_2 = 0$ and the target is $t = 1$. The hidden weights are $w_{11} = 0.5$, $w_{12} = -0.3$ for the first hidden unit and $w_{21} = -0.3$, $w_{22} = 0.4$ for the second, with no biases; the hidden-to-output weights are $v_1 = 1.0$ and $v_2 = -0.5$, also without bias. The loss is $L = \\tfrac{1}{2}(t - \\hat{y})^2$ and the learning rate is $\\eta = 0.5$. Do one forward pass and one backward pass, and give the updated values of $v_1$, $v_2$, $w_{11}$ and $w_{21}$.",
+    "steps": [
+      {
+        "text": "First hidden unit: the weighted sum is 0.5 x 1 + (-0.3) x 0 = 0.5. The sigmoid of 0.5 is 1/(1 + e^-0.5) = 1/(1 + 0.6065) = 0.6225.",
+        "math": "z_1 = 0.5,\\qquad h_1 = \\sigma(0.5) = 0.6225"
+      },
+      {
+        "text": "Second hidden unit: the weighted sum is (-0.3) x 1 + 0.4 x 0 = -0.3, and the sigmoid of -0.3 is 1/(1 + e^0.3) = 1/(1 + 1.3499) = 0.4256.",
+        "math": "z_2 = -0.3,\\qquad h_2 = \\sigma(-0.3) = 0.4256"
+      },
+      {
+        "text": "Output unit: the weighted sum is 1.0 x 0.6225 + (-0.5) x 0.4256 = 0.6225 - 0.2128 = 0.4097. Its sigmoid is 1/(1 + e^-0.4097) = 1/(1 + 0.6639) = 0.6010. The loss is 0.5 x (1 - 0.6010)^2 = 0.5 x 0.1592 = 0.0796.",
+        "math": "z_3 = 0.4097,\\quad \\hat{y} = 0.6010,\\quad L = \\tfrac{1}{2}(1-0.6010)^2 = 0.0796"
+      },
+      {
+        "text": "Backward to the output. The derivative of the loss with respect to the output is y - t = 0.6010 - 1 = -0.3990. Multiply by the sigmoid derivative 0.6010 x (1 - 0.6010) = 0.6010 x 0.3990 = 0.2398, to get the output delta -0.0957.",
+        "math": "\\delta_{\\mathrm{out}} = (0.6010 - 1)(0.2398) = -0.0957"
+      },
+      {
+        "text": "Hidden deltas. For unit 1, the weighted delta from above is v_1 x delta_out = 1.0 x (-0.0957) = -0.0957, multiplied by h_1(1 - h_1) = 0.6225 x 0.3775 = 0.2350, giving -0.0225. For unit 2 the weighted delta is (-0.5) x (-0.0957) = 0.0478, multiplied by 0.4256 x 0.5744 = 0.2445, giving +0.0117.",
+        "math": "\\delta_1 = (-0.0957)(0.2350) = -0.0225,\\qquad \\delta_2 = (0.0478)(0.2445) = +0.0117"
+      },
+      {
+        "text": "Update the output weights. Each gradient is the output delta times the hidden activation it multiplies: for v_1 it is -0.0957 x 0.6225 = -0.0596, for v_2 it is -0.0957 x 0.4256 = -0.0407. Subtracting half of each gradient gives v_1 = 1.0 + 0.0298 = 1.0298 and v_2 = -0.5 + 0.0204 = -0.4796.",
+        "math": "v_1 \\leftarrow 1.0 - 0.5(-0.0596) = 1.0298,\\qquad v_2 \\leftarrow -0.5 - 0.5(-0.0407) = -0.4796"
+      },
+      {
+        "text": "Update the input weights. Each gradient is the hidden delta times the input it multiplies. For w_11 that is -0.0225 x 1 = -0.0225, so w_11 becomes 0.5 + 0.0112 = 0.5112. For w_21 it is 0.0117 x 1 = 0.0117, so w_21 becomes -0.3 - 0.0058 = -0.3058. The weights w_12 and w_22 multiply x_2 = 0, so their gradients are zero and they do not move on this example.",
+        "math": "w_{11} \\leftarrow 0.5 + 0.0112 = 0.5112,\\qquad w_{21} \\leftarrow -0.3 - 0.0058 = -0.3058"
+      },
+      {
+        "text": "Check the directions. The target is above the prediction, so every weight should move in the direction that raises the output: v_1 rose, v_2 became less negative, and w_11 rose. A weight that moved the other way would mean a lost minus sign in the delta.",
+        "math": "\\hat{y} < t \\;\\Rightarrow\\; \\Delta v_1 > 0,\\ \\ \\Delta w_{11} > 0"
+      }
+    ],
+    "answer": "After one forward and one backward pass the updated weights are $v_1 = 1.0298$, $v_2 = -0.4796$, $w_{11} = 0.5112$ and $w_{21} = -0.3058$, with $w_{12}$ and $w_{22}$ unchanged at -0.3 and 0.4 because $x_2 = 0$ kills their gradient. The prediction was 0.6010 against a target of 1 and the loss was 0.0796, and every weight moved in the direction that raises the output, which is what you expect when the target sits above the prediction."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Draw the network and write every weight on its wire before computing anything. Most errors on this topic are misread weights, not bad maths.",
+      "Forward pass, layer by layer, left to right. Compute each weighted sum first, then apply the activation, and round only at the end of the layer. Keep four decimal places, because the sigmoid derivative is small and rounding early throws the deltas off.",
+      "For a sigmoid, keep two or three worked values to hand: sigma(0.5) = 0.6225, sigma(-0.3) = 0.4256, and sigma(z) = 1/(1 + e^-z) gets you the rest. Do not round the sigmoid output before the next layer uses it.",
+      "Compute the output delta first: for squared error and a sigmoid output it is (y - t) y (1 - y). Get its sign right — a target above the prediction gives a negative delta, so the weights move up.",
+      "Propagate backward. Each hidden delta is the sum over the units above it of (weight x their delta), times its own h(1 - h). Do not multiply by the input here; the input belongs to the update, not to the delta.",
+      "Apply the update w_new = w_old - eta x delta x (input to that weight). A gradient of zero on a wire whose input is zero is correct, not a mistake.",
+      "For a parameter-count question, use (n_in + 1) n_hid + (n_hid + 1) n_out and count biases explicitly; the answer without biases is always one of the distractors.",
+      "Sanity-check the direction: if the target is above the prediction, the weights feeding positive activations should increase. If your update moves them the other way, you have lost a sign in the delta."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Dropping the activation derivative from the delta.",
+      "engineered": "An option computes the output delta as (y - t) alone, giving -0.3990 instead of -0.0957, and then produces a set of updated weights that look plausible. The numbers are consistent with each other, so only the missing factor gives it away.",
+      "fix": "Every delta carries a factor of the activation derivative, once per layer. For a sigmoid that factor is at most 0.25, so deltas shrink as they travel back — if yours are not shrinking, a factor is missing."
+    },
+    {
+      "trap": "Adding the gradient instead of subtracting it.",
+      "engineered": "The question offers both v_1 = 1.0298 and v_1 = 0.9702. The second is obtained with w + eta x gradient, which moves the prediction further from the target.",
+      "fix": "Gradient descent goes downhill, so the sign is minus: w_new = w - eta x gradient. Check the direction afterwards: with t above y the output weight should rise, which 1.0298 does."
+    },
+    {
+      "trap": "Thinking more layers mean more power even with linear activations.",
+      "engineered": "The question states that a network uses the identity function as its activation and asks how many hidden layers are needed to fit a non-linear boundary, offering \"two\" or \"three\".",
+      "fix": "A stack of linear layers is one linear map, however deep. No number of identity-activation layers can bend a boundary; the non-linearity is what provides the power, so the answer is that no depth suffices."
+    },
+    {
+      "trap": "Forgetting the biases when counting parameters.",
+      "engineered": "For a 4-3-2 network the options include 18, 23 and 26. The 18 comes from ignoring biases entirely, the 26 from adding the input layer's biases as well.",
+      "fix": "Each unit in a layer that receives inputs has exactly one bias. The input layer has no units that compute, so it has no biases: (4+1)x3 + (3+1)x2 = 23."
+    },
+    {
+      "trap": "Choosing a large learning rate to converge faster.",
+      "engineered": "The options pair \"a very small rate, which is safe\" with \"a large rate, which converges in fewer epochs\". The second is true only up to a point and is the classic cause of a loss that oscillates or diverges.",
+      "fix": "Watch the loss curve, not the epoch count. A curve that goes down and then up, or jumps between two values, means the step is too long; halve the rate and it will settle."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A network has 4 inputs, one hidden layer of 3 sigmoid units and 2 output units, all with biases. How many trainable parameters does it have?",
+      "options": [
+        "18",
+        "23",
+        "26",
+        "14"
+      ],
+      "answer": 1,
+      "solution": "Input to hidden: (4 + 1) x 3 = 15, counting 3 bias terms. Hidden to output: (3 + 1) x 2 = 8, counting 2 bias terms. Total 15 + 8 = 23. Option A drops all biases and option C adds 3 non-existent input-layer biases."
+    },
+    {
+      "q": "With the sigmoid output and squared loss, a network outputs 0.8 while the target is 1. What is the output delta?",
+      "options": [
+        "-0.2",
+        "-0.032",
+        "-0.16",
+        "+0.032"
+      ],
+      "answer": 1,
+      "solution": "Delta = (y - t) y (1 - y) = (0.8 - 1)(0.8)(0.2) = (-0.2)(0.16) = -0.032. Option A forgets the activation derivative, option C forgets one of the two y factors, and option D loses the sign."
+    },
+    {
+      "q": "In the worked example, why do w_12 and w_22 receive no update?",
+      "options": [
+        "Their gradients are zero because the input they multiply is zero",
+        "They are hidden weights and hidden weights are not updated",
+        "Their activation derivative is zero",
+        "They are biases and biases are updated separately"
+      ],
+      "answer": 0,
+      "solution": "The update is delta x input. Both weights multiply x_2, which is 0 in this example, so their gradient is exactly zero and the weight is unchanged. Nothing about being a hidden weight or an activation derivative prevents an update."
+    },
+    {
+      "q": "What happens if every activation in a deep network is the identity function?",
+      "options": [
+        "The network becomes more expressive with each layer",
+        "The network computes one linear function regardless of depth",
+        "Training becomes impossible",
+        "The parameter count becomes zero"
+      ],
+      "answer": 1,
+      "solution": "A composition of linear maps is a single linear map, so W_2(W_1 x) = (W_2 W_1) x. Depth only adds expressive power once a non-linear activation sits between the layers. Training still works in principle, and the parameter count is unchanged — the network is simply no more powerful than a single layer."
+    }
+  ]
+}

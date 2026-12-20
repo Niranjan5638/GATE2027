@@ -1,0 +1,262 @@
+{
+  "id": "cs.s02.t01-boolean-algebra-and-minimization-algebraic-technique",
+  "title": "Boolean algebra and minimization – algebraic technique, Karnaugh map, tabular method",
+  "whatItIs": [
+    "A digital circuit is a network of wires, each carrying one of two voltage levels that we label 0 and 1. Two circuits are equivalent when, for every possible combination of inputs, they produce exactly the same output. Minimisation is the craft of replacing a circuit with a smaller, cheaper, faster one that is still equivalent, and the algebra of 0 and 1 is what makes each replacement legal rather than lucky.",
+    "Give the input wires names such as $A$, $B$, $C$, $D$. A literal is one wire or its inverse, so $A$ and $\\bar A$ are two literals of the same wire. A product term joins literals with AND, a sum term joins literals with OR, and any function can be written as a sum of products (SOP) or a product of sums (POS). The canonical SOP has one product for every input combination that makes the output 1; each such product is a minterm, and it contains every input exactly once, either plain or inverted.",
+    "Canonical form is honest but wasteful: it is unique, and it is almost never small. The algebraic technique shrinks it by rewriting. Four moves do nearly all the work: idempotence ($X + X = X$ and $XX = X$), absorption ($X + XY = X$), the simplification $X + \\bar X Y = X + Y$, and De Morgan's laws. A fifth pattern is consensus, $XY + \\bar X Z + YZ = XY + \\bar X Z$, because the third term is always covered by the first two. Watch the majority function collapse: $\\bar A BC + A\\bar B C + AB\\bar C + ABC$ merges pairwise into $BC + AC + AB$, since each pair differs in exactly one literal and that literal then vanishes.",
+    "The Karnaugh map does the same merging by eye. It is a grid with one cell per input combination, and its rows and columns are ordered in reflected (Gray) code, so any two cells sharing an edge differ in exactly one variable. A block of $2^k$ adjacent cells therefore simplifies to one product term with $n-k$ literals, where $n$ is the number of variables. Blocks may wrap around the outer edges and corners, and each should be as large as possible: 1, 2, 4, 8 or 16 cells, never 3 or 6. A don't-care cell, written $X$, is an input combination the circuit will never receive, so you may absorb it into a block to make that block bigger, or ignore it.",
+    "The tabular method, usually called Quine–McCluskey, performs the same reduction by bookkeeping instead of eyesight, which is what you need beyond five variables. Write every minterm as a binary code. Combine any two codes that differ in exactly one bit and replace that bit with a dash. Repeat on the new list and stop when nothing combines. Codes that never combined are the prime implicants. A prime-implicant chart then shows which minterms each one covers; a minterm covered by only one prime implicant makes that implicant essential, and after the essentials are picked, what remains is a small covering problem.",
+    "Exam questions here come in about five shapes: produce the minimal SOP from a function or a map; count the prime implicants or the essential ones; decide whether two expressions are equivalent; count the two-input NAND gates an expression needs; or say what a given multiplexer or decoder network computes. All five reduce to reading a map or a table correctly, so the arithmetic is easy once the layout is right."
+  ],
+  "analogy": {
+    "title": "A banquet hall where the tables touch",
+    "text": "Picture a hall with sixteen tables in four rows of four, and imagine the hall is a cylinder: the right-hand edge of the room joins the left-hand edge, and the top row touches the bottom row. Now neighbours include the corner pairs that look far apart on paper. A waiter is paid per trip, so one trip can serve any block of 2, 4, 8 or 16 tables that all touch, but never a block of 3 or 6, because those have no clean rectangle. Each block of four neighbours that he serves together lets one line drop off his instruction card. The empty seats are tables booked for guests who never arrive: he may set plates on them to square off a block, and it costs nothing."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The three routes to a minimal circuit all start from the same truth table. Read it left to right: the truth table is the only source of truth, each of the three techniques turns it into implicants, and only the essential ones survive into the final expression.",
+    "nodes": [
+      {
+        "id": "tt",
+        "label": "Truth table",
+        "note": "one row per input combination",
+        "group": "key"
+      },
+      {
+        "id": "alg",
+        "label": "Algebraic rewrite",
+        "note": "identities and De Morgan"
+      },
+      {
+        "id": "km",
+        "label": "Karnaugh map",
+        "note": "Gray-order grid",
+        "group": "key"
+      },
+      {
+        "id": "tab",
+        "label": "Tabular method",
+        "note": "combine codes differing in one bit"
+      },
+      {
+        "id": "pi",
+        "label": "Prime implicants",
+        "group": "key"
+      },
+      {
+        "id": "epi",
+        "label": "Essential prime implicants",
+        "note": "the only minterm they cover"
+      },
+      {
+        "id": "sop",
+        "label": "Minimal SOP",
+        "note": "fewest terms, then fewest literals",
+        "group": "key"
+      }
+    ],
+    "edges": [
+      {
+        "from": "tt",
+        "to": "alg",
+        "label": "canonical SOP"
+      },
+      {
+        "from": "tt",
+        "to": "km",
+        "label": "plot the 1s"
+      },
+      {
+        "from": "tt",
+        "to": "tab",
+        "label": "list minterm codes"
+      },
+      {
+        "from": "km",
+        "to": "pi",
+        "label": "largest blocks"
+      },
+      {
+        "from": "tab",
+        "to": "pi",
+        "label": "uncombined codes"
+      },
+      {
+        "from": "pi",
+        "to": "epi",
+        "label": "chart"
+      },
+      {
+        "from": "epi",
+        "to": "sop",
+        "label": "cover"
+      },
+      {
+        "from": "alg",
+        "to": "sop",
+        "label": "rewrite"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A Boolean function is a map $f: \\{0,1\\}^n \\to \\{0,1\\}$. A literal is a variable $x_i$ or its complement $\\bar x_i$. A product term is an AND of literals and an implicant of $f$ is a product term $p$ with $p \\le f$, meaning that whenever $p = 1$ the function is also 1. An implicant is prime if deleting any literal from it destroys that property, so a prime implicant is a largest possible block. An implicant is essential if some minterm of $f$ is covered by it and by no other prime implicant. A minimal SOP is a sum of prime implicants that covers every minterm, chosen first to have the fewest terms and then the fewest total literals; this two-level criterion is what 'minimal' means here, and it is not the same as the smallest possible multi-level circuit.",
+    "formulas": [
+      {
+        "name": "De Morgan's laws",
+        "latex": "\\overline{X + Y} = \\bar X \\cdot \\bar Y, \\qquad \\overline{X \\cdot Y} = \\bar X + \\bar Y",
+        "note": "Pushes a bar through a gate and flips the operator. Apply it twice to complement a whole expression."
+      },
+      {
+        "name": "Consensus theorem",
+        "latex": "XY + \\bar X Z + YZ = XY + \\bar X Z",
+        "note": "The term $YZ$ is redundant. The dual form $ (X+Y)(\\bar X+Z)(Y+Z) = (X+Y)(\\bar X+Z) $ holds for POS."
+      },
+      {
+        "name": "Canonical sum of minterms",
+        "latex": "f(x_1,\\dots,x_n) = \\bigvee_{i \\,:\\, f(m_i)=1} m_i, \\qquad m_i = \\prod_{j=1}^{n} x_j^{\\,\\bar{b_j}}",
+        "note": "Every function of $n$ variables has exactly one such expansion, over at most $2^n$ minterms."
+      },
+      {
+        "name": "Block size and literals",
+        "latex": "\\text{a block of } 2^k \\text{ cells in an } n\\text{-variable map} \\;\\Rightarrow\\; n - k \\text{ literals}",
+        "note": "A 4-cell block in a 4-variable map gives a 2-literal term; a single cell gives a 4-literal minterm."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Minimise $f(A,B,C,D) = \\sum m(0,1,4,5,7,10,11,13,15)$ with a four-variable Karnaugh map. Give the minimal sum of products and identify which prime implicants are essential.",
+    "steps": [
+      {
+        "text": "Lay out the map. Rows are $AB$ in the order 00, 01, 11, 10 and columns are $CD$ in the same order, so 16 cells in total. The order matters: 11 sits next to 10, and 10 wraps round to 00, which is what makes every edge a one-bit change.",
+        "math": "\\text{rows } AB: 00,\\,01,\\,11,\\,10 \\qquad \\text{cols } CD: 00,\\,01,\\,11,\\,10"
+      },
+      {
+        "text": "Plot a 1 in each listed cell: 0, 1, 4, 5, 7, 10, 11, 13, 15. That is nine ones and seven zeros.",
+        "math": "m_0,m_1,m_4,m_5,m_7,m_{10},m_{11},m_{13},m_{15} \\to 1"
+      },
+      {
+        "text": "First block: cells 0, 1, 4 and 5 form a 2 by 2 square in rows 00 and 01, columns 00 and 01. In those four cells $A = 0$ and $C = 0$ while $B$ and $D$ take both values, so two variables drop out and the term is $\\bar A \\bar C$.",
+        "math": "\\{0,1,4,5\\} \\;\\Rightarrow\\; \\bar A\\bar C"
+      },
+      {
+        "text": "Second block: cells 5, 7, 13 and 15 form a 2 by 2 square in rows 01 and 11, columns 01 and 11. Here $B = 1$ and $D = 1$ are fixed, so the term is $BD$.",
+        "math": "\\{5,7,13,15\\} \\;\\Rightarrow\\; BD"
+      },
+      {
+        "text": "Third block: cell 10 has only one neighbour that is also a 1, namely cell 11, since cells 2, 8 and 14 are all 0. The pair shares $A = 1$, $B = 0$, $C = 1$ and differs only in $D$, so the term is $A\\bar B C$.",
+        "math": "\\{10,11\\} \\;\\Rightarrow\\; A\\bar B C"
+      },
+      {
+        "text": "Check that every one is covered and no block can grow. Cell 0 can only pair with 1 or 4, so it is already in the largest block. Cell 7 has neighbours 5 and 15 only, both inside the $BD$ square. Cell 10's only neighbour is 11. So all three blocks are prime, and 0, 4, 7 and 10 are each covered by one prime implicant only, making $\\bar A\\bar C$, $BD$ and $A\\bar B C$ essential.",
+        "math": "\\bar A\\bar C,\\; BD,\\; A\\bar B C \\;\\text{essential}"
+      },
+      {
+        "text": "Spot check the result on two cells. At $m_{13}$ ($A=1,B=1,C=0,D=1$): $\\bar A\\bar C = 0$, $BD = 1$, $A\\bar B C = 0$, total 1, correct. At $m_2$ ($A=0,B=0,C=1,D=0$): $\\bar A\\bar C = 0$, $BD = 0$, $A\\bar B C = 0$, total 0, correct, since 2 is not in the list.",
+        "math": "f(m_{13}) = 0+1+0 = 1, \\quad f(m_2) = 0+0+0 = 0"
+      },
+      {
+        "text": "Note the fourth prime implicant. The pair 11 and 15 gives $ACD$, which is prime but covers nothing that the three chosen terms do not already cover, so it is not essential and is left out. Three terms and six literals is the minimum: each of the nine ones is covered, and dropping any of the three would leave a minterm bare.",
+        "math": "f = \\bar A\\bar C + BD + A\\bar B C"
+      }
+    ],
+    "answer": "The minimal sum of products is $f = \\bar A\\bar C + BD + A\\bar B C$, with three terms and six literals. The prime implicants are $\\bar A\\bar C$, $BD$, $A\\bar B C$ and $ACD$; the first three are essential and $ACD$ is redundant."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on minimisation",
+    "steps": [
+      "Fix the number of variables first and write the map's row and column order before plotting anything: for three variables use 00, 01, 11, 10 on one axis and 0, 1 on the other; for four, use 00, 01, 11, 10 on both axes. A map with rows in binary counting order silently gives wrong answers.",
+      "Convert the given function into a list of minterm numbers, or read the 1s straight off a printed map. If the question gives an expression rather than a sum of minterms, expand it mentally one term at a time: a term with $k$ literals covers $2^{n-k}$ cells.",
+      "Flag the cells that only one block can cover. A 1 with exactly one neighbour that is also a 1 must be in a 2-cell block; a 1 with no neighbours is a 1-cell block. These force essential prime implicants early and stop you from hunting.",
+      "Take blocks in order of size, largest first, and always try to double an existing block rather than start a new one. A block that can grow must grow, otherwise the term is not prime and the answer is not minimal.",
+      "Read each block by asking which variables are constant across it. Write the constant variables only; a variable that is 0 throughout contributes the complemented literal, a variable that is 1 throughout contributes the plain literal, and a variable that changes drops out.",
+      "Handle don't-cares by treating each $X$ as available: include it if it lets a block double in size, ignore it if it does not, and never invent a block made only of don't-cares, because that adds a term the function does not need.",
+      "Verify before writing the answer: evaluate your expression at two covered minterms (must give 1) and two uncovered ones (must give 0). Then count terms and literals and compare with the alternatives offered; ties are broken by fewer literals."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Grouping three, five or six cells together, or drawing a block as an L shape.",
+      "engineered": "A map is printed where three ones sit in a line and the option list offers the resulting three-literal term, which looks natural because three cells were grouped. Only 1, 2, 4, 8 and 16 are legal, so those three cells are one pair plus one single, not one block.",
+      "fix": "Before reading a term off a block, count its cells and check the count is a power of two and the shape is a rectangle, allowing wrap-around."
+    },
+    {
+      "trap": "Reading the map's row and column labels in binary counting order instead of reflected code.",
+      "engineered": "The distractor terms are exactly what you get if the rows are read as 00, 01, 10, 11. Every term then looks plausible and one of them is offered as the answer.",
+      "fix": "Write the axis order down explicitly at the start of every attempt. If a block spans rows 11 and 10 they are adjacent; if it spans 01 and 10 they are not."
+    },
+    {
+      "trap": "Forgetting that the outer edges and the four corners of the map are adjacent.",
+      "engineered": "A function whose ones are the four corner cells has the answer $\\bar B \\bar D$ (a single 4-cell block that wraps both ways), but the options also list $\\bar A\\bar B\\bar C\\bar D$-style four-term expansions, and students pick the four-term version because the corners look unconnected.",
+      "fix": "Treat the map as a torus: left edge touches right edge, top touches bottom. Any block may be split across the seam and still be one block."
+    },
+    {
+      "trap": "Confusing minterms with maxterms, and so writing a POS answer for an SOP question.",
+      "engineered": "The question gives $\\sum m(\\dots)$ and one option is the product of the complement's maxterms, which is the correct function written in the other canonical form. It is logically right but not the form asked for.",
+      "fix": "Minimal SOP comes from the 1s. If you need POS, group the 0s and then complement the result with De Morgan, and only do that when the question says POS."
+    },
+    {
+      "trap": "Stopping at the first cover found instead of checking for a smaller one.",
+      "engineered": "After the essential prime implicants there is usually a choice of two or three extra prime implicants to cover the rest. One choice uses three terms and another uses two, and both appear in the options.",
+      "fix": "List the remaining uncovered minterms and try each prime implicant that covers them, counting terms each time. If two covers tie on terms, compare total literals."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Which is the minimal sum of products for $f(A,B,C) = \\sum m(0,1,2,3,4,5)$?",
+      "options": [
+        "$\\bar A + \\bar B$",
+        "$\\bar A + A\\bar B$",
+        "$\\bar A\\bar B + A\\bar B$",
+        "$\\bar A + \\bar A B$"
+      ],
+      "answer": 0,
+      "solution": "Minterms 0 to 3 have $A = 0$, so they form a 4-cell block giving $\\bar A$. Minterms 4 and 5 have $A = 1, B = 0$, giving $A\\bar B$. The sum $\\bar A + A\\bar B$ simplifies by $X + \\bar X Y = X + Y$ to $\\bar A + \\bar B$, which is two terms and two literals. Option B is correct logic but not minimal, and options C and D are not minimal either."
+    },
+    {
+      "q": "For $f(A,B,C,D) = \\sum m(0,1,4,5,7,10,11,13,15)$, how many essential prime implicants are there?",
+      "options": [
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "answer": 1,
+      "solution": "$\\bar A\\bar C$ covers 0, 1, 4, 5 and is the only prime implicant covering minterm 0; $BD$ covers 5, 7, 13, 15 and is the only one covering 7; $A\\bar B C$ covers 10, 11 and is the only one covering 10. The pair 11, 15 gives $ACD$, which is prime but covers nothing unique, so it is not essential. That is three essential prime implicants out of four prime implicants."
+    },
+    {
+      "q": "The complement of $A + \\bar B C$ is:",
+      "options": [
+        "$\\bar A (B + \\bar C)$",
+        "$\\bar A + B\\bar C$",
+        "$\\bar A (\\bar B + C)$",
+        "$\\bar A B C$"
+      ],
+      "answer": 0,
+      "solution": "By De Morgan, $\\overline{A + \\bar B C} = \\bar A \\cdot \\overline{\\bar B C}$. Applying it again to the product gives $\\overline{\\bar B} + \\bar C = B + \\bar C$. So the answer is $\\bar A (B + \\bar C)$. Option C forgets that the double bar on $B$ cancels."
+    },
+    {
+      "q": "A four-variable Karnaugh map has a block of 8 adjacent cells all containing 1. How many literals does that block's product term have?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": 0,
+      "solution": "A block of $2^k$ cells in an $n$-variable map gives $n - k$ literals. Here $k = 3$ and $n = 4$, so the term has $4 - 3 = 1$ literal. Concretely, if the block is the whole left half of the map, $A = 0$ throughout and the term is $\\bar A$."
+    },
+    {
+      "q": "In the tabular (Quine–McCluskey) method, combining the codes 0110 and 0111 produces:",
+      "options": [
+        "011–",
+        "01–0",
+        "0–10",
+        "–110"
+      ],
+      "answer": 0,
+      "solution": "The two codes differ only in the last bit, so that bit is replaced by a dash and the rest is kept: 011–. Option D would come from combining 0110 with 1110, and options B and C differ in a position where the two codes agree, which is not a legal combination."
+    }
+  ]
+}

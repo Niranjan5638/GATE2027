@@ -1,0 +1,264 @@
+{
+  "id": "cs.s10.t03-data-link-layer-error-detection-medium",
+  "title": "Data link layer: error detection, Medium Access Control, Ethernet",
+  "whatItIs": [
+    "Two machines sharing a cable have to settle two practical matters before anything useful happens. They must be able to tell whether the bits that arrived are the bits that were sent, and they must agree about whose turn it is to speak. Both jobs are handled at the second rung of the network stack, and this topic also covers the best known technology built on that rung.",
+    "The data link layer takes the packet from the layer above, wraps it in a frame with a header and a trailer, and puts it on the link. Its three jobs are framing, meaning deciding where a frame starts and ends; error control, meaning detecting that something went wrong so the frame can be discarded; and flow and access control, meaning stopping a fast sender from drowning a slow receiver and arbitrating between machines that share one medium. Note the honest limitation: this layer detects errors, it does not repair them. Recovery by retransmission is either a link-level protocol or the transport layer's job.",
+    "Error detection works by sending redundant check bits alongside the data. A single parity bit catches any odd number of flipped bits and misses every even number. A two-dimensional parity scheme catches all single-bit errors and most bursts. An Internet checksum adds the data in 16-bit words and sends the one's complement of the sum, which is cheap in software but weak. A cyclic redundancy check treats the data as a polynomial over GF(2) and sends the remainder of a division by a fixed generator; it is the strongest of the four per bit of overhead and it is what Ethernet uses.",
+    "Medium access control answers the sharing question. Static schemes divide the channel in advance, by frequency, by time slots or by a fixed code, which is simple but wastes capacity when a station is idle. Dynamic schemes decide at run time. ALOHA lets stations transmit whenever they like, so collisions are frequent and efficiency is low. Slotted ALOHA halves the vulnerable period and doubles efficiency. Carrier sense schemes, CSMA, make a station listen before transmitting, and their collision-detection variant, CSMA/CD, also listens while transmitting so it can abort a doomed frame early. Collision avoidance, CSMA/CA, is used on wireless links where a transmitter cannot hear collisions.",
+    "Ethernet is the dominant wired technology and the exam's favourite example. A frame carries 6-byte destination and source MAC addresses, a 2-byte type or length field, a payload of 46 to 1500 bytes, and a 4-byte frame check sequence, and it is preceded by a preamble. The minimum frame of 64 bytes exists for one reason: a sender using CSMA/CD must still be transmitting when the first possible collision signal returns, so that it can detect the collision. That is why the minimum frame size is tied to the cable length and the bit rate.",
+    "The single most useful thing to carry away is the relationship between propagation time and frame size. Everything about collision detection on a shared medium is a statement about how long a signal takes to reach the far end and come back. Learn that one relationship and both the frame-size question and the efficiency question become the same question."
+  ],
+  "analogy": {
+    "title": "A room with one microphone",
+    "text": "Picture a meeting room with a single microphone on a long table and no chairperson. Before anyone speaks they listen for a moment; if the room is silent they start talking. Two people at opposite ends of the table can both hear silence at the same instant and both start, and their words overlap into noise. Each speaker keeps listening to their own voice through the microphone, so the moment they hear the muddle they stop and wait a random while before trying again. That is carrier sense with collision detection. Now the crucial detail: a speaker at the far end cannot tell that their first syllable has collided until the sound has travelled to the other end and back, so a very short remark, finished before the echo returns, would never be recognised as a collision. Hence the rule that a remark must last at least as long as one round trip across the table. That rule is the minimum frame size, and the check digits written at the end of each sentence are the error detection."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "Left branch is error detection, right branch is who speaks when. Follow the CSMA/CD node down to the minimum-frame node: the round trip across the cable is what sets the smallest legal frame, and it is the only link between the two halves of this topic.",
+    "nodes": [
+      {
+        "id": "frame",
+        "label": "Framing",
+        "note": "header, payload, trailer",
+        "group": "key"
+      },
+      {
+        "id": "parity",
+        "label": "Parity and checksum",
+        "note": "cheap, weak"
+      },
+      {
+        "id": "crc",
+        "label": "CRC",
+        "note": "remainder of division by G(x)",
+        "group": "key"
+      },
+      {
+        "id": "aloha",
+        "label": "ALOHA",
+        "note": "pure 18.4 percent, slotted 36.8 percent"
+      },
+      {
+        "id": "csmacd",
+        "label": "CSMA/CD",
+        "note": "listen before and while sending",
+        "group": "key"
+      },
+      {
+        "id": "minframe",
+        "label": "Minimum frame",
+        "note": "2 times T_prop times R",
+        "group": "key"
+      },
+      {
+        "id": "eth",
+        "label": "Ethernet frame",
+        "note": "6+6+2+46..1500+4 bytes"
+      },
+      {
+        "id": "mac",
+        "label": "MAC address",
+        "note": "48 bits, flat, hardware"
+      }
+    ],
+    "edges": [
+      {
+        "from": "frame",
+        "to": "parity",
+        "label": "redundant bits"
+      },
+      {
+        "from": "frame",
+        "to": "crc",
+        "label": "strongest"
+      },
+      {
+        "from": "crc",
+        "to": "eth",
+        "label": "32-bit FCS"
+      },
+      {
+        "from": "aloha",
+        "to": "csmacd",
+        "label": "add listening"
+      },
+      {
+        "from": "csmacd",
+        "to": "minframe",
+        "label": "collision must be heard"
+      },
+      {
+        "from": "minframe",
+        "to": "eth",
+        "label": "64-byte floor"
+      },
+      {
+        "from": "mac",
+        "to": "eth",
+        "label": "addressing"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "The data link layer provides framing of network-layer packets into frames, detection of transmission errors on a link, and access control to a shared medium. Error detection appends $r$ check bits computed from a generator polynomial $G(x)$ of degree $r$ over GF(2); the sender transmits $x^{r}D(x) + R(x)$ where $R(x) = x^{r}D(x) \\bmod G(x)$, and the receiver accepts the frame only if the received polynomial is divisible by $G(x)$. For a shared medium using carrier sense multiple access with collision detection, a station must remain transmitting for at least one round-trip propagation time so that a collision at the far end can be observed, which forces a minimum frame length.",
+    "formulas": [
+      {
+        "name": "CRC construction and check",
+        "latex": "R(x) = \\left(x^{r} D(x)\\right) \\bmod G(x), \\qquad \\left(x^{r}D(x) + R(x)\\right) \\bmod G(x) = 0",
+        "note": "Multiply the data by $x^{r}$, which is the same as appending $r$ zeros, divide by the generator, and send the remainder. The receiver divides the whole received polynomial and requires a zero remainder."
+      },
+      {
+        "name": "Generator polynomial condition",
+        "latex": "\\deg G = r,\\; G = x^{r} + \\cdots + 1,\\; \\text{and } (x+1) \\mid G(x)",
+        "note": "A generator of degree $r$ with both end terms present detects every single-bit error, every burst of length at most $r$, and, when $x+1$ divides it, every odd number of bit errors. The end terms must both be 1."
+      },
+      {
+        "name": "Minimum frame for collision detection",
+        "latex": "L_{\\min} = 2 \\, T_{prop} \\, R = 2 \\cdot \\frac{d}{v} \\cdot R",
+        "note": "The frame must not finish before the collision signal returns. Doubling the bit rate or the cable length at fixed frame size breaks the guarantee, which is why fast Ethernet shortened the cable."
+      },
+      {
+        "name": "ALOHA efficiency",
+        "latex": "\\eta_{\\text{pure}} = \\frac{1}{2e} \\approx 18.4\\%, \\qquad \\eta_{\\text{slotted}} = \\frac{1}{e} \\approx 36.8\\%",
+        "note": "Assumes Poisson arrivals and fixed frame times. Slotted ALOHA halves the vulnerable window from two frame times to one, which doubles the throughput."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Two parts. First, the data bits 1101011011 are protected by the generator polynomial $G(x) = x^{4} + x + 1$. Find the CRC to append and the transmitted frame. Second, a CSMA/CD network runs at 100 Mbps over a cable 1 km long with $v = 2 \\times 10^{8}$ m/s. Find the minimum frame size in bits and bytes.",
+    "steps": [
+      {
+        "text": "Write the generator as a bit pattern. $x^{4} + x + 1$ has degree 4, so the pattern is 10011: a 1 for $x^{4}$, zeros for $x^{3}$ and $x^{2}$, a 1 for $x$, and a 1 for the constant. The degree tells you the CRC is 4 bits long.",
+        "math": "G = 10011,\\quad r = 4"
+      },
+      {
+        "text": "Append four zeros to the data, because multiplication by $x^{4}$ shifts the polynomial up by four places: 1101011011 becomes 11010110110000.",
+        "math": "x^{4}D(x) = 11010110110000"
+      },
+      {
+        "text": "Divide 11010110110000 by 10011 using XOR, one bit at a time, aligning the divisor under the leftmost 1 each time. The quotients are discarded; only the 4-bit remainder matters.",
+        "math": "11010110110000 \\div 10011"
+      },
+      {
+        "text": "The remainder of that division is 1110. So the CRC is 1110, and the frame actually transmitted is the original 10 data bits followed by these 4 bits: 11010110111110.",
+        "math": "R = 1110,\\quad \\text{frame} = 11010110111110"
+      },
+      {
+        "text": "Check it as the receiver would. Divide 11010110111110 by 10011 with the same XOR procedure; the remainder is 0000, so the frame is accepted. Had a single bit flipped, the remainder would be non-zero and the frame would be discarded.",
+        "math": "11010110111110 \\bmod 10011 = 0"
+      },
+      {
+        "text": "Now the minimum frame. Round-trip propagation is twice 1000 m divided by $2 \\times 10^{8}$ m/s = twice 5 microseconds = 10 microseconds.",
+        "math": "2T_{prop} = \\frac{2 \\times 1000}{2 \\times 10^{8}} = 10\\ \\mu\\text{s}"
+      },
+      {
+        "text": "A sender must keep transmitting for that whole window, so the frame must contain at least 10 microseconds worth of bits at 100 Mbps: $10 \\times 10^{-6}$ times $10^{8}$ = 1000 bits.",
+        "math": "L_{\\min} = 10 \\times 10^{-6} \\times 10^{8} = 1000\\ \\text{bits}"
+      },
+      {
+        "text": "Convert to bytes: 1000/8 = 125 bytes. Any frame shorter than 125 bytes could finish before a collision at the far end reached the sender, so the collision would go undetected and the frame would be wrongly assumed delivered.",
+        "math": "L_{\\min} = 125\\ \\text{bytes}"
+      }
+    ],
+    "answer": "The CRC for the generator 10011 is 1110, and the transmitted frame is 11010110111110, which the receiver verifies by obtaining a zero remainder. The minimum frame on a 1 km, 100 Mbps CSMA/CD link with $v = 2 \\times 10^{8}$ m/s is 1000 bits, that is 125 bytes."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on the data link layer",
+    "steps": [
+      "Identify the sub-question first: a bit pattern means CRC, a cable length and a bit rate mean minimum frame, a set of stations and frame times means ALOHA efficiency, and a list of fields means Ethernet framing.",
+      "For a CRC, write the generator as bits and count its degree to get the CRC width. Append exactly that many zeros to the data and never one fewer.",
+      "Do the division by XOR, aligning the divisor under the current leftmost 1 of the dividend, and ignore the quotient entirely. Work on a wide grid, one step per line, because a single misplaced bit changes the answer.",
+      "State the transmitted frame as data followed by remainder, then verify by dividing the whole frame; the remainder must be zero. This check costs thirty seconds and catches almost every slip.",
+      "For a minimum frame, compute the one-way propagation delay $d/v$, double it, and multiply by the bit rate. Convert to bytes last, and remember that a real Ethernet frame also has 18 bytes of header and trailer, so the payload floor is 64 minus 18 = 46 bytes.",
+      "For an efficiency question on ALOHA, quote $1/(2e)$ for pure and $1/e$ for slotted, and use the frame time only if the question asks for frames per second rather than a fraction.",
+      "For an Ethernet field question, list the frame in order: preamble, destination MAC, source MAC, type, payload, frame check sequence. Then answer from the list rather than from memory of the numbers.",
+      "Check the units at the end: CRC answers are bit strings, frame sizes are bytes, efficiencies are percentages or fractions, and delays are in microseconds or milliseconds."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Appending $r-1$ zeros instead of $r$ zeros when building a CRC.",
+      "engineered": "With a degree-4 generator the paper offers a 3-bit CRC and a 4-bit CRC as separate options. A degree-$r$ generator always produces exactly $r$ check bits.",
+      "fix": "Write 'degree equals number of zeros equals number of CRC bits' before you start, and count the bits in your remainder to confirm it has exactly that width."
+    },
+    {
+      "trap": "Using one-way propagation delay in the minimum-frame formula.",
+      "engineered": "The 1 km, 100 Mbps case gives 500 bits with one-way delay and 1000 bits with the round trip; both appear as options. Collision detection needs the round trip.",
+      "fix": "Ask what the sender must wait for: news that a collision happened, which must travel to the far end and back. That is always $2T_{prop}$."
+    },
+    {
+      "trap": "Confusing a MAC address with an IP address.",
+      "engineered": "An option says the destination MAC address identifies the final host on the Internet. A MAC address is flat, assigned to hardware, and meaningful only on the local link.",
+      "fix": "Attach the words 'local link' to MAC and 'end to end' to IP. A router rewrites the frame header at every hop but leaves the IP header alone."
+    },
+    {
+      "trap": "Treating the frame check sequence as an error-correcting code.",
+      "engineered": "A statement such as 'the receiver uses the FCS to repair corrupted bits' is offered as true. Ethernet's check field detects; it does not locate or fix.",
+      "fix": "Say 'detect and discard, then rely on a retransmission'. If the question needs correction, it must name a code such as Hamming, not a CRC."
+    },
+    {
+      "trap": "Quoting slotted ALOHA efficiency for pure ALOHA.",
+      "engineered": "Options offer 18.4 percent and 36.8 percent side by side for a question that says stations transmit without slots. Pure ALOHA has a vulnerable period of two frame times, so it is the lower figure.",
+      "fix": "Match the word 'slot' in the question to the factor of two in the exponent: no slots means $1/(2e)$, slots mean $1/e$."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A generator polynomial has degree 5. How many check bits does the CRC produce, and how many zeros are appended to the data before division?",
+      "options": [
+        "5 check bits and 5 zeros",
+        "4 check bits and 4 zeros",
+        "5 check bits and 4 zeros",
+        "6 check bits and 5 zeros"
+      ],
+      "answer": 0,
+      "solution": "A degree-$r$ generator produces exactly $r$ remainder bits, and the multiplication by $x^{r}$ appends exactly $r$ zeros. Both counts equal the degree, so 5 and 5."
+    },
+    {
+      "q": "A CSMA/CD network has a bit rate of 10 Mbps and a maximum one-way propagation delay of 25 microseconds. What is the minimum frame size?",
+      "options": [
+        "250 bits",
+        "500 bits",
+        "2500 bits",
+        "125 bits"
+      ],
+      "answer": 1,
+      "solution": "The round trip is 50 microseconds, and 50 microseconds at 10 Mbps is 500 bits. Option A uses only the one-way delay, and option D divides by 8 when the answer is asked in bits."
+    },
+    {
+      "q": "Which statement about the data link layer is correct?",
+      "options": [
+        "It routes packets between networks",
+        "It detects errors on a link and discards bad frames",
+        "It guarantees end-to-end delivery of segments",
+        "It converts domain names into addresses"
+      ],
+      "answer": 1,
+      "solution": "Framing, error detection on a single link and medium access are its jobs. Routing is the network layer, end-to-end reliability is the transport layer, and name resolution is an application service."
+    },
+    {
+      "q": "The maximum throughput of pure ALOHA is about 18.4 percent of the channel rate. On a 1 Mbps channel with 1000-bit frames, roughly how many frames per second succeed?",
+      "options": [
+        "1000",
+        "368",
+        "184",
+        "18"
+      ],
+      "answer": 2,
+      "solution": "The channel sends $10^{6}$ divided by 1000 = 1000 frames per second at full rate, and 18.4 percent of that is about 184 successful frames. Option B is the slotted figure."
+    },
+    {
+      "q": "An Ethernet frame carries a payload of 1500 bytes. Including the 14-byte header and the 4-byte frame check sequence, what is the frame size, and is it above the 64-byte minimum?",
+      "options": [
+        "1518 bytes, yes",
+        "1514 bytes, yes",
+        "1500 bytes, no",
+        "1526 bytes, yes"
+      ],
+      "answer": 0,
+      "solution": "1500 + 14 + 4 = 1518 bytes, comfortably above the 64-byte floor. Option B forgets the frame check sequence, and option D adds a preamble, which is not counted as part of the frame."
+    }
+  ]
+}

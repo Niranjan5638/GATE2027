@@ -1,0 +1,267 @@
+{
+  "id": "da.s07.t04-propositional",
+  "title": "propositional",
+  "whatItIs": [
+    "Some sentences are simply true or simply false, with nothing in between: the switch is on, the room is empty, the train is late. Propositional logic is the arithmetic of such sentences. It gives them names, called atoms, and gives you a small set of ways to join them into longer sentences whose truth you can work out from the truth of the parts.",
+    "Five connectives are enough. NOT flips a truth value. AND is true only when both parts are true. OR is true when at least one part is true. IMPLIES is false only when the left side is true and the right side is false. IFF is true when the two sides agree. Everything else is built from these.",
+    "A truth assignment fixes the value of every atom, and a truth table lists every assignment once. With $n$ atoms there are $2^{n}$ rows, so a table is a complete and mechanical decision procedure: a sentence is a tautology if its column is all true, a contradiction if all false, and satisfiable if at least one row is true. For small $n$ this settles every question in the topic.",
+    "The two ideas that matter most are equivalence and entailment. Two sentences are equivalent when they have the same column in every row. A knowledge base entails a sentence when every assignment that makes the whole knowledge base true also makes that sentence true. Entailment is one-directional: the knowledge base may say more than the query, never less.",
+    "Reasoning is done with inference rules rather than by filling in tables, because tables grow exponentially. Modus ponens turns $P$ and $P \\to Q$ into $Q$. Resolution is the general rule: from a clause containing a literal and another clause containing its negation, keep everything else and drop the pair. A refutation proof adds the negation of the goal to the knowledge base, resolves until the empty clause appears, and concludes that the goal follows.",
+    "Resolution needs the knowledge base in conjunctive normal form: a conjunction of clauses, where each clause is a disjunction of literals. Every sentence can be rewritten into that form by eliminating IFF and IMPLIES, pushing negations inwards, and distributing OR over AND. A restricted form, the Horn clause, allows at most one positive literal per clause and supports forward and backward chaining in time linear in the size of the knowledge base."
+  ],
+  "analogy": {
+    "title": "Planning a train journey by cancelling conditions",
+    "text": "You are planning a trip and a friend gives you two rules. First: if the train is late, you will miss the connection. Second: if you miss the connection, you will have to take the bus. Each rule is a sentence with a condition and a consequence, and each is written as a clause: not-late or miss-connection; not-miss-connection or take-bus. Now notice that 'miss the connection' appears once positively and once negatively, exactly like a shared term in two fractions. Cancel it, and the two rules collapse into one: not-late or take-bus, which reads 'if the train is late, you will take the bus'. That cancellation is the resolution rule, and the cancelled sentence is the pivot. Do it again with a third rule that says the train will be late, and you cancel 'late' to obtain 'take-bus' outright. If instead the rules led you to both 'take-bus' and 'not-take-bus', the cancellation would produce an empty sentence — a contradiction, which is how a refutation proof knows it has finished."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The topic in one picture: syntax on the left, meaning in the middle, proof on the right. Truth tables decide everything but grow as $2^n$; resolution decides the same questions by rewriting into CNF and cancelling complementary literals until the empty clause appears.",
+    "nodes": [
+      {
+        "id": "pl",
+        "label": "Propositional logic",
+        "note": "sentences that are true or false",
+        "group": "key"
+      },
+      {
+        "id": "atoms",
+        "label": "Atoms",
+        "note": "P, Q, R"
+      },
+      {
+        "id": "conn",
+        "label": "Connectives",
+        "note": "not, and, or, implies, iff"
+      },
+      {
+        "id": "assign",
+        "label": "Truth assignment",
+        "note": "a value for every atom"
+      },
+      {
+        "id": "table",
+        "label": "Truth table",
+        "note": "2 to the n rows"
+      },
+      {
+        "id": "ent",
+        "label": "Entailment",
+        "note": "every model of KB is a model of the query"
+      },
+      {
+        "id": "cnf",
+        "label": "CNF",
+        "note": "AND of OR-clauses"
+      },
+      {
+        "id": "res",
+        "label": "Resolution",
+        "note": "cancel a literal and its negation"
+      },
+      {
+        "id": "empty",
+        "label": "Empty clause",
+        "note": "the contradiction that ends a refutation"
+      }
+    ],
+    "edges": [
+      {
+        "from": "pl",
+        "to": "atoms"
+      },
+      {
+        "from": "pl",
+        "to": "conn"
+      },
+      {
+        "from": "atoms",
+        "to": "assign",
+        "label": "one value each"
+      },
+      {
+        "from": "conn",
+        "to": "table",
+        "label": "all combinations"
+      },
+      {
+        "from": "assign",
+        "to": "table"
+      },
+      {
+        "from": "table",
+        "to": "ent",
+        "label": "check every row"
+      },
+      {
+        "from": "pl",
+        "to": "cnf",
+        "label": "rewrite"
+      },
+      {
+        "from": "cnf",
+        "to": "res"
+      },
+      {
+        "from": "res",
+        "to": "empty",
+        "label": "refutation succeeds"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "Let $\\mathcal{P}$ be a set of atoms. A literal is an atom or its negation. A formula is built from atoms with $\\neg, \\wedge, \\vee, \\to, \\leftrightarrow$. A model is a truth assignment $v:\\mathcal{P}\\to\\{\\text{true},\\text{false}\\}$ that makes the formula true. A knowledge base $KB$ entails a sentence $\\alpha$, written $KB \\models \\alpha$, if every model of $KB$ is a model of $\\alpha$. $KB$ is satisfiable if it has at least one model. A sentence in conjunctive normal form is a conjunction of clauses, each clause a disjunction of literals; resolution on a literal $\\ell$ takes two clauses $A \\vee \\ell$ and $B \\vee \\neg\\ell$ to the resolvent $A \\vee B$, and a refutation derives the empty clause $\\Box$.",
+    "formulas": [
+      {
+        "name": "Entailment as unsatisfiability",
+        "latex": "KB \\models \\alpha \\;\\Longleftrightarrow\\; KB \\wedge \\neg\\alpha \\ \\text{is unsatisfiable}",
+        "note": "This is the fact that makes refutation proofs work: to prove $\\alpha$, add $\\neg\\alpha$ and derive a contradiction."
+      },
+      {
+        "name": "Resolution rule",
+        "latex": "\\frac{A \\vee \\ell, \\qquad B \\vee \\neg\\ell}{A \\vee B}",
+        "note": "The literal $\\ell$ is the pivot. Both clauses must exist already; resolution never invents a literal that is not in the parents."
+      },
+      {
+        "name": "Truth-table size",
+        "latex": "\\text{rows} = 2^{n}",
+        "note": "$n$ is the number of distinct atoms. Four atoms give 16 rows, and every semantic question is settled by reading the column."
+      },
+      {
+        "name": "Modus ponens",
+        "latex": "\\frac{P, \\qquad P \\to Q}{Q}",
+        "note": "The simplest sound rule. Its converse, from $Q$ and $P\\to Q$ inferring $P$, is not sound and is the commonest reasoning error in the topic."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A knowledge base contains three sentences: $P \\to Q$, $Q \\to R$, and $\\neg R$. Show by resolution that the knowledge base entails $\\neg P$, listing every clause and every resolvent, and then confirm the result from the truth table.",
+    "steps": [
+      {
+        "text": "Rewrite each sentence in CNF. An implication $A \\to B$ becomes $\\neg A \\vee B$, so the first two sentences become clauses of two literals each. The third is already a unit clause.",
+        "math": "(1)\\ \\neg P \\vee Q, \\qquad (2)\\ \\neg Q \\vee R, \\qquad (3)\\ \\neg R"
+      },
+      {
+        "text": "Negate the goal and add it as a clause. The goal is $\\neg P$, so its negation is $P$, which enters as the unit clause (4).",
+        "math": "(4)\\ P"
+      },
+      {
+        "text": "Resolve (1) with (4) on the pivot $P$. The clause $\\neg P \\vee Q$ contains $\\neg P$ and the unit clause contains $P$, so both disappear and only $Q$ remains.",
+        "math": "\\frac{\\neg P \\vee Q, \\quad P}{Q} \\;\\Rightarrow\\; (5)\\ Q"
+      },
+      {
+        "text": "Resolve (5) with (2) on the pivot $Q$. The pair cancels and $R$ remains.",
+        "math": "\\frac{Q, \\quad \\neg Q \\vee R}{R} \\;\\Rightarrow\\; (6)\\ R"
+      },
+      {
+        "text": "Resolve (6) with (3) on the pivot $R$. Both literals cancel and nothing is left, so the empty clause has been derived.",
+        "math": "\\frac{R, \\quad \\neg R}{\\Box}"
+      },
+      {
+        "text": "Read the result. The empty clause means $KB \\wedge P$ has no model, so by the entailment identity $KB \\models \\neg P$. The proof used three resolution steps and four given clauses.",
+        "math": "KB \\wedge P \\models \\Box \\;\\Rightarrow\\; KB \\models \\neg P"
+      },
+      {
+        "text": "Confirm with a truth table. Three atoms give $2^3=8$ rows. The clause $\\neg R$ forces $R$ false in every model; then $\\neg Q \\vee R$ with $R$ false forces $Q$ false; then $\\neg P \\vee Q$ with $Q$ false forces $P$ false. Exactly one row survives, $(P,Q,R)=(\\text{F},\\text{F},\\text{F})$, and in it $\\neg P$ is true, so every model of the knowledge base satisfies the query.",
+        "math": "\\text{models}(KB)=\\{(\\text{F},\\text{F},\\text{F})\\},\\qquad \\neg P \\text{ is true there}"
+      }
+    ],
+    "answer": "The knowledge base entails $\\neg P$. The refutation is: clauses $\\neg P \\vee Q$, $\\neg Q \\vee R$, $\\neg R$ plus the negated goal $P$; resolve to get $Q$, then $R$, then the empty clause. The truth table agrees, because the knowledge base has exactly one model, $P$ false, $Q$ false, $R$ false, and the query holds in it."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Count the distinct atoms first and write $2^{n}$ above the table you are about to draw. That single number tells you whether a truth table is the intended method or a trap.",
+      "To convert to CNF, eliminate IFF, then IMPLIES, then push negations inwards with De Morgan's laws, then distribute OR over AND. Check each clause has only ORs inside it and that the whole formula is a chain of ANDs.",
+      "For a refutation, negate the goal, add it as a clause, and keep a numbered list. Every resolvent gets the next number, so the chain can be followed line by line.",
+      "Resolve only on a literal that appears positively in one clause and negatively in another. If no such pair exists between two clauses, they cannot be resolved, and saying so is better than inventing a step.",
+      "Stop the instant the empty clause appears and state the conclusion explicitly: the knowledge base with the negated goal is unsatisfiable, so the goal is entailed.",
+      "For an equivalence question, either show both directions with the table or rewrite one side into the other. The pair worth memorising is $P \\to Q \\equiv \\neg P \\vee Q$, together with its contrapositive $\\neg Q \\to \\neg P$.",
+      "Sanity-check a tautology claim by hunting for the one falsifying row: an implication is falsified only by true implies false, and an AND is falsified by either part being false."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Treating entailment as if it worked in both directions.",
+      "engineered": "The knowledge base entails the query, and an option states that the query entails the knowledge base as well. Both read like the same statement, but entailment is one-directional unless the two are equivalent.",
+      "fix": "Test the reverse direction with a model of the query that is not a model of the knowledge base. In the worked example $\\neg P$ is true in rows where $Q$ is true, so the query does not entail the knowledge base."
+    },
+    {
+      "trap": "Reversing the implication when converting to a clause.",
+      "engineered": "$P \\to Q$ is offered as $\\neg Q \\vee P$ among the options, which is the clause form of $Q \\to P$. The two look similar because both contain $\\neg Q$ and $P$ in some order.",
+      "fix": "Use the fixed pattern: the antecedent is negated, the consequent is not. $P \\to Q$ becomes $\\neg P \\vee Q$. Check with the one falsifying row, $P$ true and $Q$ false, where the clause must be false."
+    },
+    {
+      "trap": "Forgetting to negate the goal before a refutation.",
+      "engineered": "The proof proceeds by adding the goal itself as a clause, derives nothing, and the option chosen says the goal is not entailed. The premise is wrong, not the logic.",
+      "fix": "Refutation proves $\\alpha$ by refuting $KB \\wedge \\neg\\alpha$. Write the negated goal on its own line, labelled, before starting. If the goal is already negative, as with $\\neg P$, the added clause is the positive atom $P$."
+    },
+    {
+      "trap": "Resolving two clauses that share no complementary pair.",
+      "engineered": "The clauses $\\neg P \\vee Q$ and $\\neg Q \\vee R$ are resolved on $P$ in one of the offered answers, producing a clause with a literal that never existed. Only a literal and its own negation may be cancelled.",
+      "fix": "Circle the pivot before writing the resolvent. If the pivot does not appear in both polarities, no resolution is possible and the pair must be left alone."
+    },
+    {
+      "trap": "Calling a satisfiable formula a tautology.",
+      "engineered": "A formula has one true row out of four and the options include 'tautology' next to 'satisfiable'. A single true row proves satisfiability, never tautology, which needs every row true.",
+      "fix": "Tautology means all rows true, contradiction all rows false, satisfiable at least one row true. Every tautology is satisfiable; the converse fails, and that gap is what the question is testing."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Which formula is logically equivalent to $P \\to Q$?",
+      "options": [
+        "$\\neg P \\vee Q$",
+        "$P \\vee \\neg Q$",
+        "$\\neg Q \\to \\neg P$",
+        "$P \\wedge \\neg Q$"
+      ],
+      "answer": 0,
+      "solution": "An implication is false only when $P$ is true and $Q$ is false, which is exactly when $\\neg P \\vee Q$ is false. Option B is the clause form of $Q \\to P$, option C is the converse rather than the contrapositive, and option D is the negation of the implication, true in precisely the row where the implication fails."
+    },
+    {
+      "q": "Resolve $(P \\vee Q \\vee \\neg R)$ with $(R \\vee \\neg S)$ on the pivot $R$. What is the resolvent?",
+      "options": [
+        "$P \\vee Q \\vee \\neg S$",
+        "$P \\vee Q \\vee R$",
+        "$Q \\vee \\neg R \\vee \\neg S$",
+        "$P \\vee \\neg S$"
+      ],
+      "answer": 0,
+      "solution": "$\\neg R$ from the first clause and $R$ from the second cancel, and everything else is kept: $P \\vee Q \\vee \\neg S$. Option B keeps the pivot, option C cancels the wrong literal, and option D drops $Q$ as well, which resolution never does."
+    },
+    {
+      "q": "How many rows does a truth table for a formula with four distinct atoms need, and what does one true row prove?",
+      "options": [
+        "8 rows, and it proves the formula is a tautology",
+        "16 rows, and it proves the formula is satisfiable",
+        "16 rows, and it proves the formula is a tautology",
+        "4 rows, and it proves the formula is satisfiable"
+      ],
+      "answer": 1,
+      "solution": "The count is $2^4=16$. One true row proves only that a model exists, which is satisfiability. Tautology needs all 16 rows true, so options A and C overclaim, and option D uses $2n$ instead of $2^n$."
+    },
+    {
+      "q": "A knowledge base contains $P \\to Q$ and $P$. Which sentence is entailed?",
+      "options": [
+        "$Q$",
+        "$\\neg Q$",
+        "$P \\wedge \\neg Q$",
+        "Nothing further is entailed"
+      ],
+      "answer": 0,
+      "solution": "Modus ponens gives $Q$ from $P$ and $P \\to Q$, and the single model of the knowledge base has both $P$ and $Q$ true. $\\neg Q$ and $P \\wedge \\neg Q$ are false in that model, so neither is entailed, and option D is wrong because entailment has been established."
+    },
+    {
+      "q": "Which of these is a tautology?",
+      "options": [
+        "$(P \\to Q) \\vee (Q \\to P)$",
+        "$(P \\to Q) \\wedge (Q \\to P)$",
+        "$(P \\vee Q) \\to P$",
+        "$P \\wedge \\neg P$"
+      ],
+      "answer": 0,
+      "solution": "Test both falsifying attempts. With $P$ true and $Q$ false the second disjunct $Q \\to P$ is true; with $P$ false and $Q$ true the first disjunct is true. So the formula is true in all four rows. Option B fails when $P$ and $Q$ differ, option C fails when $P$ is false and $Q$ true, and option D is a contradiction."
+    }
+  ]
+}

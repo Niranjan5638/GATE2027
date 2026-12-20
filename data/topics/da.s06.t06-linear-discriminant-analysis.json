@@ -1,0 +1,258 @@
+{
+  "id": "da.s06.t06-linear-discriminant-analysis",
+  "title": "linear discriminant analysis",
+  "whatItIs": [
+    "Linear discriminant analysis is a way to separate groups by comparing how far a new case sits from each group's centre, adjusted for how spread out each group is. It answers with the group that the case most plausibly belongs to.",
+    "It starts from a picture. Each group of past cases forms a cloud of points. If the clouds are roughly bell-shaped and roughly the same size, you can describe each one by its centre and one shared spread. A new point is then assigned to the cloud that gives it the higher chance, which is the cloud whose centre is closer once the shared spread is taken into account.",
+    "Two consequences follow. When the shared spread is the same in every direction, the comparison simplifies to comparing straight-line distances to the centres, weighted by how common each group is. When the spread is stretched in one direction and squeezed in another, the comparison uses a different yardstick along each direction, and the separating surface is still a flat one — a straight line in two dimensions, a plane in three.",
+    "The word linear refers to that surface, not to the data. The boundary is linear because the shared spread makes the quadratic terms of the two bell curves cancel exactly. If each group were allowed its own spread, those terms would not cancel and the boundary would curve; that is the quadratic version, a different method.",
+    "Priors shift the boundary without changing its slope. If one group is much more common, the boundary moves away from that group's centre so that the rarer group must be closer to win. Ignoring priors is the same as assuming the groups are equally common, which is often not true and is a favourite source of error in questions.",
+    "LDA is closely related to two other methods on this syllabus. With equal priors and equal spread in every direction it reduces to classifying by nearest centre. And it produces a score that is linear in the inputs, like the score inside logistic regression, but it gets there from a model of how the data were generated rather than from a model of the boundary itself. That difference in starting point is the standard comparison question."
+  ],
+  "analogy": {
+    "title": "Two floodlights on a field",
+    "text": "Two floodlights stand on a dark field, one over each team's changing room. A player walks out and you must guess which room they came from. If both lights are equally bright and the ground is even, you guess by whichever pool of light is nearer: the boundary is the line exactly halfway between the two lamps. Now suppose the light from one lamp is weaker and its pool is wider, so a player can stray further from it and still be lit. The halfway line is no longer fair, and the boundary slides towards the dimmer lamp. And if one team has three times as many players, you should lean towards that team whenever the case is close, which slides the boundary further. Finally, if the field is longer than it is wide and the light spreads differently along the two directions, you measure distance with a stretched tape: the boundary is still a straight line, but it is no longer perpendicular to the line joining the lamps."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The left branch is the assumption — bell-shaped groups sharing one spread — and the right branch is what it buys you: a linear score, a straight boundary, and a boundary that slides when the priors change.",
+    "nodes": [
+      {
+        "id": "gauss",
+        "label": "Each class is a Gaussian cloud",
+        "group": "key"
+      },
+      {
+        "id": "shared",
+        "label": "One shared covariance",
+        "note": "the linearity assumption",
+        "group": "key"
+      },
+      {
+        "id": "means",
+        "label": "Class means from the data",
+        "group": "key"
+      },
+      {
+        "id": "disc",
+        "label": "Linear discriminant score",
+        "group": "key"
+      },
+      {
+        "id": "argmax",
+        "label": "Largest score wins",
+        "group": "key"
+      },
+      {
+        "id": "prior",
+        "label": "Class priors shift the boundary",
+        "group": "detail"
+      },
+      {
+        "id": "bound",
+        "label": "Straight-line boundary",
+        "group": "detail"
+      },
+      {
+        "id": "qda",
+        "label": "Separate covariances give a curved boundary",
+        "note": "that is QDA",
+        "group": "detail"
+      }
+    ],
+    "edges": [
+      {
+        "from": "gauss",
+        "to": "means",
+        "label": "centre"
+      },
+      {
+        "from": "gauss",
+        "to": "shared",
+        "label": "spread"
+      },
+      {
+        "from": "means",
+        "to": "disc",
+        "label": "linear term"
+      },
+      {
+        "from": "shared",
+        "to": "disc",
+        "label": "weights the distance"
+      },
+      {
+        "from": "disc",
+        "to": "argmax",
+        "label": "compare classes"
+      },
+      {
+        "from": "prior",
+        "to": "disc",
+        "label": "adds a constant"
+      },
+      {
+        "from": "shared",
+        "to": "bound",
+        "label": "cancels quadratics"
+      },
+      {
+        "from": "qda",
+        "to": "bound",
+        "label": "removes linearity"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "Linear discriminant analysis models each class $k$ as a multivariate Gaussian $\\mathcal{N}(\\mu_k, \\Sigma)$ with a class-specific mean but a covariance $\\Sigma$ shared by all classes, and predicts the class with the largest posterior, equivalently the largest discriminant $\\delta_k(x) = x^{\\top}\\Sigma^{-1}\\mu_k - \\frac{1}{2}\\mu_k^{\\top}\\Sigma^{-1}\\mu_k + \\log \\pi_k$, where $\\pi_k$ is the prior of class $k$. The means are estimated by class averages and $\\Sigma$ by the pooled within-class covariance. Because the $x^{\\top}\\Sigma^{-1}x$ term is identical for every class it cancels, so the decision boundary between any two classes is the set where a linear function of $x$ is zero.",
+    "formulas": [
+      {
+        "name": "Gaussian discriminant score",
+        "latex": "\\delta_k(x) = x^{\\top}\\Sigma^{-1}\\mu_k - \\tfrac{1}{2}\\mu_k^{\\top}\\Sigma^{-1}\\mu_k + \\log \\pi_k",
+        "note": "Derived by taking the log of the Gaussian density and dropping terms that do not depend on $k$. Assign $x$ to the class with the largest $\\delta_k$."
+      },
+      {
+        "name": "Pooled covariance estimate",
+        "latex": "\\hat{\\Sigma} = \\frac{1}{n - K}\\sum_{k=1}^{K}\\sum_{i: y_i = k}(x_i - \\hat{\\mu}_k)(x_i - \\hat{\\mu}_k)^{\\top}",
+        "note": "Each class contributes its own scatter about its own mean, and the total is divided by $n - K$, the observations minus the number of means estimated."
+      },
+      {
+        "name": "One-dimensional case",
+        "latex": "\\delta_k(x) = \\frac{\\mu_k}{\\sigma^2}x - \\frac{\\mu_k^2}{2\\sigma^2} + \\log \\pi_k",
+        "note": "The boundary between two classes with equal priors sits at the midpoint $(\\mu_1+\\mu_2)/2$; unequal priors move it towards the less likely class."
+      },
+      {
+        "name": "Two-class boundary",
+        "latex": "x^{\\top}\\Sigma^{-1}(\\mu_1 - \\mu_2) = \\tfrac{1}{2}\\left(\\mu_1^{\\top}\\Sigma^{-1}\\mu_1 - \\mu_2^{\\top}\\Sigma^{-1}\\mu_2\\right) - \\log\\frac{\\pi_1}{\\pi_2}",
+        "note": "A single linear equation in $x$. The normal to the boundary is $\\Sigma^{-1}(\\mu_1-\\mu_2)$, which is perpendicular to the line joining the means only when $\\Sigma$ is a multiple of the identity."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Two classes on a single measurement. Class $A$ has mean $\\mu_A = 2$ and class $B$ has mean $\\mu_B = 6$, with a shared variance $\\sigma^2 = 4$. The priors are $\\pi_A = 0.7$ and $\\pi_B = 0.3$. Find the decision boundary, and say which way it moves compared with equal priors.",
+    "steps": [
+      {
+        "text": "Write the one-dimensional discriminant: $\\delta_k(x) = (\\mu_k/\\sigma^2)x - \\mu_k^2/(2\\sigma^2) + \\log\\pi_k$, with $\\sigma^2 = 4$.",
+        "math": "\\delta_k(x) = \\frac{\\mu_k}{4}x - \\frac{\\mu_k^2}{8} + \\log\\pi_k"
+      },
+      {
+        "text": "Fill in class $A$: $\\mu_A/\\sigma^2 = 2/4 = 0.5$ and $\\mu_A^2/(2\\sigma^2) = 4/8 = 0.5$, and $\\log 0.7 \\approx -0.3567$. So $\\delta_A(x) = 0.5x - 0.5 - 0.3567 = 0.5x - 0.8567$.",
+        "math": "\\delta_A(x) = 0.5x - 0.8567"
+      },
+      {
+        "text": "Fill in class $B$: $\\mu_B/\\sigma^2 = 6/4 = 1.5$ and $\\mu_B^2/(2\\sigma^2) = 36/8 = 4.5$, and $\\log 0.3 \\approx -1.204$. So $\\delta_B(x) = 1.5x - 4.5 - 1.204 = 1.5x - 5.704$.",
+        "math": "\\delta_B(x) = 1.5x - 5.704"
+      },
+      {
+        "text": "Set the two equal: $0.5x - 0.8567 = 1.5x - 5.704$, so $5.704 - 0.8567 = x$, giving $x \\approx 4.8473$.",
+        "math": "x = 4.8473"
+      },
+      {
+        "text": "Check by substituting back: $\\delta_A(4.8473) = 0.5(4.8473) - 0.8567 = 2.4237 - 0.8567 = 1.5670$, and $\\delta_B(4.8473) = 1.5(4.8473) - 5.704 = 7.2710 - 5.704 = 1.5670$. They agree.",
+        "math": "\\delta_A = \\delta_B \\approx 1.5670"
+      },
+      {
+        "text": "Compare with the equal-prior case. With $\\pi_A = \\pi_B$ the log terms cancel and the boundary is the midpoint $(2+6)/2 = 4$. The actual boundary at $4.8473$ is shifted by $0.8473$ towards class $B$, which is $\\log(0.7/0.3) = \\log(7/3) \\approx 0.8473$ divided by the slope difference $1.5 - 0.5 = 1$.",
+        "math": "\\Delta x = \\frac{\\log(0.7/0.3)}{1.5-0.5} = \\log\\tfrac{7}{3} \\approx 0.8473"
+      }
+    ],
+    "answer": "The boundary lies at $x \\approx 4.847$, not at the midpoint $4$. It has moved towards the rarer class $B$, giving class $A$ the larger territory, because class $A$ is more than twice as likely before any measurement is taken. Everything below $4.847$ is classified as $A$ and everything above as $B$."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Decide which version you have. If the question gives means, a shared variance and priors, it is the one-dimensional case and you can use the simple discriminant. If it gives a covariance matrix and vectors, it is the multivariate case and you must keep the matrix notation.",
+      "Write the discriminant for each class in full before comparing anything. In one dimension that is $\\delta_k = (\\mu_k/\\sigma^2)x - \\mu_k^2/(2\\sigma^2) + \\log\\pi_k$; substitute the numbers and reduce each to the form $ax + c$.",
+      "Set the two expressions equal and solve the resulting linear equation. Because both sides are linear, the answer is a single number in one dimension and a line or plane in more dimensions.",
+      "Check the sign of the shift. If a class has the larger prior, the boundary must move away from its mean, enlarging that class's region. A shift in the wrong direction means a sign error in the log term.",
+      "If the question asks for an assignment rather than a boundary, substitute the point into each discriminant and take the larger. Do not compute distances to the means unless the priors are equal and the covariance is a multiple of the identity.",
+      "If the question compares LDA with logistic regression, give the model difference in one sentence each: LDA models the density of each class and derives the boundary, logistic regression models the boundary's log-odds directly and makes no Gaussian assumption.",
+      "If the question mentions different covariance matrices per class, stop using LDA: with separate covariances the quadratic terms no longer cancel and the boundary curves. That method is quadratic discriminant analysis."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Classifying by nearest mean and ignoring the priors.",
+      "engineered": "The question gives unequal priors, and one option is the midpoint between the means. That midpoint is correct only for equal priors and a shared covariance.",
+      "fix": "Include $\\log\\pi_k$ in every discriminant. If the priors are unequal, say in one line which way the boundary must move before you compute it."
+    },
+    {
+      "trap": "Using each class's own covariance while calling the method LDA.",
+      "engineered": "Two covariance matrices are given, and the options include the straight-line answer. With separate covariances the boundary is curved, so the linear answer is not the LDA answer — it is not any answer.",
+      "fix": "Check that the covariance is described as shared or pooled. If each class has its own, the method is QDA and the boundary is quadratic."
+    },
+    {
+      "trap": "Thinking the boundary is always perpendicular to the line joining the means.",
+      "engineered": "A question uses a covariance matrix with unequal diagonal entries and offers the perpendicular answer, which is right only for a spherical covariance.",
+      "fix": "The normal direction is $\\Sigma^{-1}(\\mu_1 - \\mu_2)$. Only when $\\Sigma$ is a multiple of the identity does that direction align with the difference of means."
+    },
+    {
+      "trap": "Confusing LDA with principal component analysis because both use eigenvalues.",
+      "engineered": "Both methods are described in the same option list, and both are called 'linear' and 'discriminant'. PCA is unsupervised and maximises variance; LDA is supervised and maximises separation between labelled classes.",
+      "fix": "Anchor on the input: PCA never sees labels, LDA always does. If labels are mentioned, it cannot be PCA."
+    },
+    {
+      "trap": "Forgetting the $-\\tfrac{1}{2}\\mu^{\\top}\\Sigma^{-1}\\mu$ term.",
+      "engineered": "An option keeps only $x^{\\top}\\Sigma^{-1}\\mu + \\log\\pi$ and drops the quadratic-in-mean constant, which changes the boundary position but not its slope, so the error is easy to miss.",
+      "fix": "Both terms come from expanding the squared Mahalanobis distance, so they always appear together. If you keep one, keep the other."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "With $\\mu_A = 2$, $\\mu_B = 6$, shared $\\sigma^2 = 4$ and equal priors, where is the boundary?",
+      "options": [
+        "$x = 2$",
+        "$x = 4$",
+        "$x = 6$",
+        "$x = 8$"
+      ],
+      "answer": 1,
+      "solution": "Equal priors cancel the log terms, and equal variances make the quadratic terms cancel, so the boundary is the midpoint $(2+6)/2 = 4$."
+    },
+    {
+      "q": "With the same means and variance but priors $\\pi_A = 0.7$, $\\pi_B = 0.3$, where is the boundary?",
+      "options": [
+        "$x \\approx 3.15$",
+        "$x = 4$",
+        "$x \\approx 4.85$",
+        "$x \\approx 5.70$"
+      ],
+      "answer": 2,
+      "solution": "The shift is $\\log(0.7/0.3)/(1.5-0.5) = \\log(7/3) \\approx 0.847$ away from $A$, giving $4.847$. Option A applies the shift in the wrong direction, which is the standard sign slip."
+    },
+    {
+      "q": "What makes the LDA decision boundary linear?",
+      "options": [
+        "The class priors are assumed equal",
+        "The classes share one covariance matrix, so the quadratic terms cancel",
+        "The data are linearly separable",
+        "The means are collinear"
+      ],
+      "answer": 1,
+      "solution": "The term $x^{\\top}\\Sigma^{-1}x$ appears identically in every class score, so it cancels in the comparison. Give each class its own covariance and it no longer cancels, which gives a curved boundary."
+    },
+    {
+      "q": "Which statement correctly separates LDA from logistic regression?",
+      "options": [
+        "LDA is discriminative, logistic regression is generative",
+        "LDA assumes Gaussian classes with a shared covariance; logistic regression assumes a linear log-odds without a density model",
+        "Logistic regression can handle more than two classes and LDA cannot",
+        "LDA minimises squared error and logistic regression maximises likelihood"
+      ],
+      "answer": 1,
+      "solution": "LDA is generative: it models each class density and derives the boundary. Logistic regression is discriminative: it models the log-odds directly. Both handle multiple classes, and neither fits by least squares on the labels."
+    },
+    {
+      "q": "In LDA with $n$ observations and $K$ classes, the pooled covariance divides the total within-class scatter by which quantity?",
+      "options": [
+        "$n$",
+        "$n-1$",
+        "$n-K$",
+        "$K-1$"
+      ],
+      "answer": 2,
+      "solution": "One mean is estimated per class, so $K$ degrees of freedom are used up, leaving $n-K$. Option B is the single-sample variance formula and is right only when $K = 1$."
+    }
+  ]
+}

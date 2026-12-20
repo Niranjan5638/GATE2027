@@ -1,0 +1,249 @@
+{
+  "id": "cs.s01.t07-calculus-limits-continuity-and-differentiability",
+  "title": "Calculus: Limits, continuity and differentiability",
+  "whatItIs": [
+    "A limit describes the value a quantity is heading towards as you step closer and closer to a chosen point. Continuity says the picture has no hole, no jump and no break at that point.",
+    "The whole point of a limit is that it ignores what happens exactly at the point itself. A function may be undefined at $x=2$ and still have a perfectly clear limit there, because the values on either side may march towards 4 even though the function never takes the value 4. The arrow in $\\lim_{x\\to a}f(x)=L$ means 'approaches', not 'equals', and that single distinction decides many questions.",
+    "Values can approach from below, written $x\\to a^-$, or from above, written $x\\to a^+$. A two-sided limit exists exactly when both one-sided limits exist and are equal. Step functions, the floor function and the sign function are the standard places where they disagree, because the picture jumps at the join and the two approaches land on different heights.",
+    "Continuity at a point asks for three things at once: the function must be defined there, the limit must exist, and the limit must equal the value. Break any one and the graph has a gap, a jump or a floating dot. Continuity on a closed interval also requires the one-sided versions at the two endpoints.",
+    "Differentiability is stricter. A function is differentiable at $a$ when the slope of the chord from $a$ to a nearby point settles down to a single number as the point slides towards $a$; that number is $f'(a)$. Every differentiable function is continuous, but the reverse fails: the graph of $|x|$ has a sharp corner at 0, so the chord slope is $-1$ on the left and $+1$ on the right and no single number exists, even though the picture is unbroken.",
+    "Most limit questions are answered by one of four tools: substituting directly and getting a number, factoring or rationalising to cancel the source of the trouble, quoting a standard limit such as $\\sin x/x\\to1$, or applying L'Hopital's rule when the form is genuinely $0/0$ or $\\infty/\\infty$. Choosing the tool is the skill; the algebra is short."
+  ],
+  "analogy": {
+    "title": "A car braking towards a stop line",
+    "text": "A car brakes towards a stop line and a camera photographs its distance from the line once every second: 8 metres, 4 metres, 2 metres, 1 metre, half a metre. Nothing in the photograph tells you the car reached the line, and in fact the last frame still shows a gap. But the sequence of readings is unmistakably heading to 0, and that is the limit. If the driver jumps out at the third second and the car is towed past the line, the readings suddenly appear on the other side at a different value — the picture jumps, and continuity has failed. Now think about speed rather than position. If the recorded position is a smooth curve, the speedometer needle at any instant is the slope of that curve, which is the limit of the average speed over a shrinking interval. If the position graph has a sharp corner — the car reverses direction instantly — then there is a position but no single speed at that instant: continuous, but not differentiable."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "Read the map from left to right. A limit is the foundation; continuity is built on the limit, and differentiability is built on continuity plus one extra requirement, so the arrows run one way only.",
+    "nodes": [
+      {
+        "id": "lim",
+        "label": "Limit at a point",
+        "note": "values approach L",
+        "group": "key"
+      },
+      {
+        "id": "one",
+        "label": "One-sided limits",
+        "note": "from left and right",
+        "group": "key"
+      },
+      {
+        "id": "cont",
+        "label": "Continuity",
+        "note": "limit equals value",
+        "group": "key"
+      },
+      {
+        "id": "diff",
+        "label": "Differentiability",
+        "note": "chord slope settles",
+        "group": "key"
+      },
+      {
+        "id": "rules",
+        "label": "Standard limits",
+        "note": "sin x / x, e^x - 1 over x"
+      },
+      {
+        "id": "lhop",
+        "label": "L'Hopital",
+        "note": "only 0/0 or inf/inf"
+      },
+      {
+        "id": "corner",
+        "label": "Corner or cusp",
+        "note": "continuous, not differentiable"
+      },
+      {
+        "id": "piece",
+        "label": "Piecewise join",
+        "note": "match value and slope"
+      }
+    ],
+    "edges": [
+      {
+        "from": "one",
+        "to": "lim",
+        "label": "must agree"
+      },
+      {
+        "from": "lim",
+        "to": "cont",
+        "label": "equals f(a)"
+      },
+      {
+        "from": "cont",
+        "to": "diff",
+        "label": "necessary, not sufficient"
+      },
+      {
+        "from": "rules",
+        "to": "lim",
+        "label": "shortcut"
+      },
+      {
+        "from": "lhop",
+        "to": "lim",
+        "label": "indeterminate forms"
+      },
+      {
+        "from": "corner",
+        "to": "diff",
+        "label": "blocks"
+      },
+      {
+        "from": "piece",
+        "to": "diff",
+        "label": "solve for constants"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "Let $f$ be defined on a punctured neighbourhood of $a$. Then $\\lim_{x\\to a}f(x)=L$ means that for every $\\varepsilon>0$ there is a $\\delta>0$ such that $0<|x-a|<\\delta$ implies $|f(x)-L|<\\varepsilon$. The function is continuous at $a$ when $f(a)$ is defined, $\\lim_{x\\to a}f(x)$ exists, and the two are equal. It is differentiable at $a$ when the difference quotient $\\big(f(a+h)-f(a)\\big)/h$ has a finite limit as $h\\to0$; that limit is $f'(a)$. Differentiability at $a$ implies continuity at $a$, but continuity does not imply differentiability.",
+    "formulas": [
+      {
+        "name": "Limit: the epsilon-delta statement",
+        "latex": "\\lim_{x\\to a}f(x)=L\\iff \\forall\\varepsilon>0\\;\\exists\\delta>0:\\;0<|x-a|<\\delta\\Rightarrow|f(x)-L|<\\varepsilon",
+        "note": "The strict inequality $0<|x-a|$ is what removes the point $a$ itself from consideration, which is why the limit can exist where the function is undefined."
+      },
+      {
+        "name": "Standard limits worth memorising",
+        "latex": "\\lim_{x\\to0}\\frac{\\sin x}{x}=1,\\quad \\lim_{x\\to0}\\frac{1-\\cos x}{x^2}=\\frac12,\\quad \\lim_{x\\to0}\\frac{e^x-1}{x}=1,\\quad \\lim_{x\\to0}(1+x)^{1/x}=e",
+        "note": "These four cover most direct questions. The angles are in radians; in degrees the first limit would not be 1."
+      },
+      {
+        "name": "Continuity test at a point",
+        "latex": "\\lim_{x\\to a^-}f(x)=\\lim_{x\\to a^+}f(x)=f(a)",
+        "note": "Three equalities to check. If either one-sided limit fails to exist, or the two differ, the function is discontinuous there."
+      },
+      {
+        "name": "Derivative as a limit, and the implication",
+        "latex": "f'(a)=\\lim_{h\\to0}\\frac{f(a+h)-f(a)}{h},\\qquad \\text{differentiable}\\Rightarrow\\text{continuous}",
+        "note": "The converse is false: $|x|$ at 0 is the standard counterexample. Use this limit definition, not the formula for the pieces, when checking a join point."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "The function is $f(x)=x^2$ for $x<1$ and $f(x)=ax+b$ for $x\\ge1$. Find the constants $a$ and $b$ that make $f$ differentiable at $x=1$, then evaluate $\\lim_{x\\to0}\\dfrac{\\sin 3x}{x}$.",
+    "steps": [
+      {
+        "text": "Left limit at 1: as $x$ approaches 1 from below the rule is $x^2$, so the values approach $1^2=1$.",
+        "math": "\\lim_{x\\to1^-}f(x)=1"
+      },
+      {
+        "text": "Value and right limit at 1: the rule is $ax+b$, so both give $a+b$. Continuity needs the two sides to agree with the value, hence $a+b=1$.",
+        "math": "f(1)=a+b=\\lim_{x\\to1^+}f(x)\\;\\Rightarrow\\;a+b=1"
+      },
+      {
+        "text": "Left derivative at 1: differentiate $x^2$ to get $2x$, then substitute $x=1$ to get 2. Because the left piece is a polynomial it is differentiable everywhere up to the join, so taking the limit of the slope is safe here.",
+        "math": "f'_-(1)=2(1)=2"
+      },
+      {
+        "text": "Right derivative at 1: differentiate $ax+b$ to get $a$ everywhere, so the right slope is $a$. Differentiability requires the two slopes to match, hence $a=2$.",
+        "math": "f'_+(1)=a\\;\\Rightarrow\\;a=2"
+      },
+      {
+        "text": "Substitute back into the continuity equation: $2+b=1$, so $b=1-2=-1$. The second piece is therefore $2x-1$.",
+        "math": "b=1-a=1-2=-1"
+      },
+      {
+        "text": "Check the answer by evaluating both pieces and both slopes at $x=1$: $1^2=1$ and $2(1)-1=1$ agree, while the slopes $2x=2$ and $2$ agree too. So the joined curve passes through $(1,1)$ with a single tangent of slope 2.",
+        "math": "f(1^-)=1,\\;f(1^+)=1,\\;f'(1^-)=2,\\;f'(1^+)=2"
+      },
+      {
+        "text": "For the limit, rewrite so the standard limit appears. Put $u=3x$, so $x=u/3$ and the fraction becomes $3\\sin u/u$. As $x\\to0$ we also have $u\\to0$, and $\\sin u/u\\to1$, so the answer is 3.",
+        "math": "\\lim_{x\\to0}\\frac{\\sin3x}{x}=\\lim_{u\\to0}\\frac{3\\sin u}{u}=3(1)=3"
+      }
+    ],
+    "answer": "$a=2$ and $b=-1$, so the second piece is $2x-1$ and the joined function is continuous with a matching slope of 2 at $x=1$. The limit $\\lim_{x\\to0}\\sin(3x)/x$ equals 3, because the multiplier 3 in the argument simply survives the standard limit."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on limits and continuity",
+    "steps": [
+      "Substitute the point into the expression first. If you get a number, that is the limit and you are done; if you get a non-zero number over zero, the limit is infinite or does not exist; only $0/0$ and $\\infty/\\infty$ need real work.",
+      "For $0/0$ with polynomials, factor the numerator and denominator and cancel the common factor. For square roots, multiply by the conjugate. For trigonometric expressions, divide through to create $\\sin u/u$.",
+      "Only after those fail, apply L'Hopital: differentiate numerator and denominator separately, then take the limit again. Stop immediately if the new limit is not indeterminate.",
+      "For a piecewise question, write the three continuity equations in a row — left limit, right limit, value — and set the left equal to the right. That gives one equation in the unknown constants.",
+      "Then write the two slope expressions and set the left slope equal to the right slope. That gives a second equation. Solve the pair.",
+      "Never differentiate the pieces using the power rule and trust the result at the join. Use the limit definition of the derivative there, or check that the pieces already agree in value first.",
+      "For a 'how many points of discontinuity' question, list the candidates: where the rule changes, where a denominator vanishes, and where an argument of a function jumps. Test each one separately.",
+      "State the answer as a value, or as a classification — removable, jump, infinite — because the paper often asks which type rather than whether it exists."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Concluding from $0/0$ that the limit does not exist.",
+      "engineered": "The expression $(x^2-4)/(x-2)$ is printed at $x=2$, and the options include 'does not exist' and 'undefined'. Both describe the function at that point, not the limit, which is 4.",
+      "fix": "Treat $0/0$ as an instruction to cancel, not as an answer. Factor, rationalise or use a standard limit, and only conclude 'does not exist' when the two one-sided limits differ or blow up."
+    },
+    {
+      "trap": "Assuming that continuity implies differentiability.",
+      "engineered": "A question gives $f(x)=|x|$ at $x=0$ and offers 'continuous and differentiable'. The graph has no break, so continuity is easy to accept, and the corner is easy to miss.",
+      "fix": "Check the two slopes separately. Left slope $-1$, right slope $+1$: unequal, so not differentiable. Corners, cusps and vertical tangents are the three ways to be continuous without a derivative."
+    },
+    {
+      "trap": "Applying L'Hopital to a limit that is not indeterminate.",
+      "engineered": "For $\\lim_{x\\to1}(x+2)/(x-1)$ a student differentiates top and bottom, gets $1/1=1$, and finds 1 among the options. The true behaviour is that the expression blows up, so the limit does not exist as a finite number.",
+      "fix": "Check the form before differentiating. L'Hopital is licensed only for $0/0$ or $\\infty/\\infty$; substituting first is what tells you which case you are in."
+    },
+    {
+      "trap": "Mismatching a one-sided limit for floor, fractional part or sign functions.",
+      "engineered": "For the greatest-integer function at $x=2$ the paper offers 2 and 1. From the left the value is 1 and from the right it is 2, so no two-sided limit exists, and both numbers are decoys.",
+      "fix": "Evaluate the function on a value just below and just above the point, not at the point. If the two differ, write 'limit does not exist' even when the function value itself is perfectly defined."
+    },
+    {
+      "trap": "Using the formula for a piece at the join point instead of the limit definition.",
+      "engineered": "In a piecewise differentiability question the two pieces often give the same slope formula at the join, so the second derivative condition looks automatic. When the slopes differ, the option 'differentiable for all $a$' is the trap.",
+      "fix": "Always produce two separate slope equations and solve them. Differentiability at a join is a condition on the constants, not a property you can assume."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "What is $\\lim_{x\\to0}\\dfrac{1-\\cos x}{x^2}$?",
+      "options": [
+        "0",
+        "$\\tfrac12$",
+        "1",
+        "It does not exist"
+      ],
+      "answer": 1,
+      "solution": "Using $1-\\cos x=2\\sin^2(x/2)$, the fraction becomes $2\\sin^2(x/2)/x^2=\\tfrac12\\big(\\sin(x/2)/(x/2)\\big)^2$. The bracket tends to 1, so the limit is $\\tfrac12$. Option A comes from substituting and seeing a zero numerator."
+    },
+    {
+      "q": "The function $f(x)=|x|$ at $x=0$ is:",
+      "options": [
+        "Continuous and differentiable",
+        "Continuous but not differentiable",
+        "Differentiable but not continuous",
+        "Neither continuous nor differentiable"
+      ],
+      "answer": 1,
+      "solution": "The left limit and right limit are both 0 and equal $f(0)$, so it is continuous. The left slope is $-1$ and the right slope is $+1$, which never agree, so no derivative exists. Option C is impossible: differentiability always implies continuity."
+    },
+    {
+      "q": "What is $\\lim_{x\\to2}\\dfrac{x^2-4}{x-2}$?",
+      "options": [
+        "0",
+        "2",
+        "4",
+        "It does not exist"
+      ],
+      "answer": 2,
+      "solution": "Factor the numerator as $(x-2)(x+2)$ and cancel the common factor, leaving $x+2$, which tends to 4. The function is undefined at $x=2$ but the limit exists, so option D confuses the value with the limit."
+    },
+    {
+      "q": "If $f$ is differentiable at $a$, which statement must hold?",
+      "options": [
+        "$f$ is continuous at $a$",
+        "$f'$ is continuous at $a$",
+        "$f''(a)$ exists",
+        "$f$ is differentiable in a neighbourhood of $a$"
+      ],
+      "answer": 0,
+      "solution": "Differentiability at a point forces continuity at that point; this is a theorem. The derivative may itself be discontinuous, the second derivative need not exist, and differentiability at one point says nothing about nearby points."
+    }
+  ]
+}

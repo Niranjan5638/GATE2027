@@ -1,0 +1,248 @@
+{
+ "id": "da.s07.t06-conditional-independence-representation",
+ "title": "conditional independence representation",
+ "whatItIs": [
+  "Some facts tell you nothing about each other, and some are tightly linked. If you learn that the grass outside is wet, your belief about whether it rained a minute ago changes. If you then learn that a sprinkler was running, your belief about the rain changes again, and in the opposite direction. Conditional independence is the precise way of stating which of these influences exist, which vanish once you know something else, and which appear only after you know something else.",
+  "The reason this matters is size. To describe the behaviour of thirty yes-or-no quantities in full, you would need a table with $2^{30}$ rows, over a billion numbers, and no computer will store it comfortably. Almost all of those numbers are redundant, because most of the quantities do not interact directly. A Bayesian network is a picture plus a short list of small tables, and it describes exactly the same joint behaviour using a number of entries that grows with the number of links rather than with the number of rows.",
+  "The picture is a directed acyclic graph. Each node is a random variable, each arrow says 'this variable's table is allowed to depend on that one', and each node carries a conditional probability table listing its probability for every combination of its parents' values. Nodes with no arrow between them are not automatically independent, but nodes whose every connecting path is blocked are, and the blocking rules are purely graphical.",
+  "Three small patterns generate everything. In a chain $X \\to Y \\to Z$, the middle variable screens the ends: once $Y$ is known, $X$ and $Z$ are independent. In a common cause $X \\leftarrow Y \\to Z$, the same screening happens, with $Y$ as the shared parent. In a collider $X \\to Y \\leftarrow Z$, the effect reverses: $X$ and $Z$ are independent while nothing about $Y$ is known, and they become dependent the moment $Y$ or any of its descendants is observed. That last pattern, sometimes called explaining away, is the one that separates graphical reasoning from naive intuition.",
+  "A path is blocked if it contains a chain or common-cause node that is observed, or a collider that is not observed and has no observed descendant. If every path between two sets of variables is blocked by a third set, the first two sets are conditionally independent given the third; this is d-separation, and it is the graphical counterpart of the probability statement $P(X,Y \\mid Z) = P(X \\mid Z)P(Y \\mid Z)$.",
+  "The practical consequence is the Markov blanket. To know everything about one node that the rest of the network can tell you, you need only its parents, its children, and the other parents of its children. Everything outside that small neighbourhood is irrelevant once the blanket is known, which is exactly the fact that makes local computation, sampling and variable elimination possible."
+ ],
+ "analogy": {
+  "title": "Two cousins and one aunt",
+  "text": "Two cousins, Meera and Arjun, never message each other. Both message their aunt Lata every evening. If Lata mentions that Meera is excited about something, you can guess that Arjun is excited too, not because the cousins influence each other but because both are reacting to the same person. That is a common cause, and it is why the aunt sits above both of them in the picture. Now let the news travel the other way: Lata hears it from Meera and passes it on to Arjun. Learning that Arjun is excited tells you about Meera only because it tells you about Lata; once Lata's message is known in full, Arjun's message adds nothing at all about Meera. That is a chain, and the middle person blocks it. The third pattern is the strange one. Two people who have never met both turn up at the same wedding. Before you know anything about the wedding, their attendance is unrelated. Once you learn that the wedding happened and that only a few guests were invited, hearing that one of them went makes it more likely that the other did too. They are linked only after you condition on the shared event, which is exactly how a collider behaves."
+ },
+ "diagram": {
+  "kind": "concept-map",
+  "component": "concept-map",
+  "caption": "How a joint distribution becomes a graph. The factorisation splits the big table into one small table per node; the three path patterns decide which paths a set of observations blocks; d-separation reads independence off the blocked paths, and the Markov blanket is the local summary that results.",
+  "nodes": [
+   {
+    "id": "joint",
+    "label": "Joint distribution",
+    "note": "$2^n$ rows if all variables are binary",
+    "group": "source"
+   },
+   {
+    "id": "factor",
+    "label": "Factorisation over parents",
+    "group": "source"
+   },
+   {
+    "id": "dag",
+    "label": "Directed acyclic graph",
+    "group": "graph"
+   },
+   {
+    "id": "chain",
+    "label": "Chain: middle blocks",
+    "group": "paths"
+   },
+   {
+    "id": "cause",
+    "label": "Common cause: parent blocks",
+    "group": "paths"
+   },
+   {
+    "id": "collider",
+    "label": "Collider: observing opens",
+    "group": "paths"
+   },
+   {
+    "id": "dsep",
+    "label": "d-separation",
+    "note": "every path blocked",
+    "group": "result"
+   },
+   {
+    "id": "blanket",
+    "label": "Markov blanket",
+    "note": "parents, children, children's parents",
+    "group": "result"
+   }
+  ],
+  "edges": [
+   {
+    "from": "joint",
+    "to": "factor",
+    "label": "exploit independences"
+   },
+   {
+    "from": "factor",
+    "to": "dag",
+    "label": "one table per node"
+   },
+   {
+    "from": "dag",
+    "to": "chain"
+   },
+   {
+    "from": "dag",
+    "to": "cause"
+   },
+   {
+    "from": "dag",
+    "to": "collider"
+   },
+   {
+    "from": "chain",
+    "to": "dsep"
+   },
+   {
+    "from": "cause",
+    "to": "dsep"
+   },
+   {
+    "from": "collider",
+    "to": "dsep"
+   },
+   {
+    "from": "dsep",
+    "to": "blanket",
+    "label": "localise it"
+   }
+  ]
+ },
+ "formal": {
+  "definition": "A Bayesian network over variables $X_1,\\dots,X_n$ is a pair $(G,\\Theta)$ where $G$ is a directed acyclic graph whose nodes are the variables and $\\Theta$ is a set of conditional probability tables, one per node, giving $P(X_i \\mid \\mathrm{Pa}(X_i))$ for every value combination of the parents $\\mathrm{Pa}(X_i)$. The pair represents the joint distribution $P(X_1,\\dots,X_n) = \\prod_{i} P(X_i \\mid \\mathrm{Pa}(X_i))$. Two sets of variables $X$ and $Y$ are conditionally independent given $Z$, written $X \\perp Y \\mid Z$, when $P(X,Y \\mid Z) = P(X \\mid Z)P(Y \\mid Z)$ for all values with $P(Z) > 0$, equivalently when $P(X \\mid Y,Z) = P(X \\mid Z)$. The network asserts exactly those independences that follow from d-separation in $G$, and the Markov blanket of a node is the smallest set whose observation makes that node independent of every other node.",
+  "formulas": [
+   {
+    "name": "Bayes-net factorisation",
+    "latex": "P(X_1,\\dots,X_n) = \\prod_{i=1}^{n} P\\big(X_i \\mid \\mathrm{Pa}(X_i)\\big)",
+    "note": "One small table per node replaces the single huge joint table. A node with no parents contributes its prior, a node with two binary parents contributes four numbers."
+   },
+   {
+    "name": "Conditional independence",
+    "latex": "X \\perp Y \\mid Z \\iff P(X,Y \\mid Z) = P(X \\mid Z)\\,P(Y \\mid Z) \\iff P(X \\mid Y,Z) = P(X \\mid Z)",
+    "note": "The three forms are equivalent whenever $P(Z) > 0$. Use the last one when you are checking a claim by conditioning, because it is a single-table comparison."
+   },
+   {
+    "name": "Number of independent parameters",
+    "latex": "\\text{params} = \\sum_{i=1}^{n} (d_i - 1)\\prod_{j \\in \\mathrm{Pa}(X_i)} d_j \\;=\\; \\sum_{i=1}^{n} 2^{|\\mathrm{Pa}(X_i)|} \\ \\text{ for binary nodes}",
+    "note": "The $(d_i-1)$ is the sum-to-one constraint: a binary table row costs one number, not two. Ignoring it inflates the count by exactly $n$."
+   },
+   {
+    "name": "Markov blanket",
+    "latex": "P\\big(X_i \\mid X_{-i}\\big) = P\\big(X_i \\mid \\mathrm{MB}(X_i)\\big), \\quad \\mathrm{MB}(X_i) = \\mathrm{Pa}(X_i) \\cup \\mathrm{Ch}(X_i) \\cup \\mathrm{Pa}\\big(\\mathrm{Ch}(X_i)\\big)",
+    "note": "Children are in the blanket because they are colliders whose other parents would otherwise leak information; leaving them out is the most common error in this formula."
+   }
+  ]
+ },
+ "worked": {
+  "prompt": "A house has three binary variables: $B$ for a burglary, $E$ for an earthquake, and $A$ for the alarm sounding. The network is $B \\to A \\leftarrow E$ with $P(B{=}1) = 0.01$, $P(E{=}1) = 0.02$, and $P(A{=}1 \\mid B,E)$ equal to $0.95$ for $(1,1)$, $0.94$ for $(1,0)$, $0.29$ for $(0,1)$ and $0.001$ for $(0,0)$. Factorise the joint distribution, count the parameters, compute one row, and test the two independence claims.",
+  "steps": [
+   {
+    "text": "Write the factorisation. $B$ and $E$ have no parents, and $A$ has two parents, so $P(B,E,A) = P(B)\\,P(E)\\,P(A \\mid B,E)$. The absence of an edge between $B$ and $E$ is what allows their two priors to be multiplied separately instead of a four-entry table being stored.",
+    "math": "P(B,E,A) = P(B)\\,P(E)\\,P(A \\mid B,E)"
+   },
+   {
+    "text": "Count the independent numbers. $P(B)$ needs $2-1 = 1$, $P(E)$ needs $1$, and $P(A \\mid B,E)$ needs $4 \\times (2-1) = 4$ because each of its four rows sums to one. The total is $1+1+4 = 6$, while the full joint over three binary variables needs $2^3 - 1 = 7$ numbers. The saving is small here and grows exponentially with the number of nodes.",
+    "math": "1 + 1 + 4 = 6 \\quad \\text{vs} \\quad 2^3 - 1 = 7"
+   },
+   {
+    "text": "Compute one full row of the joint. With no burglary, no earthquake and the alarm sounding: $0.01 \\times 0.98 \\times 0.94 = 0.009212$. The complementary row with the alarm silent is $0.01 \\times 0.98 \\times 0.06 = 0.000588$. The two sum to $0.0098$, which is exactly $P(B{=}1)P(E{=}0) = 0.01 \\times 0.98$, as it must, because summing over $A$ must give one.",
+    "math": "0.01 \\times 0.98 \\times 0.94 = 0.009212, \\quad 0.009212 + 0.000588 = 0.0098"
+   },
+   {
+    "text": "Compute the alarm's marginal by summing the four rows: $0.00019 + 0.009212 + 0.005742 + 0.0009702 = 0.0161142$. The four terms correspond to $(B,E) = (1,1), (1,0), (0,1), (0,0)$ in that order.",
+    "math": "P(A{=}1) = 0.0161142"
+   },
+   {
+    "text": "Test the marginal independence of $B$ and $E$. Because the factorisation contains no factor that mentions both, $P(B,E) = P(B)P(E)$ by construction, so $B \\perp E$. There is no path between them at all, and the numbers agree: $P(B{=}1, E{=}1) = 0.01 \\times 0.02 = 0.0002$.",
+    "math": "P(B{=}1,E{=}1) = 0.0002 = P(B{=}1)P(E{=}1)"
+   },
+   {
+    "text": "Test the same pair given the alarm. $P(B{=}1 \\mid A{=}1) = (0.00019 + 0.009212)/0.0161142 = 0.009402/0.0161142 = 0.5835$. But $P(B{=}1 \\mid A{=}1, E{=}1) = 0.00019/(0.00019+0.005742) = 0.00019/0.005932 = 0.0320$. The probability of a burglary drops from $0.583$ to $0.032$ once the earthquake is known, so $B$ and $E$ are dependent given $A$: $A$ is a collider and observing it opens the path.",
+    "math": "P(B{=}1\\mid A{=}1) = 0.5835, \\quad P(B{=}1\\mid A{=}1,E{=}1) = 0.0320"
+   }
+  ],
+  "answer": "The joint is $P(B)P(E)P(A \\mid B,E)$ with 6 parameters against 7 for the full table. $B$ and $E$ are marginally independent, since $P(B{=}1,E{=}1) = 0.0002 = 0.01 \\times 0.02$, but they are dependent given the alarm: $P(B{=}1 \\mid A{=}1) = 0.5835$ falls to $P(B{=}1 \\mid A{=}1,E{=}1) = 0.0320$. The alarm is a collider, so it blocks nothing and instead creates a dependence between its two parents."
+ },
+ "procedure": {
+  "title": "How to answer the standard exam question on conditional independence",
+  "steps": [
+   "Draw the graph, or redraw the one given, with every node and every arrow, and mark the observed variables in a different way from the unknown ones. Almost every error on this topic is an error in reading the picture.",
+   "To test $X \\perp Y \\mid Z$, list every path, ignoring arrow directions, that connects $X$ to $Y$ without passing through $Z$ itself. A path that runs through a node of $Z$ is not being tested; it is already blocked.",
+   "Walk each path node by node and classify each interior node: chain or common cause (arrows meet head-to-tail or tail-to-tail) versus collider (arrows meet head-to-head).",
+   "Apply the blocking rule. A chain or common-cause node blocks the path if it is in $Z$. A collider blocks the path unless it, or one of its descendants, is in $Z$. A path is open only if every interior node lets information through.",
+   "Conclude: independent if all paths are blocked, dependent if at least one is open, and name the open path in your answer so the reasoning is visible.",
+   "For a parameter count, write the formula $\\sum_i (d_i - 1)\\prod_{j \\in \\mathrm{Pa}(i)} d_j$, then substitute each node separately on its own line. Never add the whole tables together without the sum-to-one subtraction.",
+   "For a Markov blanket question, list parents, then children, then the other parents of those children, and delete duplicates. Stop there: grandparents and siblings are not in it.",
+   "If the question asks whether two different graphs agree, compare their independence statements rather than their arrows. Different arrow sets can encode the same set of conditional independences."
+  ]
+ },
+ "traps": [
+  {
+   "trap": "Assuming that no arrow between two nodes means independence in every context.",
+   "engineered": "The question gives a collider $B \\to A \\leftarrow E$ and asks for the relation between $B$ and $E$. One option says 'independent', which is true only when nothing about $A$ is known; another says 'independent given $A$', which is exactly backwards.",
+   "fix": "Classify the connecting path before answering. Head-to-head means dependence grows when the middle is observed, not that it disappears."
+  },
+  {
+   "trap": "Counting parameters without the sum-to-one constraint.",
+   "engineered": "For a node with two binary parents the table has four rows of two entries, so the naive count is 8; the correct count is 4. Distractor options are built by writing $2^{|\\mathrm{Pa}|+1}$ and by adding the entries instead of the free numbers.",
+   "fix": "Write $(d_i - 1)$ in front of every product, then evaluate. A quick sanity check: for a network with no edges at all the formula must give exactly $n$ numbers, one per node."
+  },
+  {
+   "trap": "Believing the Markov blanket is just the parents.",
+   "engineered": "A node's children are colliders, so observing the children changes the node's belief. The distractor gives 'parents only' and it is wrong precisely in the networks the examiner chooses, where the node has children with other parents.",
+   "fix": "Use the full blanket: parents, children, and the other parents of the children. Test it by asking whether each listed node lies on a path that would otherwise be open."
+  },
+  {
+   "trap": "Forgetting that observing a descendant of a collider also opens the path.",
+   "engineered": "The path is $B \\to A \\leftarrow E \\to D$ and the question observes $D$, a child of the collider. Students check $A$ only, see it unobserved, and declare the path blocked, while the option built on that reasoning is offered next to the correct one.",
+   "fix": "When a path contains a collider, check the collider and everything downstream of it. If any of them is observed, the path is open."
+  },
+  {
+   "trap": "Reading the arrows as statements about cause and effect only.",
+   "engineered": "An option claims that reversing an arrow always changes the distribution, or that an arrow must mean direct causation. Reversing arrows can leave the same set of independences, and the graph is a representation of dependence, not a claim about mechanism.",
+   "fix": "Treat the arrows as a device for encoding factorisation and blocking. Ask what independence statements the graph makes, not what story the arrows tell."
+  }
+ ],
+ "quiz": [
+  {
+   "q": "In the network $X \\to Y \\leftarrow Z$, with no other nodes, which statement holds?",
+   "options": [
+    "$X \\perp Z$ and $X \\not\\perp Z \\mid Y$",
+    "$X \\not\\perp Z$ and $X \\perp Z \\mid Y$",
+    "$X \\perp Z \\mid Y$ only",
+    "$X \\perp Z$ and $X \\perp Z \\mid Y$"
+   ],
+   "answer": 0,
+   "solution": "$Y$ is a collider, so the only path between $X$ and $Z$ is blocked while $Y$ is unobserved and opens once $Y$ is observed. That gives marginal independence together with conditional dependence, which is option A; the other three swap one of the two."
+  },
+  {
+   "q": "A binary node has three binary parents and no children. How many independent numbers does its conditional table contain?",
+   "options": [
+    "6",
+    "8",
+    "16",
+    "24"
+   ],
+   "answer": 1,
+   "solution": "The table has $2^3 = 8$ rows and each row has 2 entries summing to one, so each row costs 1 free number: $8 \\times (2-1) = 8$. Option C is the raw entry count, and options A and D apply the constraint or the row count in the wrong place."
+  },
+  {
+   "q": "A node $A$ has parents $B$ and $C$, children $D$ and $F$, and $D$ also has parent $G$. Which set is the Markov blanket of $A$?",
+   "options": [
+    "$\\{B, C\\}$",
+    "$\\{B, C, D, F\\}$",
+    "$\\{B, C, D, F, G\\}$",
+    "$\\{B, C, D, F, G, \\text{everything else}\\}$"
+   ],
+   "answer": 2,
+   "solution": "The blanket is parents $\\{B,C\\}$, children $\\{D,F\\}$, and the other parents of the children $\\{G\\}$. Option B omits $G$, which is needed because $D$ is a collider; option D overstates the blanket, since the blanket by definition makes the node independent of the rest."
+  },
+  {
+   "q": "Two binary variables with a common cause $Y$: $X \\leftarrow Y \\to Z$. What is $P(X \\mid Y, Z)$?",
+   "options": [
+    "$P(X \\mid Y)$",
+    "$P(X \\mid Z)$",
+    "$P(X)$",
+    "$P(X \\mid Y)P(Z \\mid Y)$"
+   ],
+   "answer": 0,
+   "solution": "Once the shared parent $Y$ is known, $Z$ carries no further information about $X$, which is the chain/common-cause screening rule written as $X \\perp Z \\mid Y$. Option B confuses the direction of the screening, option C ignores $Y$, and option D is a joint expression rather than a conditional."
+  }
+ ]
+}

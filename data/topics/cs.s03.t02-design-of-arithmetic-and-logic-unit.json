@@ -1,0 +1,273 @@
+{
+  "id": "cs.s03.t02-design-of-arithmetic-and-logic-unit",
+  "title": "Design of arithmetic and logic unit (ALU)",
+  "whatItIs": [
+    "All the arithmetic a processor does happens in one block. It takes two numbers in, puts one number out, and a few control wires decide which operation is performed. That block is the arithmetic and logic unit, and the processor's speed is largely decided by how long this block takes to settle.",
+    "The block is built from a one-bit slice repeated as many times as the word is wide. Each slice contains a full adder, which combines one bit of each operand with a carry, and a small logic unit, which can AND, OR, XOR or invert the same two bits. A multiplexer at the end of the slice chooses between the adder's output and the logic output according to the operation select lines. Wire $n$ slices together, pass the carry from one to the next, and the same select lines drive all of them, so the whole word performs the chosen operation at once.",
+    "Subtraction needs no extra hardware. Because $A - B = A + \\bar B + 1$ in two's complement, the unit inverts $B$ under the control of one signal and feeds a 1 into the carry-in of the lowest slice. Comparison comes free for the same reason: subtract and look at the flags. Equality is the zero flag, less-than for signed numbers is the sign flag after the subtraction, and less-than for unsigned numbers is the borrow, which is the complement of the carry out.",
+    "The flags are the unit's report card. Zero says the result was all zeros, sign copies the top bit of the result, carry records whether the addition produced a carry out of the top bit, and overflow records whether the signed result left the representable range. Carry and overflow answer different questions and must not be merged: carry out is meaningful for unsigned arithmetic, overflow for signed arithmetic, and an addition of two negatives that produces a positive sets overflow while its carry out may be anything.",
+    "Speed is decided by the carry chain. In a ripple-carry design the carry of each slice waits for the carry of the slice below, so an $n$-bit add takes about $n$ times the delay of one slice. Carry-lookahead breaks that dependency by computing each carry directly from the operand bits: every slice announces whether it generates a carry (both bits 1) or merely propagates one (exactly one bit 1), and a two-level AND-OR network turns those signals into all the carries at once. The price is more gates and wider fan-in, which is why practical designs use lookahead in groups of four and chain the groups.",
+    "The unit is also extended with shifting, multiplication and division. A barrel shifter moves a word by any amount in one step using a layer of multiplexers per bit of shift count, an array multiplier forms all the partial products and adds them with a tree of adders, and Booth's method reduces the number of partial products for signed values. These extensions share the same select lines, so the operation select field of the instruction decides which one drives the output. Exam questions ask for the carry or the sum at a given bit, the number of select lines, the flag values for given operands, or the delay of a ripple chain against a lookahead chain."
+  ],
+  "analogy": {
+    "title": "One workbench and a wall of switches",
+    "text": "A small kitchen has a single workbench. On the bench sit a chopping board, a blender and a whisk, but only one of them is powered at a time, and a row of switches on the wall decides which. You put the same two ingredients in and get a different dish out depending on the switches; nothing is moved or rebuilt between dishes. Two more switches on that wall do a small extra job: one inverts the second ingredient before it reaches the bench, and the other drops a single extra unit in, and with both of those thrown the bench that only knows how to add is suddenly subtracting. The kitchen is fast when the bench finishes quickly, and it finishes quickly only if the dishes do not have to wait for one another in a queue, which is exactly what the carry chain forces them to do."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "One bit slice of an ALU, and how the slices stack. Both the adder and the logic unit see the same two operand bits, and the select lines choose which result reaches the output. Follow the carry arrow upward to see why the ripple chain is slow: slice $i$ cannot finish until slice $i-1$ has.",
+    "nodes": [
+      {
+        "id": "a",
+        "label": "Operand A",
+        "group": "key"
+      },
+      {
+        "id": "b",
+        "label": "Operand B",
+        "note": "invertible for subtraction"
+      },
+      {
+        "id": "adder",
+        "label": "Full adder",
+        "note": "sum and carry out",
+        "group": "key"
+      },
+      {
+        "id": "logic",
+        "label": "Logic unit",
+        "note": "AND, OR, XOR"
+      },
+      {
+        "id": "sel",
+        "label": "Operation select",
+        "note": "drives every slice",
+        "group": "key"
+      },
+      {
+        "id": "mux",
+        "label": "Result multiplexer",
+        "group": "key"
+      },
+      {
+        "id": "out",
+        "label": "Result",
+        "note": "one word out"
+      },
+      {
+        "id": "flags",
+        "label": "Flags",
+        "note": "Z, S, C, V",
+        "group": "key"
+      }
+    ],
+    "edges": [
+      {
+        "from": "a",
+        "to": "adder",
+        "label": "bit i"
+      },
+      {
+        "from": "b",
+        "to": "adder",
+        "label": "bit i"
+      },
+      {
+        "from": "a",
+        "to": "logic",
+        "label": "bit i"
+      },
+      {
+        "from": "b",
+        "to": "logic",
+        "label": "bit i"
+      },
+      {
+        "from": "adder",
+        "to": "mux",
+        "label": "sum"
+      },
+      {
+        "from": "logic",
+        "to": "mux",
+        "label": "logic result"
+      },
+      {
+        "from": "sel",
+        "to": "mux",
+        "label": "choose"
+      },
+      {
+        "from": "mux",
+        "to": "out",
+        "label": "bit i of result"
+      },
+      {
+        "from": "out",
+        "to": "flags",
+        "label": "test the word"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "An arithmetic and logic unit is a combinational network with two $n$-bit data inputs $A$ and $B$, an $s$-bit operation select input, and an $n$-bit result $F$, together with flag outputs. For each select code $k$ the network realises one function $F_k(A,B)$ drawn from the set of arithmetic and bitwise operations, so the ALU computes $F = F_k(A,B)$ with no clock and no stored state; flags are latched separately in a status register if the machine needs them to persist. In a bit-sliced design each output bit is $F_i = m_k\\,(S_i, G_i)$ where $S_i$ is the adder's sum, $G_i$ the logic result, and $m_k$ the multiplexer controlled by $k$. Subtraction uses the same adder with $B$ complemented and the lowest carry-in forced to 1, which is valid because $A + \\bar B + 1 = A - B$ modulo $2^n$.",
+    "formulas": [
+      {
+        "name": "Adder slice",
+        "latex": "S_i = P_i \\oplus C_i, \\qquad C_{i+1} = G_i + P_i C_i",
+        "note": "With $P_i = A_i \\oplus B_i$ and $G_i = A_i B_i$. The same pair of equations defines both the ripple chain and the lookahead network."
+      },
+      {
+        "name": "Carry lookahead for four bits",
+        "latex": "C_4 = G_3 + P_3G_2 + P_3P_2G_1 + P_3P_2P_1G_0 + P_3P_2P_1P_0C_0",
+        "note": "One AND level and one OR level, so $C_4$ does not wait for $C_1$, $C_2$ and $C_3$. The final term is a five-input AND, which is the cost of the speed."
+      },
+      {
+        "name": "Subtraction and negation",
+        "latex": "A - B = A + \\bar B + 1, \\qquad -A = \\bar A + 1",
+        "note": "Implemented by one inverter per bit on the $B$ input and a select-controlled carry-in of 1 on the lowest slice."
+      },
+      {
+        "name": "Flag equations",
+        "latex": "V = C_n \\oplus C_{n-1}, \\qquad Z = \\overline{S_{n-1} + S_{n-2} + \\cdots + S_0}, \\qquad S = S_{n-1}",
+        "note": "$C$ is the carry out of the top bit, $V$ the signed overflow, $Z$ the zero flag, and $S$ the sign flag, which is simply the top bit of the result."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A four-bit ALU adds $A = 1011$ and $B = 0110$ with $C_0 = 0$ using carry lookahead. Compute every generate and propagate signal, every carry, the four sum bits, and the four flags.",
+    "steps": [
+      {
+        "text": "Write the operand bits from the least significant end, because the carry chain runs that way. $A_3A_2A_1A_0 = 1011$ so $A_0 = 1$, $A_1 = 1$, $A_2 = 0$, $A_3 = 1$. $B_3B_2B_1B_0 = 0110$ so $B_0 = 0$, $B_1 = 1$, $B_2 = 1$, $B_3 = 0$. In decimal the operands are 11 and 6.",
+        "math": "A = 11, \\quad B = 6, \\quad C_0 = 0"
+      },
+      {
+        "text": "Compute the generate bits $G_i = A_iB_i$: $G_0 = 1\\cdot0 = 0$, $G_1 = 1\\cdot1 = 1$, $G_2 = 0\\cdot1 = 0$, $G_3 = 1\\cdot0 = 0$. Only bit 1 generates a carry of its own.",
+        "math": "G_3G_2G_1G_0 = 0\\,0\\,1\\,0"
+      },
+      {
+        "text": "Compute the propagate bits $P_i = A_i \\oplus B_i$: $P_0 = 1 \\oplus 0 = 1$, $P_1 = 1 \\oplus 1 = 0$, $P_2 = 0 \\oplus 1 = 1$, $P_3 = 1 \\oplus 0 = 1$.",
+        "math": "P_3P_2P_1P_0 = 1\\,1\\,0\\,1"
+      },
+      {
+        "text": "Compute the carries from the recurrence. $C_1 = G_0 + P_0C_0 = 0 + 1\\cdot0 = 0$. $C_2 = G_1 + P_1C_1 = 1 + 0\\cdot0 = 1$. $C_3 = G_2 + P_2C_2 = 0 + 1\\cdot1 = 1$. $C_4 = G_3 + P_3C_3 = 0 + 1\\cdot1 = 1$.",
+        "math": "C_1=0,\\; C_2=1,\\; C_3=1,\\; C_4=1"
+      },
+      {
+        "text": "Compute the sum bits $S_i = P_i \\oplus C_i$. $S_0 = 1 \\oplus 0 = 1$, $S_1 = 0 \\oplus 0 = 0$, $S_2 = 1 \\oplus 1 = 0$, $S_3 = 1 \\oplus 1 = 0$. So the result word is 0001 with a carry out of 1.",
+        "math": "S_3S_2S_1S_0 = 0\\,0\\,0\\,1"
+      },
+      {
+        "text": "Check in decimal: $11 + 6 = 17$, and the five-bit pattern 1 0001 is 17, so the bits are right. Then read the flags: carry $C = C_4 = 1$, overflow $V = C_4 \\oplus C_3 = 1 \\oplus 1 = 0$ because the carries agree, zero $Z = 0$ because the result is not 0000, and sign $S = S_3 = 0$.",
+        "math": "C=1,\\; V = 1\\oplus1 = 0,\\; Z=0,\\; S=0"
+      },
+      {
+        "text": "Now throw the subtract switch. Inverting $B$ gives 1001 and forcing $C_0 = 1$ turns the same adder into a subtractor: $A + \\bar B + 1 = 1011 + 1001 + 1$. The low bits give $S_0 = 1$, $S_1 = 0$, $S_2 = 1$, $S_3 = 0$, so the result is 0101 $= 5$, which is $11 - 6$. The carry out is 1 and is simply discarded.",
+        "math": "1011 + 1001 + 1 = 1\\,0101 \\Rightarrow 0101 = 5"
+      },
+      {
+        "text": "Compare the delays. If one slice's carry costs two gate delays, a four-bit ripple chain needs $4 \\times 2 = 8$ delays before $C_4$ is valid. The lookahead expression for $C_4$ is one AND level plus one OR level, so it needs 2 delays plus the width of the five-input AND, and the sum bits add one more XOR after that.",
+        "math": "t_{ripple} = 8, \\qquad t_{CLA} \\approx 2 + 1"
+      }
+    ],
+    "answer": "The generate bits are 0010, the propagate bits are 1101, the carries are $C_1 = 0$, $C_2 = 1$, $C_3 = 1$, $C_4 = 1$, and the result is 0001 with carry out 1, which is $11 + 6 = 17$ in five bits. The flags are $C = 1$, $V = 0$, $Z = 0$ and $S = 0$. With $B$ inverted and $C_0 = 1$ the same adder computes $11 - 6 = 5$."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on ALU design",
+    "steps": [
+      "Decide what is being asked for: a single bit's carry or sum, the whole result, a flag, the number of select lines, or a delay. Write the bit indices from the least significant end before anything else, because almost every ALU formula is indexed from bit 0 upward.",
+      "Compute the generate and propagate bits one column at a time and tabulate them in a row under the operands. $G_i = A_iB_i$ is 1 only when both bits are 1; $P_i = A_i \\oplus B_i$ is 1 when the bits differ.",
+      "Work the carries strictly in order from $C_0$, using $C_{i+1} = G_i + P_iC_i$. Do not skip a carry, even when it looks obvious; a single missed carry propagates into every bit above it.",
+      "Get the sums from $S_i = P_i \\oplus C_i$, not from the plain bit addition, so that the two halves of the calculation check each other. Then read the result word from the top bit down.",
+      "Set the flags separately: $C$ is the carry out of the top bit, $V = C_n \\oplus C_{n-1}$, $Z$ is 1 only if every result bit is 0, and $S$ is the top bit of the result. Never copy $C$ into $V$.",
+      "For a subtraction, invert every bit of $B$, set $C_0 = 1$, and run exactly the same steps. For a comparison, subtract and then interpret: $Z$ gives equality, and for unsigned operands a carry out of 1 means $A \\ge B$.",
+      "For a select-line question, use $s = \\lceil \\log_2 k \\rceil$ for $k$ operations, and remember that some codes are usually spent on pass-through, increment and invert rather than on distinct arithmetic.",
+      "For a delay question, count the carry chain: ripple costs the per-slice carry delay times $n$, lookahead costs a fixed number of levels per group plus one level to chain groups. State the assumption about gate delay, since the number is meaningless without it."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Setting the overflow flag whenever there is a carry out of the top bit.",
+      "engineered": "The options pair 'carry 1, overflow 1' with 'carry 1, overflow 0', and unsigned arithmetic is offered in the question's wording to make the carry look like overflow. Adding $11 + 6$ in four bits gives carry 1 and overflow 0, and both options appear.",
+      "fix": "Overflow is $C_n \\oplus C_{n-1}$ and only concerns signed values. A carry out with equal carries into and out of the sign bit means no overflow."
+    },
+    {
+      "trap": "Mixing the two conventions for the propagate signal.",
+      "engineered": "Some designs define $P_i = A_i + B_i$ (OR) and others $P_i = A_i \\oplus B_i$ (XOR). An option computes carries with the OR form and then sums with $S_i = P_i \\oplus C_i$, which gives wrong sums.",
+      "fix": "The carry recurrence works with either convention, but the sum needs the XOR form, $S_i = A_i \\oplus B_i \\oplus C_i$. Pick one convention and state it."
+    },
+    {
+      "trap": "Assuming the ALU is clocked because the processor is.",
+      "engineered": "An option describes the ALU as latching its result at the clock edge and holding it. That describes the register file or the status register downstream, not the ALU itself.",
+      "fix": "The ALU is combinational: its output follows its inputs continuously and the clock is nowhere inside it. Registers around it hold the values."
+    },
+    {
+      "trap": "Forgetting the carry-in of 1 when performing subtraction with an adder.",
+      "engineered": "The result of $A + \\bar B$ with $C_0 = 0$ is off by exactly one, so it appears in the options next to the correct answer. For $A = 1011$ and $B = 0110$ the trap gives 0100 instead of 0101.",
+      "fix": "Write the identity $A - B = A + \\bar B + 1$ before computing, and remember the 1 enters at the lowest slice, not at the top."
+    },
+    {
+      "trap": "Reading the zero flag off the operands instead of the result.",
+      "engineered": "A question asks which flags are set when two equal values are subtracted, and 'Z = 0, since the operands were not zero' is offered as an option. The result is 0000, so Z = 1.",
+      "fix": "All flags except carry are computed from the result word. Subtract first, then look at the bits you actually produced."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "In a four-bit carry-lookahead adder with $A = 1011$, $B = 0110$ and $C_0 = 0$, what is $C_3$?",
+      "options": [
+        "0",
+        "1",
+        "$C_4$",
+        "$G_3$"
+      ],
+      "answer": 1,
+      "solution": "$G_0 = 0$, $P_0 = 1$, $G_1 = 1$, $P_1 = 0$, $G_2 = 0$, $P_2 = 1$, $G_3 = 0$, $P_3 = 1$. Then $C_1 = 0$, $C_2 = 1$, $C_3 = 0 + 1\\cdot1 = 1$. The sum is 0001 with $C_4 = 1$, matching $11 + 6 = 17$."
+    },
+    {
+      "q": "An ALU must choose among 8 different operations. How many select lines does its result multiplexer need?",
+      "options": [
+        "2",
+        "3",
+        "4",
+        "8"
+      ],
+      "answer": 1,
+      "solution": "With $s$ select lines the multiplexer can choose among $2^s$ operations, so we need $2^s \\ge 8$, giving $s = 3$. Option C would allow 16 operations and wastes a control line."
+    },
+    {
+      "q": "How is $A - B$ implemented inside an ALU that already has an adder?",
+      "options": [
+        "$A + B + 1$",
+        "$A + \\bar B$",
+        "$A + \\bar B + 1$",
+        "$\\bar A + B + 1$"
+      ],
+      "answer": 2,
+      "solution": "Two's complement negation of $B$ is $\\bar B + 1$, so $A - B = A + \\bar B + 1$. The inverter on the $B$ input and a carry-in of 1 on the lowest slice are all the extra hardware needed. Option B is off by one."
+    },
+    {
+      "q": "In a four-bit ALU the operands 1000 and 1000 are added. Which set of flags is correct?",
+      "options": [
+        "$C = 1$, $V = 1$, $Z = 1$",
+        "$C = 1$, $V = 0$, $Z = 1$",
+        "$C = 0$, $V = 1$, $Z = 0$",
+        "$C = 1$, $V = 0$, $Z = 0$"
+      ],
+      "answer": 0,
+      "solution": "The sum is 1 0000, so the carry out is 1. As unsigned, $8 + 8 = 16$; as signed, $-8 + -8 = -16$ leaves the range $-8$ to 7, so overflow is set: $C_4 = 1$ and $C_3 = 0$ give $V = 1$. The result bits are all 0, so $Z = 1$ as well."
+    },
+    {
+      "q": "In a four-bit ripple-carry adder where each slice's carry costs two gate delays, how long after the inputs settle is the final carry out valid?",
+      "options": [
+        "2 gate delays",
+        "4 gate delays",
+        "8 gate delays",
+        "16 gate delays"
+      ],
+      "answer": 2,
+      "solution": "Each of the four slices must wait for the carry of the one below, so the delay is $4 \\times 2 = 8$ gate delays. A lookahead network computes the same carry in about two levels plus the width of the widest AND gate."
+    }
+  ]
+}

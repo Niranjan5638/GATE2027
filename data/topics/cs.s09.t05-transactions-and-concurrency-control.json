@@ -1,0 +1,278 @@
+{
+  "id": "cs.s09.t05-transactions-and-concurrency-control",
+  "title": "Transactions and concurrency control",
+  "whatItIs": [
+    "Money leaves one account and arrives in another. Between those two moments the database has been changed once and not yet changed twice, and if the machine dies right there, one person's balance is wrong forever. A transaction is the unit that prevents this: a group of reads and writes that either happens completely or does not happen at all. Concurrency control is the set of rules that keeps many such groups running at the same time without letting them corrupt each other.",
+    "The guarantees a transaction is supposed to give are usually summarised by four letters. Atomicity says it is all or nothing. Consistency says it moves the database from one valid state to another, obeying the constraints. Isolation says its intermediate states are not visible to others. Durability says that once it is committed, the change survives a crash. The first and last are the job of the recovery manager and the log; the third is the job of concurrency control, and it is the part this topic is really about.",
+    "A schedule is an interleaving of the operations of several transactions, preserving the order of operations inside each one. The good schedules are the serial ones, where one transaction runs entirely before the next begins, because nobody can see anyone else's half-finished work. Serial execution is also far too slow to use. So the whole subject becomes one question: when is an interleaved schedule just as good as some serial schedule?",
+    "The standard answer is conflict serialisability. Two operations conflict if they belong to different transactions, touch the same data item, and at least one of them is a write. Two reads never conflict, because neither changes anything. From the conflicts you draw a graph whose nodes are transactions and whose edges say 'this one must come first', and the schedule is conflict serialisable exactly when that graph has no cycle. If it has no cycle, a topological order of the graph gives you the serial schedule the interleaving is equivalent to.",
+    "Real systems do not draw graphs at run time; they use protocols that make bad schedules impossible. Two-phase locking is the classic one: a transaction may acquire locks freely in a growing phase, but once it releases any lock it may not acquire another, entering a shrinking phase. Strict two-phase locking holds every exclusive lock until commit, which additionally prevents one transaction from reading another's uncommitted data. Timestamp ordering takes the opposite approach: no locks, but each transaction is stamped on arrival and any operation that would violate the stamp order is rejected. Both families guarantee conflict serialisability, and both can be defeated by different problems, deadlock for locking and starvation for restarts.",
+    "A second, independent property is recoverability. Even a serialisable schedule can be dangerous if one transaction reads data written by another that later aborts, because the reader has based its work on a value that never existed. A schedule is recoverable if every transaction commits only after the transactions it read from have committed. It is cascadeless if it never reads uncommitted data at all, and strict if it never even reads or writes an item that another uncommitted transaction has written. Strictness is what makes recovery cheap, because undoing one transaction can never require undoing others."
+  ],
+  "analogy": {
+    "title": "Two accountants and one paper ledger",
+    "text": "Two accountants share a single paper ledger. Asha reads the balance of account A, which is 1000. While she is doing her arithmetic, Bimal reads the same 1000 and subtracts 200, and writes 800. Then Asha, still holding her own figure in her head, adds 100 and writes 1100. Bimal's deduction has vanished, and the ledger is wrong by 200 even though each clerk did perfectly correct arithmetic. That is a lost update, and it happens because the two read-modify-write sequences were interleaved. Now imagine the ledger is bound so that only one clerk may open it at a time and must finish completely before the other starts: that is serial execution, correct but slow. Two-phase locking is the house rule that a clerk must collect every page they intend to touch before writing anything, and may only return pages at the end, so no one can see a half-finished set of entries. The phantom problem is a different clerk counting the pages tagged red, getting fourteen, and then counting again later to get fifteen, not because a page changed but because someone inserted a new red page in between. And recoverability is the rule that a clerk may only copy figures from another clerk's work once that clerk has signed the page as final, never while it is still being drafted."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The chain from a transaction to a safe schedule. Read down the left: a transaction becomes a schedule, conflicts inside it produce a graph, and the graph decides serialisability. The two branches on the right are the mechanisms that make bad schedules impossible in practice, and the last node is the separate property that serialisability alone does not give you.",
+    "nodes": [
+      {
+        "id": "txn",
+        "label": "Transaction",
+        "note": "atomic unit of reads and writes",
+        "group": "key"
+      },
+      {
+        "id": "sched",
+        "label": "Schedule",
+        "note": "interleaving, per-transaction order kept",
+        "group": "key"
+      },
+      {
+        "id": "conf",
+        "label": "Conflict",
+        "note": "same item, at least one write"
+      },
+      {
+        "id": "graph",
+        "label": "Precedence graph",
+        "note": "edge Ti to Tj means Ti first"
+      },
+      {
+        "id": "cs",
+        "label": "Conflict serialisable",
+        "note": "graph has no cycle",
+        "group": "key"
+      },
+      {
+        "id": "lock",
+        "label": "Two-phase locking",
+        "note": "growing then shrinking"
+      },
+      {
+        "id": "ts",
+        "label": "Timestamp ordering",
+        "note": "restart on out-of-order access"
+      },
+      {
+        "id": "rec",
+        "label": "Recoverability",
+        "note": "commit order follows read order"
+      },
+      {
+        "id": "log",
+        "label": "Log and recovery",
+        "note": "undo and redo after a crash"
+      }
+    ],
+    "edges": [
+      {
+        "from": "txn",
+        "to": "sched",
+        "label": "interleaved into"
+      },
+      {
+        "from": "sched",
+        "to": "conf",
+        "label": "analyse"
+      },
+      {
+        "from": "conf",
+        "to": "graph",
+        "label": "becomes edges"
+      },
+      {
+        "from": "graph",
+        "to": "cs",
+        "label": "acyclic means yes"
+      },
+      {
+        "from": "lock",
+        "to": "cs",
+        "label": "guarantees"
+      },
+      {
+        "from": "ts",
+        "to": "cs",
+        "label": "guarantees"
+      },
+      {
+        "from": "sched",
+        "to": "rec",
+        "label": "also check"
+      },
+      {
+        "from": "rec",
+        "to": "log",
+        "label": "made safe by"
+      },
+      {
+        "from": "cs",
+        "to": "rec",
+        "label": "does not imply"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A transaction $T_i$ is a sequence of operations, each a read $r_i(X)$ or a write $w_i(X)$ on a data item $X$, ending in commit $c_i$ or abort $a_i$. A schedule $S$ of transactions $T_1,\\dots,T_k$ is an interleaving of their operations that preserves each transaction's own order. Two operations conflict if they belong to different transactions, address the same item, and at least one is a write. The precedence graph of $S$ has a node per committed transaction and an edge $T_i \\to T_j$ whenever an operation of $T_i$ precedes and conflicts with one of $T_j$; $S$ is conflict serialisable if and only if this graph is acyclic, and then any topological order gives an equivalent serial schedule. $S$ is recoverable if for every $T_i$ that reads a value written by $T_j$, the commit of $T_j$ precedes the commit of $T_i$.",
+    "formulas": [
+      {
+        "name": "How many schedules exist",
+        "latex": "\\#\\text{interleavings} = \\frac{(n_1 + \\dots + n_k)!}{n_1!\\, n_2! \\cdots n_k!}, \\qquad \\#\\text{serial} = k!",
+        "note": "For two transactions with 3 operations each this gives 20 interleavings and 2 serial ones, so exactly 2 of the 20 are serial by construction."
+      },
+      {
+        "name": "Conflict, and the serialisability test",
+        "latex": "\\text{conflict}(o_i, o_j) \\iff i \\ne j \\ \\wedge\\ \\text{item}(o_i)=\\text{item}(o_j) \\ \\wedge\\ (o_i \\text{ or } o_j \\text{ is a write});\\quad S \\text{ is CS} \\iff G(S) \\text{ is acyclic}",
+        "note": "A cycle means two transactions each require the other to come first. Two reads of the same item never create an edge."
+      },
+      {
+        "name": "Two-phase locking",
+        "latex": "\\text{growing phase}: \\text{only } \\texttt{lock}(X);\\qquad \\text{shrinking phase}: \\text{only } \\texttt{unlock}(X);\\qquad \\text{strict}: \\text{hold all locks to commit}",
+        "note": "Basic 2PL guarantees conflict serialisability. Strict 2PL additionally guarantees cascadeless recovery. Neither prevents deadlock."
+      },
+      {
+        "name": "Recoverability condition",
+        "latex": "T_i \\text{ reads from } T_j \\ \\Longrightarrow\\ \\text{commit}(T_j) < \\text{commit}(T_i)",
+        "note": "If this fails, aborting $T_j$ would leave $T_i$ holding a value that never existed, so $T_i$ would have to be rolled back too, possibly after it has already been seen by others."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Three transactions are T1 = r1(X), w1(X); T2 = r2(X), w2(X), r2(Y), w2(Y); T3 = r3(Y), w3(Y). The schedule is S = r1(X), w1(X), r2(X), w2(X), r2(Y), w2(Y), r3(Y), w3(Y). Decide whether S is conflict serialisable, give an equivalent serial schedule, count the schedules that could have been formed instead, and state the commit order needed for recoverability.",
+    "steps": [
+      {
+        "text": "List the operations in schedule order and note which item each touches. There are eight operations: four on X and four on Y, with no operation left out.",
+        "math": "S = r_1(X)\\, w_1(X)\\, r_2(X)\\, w_2(X)\\, r_2(Y)\\, w_2(Y)\\, r_3(Y)\\, w_3(Y)"
+      },
+      {
+        "text": "Find the conflicting pairs on X, in the order they appear: r1(X), w1(X), r2(X), w2(X). Comparing every pair from different transactions with at least one write gives three: r1 with w2, w1 with r2, and w1 with w2. All three put T1 before T2.",
+        "math": "r_1(X) \\to w_2(X),\\ w_1(X) \\to r_2(X),\\ w_1(X) \\to w_2(X) \\ \\Rightarrow\\ T_1 \\to T_2"
+      },
+      {
+        "text": "Find the conflicting pairs on Y, in the order they appear: r2(Y), w2(Y), r3(Y), w3(Y). Again three pairs from different transactions: r2 with w3, w2 with r3, and w2 with w3. All three put T2 before T3.",
+        "math": "r_2(Y) \\to w_3(Y),\\ w_2(Y) \\to r_3(Y),\\ w_2(Y) \\to w_3(Y) \\ \\Rightarrow\\ T_2 \\to T_3"
+      },
+      {
+        "text": "Draw the graph with three nodes and the two edges T1 to T2 and T2 to T3. There is no edge back, so there is no cycle, and the schedule is conflict serialisable. Total conflicting pairs: six.",
+        "math": "G: T_1 \\to T_2 \\to T_3,\\ \\text{acyclic}"
+      },
+      {
+        "text": "Read off the serial order. A topological sort of a path is forced, so the only equivalent serial schedule is T1 then T2 then T3, which is the schedule the interleaving was pretending to be.",
+        "math": "S \\equiv T_1;\\, T_2;\\, T_3"
+      },
+      {
+        "text": "Count the alternatives. Three transactions with 2, 4 and 2 operations give 8!/(2! 4! 2!) = 40320/96 = 420 interleavings, of which 3! = 6 are serial. Of those six, only one matches the order the graph demands.",
+        "math": "\\frac{8!}{2!\\,4!\\,2!} = 420,\\qquad 3! = 6"
+      },
+      {
+        "text": "Check recoverability. T2 reads X after T1 wrote it, and T3 reads Y after T2 wrote it, so both are dirty reads. For the schedule to be recoverable, T1 must commit before T2, and T2 before T3. As written, S fixes no commit order, so it is conflict serialisable but not necessarily recoverable.",
+        "math": "\\text{commit}(T_1) < \\text{commit}(T_2) < \\text{commit}(T_3)"
+      },
+      {
+        "text": "Check the locking protocol. Basic two-phase locking can produce S: T1 locks X, releases after its last access to X, then T2 locks X and Y and releases at the end, then T3 locks Y. Strict two-phase locking cannot, because T2's read of X would block until T1 commits, which forces the commit order above.",
+        "math": "\\text{2PL: possible};\\quad \\text{strict 2PL: forces commit order}"
+      }
+    ],
+    "answer": "S is conflict serialisable with precedence graph T1 to T2 to T3, so it is equivalent to the serial schedule T1; T2; T3. It is one of 420 possible interleavings and one of 6 serial orders. Because both reads are dirty, S is recoverable only if T1 commits before T2 and T2 before T3, and strict two-phase locking would enforce exactly that."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Write the schedule out as a numbered list of operations, one per line, keeping the given order. Never reorder to make the picture tidier; the order is the data.",
+      "Group the operations by data item. Conflicts can only happen inside a group, so splitting X from Y halves the work and prevents missed pairs.",
+      "Inside each group, compare every pair from different transactions and record a conflict only if at least one is a write. Two reads never conflict, and operations of the same transaction never conflict.",
+      "For each conflict, draw the edge from the transaction that comes first in the schedule to the one that comes second. A single conflict is enough to create the edge; a hundred copies of it change nothing.",
+      "Look for a cycle. If there is none, the schedule is conflict serialisable and a topological order of the graph gives the equivalent serial schedule; say what that order is, because it is usually asked for.",
+      "If there is a cycle, say so plainly and name one cycle, then state that no serial order can be equivalent. Do not try to rescue the schedule by reordering operations.",
+      "Separately check recoverability: find every read of a value written by another transaction, and require the writer to commit first. Answer conflict serialisability and recoverability as two distinct sentences, because one does not imply the other.",
+      "For a counting question, use the multinomial coefficient for interleavings and k factorial for serial schedules, and check the arithmetic: the multinomial must be larger than the number of serial schedules."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Treating a phantom read as the same thing as a non-repeatable read.",
+      "engineered": "A transaction counts the rows matching a condition twice and gets 14 then 15. The distractor calls this a non-repeatable read, which would require an existing row to have changed value between the two counts.",
+      "fix": "A non-repeatable read is the same row read twice with different values. A phantom is a new row appearing that satisfies the predicate, so the set of rows changes. Only predicate locking or a stricter isolation level stops phantoms."
+    },
+    {
+      "trap": "Assuming a conflict-serialisable schedule is automatically recoverable.",
+      "engineered": "The schedule has a clean acyclic graph, so the option 'serialisable, therefore safe' looks correct. But if the reader commits before the writer it read from, an abort of the writer invalidates the reader.",
+      "fix": "Check the commit order explicitly. Serialisability is about the order of reads and writes; recoverability is about the order of commits. They are independent properties."
+    },
+    {
+      "trap": "Believing two-phase locking removes deadlock.",
+      "engineered": "A question asks what 2PL guarantees, and 'no deadlock' is offered alongside 'conflict serialisability'. 2PL actually makes deadlock possible, because two transactions can each hold one lock and want the other's.",
+      "fix": "2PL guarantees conflict serialisability, not progress. Deadlock is handled separately, by prevention through ordering, by detection through a wait-for graph, or by timeout and rollback."
+    },
+    {
+      "trap": "Counting a read-read pair as a conflict.",
+      "engineered": "Two transactions both read X, and the option list shows an edge between them because they touched the same item. Adding that edge often turns an acyclic graph into a cycle and flips the answer.",
+      "fix": "A conflict needs at least one write. Read-read pairs never conflict and never create an edge, so a schedule where everybody only reads is always serialisable."
+    },
+    {
+      "trap": "Confusing a lost update with a dirty read.",
+      "engineered": "Both look like two transactions interfering on one item, so the options offer either name. In a lost update both transactions write and one overwrites the other; in a dirty read one transaction reads a value that was never committed.",
+      "fix": "Ask what each transaction did to the item. Two writes with an interleaved read-modify-write is a lost update; a read of an uncommitted value is a dirty read, and only the dirty read threatens recoverability."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Consider the schedule r1(A), r2(A), w1(A), w2(A). Which statement is true?",
+      "options": [
+        "It is conflict serialisable, equivalent to T1; T2",
+        "It is conflict serialisable, equivalent to T2; T1",
+        "It is not conflict serialisable",
+        "It is serialisable because both transactions read before writing"
+      ],
+      "answer": 2,
+      "solution": "r2(A) precedes w1(A), giving T2 to T1. w1(A) precedes w2(A), giving T1 to T2. The two edges form a cycle, so no serial order is equivalent and the schedule is not conflict serialisable."
+    },
+    {
+      "q": "Two transactions each consist of 3 operations. How many interleavings preserve the order within each transaction, and how many of them are serial?",
+      "options": [
+        "20 and 2",
+        "36 and 2",
+        "20 and 6",
+        "64 and 2"
+      ],
+      "answer": 0,
+      "solution": "The multinomial coefficient is 6!/(3! 3!) = 720/36 = 20. Serial schedules are the 2! = 2 orders in which one transaction runs entirely before the other."
+    },
+    {
+      "q": "Which pair of operations creates an edge in a precedence graph?",
+      "options": [
+        "r1(X) and r2(X)",
+        "r1(X) and r2(Y)",
+        "r1(X) and w2(X)",
+        "w1(X) and w1(X) within the same transaction"
+      ],
+      "answer": 2,
+      "solution": "The pair must be from different transactions, on the same item, with at least one write. Two reads on X do not conflict, different items never conflict, and operations of the same transaction are ordered by definition and create no edge."
+    },
+    {
+      "q": "A system uses strict two-phase locking. Which property does this add over basic two-phase locking?",
+      "options": [
+        "Freedom from deadlock",
+        "Cascadeless recovery, because uncommitted data is never read",
+        "Freedom from starvation",
+        "Serialisability, which basic 2PL lacks"
+      ],
+      "answer": 1,
+      "solution": "Strict 2PL holds exclusive locks until commit, so no transaction reads uncommitted data, which makes the schedule cascadeless. Both forms already guarantee serialisability, and neither prevents deadlock or starvation."
+    },
+    {
+      "q": "T1 writes X and commits at time 10. T2 reads X and commits at time 8. What is wrong with this?",
+      "options": [
+        "Nothing, because T2 read a committed value",
+        "The schedule is not recoverable, since T2 read from T1 but committed first",
+        "T2 should have taken a shared lock before reading",
+        "The schedule is not serialisable"
+      ],
+      "answer": 1,
+      "solution": "T2 read a value written by T1 while T1 was still uncommitted, so if T1 aborted, T2's work would rest on a value that never existed. Recoverability requires the writer to commit before the reader commits, and here the order is reversed."
+    }
+  ]
+}

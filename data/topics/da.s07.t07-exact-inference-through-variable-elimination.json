@@ -1,0 +1,257 @@
+{
+ "id": "da.s07.t07-exact-inference-through-variable-elimination",
+ "title": "exact inference through variable elimination",
+ "whatItIs": [
+  "You know how often a symptom appears when a disease is present. You want the opposite direction: a patient has the symptom, so how likely is the disease? Turning that around means adding up over every state of everything you did not observe, and doing it honestly is what inference is.",
+  "The honest version is short to write down. Multiply all the small probability tables together to get the full joint table, then add up the rows that agree with what you observed, then divide so the remaining numbers sum to one. It is correct, and for a network of thirty yes-or-no quantities it requires adding up about a billion numbers, which is why nobody does it that way.",
+  "Variable elimination is the same sum, rearranged. Because a sum over one variable can be moved inside a product whenever the other factors do not mention that variable, the work can be done one variable at a time. Each step takes the factors that mention a chosen variable, multiplies them into one small table, adds the variable out of that table, and puts the result back. The variable disappears from the problem, and no full joint table is ever built.",
+  "The objects being moved around are called factors. A factor is just a table: for each combination of the variables it mentions, it stores a number. Two operations are enough. The product of two factors pairs them up on the variables they share and multiplies the entries. Summing out a variable from a factor deletes that variable from the table by adding the entries that differ only in its value. Priors, conditional tables and the evidence-restricted tables are all factors, so the algorithm is a schedule of these two operations and nothing more.",
+  "The order in which variables are eliminated is a free choice, and it decides the cost. Eliminating a variable joins all of its neighbours into one factor, so those neighbours become connected to each other for the rest of the run. The largest factor that ever appears has some number of variables in it; call that number minus one the induced width of the ordering. The running time is exponential in that width, not in the number of variables, so a good order can turn an impossible problem into a routine one.",
+  "Exactness is the point of the word exact in the topic title. Variable elimination returns the true posterior probability, up to floating-point rounding, and it returns every query for the same evidence at once if you keep the final factor. It is the reference answer against which the sampling methods on the next page are judged, and it is the only exact method you are expected to carry out by hand."
+ ],
+ "analogy": {
+  "title": "Adding up the week's takings",
+  "text": "A shop with three counters wants the week's total. The slow way is to list every sale and add the list. The quick way is to let each counter total its own day and then add three numbers: the same sales are counted, but each sale is touched once. Now suppose the shop also wants sales split by pairs of counters, because two counters sometimes share a till roll. The order in which you combine counters suddenly matters. Combine two counters that share many sales first and you build an enormous intermediate sheet that every later step has to carry around; combine them the other way and the sheets stay small. Variable elimination is exactly this bookkeeping. Multiply the small tables that mention a variable, add the variable out, and move on, with the running cost set by the largest intermediate sheet you were forced to build. Choosing the order is choosing which sheets you will have to carry."
+ },
+ "diagram": {
+  "kind": "concept-map",
+  "component": "concept-map",
+  "caption": "The elimination loop. Every conditional table is a factor; evidence shrinks factors; each elimination step multiplies the factors that mention the chosen variable, sums it out, and returns a smaller factor. The largest factor that ever appears fixes the cost, and one normalisation at the end turns the final factor into probabilities.",
+  "nodes": [
+   {
+    "id": "query",
+    "label": "Query variable and evidence",
+    "group": "setup"
+   },
+   {
+    "id": "factors",
+    "label": "Factors from the CPTs",
+    "note": "one per node",
+    "group": "setup"
+   },
+   {
+    "id": "restrict",
+    "label": "Restrict factors to evidence",
+    "group": "setup"
+   },
+   {
+    "id": "product",
+    "label": "Pointwise product of factors",
+    "group": "loop"
+   },
+   {
+    "id": "sumout",
+    "label": "Sum out the variable",
+    "note": "delete one variable from the table",
+    "group": "loop"
+   },
+   {
+    "id": "order",
+    "label": "Elimination order",
+    "group": "cost"
+   },
+   {
+    "id": "width",
+    "label": "Induced width",
+    "note": "size of the largest factor minus one",
+    "group": "cost"
+   },
+   {
+    "id": "normalise",
+    "label": "Normalise by alpha",
+    "group": "answer"
+   },
+   {
+    "id": "posterior",
+    "label": "Exact posterior",
+    "group": "answer"
+   }
+  ],
+  "edges": [
+   {
+    "from": "query",
+    "to": "factors"
+   },
+   {
+    "from": "factors",
+    "to": "restrict"
+   },
+   {
+    "from": "restrict",
+    "to": "product"
+   },
+   {
+    "from": "product",
+    "to": "sumout"
+   },
+   {
+    "from": "sumout",
+    "to": "product",
+    "label": "next variable"
+   },
+   {
+    "from": "order",
+    "to": "width"
+   },
+   {
+    "from": "width",
+    "to": "sumout",
+    "label": "sets the table size"
+   },
+   {
+    "from": "sumout",
+    "to": "normalise",
+    "label": "no variables left"
+   },
+   {
+    "from": "normalise",
+    "to": "posterior"
+   }
+  ]
+ },
+ "formal": {
+  "definition": "Let a Bayesian network factorise $P(X_1,\\dots,X_n) = \\prod_i P(X_i \\mid \\mathrm{Pa}(X_i))$, let $Q$ be the query variable, $E = e$ the observed evidence and $H$ the remaining hidden variables. Exact inference asks for $P(Q \\mid e) = \\alpha \\sum_{h} \\prod_i P(X_i \\mid \\mathrm{Pa}(X_i))$ evaluated at $E=e$, where $\\alpha = 1/P(e)$ is the normalising constant. Variable elimination computes this by treating every conditional table as a factor and repeatedly applying two operations: the pointwise product, and summing a variable out of a factor. Each hidden variable is summed out exactly once, in some chosen order; the factors that mention it are multiplied together first, so no information is lost, and the resulting factor no longer mentions it. When all hidden variables are gone, one factor over $Q$ remains, and dividing by its sum gives the posterior.",
+  "formulas": [
+   {
+    "name": "Inference by enumeration",
+    "latex": "P(Q \\mid e) = \\alpha \\sum_{h} P(Q, e, h), \\qquad \\alpha = \\frac{1}{P(e)}",
+    "note": "This is the definition, not the algorithm. The sum runs over every joint assignment of the hidden variables, so its cost is $O(d^n)$ for $n$ variables with $d$ values each."
+   },
+   {
+    "name": "The two factor operations",
+    "latex": "\\big(f \\cdot g\\big)(x) = f(x)\\,g(x), \\qquad \\Big(\\sum_{Z} f\\Big)(x) = \\sum_{z} f(x,z)",
+    "note": "$x$ stands for all the variables of the factor except $Z$. The product pairs factors on their shared variables; summing out deletes one variable by adding entries that differ only in it."
+   },
+   {
+    "name": "Variable elimination",
+    "latex": "P(Q \\mid e) = \\alpha \\sum_{h_1} \\cdots \\sum_{h_k} \\prod_{i} f_i, \\qquad f_i = P\\big(X_i \\mid \\mathrm{Pa}(X_i)\\big)\\big|_{E=e}",
+    "note": "The sums are moved inward as far as the factors allow. Each $f_i$ restricted to the evidence is a table over its unobserved variables only."
+   },
+   {
+    "name": "Cost of one elimination order",
+    "latex": "O\\big(n \\cdot d^{\\,w+1}\\big)",
+    "note": "$w$ is the induced width of the order: one less than the number of variables in the largest factor the order ever creates, and $d$ is the number of values per variable. The order is chosen by the solver, so two correct answers can have different costs."
+   }
+  ]
+ },
+ "worked": {
+  "prompt": "A chain $A \\to B \\to C$ has $P(A{=}1) = 0.6$, $P(B{=}1 \\mid A{=}1) = 0.3$, $P(B{=}1 \\mid A{=}0) = 0.8$, $P(C{=}1 \\mid B{=}1) = 0.9$ and $P(C{=}1 \\mid B{=}0) = 0.2$. Given the evidence $C{=}1$, compute $P(A{=}1 \\mid C{=}1)$ by variable elimination, eliminating $B$ first.",
+  "steps": [
+   {
+    "text": "Write the three factors. $f_1(A) = P(A)$ with entries $(0.6, 0.4)$. $f_2(A,B) = P(B \\mid A)$, a four-entry table: for $A{=}1$ the entries are $P(B{=}1)=0.3$ and $P(B{=}0)=0.7$; for $A{=}0$ they are $0.8$ and $0.2$. $f_3(B,C) = P(C \\mid B)$: $0.9$ for $B{=}1$, $0.2$ for $B{=}0$, with the complementary entries $0.1$ and $0.8$.",
+    "math": "f_1 = (0.6,\\,0.4), \\quad f_2 = \\begin{pmatrix} 0.3 & 0.7 \\\\ 0.8 & 0.2 \\end{pmatrix}, \\quad f_3 = \\begin{pmatrix} 0.9 & 0.1 \\\\ 0.2 & 0.8 \\end{pmatrix}"
+   },
+   {
+    "text": "Restrict $f_3$ to the evidence $C{=}1$. Only the column $C{=}1$ survives, so $f_3'$ is a factor over $B$ alone with entries $0.9$ for $B{=}1$ and $0.2$ for $B{=}0$. The evidence variable has left the problem and the table shrank from four entries to two.",
+    "math": "f_3'(B) = (0.9,\\, 0.2)"
+   },
+   {
+    "text": "Multiply the factors that mention $B$: $f_2(A,B) \\cdot f_3'(B)$. For $A{=}1$ the products are $0.3 \\times 0.9 = 0.27$ and $0.7 \\times 0.2 = 0.14$. For $A{=}0$ they are $0.8 \\times 0.9 = 0.72$ and $0.2 \\times 0.2 = 0.04$.",
+    "math": "0.27,\\; 0.14; \\qquad 0.72,\\; 0.04"
+   },
+   {
+    "text": "Sum out $B$. Add the two entries in each $A$ row: $0.27 + 0.14 = 0.41$ for $A{=}1$, and $0.72 + 0.04 = 0.76$ for $A{=}0$. The result is a new factor over $A$ only, and $B$ has disappeared.",
+    "math": "f_4(A) = (0.41,\\, 0.76)"
+   },
+   {
+    "text": "Multiply the remaining factors: $f_1 \\cdot f_4$ gives $0.6 \\times 0.41 = 0.246$ and $0.4 \\times 0.76 = 0.304$. These two numbers are unnormalised: they are $P(A{=}1, C{=}1)$ and $P(A{=}0, C{=}1)$, and their sum $0.55$ is $P(C{=}1)$.",
+    "math": "0.246 + 0.304 = 0.55 = P(C{=}1)"
+   },
+   {
+    "text": "Check the constant independently. The same $P(C{=}1)$ computed directly is $P(B{=}1) \\times 0.9 + P(B{=}0) \\times 0.2$ with $P(B{=}1) = 0.6 \\times 0.3 + 0.4 \\times 0.8 = 0.5$, giving $0.5 \\times 0.9 + 0.5 \\times 0.2 = 0.45 + 0.1 = 0.55$. The two routes agree.",
+    "math": "0.5 \\times 0.9 + 0.5 \\times 0.2 = 0.55"
+   },
+   {
+    "text": "Normalise by $\\alpha = 1/0.55$. Then $P(A{=}1 \\mid C{=}1) = 0.246/0.55 = 0.4473$ and $P(A{=}0 \\mid C{=}1) = 0.304/0.55 = 0.5527$. The two add to $1$, as a posterior must.",
+    "math": "\\frac{0.246}{0.55} = 0.4473, \\qquad \\frac{0.304}{0.55} = 0.5527"
+   }
+  ],
+  "answer": "$P(A{=}1 \\mid C{=}1) = 0.4473$, so $P(A{=}0 \\mid C{=}1) = 0.5527$. Notice that $A{=}1$ was the more likely state a priori ($0.6$) and becomes the less likely one after seeing $C{=}1$, because $A{=}0$ makes $B{=}1$ more likely and $B{=}1$ makes $C{=}1$ more likely. The largest factor built along the way had two variables, so this ordering has induced width $1$ and costs a handful of multiplications rather than the eight rows of the full joint."
+ },
+ "procedure": {
+  "title": "How to answer the standard exam question on variable elimination",
+  "steps": [
+   "Write the query and the evidence separately, and list every variable as query, evidence or hidden. Only hidden variables are summed out; summing out the query or the evidence destroys the answer.",
+   "Turn each conditional table into a factor and restrict it to the evidence values at once. A factor restricted to evidence loses the evidence variable, and rows that contradict the evidence are simply dropped.",
+   "Choose an elimination order and write it down explicitly. If the question fixes the order, follow it exactly; if it is free, prefer the variable with the fewest neighbours, because each elimination joins the remaining neighbours to one another.",
+   "For the chosen variable, collect every factor that mentions it, multiply them pointwise into a single table, then add out the variable. Do the two operations in that order: summing out before all the mentioning factors are multiplied silently throws information away.",
+   "Label the new factor by the variables it still mentions, and replace the old ones with it. Redraw the factor list each step, because the intermediate tables are what get checked.",
+   "At the end, multiply the remaining factors and sum over the query variable to get the normalising constant. Divide each entry by it.",
+   "Report the largest factor you built and its number of variables; if the question asks for complexity, the induced width is that number minus one and the cost is $O(n \\cdot d^{w+1})$.",
+   "Sanity-check: the final entries must be non-negative and sum to one, and the normalising constant must equal the probability of the evidence, which you can often compute by a second, shorter route."
+  ]
+ },
+ "traps": [
+  {
+   "trap": "Summing a variable out before multiplying every factor that mentions it.",
+   "engineered": "The distractor eliminates $B$ from $f_2$ alone and then multiplies by $f_3'$, so the term $0.7 \\times 0.2$ is never formed. The resulting numbers still look plausible and still sum to one after normalising, which is why the option survives.",
+   "fix": "Before each elimination, list every factor that contains the variable and multiply all of them first. Count them out loud; a missed factor is invisible in the final table."
+  },
+  {
+   "trap": "Forgetting to normalise, or normalising the wrong factor.",
+   "engineered": "The option reports $0.246$ and $0.304$ as the answer, or divides by $0.304$ instead of $0.55$. The unnormalised values are genuine joint probabilities, so they are not obviously wrong.",
+   "fix": "Normalise only at the end, by the sum of the final factor, and check that the result adds to one. If the question wants the probability of the evidence, that is the sum you divided by."
+  },
+  {
+   "trap": "Believing variable elimination has a fixed complexity for a given network.",
+   "engineered": "One option states the cost as a property of the network alone. The cost depends on the elimination order, because a different order builds different intermediate factors.",
+   "fix": "Always pair the complexity with the order: cost is exponential in the induced width of that order. State the largest factor for each order when comparing two."
+  },
+  {
+   "trap": "Summing over an evidence variable, or keeping it in a factor unaccounted for.",
+   "engineered": "The distractor leaves $C$ in $f_3'$ as a two-entry column pair and then sums over it later, which adds probability that the evidence rules out. The answer comes out too small and the arithmetic still checks.",
+   "fix": "Restrict first, before any multiplication. Evidence variables never appear in a factor after step two."
+  },
+  {
+   "trap": "Matching factor entries by position instead of by variable value.",
+   "engineered": "The tables are printed with rows in different orders, for example $B{=}1$ first in one table and $B{=}0$ first in another. Multiplying position by position gives a wrong but tidy-looking table.",
+   "fix": "Rewrite every factor with the shared variables in the same order, or annotate each entry with its assignment. One relabelled row is cheaper than redoing the whole elimination."
+  }
+ ],
+ "quiz": [
+  {
+   "q": "In the network $A \\to B \\to C$ with the tables above, what is the largest factor created when $B$ is eliminated first?",
+   "options": [
+    "a factor over $B$ with 2 entries",
+    "a factor over $A$ with 2 entries",
+    "a factor over $A$ and $B$ with 4 entries",
+    "a factor over $A$, $B$ and $C$ with 8 entries"
+   ],
+   "answer": 1,
+   "solution": "Eliminating $B$ multiplies $f_2(A,B)$ by the evidence-restricted $f_3'(B)$, which is a table over $A$ and $B$, then sums $B$ out, leaving a factor over $A$ alone with 2 entries. Option C is the table before the sum, not after it; option D would mean no elimination had happened."
+  },
+  {
+   "q": "Which statement about the cost of variable elimination is correct?",
+   "options": [
+    "It is $O(n^2)$ for any network",
+    "It is exponential in the number of hidden variables",
+    "It is exponential in the induced width of the elimination order used",
+    "It is exponential in the number of evidence variables"
+   ],
+   "answer": 2,
+   "solution": "The running time is set by the largest intermediate factor, whose size is $d^{w+1}$ for induced width $w$. The number of hidden variables affects the number of steps but not the exponent, and evidence only shrinks factors."
+  },
+  {
+   "q": "Why must all factors mentioning a variable be multiplied before that variable is summed out?",
+   "options": [
+    "To keep the factors normalised",
+    "Because the sum distributes over the product, so the joint contribution of that variable must be complete first",
+    "Because otherwise the variable cannot be summed out at all",
+    "To reduce the induced width"
+   ],
+   "answer": 1,
+   "solution": "The identity used is $\\sum_z \\prod_i f_i = \\sum_z \\big(\\prod_{i \\in \\text{mentions}} f_i\\big) \\cdot \\prod_{j \\notin \\text{mentions}} f_j$, so every factor containing $z$ must be inside the sum. Dropping one changes the function being summed and gives a wrong, still-normalisable answer."
+  },
+  {
+   "q": "In the worked chain, what does the sum of the final unnormalised factor equal?",
+   "options": [
+    "$P(A{=}1)$",
+    "$P(C{=}1)$",
+    "$1$",
+    "$P(B{=}1)$"
+   ],
+   "answer": 1,
+   "solution": "After all hidden variables are eliminated the remaining factor holds $P(A, C{=}1)$, and summing over $A$ gives $P(C{=}1) = 0.55$. It equals $1$ only if the query variable has also been summed out, which would leave no answer at all."
+  }
+ ]
+}

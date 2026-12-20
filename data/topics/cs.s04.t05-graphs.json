@@ -1,0 +1,262 @@
+{
+  "id": "cs.s04.t05-graphs",
+  "title": "graphs",
+  "whatItIs": [
+    "A graph is a set of dots with lines drawn between some pairs of them, and nothing else. The dots are called vertices and the lines are called edges, and the whole object is written as a pair of sets, one of vertices and one of edges.",
+    "Graphs are the natural way to record relationships: which towns are joined by a road, which people are friends, which tasks must finish before which others, which pages link to which. Whenever the question is about connections rather than about an order, a graph is the right model.",
+    "An edge may be one-way or two-way. A road that can be driven in both directions is an undirected edge, drawn as a plain line; a one-way street is a directed edge, drawn as an arrow. The distinction changes every count on the page, so it is the first thing to settle in any question.",
+    "Edges may also carry numbers: a distance, a cost, a capacity. A graph with such numbers is called weighted, and the numbers are called weights. Weighted graphs are what shortest-path and spanning-tree questions are built on, and the weights are simply labels, not part of the structure.",
+    "The practical question about a graph is how to store it, and there are only two answers worth knowing. An adjacency matrix is a square table with a row and a column per vertex, holding a mark wherever an edge exists. An adjacency list is one small list per vertex, holding exactly its neighbours. The matrix is instant to query but wastes space when the graph is sparse; the list is compact but answering 'are these two joined' means walking a list.",
+    "What the exam asks: whether a given degree sequence can be realised, how many edges a graph with $n$ vertices can have, the sum of the degrees, the space taken by each representation, the number of edges in a tree, or the effect on these counts of adding a direction to every edge. All of it is counting, and all of it follows from two facts: each undirected edge contributes 2 to the degree sum, and a simple graph cannot have more than one edge per pair."
+  ],
+  "analogy": {
+    "title": "A city's road board at a bus terminal",
+    "text": "At a bus terminal there is a board listing every stop in the city and, beside each stop, a column of the stops you can reach from it without changing buses. That board is an adjacency list: one short list per stop, and the lists are short because most pairs of stops in a city are not directly connected. The alternative is a huge grid with a row and a column for every stop and a tick wherever a direct bus exists; the grid answers 'is there a direct bus from here to there' by looking in one cell, but most of the grid is empty and a city with a thousand stops needs a million cells to record a few thousand routes. Now add the detail that some streets are one-way. The tick in the grid becomes an arrow, and the board changes asymmetrically: the stop you can reach from mine may not be able to reach me back. Count the entries on the board and you get twice the number of streets, because every street appears at both of its ends — but count the arrows on a one-way system and each street appears only once. That single difference decides most of the questions on this topic."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "A map of the vocabulary and the two storage choices. Follow the left branch for what a graph is, the right branch for how it is stored, and note that every counting question hangs off the degree-sum edge.",
+    "nodes": [
+      {
+        "id": "graph",
+        "label": "Graph (V, E)",
+        "group": "key"
+      },
+      {
+        "id": "undir",
+        "label": "Undirected edge",
+        "note": "two-way, counts twice in degrees"
+      },
+      {
+        "id": "dir",
+        "label": "Directed edge",
+        "note": "one-way arrow"
+      },
+      {
+        "id": "weight",
+        "label": "Weight",
+        "note": "a number on an edge"
+      },
+      {
+        "id": "deg",
+        "label": "Degree sum",
+        "note": "equals 2|E| if undirected",
+        "group": "key"
+      },
+      {
+        "id": "matrix",
+        "label": "Adjacency matrix",
+        "note": "n x n cells",
+        "group": "key"
+      },
+      {
+        "id": "list",
+        "label": "Adjacency list",
+        "note": "n heads plus entries",
+        "group": "key"
+      },
+      {
+        "id": "query",
+        "label": "Edge query O(1)",
+        "note": "matrix wins"
+      },
+      {
+        "id": "walk",
+        "label": "List neighbours",
+        "note": "list wins on sparse"
+      }
+    ],
+    "edges": [
+      {
+        "from": "graph",
+        "to": "undir"
+      },
+      {
+        "from": "graph",
+        "to": "dir"
+      },
+      {
+        "from": "undir",
+        "to": "deg",
+        "label": "each edge adds 2"
+      },
+      {
+        "from": "dir",
+        "to": "weight",
+        "label": "cost, capacity"
+      },
+      {
+        "from": "graph",
+        "to": "matrix"
+      },
+      {
+        "from": "graph",
+        "to": "list"
+      },
+      {
+        "from": "matrix",
+        "to": "query"
+      },
+      {
+        "from": "list",
+        "to": "walk"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A graph $G = (V, E)$ consists of a set $V$ of vertices and a set $E$ of edges, each edge being a pair of vertices. In an undirected graph an edge is an unordered pair $\\{u,v\\}$; in a directed graph it is an ordered pair $(u,v)$ with a tail $u$ and a head $v$. The graph is simple if it has no self-loops and no repeated edges, in which case $|E| \\le \\binom{n}{2} = n(n-1)/2$ when undirected and $|E| \\le n(n-1)$ when directed, where $n = |V|$. The degree of a vertex is the number of edges incident to it; in a directed graph the in-degree and out-degree count the edges entering and leaving. A path is a sequence of vertices each joined to the next by an edge, a cycle is a path that returns to its start, and a graph is connected if every pair of vertices is joined by some path. A tree is a connected graph with no cycle, and it has exactly $n-1$ edges.",
+    "formulas": [
+      {
+        "name": "Handshake lemma",
+        "latex": "\\sum_{v \\in V} \\deg(v) = 2\\,|E|, \\qquad \\sum_{v} \\text{indeg}(v) = \\sum_{v} \\text{outdeg}(v) = |E|",
+        "note": "For undirected graphs every edge is counted at both ends, so the degree sum is even. For directed graphs each edge contributes exactly one in-degree and one out-degree, so both sums equal $|E|$."
+      },
+      {
+        "name": "Maximum edges in a simple graph",
+        "latex": "|E| \\le \\frac{n(n-1)}{2} \\text{ (undirected)}, \\qquad |E| \\le n(n-1) \\text{ (directed)}",
+        "note": "Equality is the complete graph. A directed version of the same vertex set has exactly twice as many possible edges, which is why the directed figure appears as a distractor."
+      },
+      {
+        "name": "Edges in a tree, and the minimum for connectivity",
+        "latex": "|E| = n - 1 \\;\\text{ for a tree}; \\qquad |E| \\ge n - 1 \\;\\text{ for any connected graph}",
+        "note": "A connected graph with $n$ vertices and exactly $n-1$ edges is a tree. More than $n-1$ edges forces a cycle; fewer cannot connect everything."
+      },
+      {
+        "name": "Space taken by the two representations",
+        "latex": "\\text{matrix} = \\Theta(n^{2}), \\qquad \\text{list} = \\Theta(n + |E|)",
+        "note": "An undirected list stores each edge twice, once at each end, so the entry count is $n + 2|E|$ if you count the $n$ head pointers. A matrix uses one cell per ordered pair whether or not the edge exists."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A simple undirected graph on 6 vertices is claimed to have degree sequence $3, 3, 2, 2, 2, 2$. Check whether such a graph exists, find its number of edges, and compare the space needed to store it as an adjacency matrix and as an adjacency list if each cell or entry takes 2 bytes.",
+    "steps": [
+      {
+        "text": "Sum the degrees: $3 + 3 + 2 + 2 + 2 + 2 = 14$. By the handshake lemma each edge contributes 2, so the number of edges must be $14/2 = 7$, and the sum being even is a necessary condition that is satisfied.",
+        "math": "\\sum \\deg = 14 \\;\\Rightarrow\\; |E| = 7"
+      },
+      {
+        "text": "Check the two easy bounds. No degree may exceed $n - 1 = 5$, and the largest here is 3, so that is fine. The complete graph on 6 vertices has $6 \\times 5/2 = 15$ edges, and 7 is below 15, so the count is feasible.",
+        "math": "|E| = 7 \\le 15 = \\binom{6}{2}"
+      },
+      {
+        "text": "Confirm the sequence is realisable using the Havel-Hakimi reduction. Delete the first 3 and subtract 1 from the next three largest degrees, which are 3, 2, 2, turning them into 2, 1, 1. The remaining sequence is $2, 2, 1, 1$.",
+        "math": "(3,3,2,2,2,2) \\to (2,2,1,1)"
+      },
+      {
+        "text": "Repeat: delete the first 2 and subtract 1 from the next two, turning 2 and 1 into 1 and 0. The remaining sequence is $1, 1, 0$. Delete the 1 and subtract from the next, giving $0, 0$. All zeros means the sequence is graphical, so such a graph exists.",
+        "math": "(2,2,1,1) \\to (1,1,0) \\to (0,0)"
+      },
+      {
+        "text": "Size the adjacency matrix. Six vertices give a $6 \\times 6$ table, which is 36 cells at 2 bytes each, so 72 bytes, of which only $2 \\times 7 = 14$ cells hold an entry and the other 22 are empty.",
+        "math": "6 \\times 6 = 36 \\text{ cells} = 72 \\text{ bytes}"
+      },
+      {
+        "text": "Size the adjacency list. Six head pointers plus two entries per edge, since each undirected edge is recorded at both ends, gives $6 + 14 = 20$ entries at 2 bytes each, so 40 bytes. The list is the cheaper choice here.",
+        "math": "6 + 2(7) = 20 \\text{ entries} = 40 \\text{ bytes}"
+      },
+      {
+        "text": "Scale the comparison to a realistic sparse graph of $n = 1000$ vertices and $|E| = 5000$ edges. The matrix needs $1000 \\times 1000 = 1{,}000{,}000$ cells, while the list needs $1000 + 2(5000) = 11{,}000$ entries, roughly ninety times fewer.",
+        "math": "10^6 \\text{ vs } 11{,}000 \\text{ cells}"
+      }
+    ],
+    "answer": "The sequence is graphical: the graph exists, with $|E| = 7$ edges, and it is confirmed by the reduction $(3,3,2,2,2,2) \\to (2,2,1,1) \\to (1,1,0) \\to (0,0)$. For 6 vertices the matrix costs 36 cells against 20 list entries, and for 1000 vertices and 5000 edges the matrix costs $10^6$ cells against 11,000 entries — the gap widens as the graph gets sparser."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on graphs",
+    "steps": [
+      "Classify the graph before computing anything: directed or undirected, simple or with loops and repeated edges, weighted or not. Every count on the page depends on this, and the question always states it somewhere.",
+      "For a degree question, write the handshake lemma as your first line. Undirected: the degree sum is twice the number of edges, so it must be even. Directed: the in-degree sum and the out-degree sum each equal the number of edges.",
+      "For a 'does this degree sequence exist' question, do the three checks in order: sum is even, no degree exceeds $n-1$, and the sum is at most $n(n-1)$. If any fails, stop and answer that it is impossible. If all pass, run the reduction by deleting the largest degree and subtracting one from that many of the next largest.",
+      "For a 'how many edges can there be' question, use $n(n-1)/2$ for undirected and $n(n-1)$ for directed, and check whether the graph is required to be connected, which raises the minimum to $n-1$, or to be a tree, which fixes the count at exactly $n-1$.",
+      "For a storage question, count cells, not concepts. Matrix: $n \\times n$ cells. List: $n$ head pointers plus one entry per directed edge, or two per undirected edge. Multiply by the bytes per cell only at the end.",
+      "For a question about which representation is faster for an operation, split the operation. Testing whether two given vertices are adjacent is $O(1)$ with a matrix and $O(\\deg u)$ with a list; listing all neighbours is $O(n)$ with a matrix and $O(\\deg u)$ with a list.",
+      "Check the answer against a small case you can draw. A graph on 4 vertices with the degrees you computed can be sketched in seconds, and if the sketch fails the arithmetic is wrong."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Using the undirected edge formula on a directed graph.",
+      "engineered": "The question describes a tournament where every pair of players meets once and asks for the number of directed games, offering both $n(n-1)/2$ and $n(n-1)$. The pair-of-players figure is the number of undirected pairings; once each pairing has a direction there are twice as many ordered games.",
+      "fix": "Count ordered pairs. Every one of the $n$ vertices can be the tail of an edge to any of the other $n-1$, giving $n(n-1)$ directed edges, of which $n(n-1)/2$ is the count of pairs."
+    },
+    {
+      "trap": "Halving the degree sum twice, or not halving it at all.",
+      "engineered": "With a degree sum of 14 the options include 7 and 14. Fourteen is the sum of degrees, not the number of edges, and it appears first in the list because it is the number you computed most recently.",
+      "fix": "Write the lemma as an equation with the answer isolated: $|E| = \\tfrac{1}{2}\\sum \\deg$. Substitute once and underline the result."
+    },
+    {
+      "trap": "Assuming a connected graph with $n$ vertices and $n$ edges must contain a cycle, or that $n-1$ edges guarantee a tree.",
+      "engineered": "The options pair 'a tree' with '$n-1$ edges' and 'connected' with '$n-1$ edges' as if they were the same statement. $n-1$ edges plus connectivity does give a tree, but $n-1$ edges alone may leave the graph disconnected and still contain a cycle elsewhere.",
+      "fix": "Keep the two conditions separate: a tree is connected and acyclic, and for a graph on $n$ vertices any two of the three properties (connected, acyclic, exactly $n-1$ edges) force the third."
+    },
+    {
+      "trap": "Counting an adjacency list for an undirected graph as one entry per edge.",
+      "engineered": "With 5000 edges the options include 6000 and 11,000 entries for 1000 vertices. Six thousand comes from $1000 + 5000$, forgetting that each undirected edge appears in two lists.",
+      "fix": "Ask what each list holds: for an undirected graph the list of vertex $u$ contains every neighbour of $u$, so an edge $\\{u,v\\}$ occupies a slot in both lists. Double the edge count, then add the head pointers."
+    },
+    {
+      "trap": "Treating a self-loop like an ordinary edge in the degree sum.",
+      "engineered": "A graph with 4 edges, one of which is a loop, is offered as having a degree sum of 8. A loop touches its vertex twice, so it contributes 2 to that vertex's degree, and the sum over all edges is still $2|E|$ — but the per-vertex degree of the looped vertex is 2 higher than a naive count suggests.",
+      "fix": "Count a loop as 2 in the degree of its vertex, and exclude it entirely if the question says simple. If loops are allowed, the maximum-edge formula $n(n-1)/2$ no longer applies."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "An undirected graph has 10 edges. What is the sum of the degrees of its vertices?",
+      "options": [
+        "5",
+        "10",
+        "20",
+        "It depends on the number of vertices"
+      ],
+      "answer": 2,
+      "solution": "By the handshake lemma every edge is counted at both ends, so the degree sum is $2 \\times 10 = 20$, whatever the number of vertices. Option B forgets the factor of 2; option D is wrong because the sum is fixed by the edge count alone."
+    },
+    {
+      "q": "What is the maximum number of edges in a simple undirected graph on 8 vertices?",
+      "options": [
+        "28",
+        "56",
+        "64",
+        "16"
+      ],
+      "answer": 0,
+      "solution": "Each of the 8 vertices can join at most the other 7, giving $8 \\times 7 = 56$ ordered pairs, and each undirected edge is one such pair counted twice, so $56/2 = 28$. Option B is the directed count."
+    },
+    {
+      "q": "A connected graph on 7 vertices has the fewest possible edges. How many edges does it have, and what is it called?",
+      "options": [
+        "6 edges, a tree",
+        "7 edges, a cycle",
+        "21 edges, a complete graph",
+        "12 edges, a tree"
+      ],
+      "answer": 0,
+      "solution": "Connecting 7 vertices needs at least 6 edges, and 6 edges on 7 vertices with no cycle is exactly a tree. Option C is $\\binom{7}{2} = 21$, the complete graph, which is the maximum rather than the minimum."
+    },
+    {
+      "q": "A graph with 1000 vertices and 5000 undirected edges is stored as an adjacency list. Counting the head pointers, how many entries does the list hold in total?",
+      "options": [
+        "6000",
+        "11000",
+        "5000",
+        "1005000"
+      ],
+      "answer": 1,
+      "solution": "Each undirected edge is stored at both of its ends, so the edge entries are $2 \\times 5000 = 10{,}000$, plus one head pointer per vertex gives $1000 + 10{,}000 = 11{,}000$. Option A forgets the doubling; option D is the matrix size."
+    },
+    {
+      "q": "In a directed graph with 12 edges, what is the sum of the in-degrees of all vertices?",
+      "options": [
+        "6",
+        "12",
+        "24",
+        "It cannot be determined"
+      ],
+      "answer": 1,
+      "solution": "Each directed edge has exactly one head, so it adds exactly 1 to the in-degree of one vertex. The in-degree sum is therefore $|E| = 12$, and the out-degree sum is also 12. The doubling applies only to undirected graphs, which is the trap in option C."
+    }
+  ]
+}

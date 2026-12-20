@@ -1,0 +1,183 @@
+{
+  "id": "cs.s03.t04-memory-interfacing-and-hierarchy-performance-cache",
+  "title": "Memory interfacing and hierarchy: performance, cache memory mapping",
+  "whatItIs": [
+    "A computer keeps the programs and data it is working on in memory. It needs that memory to be large and quick at the same time, and no single kind of storage can be both, so real machines use several kinds at once, arranged in layers.",
+    "The layers, fastest first: registers inside the processor, then a small cache, then main memory built from DRAM chips, then a disk or flash store. Each layer is larger and slower than the one above it, and each holds copies of a small part of the layer below. When the processor asks for a byte, the search starts at the top and stops at the first layer that holds it.",
+    "This works because programs are repetitive in their addresses. Locality of time says a byte used now is likely to be used again soon; locality of space says the bytes next to it are likely to be used soon too. So a layer does not fetch one byte from the layer below — it fetches a block of neighbouring bytes, called a cache line or block, and hopes most of them will be needed. A cache hit means the block was there; a miss means a trip down one level.",
+    "How a block is placed in the cache is the mapping question. In direct mapping each block has exactly one line it may occupy, computed from its address, so the lookup is one comparison but two blocks that map to the same line keep evicting each other. In fully associative mapping a block may go anywhere, so every line must be compared in parallel. Set associative mapping sits between them: the cache is split into sets, a block goes into a fixed set but into any way inside it, and the number of comparisons equals the number of ways.",
+    "Interfacing is the other half of the topic: connecting memory chips to a bus. Each chip has an address range decided by its own address pins, and a chip-select input that must be asserted only for that range, so a decoder driven by the high address bits produces the selects. To widen the data path, chips are placed side by side and share address and select lines; to deepen the memory, more chips are added and the decoder picks between them. The address width of the whole memory sets how many address bits the processor must provide.",
+    "The exam asks for arithmetic on this model: how many sets a cache has, how the address splits into tag, index and offset, how many bits the tag array costs, and the average time a memory reference takes. Every one of those is a short calculation once the block size, the cache size and the associativity are written down."
+  ],
+  "analogy": {
+    "title": "The kitchen bench, the fridge and the pantry",
+    "text": "A cook works at a bench that holds only what is being chopped right now, with a fridge a step away and a pantry down the corridor. Nobody walks to the pantry for one onion; you bring back the whole tray of vegetables, because you will probably need the rest of the tray in the same session. The tray is a block, and the bench is the cache. Because the fridge is small, each tray has a fixed shelf: the tray from pantry shelf 3 always goes on fridge shelf 3, so a second tray from shelf 3 pushes the first one out — that is direct mapping. If instead the fridge had four shelves per slot and a tray could go on any of the four, two busy trays could share the slot, and that is four-way set associativity. The time to fetch a tray from the pantry is the miss penalty, and the cook's average trip time is the average memory access time."
+  },
+  "diagram": {
+    "kind": "sim",
+    "component": "cache",
+    "caption": "A cache you can drive. Set the block size, the number of lines and the associativity, then step through the reference string one address at a time and watch which line each block lands in. Change the associativity from 1 to 2 or 4 with the same reference string: the hit count rises because two blocks that fought over one line in direct mapping can now sit side by side. Then make the block size larger and watch compulsory misses fall while the number of lines falls too.",
+    "params": {
+      "blockSize": 16,
+      "lines": 8,
+      "associativity": 1,
+      "policy": "LRU",
+      "addressBits": 8
+    }
+  },
+  "formal": {
+    "definition": "A memory hierarchy is an ordered set of levels $L_1,\\dots,L_k$ in which level $i$ is smaller, faster and dearer per byte than level $i+1$ and holds a copy of a subset of it, so a reference is served by the highest level that contains the block. A cache of $S$ bytes with block size $B$ bytes and associativity $E$ has $S/B$ lines and $S/(BE)$ sets; a physical address of $A$ bits is split into a block offset of $\\log_2 B$ bits, a set index of $\\log_2(S/(BE))$ bits, and a tag holding every remaining bit. Average memory access time is the hit time plus the miss rate multiplied by the miss penalty.",
+    "formulas": [
+      {
+        "name": "Average memory access time",
+        "latex": "\\text{AMAT} = t_{\\text{hit}} + m \\times t_{\\text{miss}}",
+        "note": "$m$ is the fraction of references that miss. With a second level the penalty is itself an AMAT: $\\text{AMAT} = t_1 + m_1\\,(t_2 + m_2\\,t_{\\text{mem}})$, where $m_2$ is the local miss rate of the second level."
+      },
+      {
+        "name": "Address split",
+        "latex": "\\text{offset} = \\log_2 B,\\quad \\text{index} = \\log_2\\!\\left(\\frac{S}{B\\,E}\\right),\\quad \\text{tag} = A - \\text{index} - \\text{offset}",
+        "note": "All three widths must add back to $A$. In a fully associative cache the index width is 0 and the whole remaining address is the tag."
+      },
+      {
+        "name": "Tag array cost",
+        "latex": "\\text{bits} = \\frac{S}{B}\\times\\left(\\text{tag} + 1\\right)",
+        "note": "One extra valid bit per line. Dirty bits add one more per line in a write-back cache."
+      },
+      {
+        "name": "Stall cycles from misses",
+        "latex": "\\text{stalls} = \\text{misses per instruction} \\times t_{\\text{miss}}",
+        "note": "Divide by the clock period if the penalty is given in nanoseconds: a 80 ns penalty on a 1 ns clock is 80 cycles."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A processor issues 32-bit byte addresses. Its data cache is 32 KiB, four-way set associative, with 64-byte blocks, a 1 ns hit time, a 4% miss rate and an 80 ns miss penalty. (a) Give the offset, index and tag widths. (b) How many bits does the tag array need? (c) Compute the AMAT. (d) A second-level cache with an 8 ns hit time and a 25% local miss rate is added; recompute the AMAT and the speedup. (e) Main memory is 256 KiB built from 64K x 8 chips: how many chips and how many chip-select bits?",
+    "steps": [
+      {
+        "text": "Part (a), lines and sets first. 32 KiB is 32 times 1024 = 32,768 bytes, so the cache has 32,768 divided by 64 = 512 lines. Four-way associativity groups them into 512 divided by 4 = 128 sets.",
+        "math": "\\frac{32768}{64}=512,\\qquad \\frac{512}{4}=128"
+      },
+      {
+        "text": "Now the widths. Offset is log base 2 of 64 = 6 bits. Index is log base 2 of 128 = 7 bits. Tag is what is left of 32: 32 minus 7 minus 6 = 19 bits. Check: 19 + 7 + 6 = 32.",
+        "math": "6 + 7 + 19 = 32"
+      },
+      {
+        "text": "Part (b): every line stores its 19-bit tag plus one valid bit, so 20 bits per line, and there are 512 lines. 512 times 20 = 10,240 bits, which is 1280 bytes. The data itself is 32 KiB; the tags cost about 4% on top.",
+        "math": "512 \\times 20 = 10240\\ \\text{bits} = 1280\\ \\text{B}"
+      },
+      {
+        "text": "Part (c): AMAT is hit time plus miss rate times penalty. 0.04 times 80 = 3.2 ns, so AMAT = 1 + 3.2 = 4.2 ns.",
+        "math": "\\text{AMAT} = 1 + 0.04 \\times 80 = 4.2\\ \\text{ns}"
+      },
+      {
+        "text": "Part (d): the L1 miss penalty is now the time to look in L2. That is 8 ns hit plus 0.25 times 80 = 20 ns on an L2 miss, so 28 ns. Then AMAT = 1 + 0.04 times 28 = 1 + 1.12 = 2.12 ns.",
+        "math": "8 + 0.25 \\times 80 = 28,\\qquad 1 + 0.04 \\times 28 = 2.12\\ \\text{ns}"
+      },
+      {
+        "text": "The speedup is the old AMAT divided by the new one: 4.2 divided by 2.12 = 1.98, so adding the second level almost halves the average access time.",
+        "math": "S = \\frac{4.2}{2.12} \\approx 1.98"
+      },
+      {
+        "text": "Part (e): each chip is 64K words of 8 bits and the data path is one byte wide, so width is already covered. 256 KiB divided by 64 KiB = 4 chips. The whole memory is 256K addresses, that is 18 address bits, while each chip takes 16; the spare 2 bits drive a 2-to-4 decoder that asserts one chip select at a time.",
+        "math": "\\frac{256}{64}=4,\\qquad 2^{18}=256\\text{K},\\qquad 18-16=2"
+      }
+    ],
+    "answer": "Offset 6 bits, index 7 bits, tag 19 bits; the tag array costs 10,240 bits (1280 bytes); AMAT is 4.2 ns, falling to 2.12 ns once the second level is added, a speedup of about 1.98. Main memory needs 4 chips of 64K x 8 with 2 chip-select bits from an 18-bit address. Notice that the second level helped far more than any change of associativity would have: the miss penalty, not the miss rate, was the big term."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Write down the four given quantities before anything else: cache size $S$, block size $B$, associativity $E$, and address width $A$. Every later step is arithmetic on these four.",
+      "Compute lines = $S/B$ and sets = lines/$E$. If the question says fully associative, sets = 1; if direct mapped, $E$ = 1 and sets = lines.",
+      "Split the address from the bottom up: offset = log base 2 of $B$, then index = log base 2 of sets, then the tag is everything above. Check the three widths add to $A$ before moving on.",
+      "For the tag array, multiply lines by (tag width + 1). Only add a dirty bit if the question mentions write-back.",
+      "For AMAT, put hit time first and add miss rate times penalty. If a second level exists, compute its AMAT first and use that as the penalty of the first level — never add both hit times directly.",
+      "If the question gives clock frequency, convert the penalty to cycles before computing stalls, and quote the answer in the unit asked for.",
+      "For an interfacing question, divide the total size by the chip size for the chip count, then subtract the chip's address bits from the total address bits to get the decoder width."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Swapping the index and offset fields.",
+      "engineered": "The options list both 6 and 7 for the offset, and both are produced by real quantities in the problem, so the choice looks arbitrary. The offset is fixed by the block, and the index by the number of sets — never the other way round.",
+      "fix": "Build the address from the right-hand end: the offset is the lowest bits because consecutive bytes must sit inside one block. Then index, then tag."
+    },
+    {
+      "trap": "Forgetting to divide by associativity when counting sets.",
+      "engineered": "With 512 lines and four ways, the option 'index = 9 bits' (from log base 2 of 512) is printed and looks right, because 512 is the number the student just computed.",
+      "fix": "Sets = lines divided by ways. Then index = log base 2 of sets. Write the division on its own line."
+    },
+    {
+      "trap": "Using the global miss rate where the local miss rate belongs, or the reverse.",
+      "engineered": "A 4% L1 miss rate and a 25% L2 miss rate are offered both as a chain and as a product; multiplying them gives a global L2 miss rate of 1%, and a distractor is built from it.",
+      "fix": "The L2 penalty term uses the local miss rate of L2, that is, the fraction of L2 accesses that miss. The global rate, the fraction of all references, is the product and belongs only in a full three-level expansion."
+    },
+    {
+      "trap": "Assuming a bigger cache or more associativity removes all misses.",
+      "engineered": "An option says doubling associativity halves the miss rate. Compulsory misses on first touch and capacity misses on a working set larger than the cache do not respond to associativity at all.",
+      "fix": "Name the three C's: compulsory, capacity, conflict. Only conflict misses fall with associativity, and they are the smallest of the three once the cache is reasonably large."
+    },
+    {
+      "trap": "Adding the hit times of two levels.",
+      "engineered": "With a 1 ns L1 and an 8 ns L2, the sum 9 ns appears as an option. It is wrong because the L2 time is paid only on an L1 miss, and only 4% of references miss.",
+      "fix": "Weight the lower level by the miss rate above it: the L2 term is multiplied by 0.04. If you ever add two hit times with equal weight, you have modelled a serial access, not a hierarchy."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A 16 KiB direct-mapped cache has 32-byte blocks and is addressed with 24-bit addresses. How wide is the tag?",
+      "options": [
+        "7 bits",
+        "10 bits",
+        "9 bits",
+        "14 bits"
+      ],
+      "answer": 1,
+      "solution": "Lines = 16,384 / 32 = 512, so the index is log base 2 of 512 = 9 bits, and the offset is log base 2 of 32 = 5 bits. The tag is 24 - 9 - 5 = 10 bits. Option C is the index width, and option D forgets the offset as well as the index."
+    },
+    {
+      "q": "A cache has a 2 ns hit time, a 5% miss rate and a 60 ns miss penalty. What is the AMAT?",
+      "options": [
+        "3 ns",
+        "5 ns",
+        "62 ns",
+        "2.05 ns"
+      ],
+      "answer": 1,
+      "solution": "0.05 times 60 = 3 ns, and 2 + 3 = 5 ns. Option A is the penalty term alone, option C adds the full penalty as if every access missed, and option D adds 0.05 ns instead of 3 ns."
+    },
+    {
+      "q": "Which miss type is reduced by increasing associativity at constant cache size?",
+      "options": [
+        "Compulsory misses",
+        "Capacity misses",
+        "Conflict misses",
+        "None of them"
+      ],
+      "answer": 2,
+      "solution": "Compulsory misses are the first touch of a block and cannot be avoided; capacity misses come from a working set larger than the cache, which associativity does not change. Only conflict misses, caused by blocks fighting over one line, fall."
+    },
+    {
+      "q": "A 1 MiB memory is built from 256 KiB x 8 chips and the processor has 20 address bits. How many chip-select bits are needed?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": 1,
+      "solution": "1 MiB divided by 256 KiB = 4 chips. 1 MiB is 2 to the 20 addresses while each chip takes 2 to the 18, so 20 - 18 = 2 bits drive a 2-to-4 decoder. Option A would be right for two chips."
+    },
+    {
+      "q": "Adding a second-level cache with an 8 ns hit time and 25% local miss rate to a system with a 4% L1 miss rate and 80 ns memory. What is the new AMAT if the L1 hit time is 1 ns?",
+      "options": [
+        "2.12 ns",
+        "3.32 ns",
+        "4.2 ns",
+        "9 ns"
+      ],
+      "answer": 0,
+      "solution": "L1 miss penalty = 8 + 0.25 times 80 = 28 ns; AMAT = 1 + 0.04 times 28 = 2.12 ns. Option D adds the two hit times, and option C is the AMAT without the second level."
+    }
+  ]
+}

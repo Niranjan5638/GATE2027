@@ -1,0 +1,263 @@
+{
+  "id": "cs.s08.t06-file-systems",
+  "title": "File systems",
+  "whatItIs": [
+    "A file is a name for a stretch of stored information that you expect to find again tomorrow. Something has to remember which name belongs to which bytes, and has to keep that record intact when the power goes off in the middle of a write. The file system is the part of the operating system that keeps those records, and the layout it keeps them in.",
+    "The naive design is one large area of storage plus a list of names, each with a starting position and a length. That design collapses as soon as anything interesting happens: a file grows past its neighbours, a file shrinks and leaves a gap, two names refer to the same contents, or the machine dies between writing the data and writing the length.",
+    "Real file systems therefore separate three things that the naive design mixes together. The contents live in fixed-size data blocks anywhere on the device. One fixed-size record per file, called an index node or inode, says how large the file is, who may read it, and which blocks hold it. Directories are ordinary files whose contents are pairs of a name and an inode number, so a name is just an entry pointing at a record.",
+    "The interesting part of the inode is how it finds blocks. Storing every block number inside the inode would cap the file at a few hundred kilobytes, so the inode holds a small number of direct pointers to data blocks plus a few indirect pointers to blocks that hold more pointers. One level of indirection reaches a whole block of block numbers, two levels reach a block of such blocks, three levels reach a block of those. The standard arrangement is twelve direct pointers, then one single-indirect, one double-indirect and one triple-indirect pointer, which together reach a file far larger than the device holding it.",
+    "Allocation is the other half of the design. Contiguous allocation gives a file one run of blocks, which makes reading fast and growing painful. Linked allocation puts the next block number inside each block, which removes external fragmentation but destroys random access unless the chain is cached, and that cache is what the file allocation table is. Indexed allocation puts the block list in a separate block, which is what the inode does, and pays for it with an extra read per file. Free space is tracked either by a bitmap with one bit per block or by a list of free extents. A buffer cache keeps recently used blocks in memory, and a journal or log records intended changes before they are made, so that a crash leaves the metadata consistent.",
+    "The questions on this topic are almost always one of four things: the largest file a given inode layout can address, which pointer level a particular byte offset falls into and how many reads that costs, what a link count becomes after a delete, or which allocation method suffers which fragmentation. Every one of them is arithmetic on a block size and a pointer size, and every one is lost on units rather than on ideas."
+  ],
+  "analogy": {
+    "title": "A records office with index cards and continuation cards",
+    "text": "A records office stores paper in numbered boxes on shelves. Every file has one index card, and the card holds the file's title, its owner, how many pages it has, and the box numbers of its first twelve pages. Twelve boxes is not much, so the card has a thirteenth line that names one more box; that box contains nothing but a list of two hundred and fifty-six further box numbers, which is where page thirteen onwards lives. If the file grows past that, the card's fourteenth line names a box containing a list of boxes, each of which lists boxes — two hops before the paper is reached. The fifteenth line adds a third hop for very large files. Separately, a drawer of the cabinet is labelled with names, and each label simply gives the number of an index card; two labels may give the same number, which is a hard link, or one label may give a card that says 'the card you want is in drawer so-and-so', which is a symbolic link and breaks if the original card is destroyed."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The structure of an on-disk file system. Follow an arrow from a name to reach the record, and from the record to reach the bytes. The left-hand chain is how a path is resolved; the right-hand chain is how space is accounted for and how the contents are finally reached.",
+    "nodes": [
+      {
+        "id": "sb",
+        "label": "Superblock",
+        "note": "block size, free counts, where the tables start",
+        "group": "key"
+      },
+      {
+        "id": "dir",
+        "label": "Directory",
+        "note": "a file of (name, inode number) pairs",
+        "group": "key"
+      },
+      {
+        "id": "ino",
+        "label": "Inode table",
+        "note": "one record per file: mode, links, size, pointers",
+        "group": "key"
+      },
+      {
+        "id": "alloc",
+        "label": "12 direct, 1 single, 1 double, 1 triple",
+        "note": "the block-addressing scheme"
+      },
+      {
+        "id": "blk",
+        "label": "Data blocks",
+        "note": "fixed size, anywhere on the device",
+        "group": "key"
+      },
+      {
+        "id": "bm",
+        "label": "Free-space bitmap",
+        "note": "one bit per block"
+      },
+      {
+        "id": "link",
+        "label": "Hard link vs symbolic link",
+        "note": "same inode number, or a stored path"
+      },
+      {
+        "id": "cache",
+        "label": "Buffer cache and journal",
+        "note": "recent blocks in memory, changes logged first"
+      }
+    ],
+    "edges": [
+      {
+        "from": "sb",
+        "to": "ino",
+        "label": "locates"
+      },
+      {
+        "from": "sb",
+        "to": "bm",
+        "label": "locates"
+      },
+      {
+        "from": "dir",
+        "to": "ino",
+        "label": "resolves name"
+      },
+      {
+        "from": "dir",
+        "to": "link",
+        "label": "entry kinds"
+      },
+      {
+        "from": "ino",
+        "to": "alloc",
+        "label": "uses"
+      },
+      {
+        "from": "alloc",
+        "to": "blk",
+        "label": "addresses"
+      },
+      {
+        "from": "bm",
+        "to": "blk",
+        "label": "which are free"
+      },
+      {
+        "from": "ino",
+        "to": "blk",
+        "label": "size and times"
+      },
+      {
+        "from": "blk",
+        "to": "cache",
+        "label": "read through"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A file system is a mapping from hierarchical names to sequences of bytes, implemented on a block device as a superblock, an inode table, directories and data blocks. An inode of a file holds its metadata and an array of block pointers: $D$ direct pointers, one single-indirect pointer to a block of $P$ block numbers, one double-indirect pointer to a block of $P$ pointers to such blocks, and one triple-indirect pointer. A directory maps a name to an inode number; the inode's link count is the number of directory entries that name it.",
+    "formulas": [
+      {
+        "name": "Pointers per indirect block",
+        "latex": "P = \\frac{B}{b}",
+        "note": "With block size $B$ bytes and pointer size $b$ bytes. A 1 KB block with 4-byte pointers holds 256 block numbers; a 4 KB block holds 1024. This number is the base of everything else in the topic."
+      },
+      {
+        "name": "Largest addressable file",
+        "latex": "\\text{max blocks} = D + P + P^{2} + P^{3}, \\qquad \\text{max size} = (D + P + P^{2} + P^{3}) \\times B",
+        "note": "For the twelve-direct, one-single, one-double, one-triple layout. Drop the $P^3$ term when there is no triple-indirect pointer, and drop $P^2$ as well when there is no double."
+      },
+      {
+        "name": "Locating a byte",
+        "latex": "k = \\left\\lfloor \\frac{\\text{offset}}{B} \\right\\rfloor, \\qquad \\text{byte in block} = \\text{offset} \\bmod B",
+        "note": "Then walk the levels: $k < D$ is direct; otherwise subtract $D$ and compare with $P$ for single-indirect; subtract another $P$ and compare with $P^2$ for double-indirect; the remainder after that is triple-indirect."
+      },
+      {
+        "name": "Cost of one block read",
+        "latex": "T_{\\text{access}} = t_{\\text{seek}} + \\frac{60}{2R} \\times 1000\\ \\text{ms} + \\frac{B}{\\text{rate}}",
+        "note": "Seek, then half a rotation on average at $R$ revolutions per minute, then the transfer of $B$ bytes. A pointer level that must be fetched from disk adds one whole access, which is why caching indirect blocks matters."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "An inode has 12 direct pointers, one single-indirect, one double-indirect and one triple-indirect pointer. The block size is 1 KB and a block pointer is 4 bytes. (a) What is the largest file the inode can address? (b) A process reads the byte at offset 5,000,000 of such a file, with nothing cached and the inode already in memory. Which pointers are followed, and how many disk reads does it take?",
+    "steps": [
+      {
+        "text": "Part (a). First find how many block numbers fit in one block: 1024 bytes divided by 4 bytes per pointer gives 256 pointers per indirect block. Every count below is a count of blocks, and every block holds 1024 bytes of file.",
+        "math": "P = \\frac{1024}{4} = 256"
+      },
+      {
+        "text": "Count the blocks reachable at each level. The 12 direct pointers give 12 blocks. The single-indirect pointer reaches one block of 256 numbers, so 256 blocks. The double-indirect pointer reaches 256 blocks of 256 numbers, so 256 x 256 = 65,536 blocks. The triple-indirect pointer reaches 256 x 256 x 256 = 16,777,216 blocks.",
+        "math": "12,\\; 256,\\; 256^{2} = 65536,\\; 256^{3} = 16777216"
+      },
+      {
+        "text": "Add them: 12 + 256 = 268; 268 + 65,536 = 65,804; 65,804 + 16,777,216 = 16,843,020 blocks. Multiply by 1024 bytes per block to get 17,247,252,480 bytes, which is 16,843,020 / 1,048,576 = 16.0625 GiB, a little over 16 GiB.",
+        "math": "16{,}843{,}020 \\times 1024 = 17{,}247{,}252{,}480\\ \\text{bytes} = 16.0625\\ \\text{GiB}"
+      },
+      {
+        "text": "Part (b). Convert the offset to a block number: 5,000,000 divided by 1024 is 4882 with remainder 832, since 4882 x 1024 = 4,999,168. So the byte is 832 bytes into logical block 4882, counting blocks from 0.",
+        "math": "k = \\left\\lfloor 5{,}000{,}000 / 1024 \\right\\rfloor = 4882,\\qquad 5{,}000{,}000 - 4{,}999{,}168 = 832"
+      },
+      {
+        "text": "Is block 4882 direct? No, direct covers blocks 0 to 11. Subtract the 12 direct blocks: 4882 - 12 = 4870. Is it single-indirect? Single covers 256 blocks, so no, because 4870 is greater than 256.",
+        "math": "4882 - 12 = 4870 > 256"
+      },
+      {
+        "text": "Subtract the single-indirect range: 4870 - 256 = 4614. Double-indirect covers 65,536 blocks, and 4614 is smaller than that, so the byte lies in the double-indirect region and the triple-indirect pointer is never touched.",
+        "math": "4614 < 65536 \\Rightarrow \\text{double indirect}"
+      },
+      {
+        "text": "Split 4614 into a first-level and a second-level index: 4614 divided by 256 is 18 with remainder 6, since 18 x 256 = 4608 and 4614 - 4608 = 6. So read pointer 18 of the double-indirect block, then pointer 6 of the block it names.",
+        "math": "4614 = 18 \\times 256 + 6"
+      },
+      {
+        "text": "Count the reads. The inode is already in memory, so: one read for the double-indirect block, one read for the first-level block found at index 18, one read for the data block found at index 6. Three reads, and the byte wanted is 832 bytes into that last block.",
+        "math": "1 + 1 + 1 = 3 \\text{ reads},\\qquad \\text{byte } 832"
+      }
+    ],
+    "answer": "The largest file is 16,843,020 blocks, that is 17,247,252,480 bytes or 16.0625 GiB. The byte at offset 5,000,000 is 832 bytes into logical block 4882, which lies in the double-indirect region, reached through indices 18 and 6, and costs three disk reads with the inode already cached."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Write down the three numbers the whole topic depends on: block size, pointer size, and the number of pointers in each kind. Compute pointers per block as block size divided by pointer size before anything else, and keep it as an integer.",
+      "For a maximum-file-size question, count blocks level by level rather than in one expression: direct, then $P$, then $P^2$, then $P^3$, adding as you go. Write each level's count on its own line so that a wrong exponent cannot hide.",
+      "Convert the block count to bytes by multiplying by the block size, and give the answer in the unit the options use. Powers of two are the natural unit here: divide by 1024 for KiB, by 1024 squared for MiB, by 1024 cubed for GiB. Mixing 1000 and 1024 is how a correct count becomes a wrong option.",
+      "For an offset question, divide the offset by the block size and take the floor; the remainder is the byte within the block and nothing else depends on it. Then walk the levels by subtraction, writing the running value after each subtraction.",
+      "Remember the order: subtract the direct range first, then the single-indirect range of $P$, then check against $P^2$ for double, and only then is the remainder triple-indirect. Students who start at the top level land one level too high.",
+      "Split the remaining index at each level by dividing by $P$: the quotient is the index in the upper block, the remainder the index in the lower one. For three levels, divide twice, keeping the remainders in the right order.",
+      "Count disk reads only for the blocks that must be fetched: the inode if it is not cached, one block per indirect level actually used, and one for the data block. If the question says the inode is in memory, do not count it; if it says nothing, count it.",
+      "For a link question, count directory entries that point at the inode. Creating a hard link raises the count by one, removing a name lowers it by one, and the data is freed only when the count reaches zero. A symbolic link is a separate inode and changes nobody else's count."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Using the block size as the number of pointers per block.",
+      "engineered": "With a 1 KB block the options include counts built on 1024 pointers, which multiplies the double-indirect level by sixteen and produces a maximum file size in the terabytes. The number looks impressive and is arithmetically self-consistent.",
+      "fix": "Pointers per block is block size divided by pointer size: 1024/4 = 256. Write that division first, on its own line, and use the result everywhere. If your answer exceeds the size of the device described in the question, you have used the wrong base."
+    },
+    {
+      "trap": "Descending to the wrong pointer level because the earlier ranges were not subtracted.",
+      "engineered": "For offset 5,000,000 with 12 direct pointers, a student checks 4882 against 65,536 and concludes single-indirect, since 4882 is smaller. The option built that way differs from the truth by exactly one level, and it is the most-picked wrong answer.",
+      "fix": "Subtract in order: 12 direct, then 256 for single, then compare with 65,536 for double. The index inside the level is what remains after the subtraction, not the original block number."
+    },
+    {
+      "trap": "Confusing a hard link with a symbolic link when a name is deleted.",
+      "engineered": "A file has three hard links and one symbolic link; the name used to create it is removed. Options say the data is gone, or that the symbolic link now points at the remaining data. Neither is true.",
+      "fix": "Hard links are extra directory entries for the same inode: the count falls from 3 to 2 and the data is untouched. A symbolic link is a separate inode containing a path, so it survives as a file and becomes dangling when its target name is gone. Data disappears only when the count reaches zero and no process has the file open."
+    },
+    {
+      "trap": "Believing that indexed allocation removes every kind of fragmentation cost.",
+      "engineered": "An option claims that because inodes index blocks anywhere, a file system has no fragmentation at all. Indexing removes external fragmentation of file extents, but scattered blocks still cost seeks, and the last block of a file is partly unused, which is internal waste.",
+      "fix": "Separate the two ideas. Contiguous allocation suffers external fragmentation and cannot grow in place. Linked and indexed allocation avoid external fragmentation but scatter blocks, which hurts locality. Wasted space inside the last block is internal fragmentation and exists in every fixed-block scheme."
+    },
+    {
+      "trap": "Counting the inode read when the question says the inode is already in memory, or omitting it when nothing is said.",
+      "engineered": "Options differ by exactly one read, and both look defensible. The question usually states the caching condition in a subordinate clause that is easy to skim past.",
+      "fix": "Reread the question for the words in memory, cached, and already open. Default to counting the inode when the question says nothing, since a path lookup normally starts from the inode, and state your assumption in one line so the marker can follow it."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "An inode has 12 direct pointers, one single-indirect and one double-indirect pointer. Block size is 1 KB and a pointer is 4 bytes. What is the largest file it can address?",
+      "options": [
+        "About 64 MiB",
+        "About 268 KiB",
+        "About 1 GiB",
+        "About 16 GiB"
+      ],
+      "answer": 0,
+      "solution": "Pointers per block = 1024/4 = 256. Blocks = 12 + 256 + 65,536 = 65,804, and 65,804 x 1024 bytes = 67,383,296 bytes = 65,804/1024 = 64.26 MiB. Option B stops after the single-indirect level, since 268 blocks is about 268 KiB. Option C comes from using 1024 pointers per block, and option D from also counting a triple-indirect level that this inode does not have."
+    },
+    {
+      "q": "With 1 KB blocks, 4-byte pointers and 12 direct, 1 single, 1 double, 1 triple pointers, the byte at offset 5,000,000 is reached through which pointer?",
+      "options": [
+        "A direct pointer",
+        "The single-indirect pointer",
+        "The double-indirect pointer",
+        "The triple-indirect pointer"
+      ],
+      "answer": 2,
+      "solution": "Block number = floor(5,000,000/1024) = 4882. Subtract 12 direct: 4870. Subtract 256 single-indirect: 4614. That is below 65,536, so the block is in the double-indirect range, split as 18 x 256 + 6."
+    },
+    {
+      "q": "A file has three hard links and one symbolic link pointing at it. The directory entry used to create the file is removed. What is the link count, and is the data still readable?",
+      "options": [
+        "Count 2, data readable through the remaining hard links",
+        "Count 0, data freed immediately",
+        "Count 2, but the symbolic link now points at the data",
+        "Count 3, because a symbolic link also counts"
+      ],
+      "answer": 0,
+      "solution": "Removing one of three hard links leaves two entries naming the inode, so the count is 2 and the data is reachable through them. A symbolic link is a separate inode holding a path, so it is not counted and it dangles once its target name disappears — which rules out option C."
+    },
+    {
+      "q": "Which allocation method forces a file to be moved in order to grow, and therefore suffers external fragmentation?",
+      "options": [
+        "Linked allocation",
+        "Contiguous allocation",
+        "Indexed allocation through an inode",
+        "Allocation through a file allocation table"
+      ],
+      "answer": 1,
+      "solution": "Contiguous allocation gives a file one run of blocks, so growth requires a larger neighbouring run or a copy elsewhere, and freed runs of the wrong size are unusable holes. Linked and indexed schemes place the next block anywhere, so they avoid external fragmentation but lose locality."
+    }
+  ]
+}

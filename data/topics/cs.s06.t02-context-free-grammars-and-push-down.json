@@ -1,0 +1,273 @@
+{
+  "id": "cs.s06.t02-context-free-grammars-and-push-down",
+  "title": "Context-free grammars and push-down automata",
+  "whatItIs": [
+    "A context-free grammar is a set of rewriting rules that lets you build sentences out of parts. One rule might say a sentence can be replaced by the letter a, then a smaller sentence, then the letter b, and another rule says a sentence can be replaced by nothing at all. Between them those two rules generate a, ab, aabb, aaabbb and every other string with equally many a's and b's.",
+    "A push-down automaton is the machine that recognises such languages. It is a finite automaton with one extra piece of equipment: a stack, a pile of symbols where you can only add to or remove from the top. That stack is what lets the machine count without limit, which a plain finite automaton can never do.",
+    "A context-free grammar, CFG, is a four-tuple of variables, terminals, rules and a start symbol. Every rule has a single variable on the left, which is what 'context-free' means: the variable can be rewritten the same way no matter what surrounds it. A derivation is a sequence of rewrites from the start symbol to a string of terminals, and the language of the grammar is the set of all such strings. A parse tree records the same derivation as a tree, with the start symbol at the root and the derived string along the leaves.",
+    "A push-down automaton, PDA, is a seven-tuple whose transition function reads an input symbol, pops one stack symbol, and pushes a string of stack symbols back. It is nondeterministic in general, which matters: the deterministic version, the DPDA, accepts strictly fewer languages. The theorem that ties the two notions together is that a language is context-free exactly when some PDA accepts it, and both directions of that theorem are constructive, so exam questions can ask you to perform either.",
+    "The standard construction from grammar to machine is a one-state PDA that keeps the stack as a record of what still has to be derived. To expand a variable the machine pushes the right side of one of its rules; to match a terminal it pops the same symbol off the stack and consumes it from the input. Acceptance is by empty stack, or by reaching a final state after emptying the stack, and the two conventions are interconvertible.",
+    "Grammar questions split into four kinds: derive a given string and show the tree, decide whether a grammar is ambiguous, convert a grammar to a machine, or argue that a language is not context-free. Ambiguity means one string with two different parse trees, and it is undecidable in general whether an arbitrary grammar can be rewritten to remove it, so some context-free languages are inherently ambiguous. The exam tests the mechanics, which are finite and checkable."
+  ],
+  "analogy": {
+    "title": "A one-way lane with no room to turn",
+    "text": "Imagine a narrow lane with a wall at the far end and no room to turn around. Cars drive in nose to tail and park bumper to bumper; the only way out is to reverse, so the last car in must be the first car out. That is a stack, and it is why the lane can enforce a matched pattern: for every car that enters, exactly one must leave, and the pairing is nested rather than arbitrary. A grammar is the instruction card at the gate saying which kinds of car are allowed in what order and when the lane is full. A finite automaton without the lane can count up to a fixed number and no further; with the lane it can count to any number at all, which is the whole difference between the previous topic and this one."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "How grammar, derivation and machine fit together. The left branch is the declarative view, rules and trees; the right branch is the operational view, a machine with a stack. The arrow between them is the conversion theorem, and it runs both ways.",
+    "nodes": [
+      {
+        "id": "cfg",
+        "label": "Context-free grammar",
+        "note": "one variable on the left of each rule",
+        "group": "key"
+      },
+      {
+        "id": "deriv",
+        "label": "Derivation",
+        "note": "leftmost or rightmost rewrites",
+        "group": "grammar"
+      },
+      {
+        "id": "tree",
+        "label": "Parse tree",
+        "note": "same derivation drawn as a tree",
+        "group": "grammar"
+      },
+      {
+        "id": "amb",
+        "label": "Ambiguity",
+        "note": "one string, two trees",
+        "group": "grammar"
+      },
+      {
+        "id": "pda",
+        "label": "Push-down automaton",
+        "note": "finite control plus a stack",
+        "group": "machine"
+      },
+      {
+        "id": "stack",
+        "label": "Stack",
+        "note": "top only, unbounded depth",
+        "group": "machine"
+      },
+      {
+        "id": "dpda",
+        "label": "Deterministic PDA",
+        "note": "strictly weaker than the general PDA",
+        "group": "machine"
+      },
+      {
+        "id": "cfl",
+        "label": "Context-free language",
+        "note": "generated by a grammar, accepted by a PDA",
+        "group": "key"
+      }
+    ],
+    "edges": [
+      {
+        "from": "cfg",
+        "to": "deriv",
+        "label": "rewrites"
+      },
+      {
+        "from": "deriv",
+        "to": "tree",
+        "label": "drawn as"
+      },
+      {
+        "from": "tree",
+        "to": "amb",
+        "label": "two trees"
+      },
+      {
+        "from": "cfg",
+        "to": "cfl",
+        "label": "generates"
+      },
+      {
+        "from": "pda",
+        "to": "cfl",
+        "label": "accepts"
+      },
+      {
+        "from": "pda",
+        "to": "stack",
+        "label": "uses"
+      },
+      {
+        "from": "dpda",
+        "to": "pda",
+        "label": "special case of"
+      },
+      {
+        "from": "cfg",
+        "to": "pda",
+        "label": "converts to"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A context-free grammar is $G = (V, \\Sigma, R, S)$ where $V$ is a finite set of variables, $\\Sigma$ is a finite set of terminals disjoint from $V$, $R$ is a finite set of rules each of the form $A \\to \\alpha$ with $A \\in V$ and $\\alpha \\in (V \\cup \\Sigma)^{*}$, and $S \\in V$ is the start symbol. A sentential form is any string over $V \\cup \\Sigma$ reachable from $S$; a derivation step replaces one variable $A$ by the right side of a rule for $A$, written $\\alpha A \\beta \\Rightarrow \\alpha \\gamma \\beta$. The language is $L(G) = \\{\\, w \\in \\Sigma^{*} : S \\Rightarrow^{*} w \\,\\}$. A push-down automaton is $M = (Q, \\Sigma, \\Gamma, \\delta, q_0, Z_0, F)$ with states $Q$, input alphabet $\\Sigma$, stack alphabet $\\Gamma$, transition function $\\delta : Q \\times (\\Sigma \\cup \\{\\varepsilon\\}) \\times \\Gamma \\to 2^{Q \\times \\Gamma^{*}}$, start state $q_0$, initial stack symbol $Z_0$ and final states $F$. A grammar is ambiguous if some string in its language has two distinct parse trees.",
+    "formulas": [
+      {
+        "name": "Rule form and derivation",
+        "latex": "A \\to \\alpha, \\quad A \\in V,\\; \\alpha \\in (V \\cup \\Sigma)^{*}, \\qquad \\alpha A \\beta \\Rightarrow \\alpha \\gamma \\beta",
+        "note": "Exactly one variable is rewritten per step, and its surroundings are untouched, which is what 'context-free' names. A rule with two variables on the left, such as $aB \\to c$, would not be context-free."
+      },
+      {
+        "name": "Language generated",
+        "latex": "L(G) = \\{\\, w \\in \\Sigma^{*} \\;:\\; S \\Rightarrow^{*} w \\,\\}",
+        "note": "Only terminal strings count. For $S \\to aSb \\mid \\varepsilon$ this gives $\\{a^{n}b^{n} : n \\ge 0\\}$, which includes the empty string because of the $\\varepsilon$ rule."
+      },
+      {
+        "name": "PDA move relation",
+        "latex": "(q,\\, aw,\\, XZ) \\;\\vdash\\; (p,\\, w,\\, \\gamma Z) \\quad \\text{when } (p,\\gamma) \\in \\delta(q,a,X)",
+        "note": "The stack is written with the top at the left, so pushing $\\gamma$ places its first symbol on top. If $\\gamma = \\varepsilon$ the move pops $X$; if $a = \\varepsilon$ the move consumes no input."
+      },
+      {
+        "name": "Grammar to PDA, one state",
+        "latex": "\\delta(q,\\varepsilon,A) \\ni (q,\\alpha) \\text{ for each } A \\to \\alpha, \\qquad \\delta(q,a,a) \\ni (q,\\varepsilon)",
+        "note": "The first family of moves expands a variable by pushing its right side; the second matches a terminal against the stack. The machine accepts by empty stack, so a single state is enough."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Take the grammar $S \\to aSb \\mid \\varepsilon$, which generates $\\{a^{n}b^{n} : n \\ge 0\\}$. Give a derivation and parse tree for $aabb$, then convert the grammar to a one-state push-down automaton and trace the run on $aabb$.",
+    "steps": [
+      {
+        "text": "Derive the string leftmost. Start from $S$ and apply the rule $S \\to aSb$ twice, then the rule $S \\to \\varepsilon$. Each step rewrites exactly one variable, so the derivation has three steps and the sentential forms are $S$, $aSb$, $aaSbb$, $aabb$.",
+        "math": "S \\Rightarrow aSb \\Rightarrow aaSbb \\Rightarrow aabb"
+      },
+      {
+        "text": "Read the same derivation as a tree. The root is $S$ with three children $a$, $S$, $b$; the middle child expands again to $a$, $S$, $b$; the innermost $S$ becomes $\\varepsilon$. Reading the leaves left to right gives $a$, $a$, $b$, $b$.",
+        "math": "\\text{leaves} = aabb"
+      },
+      {
+        "text": "Build the automaton. Use one state $q$, stack alphabet $\\Gamma = \\{A, Z\\}$ where $A$ stands for the grammar's $S$ and $Z$ is the bottom marker. The rule $S \\to aSb$ becomes a move that replaces $A$ on the stack by $aAb$, and $S \\to \\varepsilon$ becomes a move that replaces $A$ by nothing.",
+        "math": "\\delta(q,\\varepsilon,A) = \\{(q,aAb),\\ (q,\\varepsilon)\\}"
+      },
+      {
+        "text": "Add the matching moves. Reading an $a$ or a $b$ from the input pops the identical symbol from the stack top, and nothing is pushed back. With the stack empty the machine halts, which is acceptance by empty stack.",
+        "math": "\\delta(q,a,a) = \\{(q,\\varepsilon)\\},\\quad \\delta(q,b,b) = \\{(q,\\varepsilon)\\}"
+      },
+      {
+        "text": "Start the run: state $q$, input $aabb$, stack $Z$ with $A$ pushed on top by an empty move that expands the start symbol. After that expansion the stack reads $aAbZ$ and no input has been consumed.",
+        "math": "(q,\\, aabb,\\, AZ) \\;\\vdash\\; (q,\\, aabb,\\, aAbZ)"
+      },
+      {
+        "text": "Match the first $a$: the input symbol and the stack top agree, so both are removed. The configuration becomes input $abb$ with stack $AbZ$. Now expand $A$ again by $S \\to aSb$, pushing $aAb$, which gives stack $aAbbZ$.",
+        "math": "(q,\\, abb,\\, AbZ) \\;\\vdash\\; (q,\\, abb,\\, aAbbZ)"
+      },
+      {
+        "text": "Match the second $a$, giving input $bb$ and stack $AbbZ$. Expand $A$ by the empty rule $S \\to \\varepsilon$, so $A$ disappears and the stack is $bbZ$.",
+        "math": "(q,\\, bb,\\, AbbZ) \\;\\vdash\\; (q,\\, bb,\\, bbZ)"
+      },
+      {
+        "text": "Match both $b$'s one at a time, leaving input empty and stack $Z$; one more empty move pops the bottom marker. Input is exhausted and the stack is empty, so $aabb$ is accepted. Had the string been $aab$, the input would have run out with $bZ$ still on the stack and the machine would be stuck.",
+        "math": "(q,\\, bb,\\, bbZ) \\;\\vdash\\; (q,\\, \\varepsilon,\\, Z) \\;\\vdash\\; (q,\\, \\varepsilon,\\, \\varepsilon)"
+      }
+    ],
+    "answer": "The derivation is $S \\Rightarrow aSb \\Rightarrow aaSbb \\Rightarrow aabb$ with the nested parse tree described above. The one-state PDA pushes $aAb$ to expand $S$, pushes nothing to finish, and pops each terminal it matches; on $aabb$ it empties both input and stack after eight moves, so the string is accepted."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on grammars and push-down automata",
+    "steps": [
+      "Write the language out as a set before touching the grammar. If you know the language is $\\{a^{n}b^{n}\\}$ or balanced brackets or palindromes, you already know what the stack must do, and the rules or transitions follow from that.",
+      "For a derivation question, always derive leftmost or rightmost and say which. Mixed derivations are hard to check and easy to make inconsistent; state the order in the first line of working.",
+      "Draw the parse tree as you go, because the tree is what the next part of the question usually refers to, and it makes ambiguity questions immediate: two trees for one string is the definition, not an opinion.",
+      "To test ambiguity, look for a string that can be produced two ways, typically one where an operator could associate left or right, or where an optional part could belong to either of two levels. Exhibit both trees explicitly.",
+      "For grammar to PDA, use the one-state construction: a move that replaces each variable by the right side of one of its rules, and a move that pops each terminal it matches. Do not invent extra states; the standard construction needs only one.",
+      "When tracing a PDA, write configurations as a triple of state, remaining input and full stack, top at the left, and never skip a configuration. Most errors are a skipped configuration where the stack was empty and the run died.",
+      "For PDA to grammar, note that the general construction is messy and questions usually only ask which language is accepted; simulate the machine on short strings and read off the pattern instead.",
+      "Finally, check the boundary cases: the empty string, a string with one extra symbol, and a string with the symbols swapped. A grammar that generates $\\varepsilon$ must have a rule that leads to it, and a PDA must have a move that clears the bottom marker."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Assuming a deterministic push-down automaton is as powerful as a nondeterministic one.",
+      "engineered": "The options offer 'DPDA and NPDA accept the same class' alongside the correct answer, and it feels right because for finite automata determinism costs nothing. For push-down automata it does: the deterministic class is a proper subset of the context-free languages.",
+      "fix": "Remember the asymmetry in both directions. DFA and NFA are equal in power; DPDA and NPDA are not. Languages such as the even-length palindromes are context-free but need nondeterminism to guess the midpoint."
+    },
+    {
+      "trap": "Confusing ambiguity of a grammar with ambiguity of a language.",
+      "engineered": "A question says 'the grammar $S \\to SS \\mid a$ is ambiguous, therefore the language is inherently ambiguous', and the second half is offered as a true statement. It is false: that grammar generates $a^{+}$, which also has the unambiguous grammar $S \\to aS \\mid a$.",
+      "fix": "Ambiguity is a property of a grammar; inherent ambiguity is a property of a language, meaning every grammar for it is ambiguous. A single ambiguous grammar proves nothing about the language."
+    },
+    {
+      "trap": "Writing a rule with more than one symbol on the left and calling it context-free.",
+      "engineered": "The option $aS \\to Sa$ looks like a harmless rearrangement and is offered as a context-free rule. With two symbols on the left the rewrite depends on context, so the grammar is context-sensitive and the standard conversions no longer apply.",
+      "fix": "Check the left side of every rule: exactly one variable, nothing else. Terminals and other variables may appear only on the right."
+    },
+    {
+      "trap": "Forgetting that the stack needs a bottom marker.",
+      "engineered": "A trace is shown that pops the stack empty in the middle of the input and then keeps going, which is impossible. Students accept it because the remaining input still matches the grammar.",
+      "fix": "Start every trace with the bottom marker $Z$ and stop the moment the stack is empty while input remains. That configuration is a dead end, not a pause."
+    },
+    {
+      "trap": "Thinking context-free languages are closed under intersection.",
+      "engineered": "The question offers 'CFLs are closed under union and intersection', which sounds symmetric and true. Union is closed, intersection is not: $\\{a^{n}b^{n}c^{m}\\} \\cap \\{a^{m}b^{n}c^{n}\\} = \\{a^{n}b^{n}c^{n}\\}$, and the right side is not context-free.",
+      "fix": "Memorise the closed operations as union, concatenation and star. Intersection with a regular language is fine; intersection of two context-free languages need not be."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Which language does the grammar $S \\to aSb \\mid \\varepsilon$ generate?",
+      "options": [
+        "$\\{a^{n}b^{m} : n, m \\ge 0\\}$",
+        "$\\{a^{n}b^{n} : n \\ge 0\\}$",
+        "$\\{a^{n}b^{n} : n \\ge 1\\}$",
+        "All strings over $\\{a,b\\}$"
+      ],
+      "answer": 1,
+      "solution": "Each application of $S \\to aSb$ adds one $a$ on the left and one $b$ on the right, and $\\varepsilon$ closes the derivation, so the counts always match. The empty string is included because $S \\Rightarrow \\varepsilon$ in one step, which rules out the option starting at $n \\ge 1$."
+    },
+    {
+      "q": "How many states does the standard one-state push-down automaton from a context-free grammar need?",
+      "options": [
+        "One state",
+        "Two states",
+        "One state per variable",
+        "One state per rule"
+      ],
+      "answer": 0,
+      "solution": "The one-state construction accepts by empty stack, so no state ever needs to encode progress: the stack records what is left to derive and the input pointer records what is left to read. Extra states are needed only if you insist on acceptance by final state."
+    },
+    {
+      "q": "Which of these is a proper subset of the context-free languages?",
+      "options": [
+        "The regular languages",
+        "The languages accepted by deterministic push-down automata",
+        "The languages accepted by nondeterministic push-down automata",
+        "The languages generated by ambiguous grammars"
+      ],
+      "answer": 1,
+      "solution": "Deterministic context-free languages sit strictly between regular and context-free. Regular languages are a proper subset too, but the deterministic class contains all regular languages and more, and ambiguous grammars generate ordinary context-free languages, sometimes all of them."
+    },
+    {
+      "q": "The grammar $S \\to SS \\mid a$ is given. Which statement is correct?",
+      "options": [
+        "The grammar is ambiguous and the language is inherently ambiguous",
+        "The grammar is ambiguous, but the language has an unambiguous grammar",
+        "The grammar is unambiguous",
+        "The grammar generates the empty string"
+      ],
+      "answer": 1,
+      "solution": "The string $aaa$ has two parse trees, one grouping the first two $a$'s and one grouping the last two, so the grammar is ambiguous. The language is $a^{+}$, which the unambiguous grammar $S \\to aS \\mid a$ generates, so it is not inherently ambiguous."
+    },
+    {
+      "q": "In the one-state PDA construction from a grammar, what does the machine do when it reads a terminal that matches the stack top?",
+      "options": [
+        "Pushes the terminal and consumes it",
+        "Pops the stack top and consumes the input symbol",
+        "Pops the stack top without consuming input",
+        "Moves to a new state"
+      ],
+      "answer": 1,
+      "solution": "Matching consumes one input symbol and removes one stack symbol, moving to the same single state. Popping without consuming would be an empty move, and pushing a terminal would mean the machine never gets rid of what it has already matched."
+    }
+  ]
+}

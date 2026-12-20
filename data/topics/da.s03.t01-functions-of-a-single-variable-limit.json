@@ -1,0 +1,270 @@
+{
+  "id": "da.s03.t01-functions-of-a-single-variable-limit",
+  "title": "Functions of a single variable, limit, continuity and differentiability",
+  "whatItIs": [
+    "Start with a machine that takes a number in and hands back exactly one number out. Plot every input beside its output and the pairs draw a curve on paper. That curve is the whole subject: where it is high, where it is low, where it jumps, where it bends sharply, where it flattens. Every question on this page is a question about that curve, asked with numbers instead of pictures.",
+    "There are three questions, and they get stricter in order. First, as the input walks towards some chosen value, what number does the output head for? That is the limit. Second, when the input actually arrives there, does the output land on that number, with no jump and no missing point? That is continuity. Third, at that point does the curve have one definite slope, so that a straight line can rest on it without cutting through? That is differentiability. Each property can fail while the one before it holds, and the standard exam question is almost always about such a failure.",
+    "A limit deliberately ignores the point itself. Write $\\lim_{x \\to a} f(x) = L$ and read it as: take $x$ as close to $a$ as you please, from either side, and $f(x)$ becomes as close to $L$ as you please. The value $f(a)$ is never consulted, and $a$ need not even belong to the domain. The two sides are tested separately. The left-hand limit $\\lim_{x \\to a^-} f(x)$ uses only $x < a$; the right-hand limit uses only $x > a$. The two-sided limit exists exactly when both one-sided limits exist and are equal. That is why $|x|/x$ has no limit at $0$: the left side gives $-1$ and the right side gives $+1$.",
+    "Continuity at $a$ needs three things at once: $f(a)$ is defined, $\\lim_{x \\to a} f(x)$ exists, and the two agree. When they do not, the curve breaks in one of three named ways. A hole appears when the limit exists but $f(a)$ is defined to be something else. A jump appears when the one-sided limits differ. A vertical asymptote appears when the limit is infinite. Naming the failure correctly is often the whole question.",
+    "Differentiability is the strictest of the three. Form the difference quotient $\\bigl(f(a+h) - f(a)\\bigr)/h$, which is the slope of the chord from $a$ to $a+h$, and let $h \\to 0$. If that limit exists, it is $f'(a)$ and the curve has one slope at $a$. Differentiability implies continuity, because a curve with a slope cannot have a gap. The reverse fails: $f(x) = |x|$ is continuous at $0$ but has no slope there, since the chord slope tends to $-1$ from the left and $+1$ from the right. A vertical tangent, as in $x^{1/3}$ at $0$, also destroys differentiability.",
+    "In data science these three ideas are the ground floor. A loss function with one parameter is a curve, and training means walking downhill on it, which needs a slope. Where the slope is undefined the walk stalls, so kinks and flat spots matter. Taylor series, the next topic, is just differentiation repeated, and maxima and minima are just the places where the slope becomes zero."
+  ],
+  "analogy": {
+    "title": "A railway line to a hill station",
+    "text": "Picture a narrow-gauge track running up to a hill station. The limit is where the track is heading: stand anywhere on the line, look along the rails, and you can name the village it will reach, whether or not the line ever gets there. Continuity is whether the rails actually arrive. A missing bridge leaves a hole, and two track ends at different heights on opposite sides of a gorge make a jump, so a train cannot pass. Differentiability is the bend. Where the rails curve gently the wheels roll smoothly, but at a sharp kink the wheels screech and there is no single direction of travel at that point, even though the track is unbroken. So a train can reach the station and still be unable to roll through the kink: continuous but not differentiable. The three questions are the three separate things a track engineer checks."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The dependency ladder. A function feeds the limit, the limit feeds continuity, continuity feeds differentiability, and each arrow can be blocked by a named counterexample. Read the map top to bottom, then read the counterexample notes upwards to see exactly where each property stops.",
+    "nodes": [
+      {
+        "id": "fn",
+        "label": "Function f(x)",
+        "note": "one output per input",
+        "group": "key"
+      },
+      {
+        "id": "lim",
+        "label": "Limit",
+        "note": "neighbourhood, not the point",
+        "group": "key"
+      },
+      {
+        "id": "oneside",
+        "label": "One-sided limits",
+        "note": "left and right must agree"
+      },
+      {
+        "id": "cont",
+        "label": "Continuity",
+        "note": "limit equals f(a)",
+        "group": "key"
+      },
+      {
+        "id": "diff",
+        "label": "Differentiability",
+        "note": "difference quotient has a limit",
+        "group": "key"
+      },
+      {
+        "id": "hole",
+        "label": "Hole",
+        "note": "limit exists, f(a) is wrong"
+      },
+      {
+        "id": "jump",
+        "label": "Jump",
+        "note": "left and right differ"
+      },
+      {
+        "id": "kink",
+        "label": "Kink",
+        "note": "|x| at 0: continuous, no slope"
+      },
+      {
+        "id": "asym",
+        "label": "Vertical asymptote",
+        "note": "limit is infinite"
+      }
+    ],
+    "edges": [
+      {
+        "from": "fn",
+        "to": "lim",
+        "label": "evaluate"
+      },
+      {
+        "from": "lim",
+        "to": "oneside",
+        "label": "split"
+      },
+      {
+        "from": "oneside",
+        "to": "cont",
+        "label": "must agree"
+      },
+      {
+        "from": "cont",
+        "to": "diff",
+        "label": "add a slope"
+      },
+      {
+        "from": "cont",
+        "to": "hole",
+        "label": "fails when"
+      },
+      {
+        "from": "cont",
+        "to": "jump",
+        "label": "fails when"
+      },
+      {
+        "from": "lim",
+        "to": "asym",
+        "label": "fails when"
+      },
+      {
+        "from": "diff",
+        "to": "kink",
+        "label": "fails when"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "Let $f$ be a real function defined on a set containing an open interval around $a$, except possibly at $a$ itself. The limit $\\lim_{x \\to a} f(x) = L$ means that for every $\\varepsilon > 0$ there is a $\\delta > 0$ such that $0 < |x - a| < \\delta$ implies $|f(x) - L| < \\varepsilon$. The function is continuous at $a$ when $f(a)$ is defined, the limit exists, and $\\lim_{x \\to a} f(x) = f(a)$. It is differentiable at $a$ when the difference quotient has a finite limit at $a$; that limit is written $f'(a)$. Differentiability at $a$ implies continuity at $a$, and continuity does not imply differentiability.",
+    "formulas": [
+      {
+        "name": "Limit, epsilon-delta",
+        "latex": "\\lim_{x \\to a} f(x) = L \\iff \\forall \\varepsilon > 0 \\;\\; \\exists \\delta > 0 : 0 < |x - a| < \\delta \\implies |f(x) - L| < \\varepsilon",
+        "note": "The condition is on a punctured neighbourhood: the point $a$ itself is excluded, so $f(a)$ is irrelevant."
+      },
+      {
+        "name": "Continuity at a point",
+        "latex": "\\lim_{x \\to a^-} f(x) = \\lim_{x \\to a^+} f(x) = f(a)",
+        "note": "All three quantities must exist and be equal. Any single failure is a discontinuity."
+      },
+      {
+        "name": "Derivative as a limit",
+        "latex": "f'(a) = \\lim_{h \\to 0} \\frac{f(a+h) - f(a)}{h}",
+        "note": "The quotient is the chord slope; letting $h \\to 0$ turns the chord into the tangent. Both one-sided quotients must give the same value."
+      },
+      {
+        "name": "Standard limits worth memorising",
+        "latex": "\\lim_{x \\to 0} \\frac{\\sin x}{x} = 1, \\quad \\lim_{x \\to 0} \\frac{e^x - 1}{x} = 1, \\quad \\lim_{x \\to 0} \\frac{\\ln(1+x)}{x} = 1, \\quad \\lim_{x \\to \\infty} \\left(1 + \\frac{1}{x}\\right)^{x} = e",
+        "note": "Every one is a $0/0$ or $1^{\\infty}$ form. They are the values that make small-angle and compounding approximations work."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "The function is defined in two pieces: $f(x) = x^2$ for $x \\le 1$, and $f(x) = ax + b$ for $x > 1$. Find the constants $a$ and $b$ that make $f$ differentiable at $x = 1$, and state $f'(1)$.",
+    "steps": [
+      {
+        "text": "Start with the limit at the join, which is what continuity will need. Approaching 1 from the left, the formula is $x^2$, so the left-hand limit is $1^2 = 1$. Approaching from the right, the formula is $ax + b$, so the right-hand limit is $a \\cdot 1 + b = a + b$.",
+        "math": "\\lim_{x \\to 1^-} f(x) = 1, \\qquad \\lim_{x \\to 1^+} f(x) = a + b"
+      },
+      {
+        "text": "For continuity the two one-sided limits must equal $f(1)$, and $f(1) = 1^2 = 1$. So the first equation is $a + b = 1$. This is one equation in two unknowns; differentiability supplies the second.",
+        "math": "a + b = 1"
+      },
+      {
+        "text": "Now the slopes. On the left piece, $f(x) = x^2$ gives $f'(x) = 2x$, so the left-hand derivative at 1 is $2 \\cdot 1 = 2$.",
+        "math": "f'_- (1) = 2"
+      },
+      {
+        "text": "On the right piece, $f(x) = ax + b$ is a straight line of slope $a$, so the right-hand derivative at 1 is $a$. Differentiability requires the two one-sided derivatives to agree, hence $a = 2$.",
+        "math": "f'_+ (1) = a \\implies a = 2"
+      },
+      {
+        "text": "Substitute into the continuity equation: $2 + b = 1$, so $b = -1$. The second piece is therefore $f(x) = 2x - 1$ for $x > 1$.",
+        "math": "b = 1 - 2 = -1"
+      },
+      {
+        "text": "Check with a nearby point. At $x = 1.01$ the left formula gives $1.01^2 = 1.0201$ and the right formula gives $2(1.01) - 1 = 1.02$. The two values differ by $0.0001$, which is what a matched slope and a matched value predict.",
+        "math": "1.01^2 = 1.0201, \\quad 2(1.01) - 1 = 1.0200"
+      },
+      {
+        "text": "Read off the answer: $f'(1) = 2$ from either side, and the tangent line at the join is $y = 2x - 1$, which is exactly the right-hand piece.",
+        "math": "f'(1) = 2"
+      }
+    ],
+    "answer": "$a = 2$ and $b = -1$, so the pieces are $f(x) = x^2$ for $x \\le 1$ and $f(x) = 2x - 1$ for $x > 1$. The function is then continuous and differentiable at $x = 1$ with $f'(1) = 2$, and the tangent at the join is the line $y = 2x - 1$."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Write down the piecewise definition and the join point. Almost every question in this topic is about one point $a$, so name it first and mark which formula applies on each side.",
+      "Compute the two one-sided limits separately, substituting the appropriate formula. Never substitute $a$ into a formula that is only valid for $x \\neq a$ and declare the limit.",
+      "If the two one-sided limits differ, stop: the limit does not exist, the function is not continuous, and therefore not differentiable. State the type of discontinuity (jump).",
+      "If they agree, set the common value equal to $f(a)$ to get the continuity equation. Solve it for whichever constant is free.",
+      "Differentiate each piece separately and evaluate both one-sided derivatives at the join. Set them equal to get the differentiability equation.",
+      "Only now invoke the theorem: differentiability needs continuity, so solve the continuity equation first and the slope equation second. Doing them in the other order produces a wrong constant.",
+      "For a pure limit question with a $0/0$ or $\\infty/\\infty$ form, try factorising and cancelling before anything else. Use L'Hopital only after you have confirmed the indeterminate form, and say so in your working.",
+      "Finish by checking a point close to the join numerically, as in step 6 of the worked example. A single substitution catches almost every sign error."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Concluding that a limit does not exist because direct substitution gives $0/0$.",
+      "engineered": "The question prints $\\lim_{x \\to 2} (x^2 - 4)/(x - 2)$ and offers 'does not exist' as an option. Substituting gives $0/0$, which is an undefined expression, not a verdict. The limit is 4, obtained by cancelling $(x-2)$.",
+      "fix": "Treat $0/0$ as an invitation, never as an answer. Factorise, rationalise or use a standard limit. A limit can exist while the expression is undefined at the point."
+    },
+    {
+      "trap": "Believing that continuity at a point implies differentiability there.",
+      "engineered": "The options pair 'continuous but not differentiable' with 'continuous and differentiable' for a function with a corner, such as $|x - 3|$ at $x = 3$. Students who remember only 'no break means smooth' pick the second.",
+      "fix": "Memorise the one-way arrow: differentiable implies continuous, never the reverse. Corners, cusps and vertical tangents are continuous and not differentiable."
+    },
+    {
+      "trap": "Applying L'Hopital to a quotient that is not indeterminate.",
+      "engineered": "For $\\lim_{x \\to 1} (x + 1)/(x + 2)$ the correct value is $2/3$. Differentiating top and bottom gives $1/1 = 1$, which is printed as an option because it looks like the clever method.",
+      "fix": "Substitute first. If the result is a finite number, that is the limit and no rule applies. L'Hopital is legal only for $0/0$ and $\\infty/\\infty$."
+    },
+    {
+      "trap": "Averaging two disagreeing one-sided limits.",
+      "engineered": "For $f(x) = |x|/x$ at $0$ the left limit is $-1$ and the right limit is $+1$. The option list contains $0$, the average, because it feels like a compromise between the two sides.",
+      "fix": "Write the two one-sided values on separate lines. If they differ, the two-sided limit does not exist, full stop. There is no averaging rule in the definition."
+    },
+    {
+      "trap": "Mixing up which constant the continuity equation constrains and which the slope equation constrains.",
+      "engineered": "In a piecewise question with two unknowns, the paper offers the pair obtained by imposing differentiability first and then substituting into the wrong equation. The numbers are close enough to look plausible.",
+      "fix": "Label the equations: value equation from continuity, slope equation from differentiability. Solve the value equation for $b$ in terms of $a$, then the slope equation gives $a$, then back-substitute."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "What is $\\lim_{x \\to 2} \\dfrac{x^2 - 4}{x - 2}$?",
+      "options": [
+        "0",
+        "2",
+        "4",
+        "The limit does not exist"
+      ],
+      "answer": 2,
+      "solution": "Factorise the top as $(x-2)(x+2)$. For $x \\neq 2$ the quotient equals $x + 2$, whose limit at $x = 2$ is 4. The value at $x = 2$ is irrelevant because the limit only looks at a punctured neighbourhood."
+    },
+    {
+      "q": "The function $f(x) = |x - 3|$ at $x = 3$ is:",
+      "options": [
+        "Continuous and differentiable",
+        "Continuous but not differentiable",
+        "Neither continuous nor differentiable",
+        "Differentiable but not continuous"
+      ],
+      "answer": 1,
+      "solution": "The one-sided limits both equal 0 and $f(3) = 0$, so it is continuous. The left chord slope is $-1$ and the right chord slope is $+1$, so the difference quotient has no limit and $f'(3)$ does not exist. Option D is impossible: differentiability always implies continuity."
+    },
+    {
+      "q": "Let $f(x) = \\dfrac{x^2 - 9}{x - 3}$ for $x \\neq 3$. Which value of $f(3)$ makes $f$ continuous at $x = 3$?",
+      "options": [
+        "0",
+        "3",
+        "6",
+        "9"
+      ],
+      "answer": 2,
+      "solution": "For $x \\neq 3$, $x^2 - 9 = (x-3)(x+3)$, so $f(x) = x + 3$ and the limit at 3 is 6. Continuity requires $f(3)$ to equal that limit, so $f(3) = 6$. Option B is the limit of $x$ alone, the usual slip when the cancelling is rushed."
+    },
+    {
+      "q": "What is $\\lim_{x \\to 0} \\dfrac{\\sin 5x}{x}$?",
+      "options": [
+        "0",
+        "1",
+        "5",
+        "It does not exist"
+      ],
+      "answer": 2,
+      "solution": "Write the quotient as $5 \\cdot \\dfrac{\\sin 5x}{5x}$. As $x \\to 0$ the inner fraction tends to 1 by the standard limit, so the whole expression tends to 5. Option B is the standard limit itself, offered to anyone who forgets the factor of 5."
+    },
+    {
+      "q": "For which function is $f'(0)$ undefined although $f$ is continuous at $0$?",
+      "options": [
+        "$f(x) = x^2$",
+        "$f(x) = x^{1/3}$",
+        "$f(x) = 3x + 1$",
+        "$f(x) = \\sin x$"
+      ],
+      "answer": 1,
+      "solution": "For $x^{1/3}$ the difference quotient at 0 is $h^{-2/3}$, which blows up as $h \\to 0$: the tangent is vertical, so no finite slope exists. The other three are differentiable everywhere, with derivatives $2x$, $3$ and $\\cos x$."
+    }
+  ]
+}

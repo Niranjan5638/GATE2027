@@ -1,0 +1,257 @@
+{
+  "id": "da.s01.t03-marginal-conditional-and-joint-probability",
+  "title": "marginal, conditional and joint probability",
+  "whatItIs": [
+    "When two things can vary at once, you can describe their chances in three ways, and the words for those three ways are the subject here. Joint probability is the chance of both things happening together. Marginal probability is the chance of one thing happening, ignoring the other completely. Conditional probability is the chance of one thing happening, given that you already know the other one happened.",
+    "A simple picture keeps them apart. Suppose you have a table of people cross-tabulated by two facts, say whether they studied and whether they passed. Each cell of the table holds a joint probability. The row totals and column totals written in the margins of the table hold the marginal probabilities, and that is exactly where the name comes from. The conditional probabilities are the ratios you get by looking inside one row or one column and asking what fraction of that row a cell occupies.",
+    "The relationship between the three is a single multiplication. The chance of both things is the chance of the first, times the chance of the second given the first. Written out, $P(A \\cap B) = P(A)\\,P(B \\mid A)$. Every other identity on this page is that one equation rearranged. Divide both sides by $P(A)$ and you get the definition of the conditional probability. Sum the joint over every value of $B$ and you get the marginal.",
+    "The most common exam task is the reverse direction: you are handed a joint table and asked for a conditional, or handed conditionals and asked for a joint. Both are mechanical once the table is on paper, and both become error-prone if you work from memory. Draw the table, put the totals in the margins, and then read off whichever quantity is asked.",
+    "Independence has a clean meaning in this language. It says the conditional probability equals the marginal, so conditioning on $B$ changes nothing: $P(A \\mid B) = P(A)$. Equivalently, the joint is the product of the two marginals. You can test it on any table by comparing a cell against the product of its margins, and the test is worth running because it takes seconds and is a common sub-question.",
+    "One warning about the direction of conditioning. $P(A \\mid B)$ and $P(B \\mid A)$ are different numbers, usually very different. The chance of a positive test given disease is not the chance of disease given a positive test, even though the two sentences sound like paraphrases of each other. Keeping the bar's direction straight, and always writing which event is on which side, prevents most of the damage in this topic."
+  ],
+  "analogy": {
+    "title": "The office canteen ledger",
+    "text": "A canteen keeps a ledger for 200 employees, recording for each person whether they ordered tea or coffee, and whether they ordered a snack. The ledger has four cells: tea with snack, tea without snack, coffee with snack, coffee without snack. If you point at one cell and ask what fraction of all 200 employees it holds, you are reading a joint probability. If you ignore the snack column entirely and ask what fraction of the 200 drank tea, you are reading a marginal, and you can get it by adding the two tea cells, which is literally adding down a column into the margin. Now suppose you only care about the people who ordered a snack, so your world shrinks to that one row. Within that row, the fraction who drank tea is a conditional probability, and it is a joint divided by a marginal. The row has become the new whole. That shrinking of the world is the entire idea: condition on something and you re-scale so that the conditioned group has total probability one."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The three quantities and the operations that convert one into another. The two edges leaving the joint cell are the two questions the exam asks: sum along a row to marginalise, divide by a margin to condition.",
+    "nodes": [
+      {
+        "id": "joint",
+        "label": "Joint P(A and B)",
+        "note": "One cell of the table",
+        "group": "key"
+      },
+      {
+        "id": "marg",
+        "label": "Marginal P(A)",
+        "note": "Sum the joint over all B",
+        "group": "key"
+      },
+      {
+        "id": "cond",
+        "label": "Conditional P(A given B)",
+        "note": "Joint divided by the margin",
+        "group": "key"
+      },
+      {
+        "id": "mult",
+        "label": "Multiplication rule",
+        "note": "Joint = P(B) times P(A given B)",
+        "group": "rule"
+      },
+      {
+        "id": "total",
+        "label": "Law of total probability",
+        "note": "Weight the conditionals by the margins",
+        "group": "rule"
+      },
+      {
+        "id": "ind",
+        "label": "Independence test",
+        "note": "Cell equals product of its margins",
+        "group": "rule"
+      },
+      {
+        "id": "table",
+        "label": "Contingency table",
+        "note": "Cells, then row and column totals",
+        "group": "tool"
+      },
+      {
+        "id": "dir",
+        "label": "Direction of the bar",
+        "note": "P(A given B) is not P(B given A)",
+        "group": "check"
+      }
+    ],
+    "edges": [
+      {
+        "from": "table",
+        "to": "joint",
+        "label": "read a cell"
+      },
+      {
+        "from": "joint",
+        "to": "marg",
+        "label": "sum over the other variable"
+      },
+      {
+        "from": "joint",
+        "to": "cond",
+        "label": "divide by a margin"
+      },
+      {
+        "from": "cond",
+        "to": "mult",
+        "label": "rearrange"
+      },
+      {
+        "from": "marg",
+        "to": "total",
+        "label": "weights"
+      },
+      {
+        "from": "cond",
+        "to": "total",
+        "label": "pieces"
+      },
+      {
+        "from": "mult",
+        "to": "ind",
+        "label": "special case"
+      },
+      {
+        "from": "cond",
+        "to": "dir",
+        "label": "beware"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "Let $X$ and $Y$ be discrete random variables defined on the same probability space, with joint probability mass function $p_{X,Y}(x,y) = P(X = x, Y = y)$. The marginal mass functions are obtained by summing the joint over the variable being discarded: $p_X(x) = \\sum_{y} p_{X,Y}(x,y)$ and $p_Y(y) = \\sum_{x} p_{X,Y}(x,y)$. For a fixed value $y$ with $p_Y(y) > 0$, the conditional mass function of $X$ given $Y = y$ is $p_{X \\mid Y}(x \\mid y) = p_{X,Y}(x,y)/p_Y(y)$, which is a probability mass function in $x$ for each fixed $y$. The variables are independent precisely when $p_{X,Y}(x,y) = p_X(x)\\,p_Y(y)$ for all pairs $(x,y)$.",
+    "formulas": [
+      {
+        "name": "Multiplication rule",
+        "latex": "P(A \\cap B) = P(B)\\,P(A \\mid B) = P(A)\\,P(B \\mid A)",
+        "note": "The engine behind Bayes and behind every tree diagram. Extends to a chain: $P(A \\cap B \\cap C) = P(A)P(B \\mid A)P(C \\mid A \\cap B)$."
+      },
+      {
+        "name": "Conditional probability",
+        "latex": "P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)}, \\quad P(B) > 0",
+        "note": "The denominator is the world you have shrunk to. Dividing by $P(B)$ is what makes the conditional probabilities over all $A$ sum to one."
+      },
+      {
+        "name": "Marginalisation",
+        "latex": "P(A) = \\sum_{j} P(A \\cap B_j)",
+        "note": "Valid when the events $B_j$ partition the sample space. In table terms, add the row or column and write the total in the margin."
+      },
+      {
+        "name": "Independence check",
+        "latex": "P(A \\cap B) = P(A)\\,P(B) \\;\\Longleftrightarrow\\; P(A \\mid B) = P(A)",
+        "note": "Test one cell against the product of its two margins. If the table's cells are all equal to their margin products, the variables are independent; one mismatch is enough to refute it."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "In a class of 200 students, 120 studied regularly and 80 did not. Of the 120 who studied, 100 passed; of the 80 who did not, 30 passed. Find the joint, marginal and conditional probabilities, and test whether studying and passing are independent.",
+    "steps": [
+      {
+        "text": "Build the two-by-two table in counts. Studied and passed 100, studied and failed 20, did not study and passed 30, did not study and failed 50. Check the grand total: 100 + 20 + 30 + 50 = 200.",
+        "math": "\\begin{array}{c|cc|c} & \\text{pass} & \\text{fail} & \\text{total} \\\\ \\text{studied} & 100 & 20 & 120 \\\\ \\text{not} & 30 & 50 & 80 \\\\ \\hline \\text{total} & 130 & 70 & 200 \\end{array}"
+      },
+      {
+        "text": "Convert to joint probabilities by dividing each cell by 200. Studied and passed is 0.50, studied and failed 0.10, not studied and passed 0.15, not studied and failed 0.25. These four sum to 1.00, which is the first check.",
+        "math": "p(100)=0.50,\\; p(20)=0.10,\\; p(30)=0.15,\\; p(50)=0.25"
+      },
+      {
+        "text": "Read the marginals off the totals. The chance a student studied is 120/200 = 0.60 and the chance a student passed is 130/200 = 0.65. Confirm by summation: 0.50 + 0.10 = 0.60 along the studied row, and 0.50 + 0.15 = 0.65 down the pass column.",
+        "math": "P(S) = 0.60, \\quad P(P) = 0.65"
+      },
+      {
+        "text": "Compute the conditional probability of passing given study. Shrink the world to the 120 students who studied, of whom 100 passed, so the conditional is 100/120 = 5/6 = 0.8333. Equivalently, joint over marginal: 0.50/0.60 = 0.8333.",
+        "math": "P(\\text{pass} \\mid \\text{studied}) = \\frac{100}{120} = \\frac{0.50}{0.60} = 0.8333"
+      },
+      {
+        "text": "Compute the reverse conditional, passing given no study: 30/80 = 0.375, or 0.15/0.40 = 0.375. Notice how different it is from 0.8333, and note that the two conditionals divide different joints by different margins.",
+        "math": "P(\\text{pass} \\mid \\text{no study}) = \\frac{30}{80} = 0.375"
+      },
+      {
+        "text": "Test independence on one cell. The product of the margins is 0.60 x 0.65 = 0.39, but the observed joint is 0.50. Since 0.50 is not 0.39, studying and passing are not independent; studying raises the pass chance well above the base rate of 0.65.",
+        "math": "P(S)P(P) = 0.60 \\times 0.65 = 0.39 \\ne 0.50"
+      },
+      {
+        "text": "Rebuild the joint from the conditional as a cross-check. By the multiplication rule, $P(S)P(\\text{pass} \\mid S) = 0.60 \\times 0.8333 = 0.50$, which matches the cell. Both directions of the rule agree.",
+        "math": "0.60 \\times 0.8333 = 0.50"
+      }
+    ],
+    "answer": "The joint probabilities are 0.50, 0.10, 0.15 and 0.25. The marginals are $P(\\text{studied}) = 0.60$ and $P(\\text{passed}) = 0.65$. The conditionals are 0.8333 for passing given study and 0.375 for passing given no study. Since $0.50 \\ne 0.39$, the two attributes are dependent, and the gap between 0.8333 and 0.65 measures how much the conditioning changed the answer."
+  },
+  "procedure": {
+    "title": "How to answer the standard marginal-conditional-joint question",
+    "steps": [
+      "Draw the contingency table with one variable across the top and the other down the side, and put the totals in the margins. Do this before reading the question's numbers a second time, because the table tells you what is missing.",
+      "Decide whether the given numbers are counts or probabilities. If they are counts, keep them as counts while filling the table, since integers are easy to check, and divide by the grand total only at the end.",
+      "Fill in whatever cell can be deduced from a row or column total. In a two-by-two table, one known cell plus all margins determines everything else, so look for the subtraction that completes a row.",
+      "For a joint probability, read a single cell. For a marginal, add a full row or column. For a conditional, take the joint cell and divide by the margin of the conditioning variable, which is the row or column total that contains the cell.",
+      "Write the bar's direction explicitly before computing: the event after the vertical bar goes in the denominator. If the question asks for $P(\\text{disease} \\mid \\text{positive})$, the denominator is $P(\\text{positive})$, not $P(\\text{disease})$.",
+      "To test independence, multiply the two relevant margins and compare with the joint cell. Report the comparison, not just the verdict, because the numbers show your reasoning.",
+      "Sanity-check that every conditional lies between 0 and 1, that conditionals within one row sum to 1, and that all joint cells sum to the grand total."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Dividing by the wrong margin when computing a conditional.",
+      "engineered": "From the table above, a question asks for $P(\\text{studied} \\mid \\text{passed})$ and offers 0.8333, which is $P(\\text{passed} \\mid \\text{studied})$ with the bar reversed. The number is genuinely in the table, so it looks right.",
+      "fix": "Write the denominator in words first: 'of the people who passed'. That is 130, so the answer is 100/130 = 0.7692. If the phrase you wrote is 'of the people who studied', the answer is 100/120 instead."
+    },
+    {
+      "trap": "Treating a marginal as though it were a conditional.",
+      "engineered": "The base rate $P(\\text{passed}) = 0.65$ is offered as the answer to 'what is the chance a student passed, given that they studied'. The two numbers are close enough to look plausible, and the marginal is the first figure printed in the question.",
+      "fix": "Conditioning changes the denominator. Compare the two numbers explicitly: if the conditional differs from the marginal, the variables are dependent, and that is precisely the information the question is testing."
+    },
+    {
+      "trap": "Assuming independence because the joint looks 'about like' the product.",
+      "engineered": "A table with a joint of 0.24 against a margin product of 0.25 is described as 'approximately independent', and an option states the variables are independent. Independence is an exact equality, and a near miss is still dependence.",
+      "fix": "State the test as an equation and answer yes or no on the equality, with the two numbers side by side. Do not round a joint to force a match."
+    },
+    {
+      "trap": "Summing conditionals instead of weighting them when a total is wanted.",
+      "engineered": "With two groups of very different sizes, the options for an overall rate include the plain average of the two conditionals. In the worked example that average is $(0.8333+0.375)/2 = 0.604$, whereas the true overall rate is 0.65.",
+      "fix": "A total probability is a weighted average, with the group sizes as weights. Compute $0.60 \\times 0.8333 + 0.40 \\times 0.375 = 0.65$, which is the marginal, not the unweighted mean."
+    },
+    {
+      "trap": "Filling a table so that rows sum correctly but columns do not.",
+      "engineered": "A question supplies three of four cells as probabilities and asks for the fourth, and one option makes the row sums work while breaking the grand total. Readers check the row they were working on and stop.",
+      "fix": "Always close the loop: after filling the last cell, add both ways and confirm the grand total. In a two-by-two table both row sums and both column sums must agree with the same total."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "In a survey of 500 people, 200 are smokers and 60 of those have a cough; 45 of the 300 non-smokers have a cough. What is the probability that a person is a smoker and has a cough?",
+      "options": [
+        "0.30",
+        "0.12",
+        "0.40",
+        "0.62"
+      ],
+      "answer": 1,
+      "solution": "The joint cell is 60 people out of 500, so $60/500 = 0.12$. Option C is the marginal probability of smoking, $200/500 = 0.40$, and option A is the conditional $60/200 = 0.30$ — the two get swapped when the bar is ignored."
+    },
+    {
+      "q": "Using the same survey, what is the probability that a person with a cough is a smoker?",
+      "options": [
+        "0.30",
+        "0.12",
+        "0.5714",
+        "0.24"
+      ],
+      "answer": 2,
+      "solution": "The conditioning event is 'has a cough', which covers 60 + 45 = 105 people, of whom 60 are smokers. So $60/105 = 0.5714$. Option A is the reverse conditional $60/200 = 0.30$."
+    },
+    {
+      "q": "$X$ and $Y$ have joint probabilities $p(0,0) = 0.3$, $p(0,1) = 0.2$, $p(1,0) = 0.1$, $p(1,1) = 0.4$. Are $X$ and $Y$ independent?",
+      "options": [
+        "Yes, because all four joints are positive",
+        "No, because $P(X{=}0)P(Y{=}0) = 0.20 \\ne 0.30$",
+        "Yes, because the joints sum to 1",
+        "Cannot be determined from the table"
+      ],
+      "answer": 1,
+      "solution": "The margins are $P(X{=}0) = 0.3 + 0.2 = 0.5$ and $P(Y{=}0) = 0.3 + 0.1 = 0.4$, so the product is $0.5 \\times 0.4 = 0.20$ against a joint of 0.30. The equality fails, so the variables are dependent. Summing to 1 and having positive cells say nothing about independence."
+    },
+    {
+      "q": "If $P(A) = 0.5$, $P(B) = 0.4$ and $P(A \\mid B) = 0.3$, what is $P(B \\mid A)$?",
+      "options": [
+        "0.24",
+        "0.375",
+        "0.3",
+        "0.12"
+      ],
+      "answer": 0,
+      "solution": "First the joint: $P(A \\cap B) = P(B)P(A \\mid B) = 0.4 \\times 0.3 = 0.12$. Then $P(B \\mid A) = 0.12/0.5 = 0.24$. Option B is the same joint divided by 0.32 by mistake, and option C assumes the bar direction does not matter."
+    }
+  ]
+}

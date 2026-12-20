@@ -1,0 +1,248 @@
+{
+  "id": "cs.s03.t03-design-of-control-unit-hardwired-and",
+  "title": "Design of control unit – hardwired and microprogrammed",
+  "whatItIs": [
+    "Every computer does its work by switching small parts on and off in a fixed order. Something inside the machine has to decide which part switches on next, and how long it stays on. That decision-maker is the control unit, and this page is about the two standard ways of building it.",
+    "The control unit takes two things as input: the operation code of the instruction currently being executed, and the step of the instruction we have reached according to the clock. From those it produces the control signals themselves — read this register, add these two values, write the result here, put that address on the bus. Signals that must never be active together are kept apart, and signals that must act in sequence are separated by clock steps. The control unit is therefore a small machine whose output is a pattern of wires going high and low, one pattern per step.",
+    "In hardwired control those signals come from fixed logic gates. An instruction decoder turns the operation code into one active line out of $2^m$; a step counter driven by the clock marks which step of the instruction we are in; and a block of combinational logic combines the two to drive each control signal. Nothing can be changed without redesigning the gates, but nothing is slower either, because a signal is produced by a few gate delays and no memory access sits in its path.",
+    "In microprogrammed control the signals come from a memory. Each instruction is broken into micro-operations, each micro-operation is described by a microinstruction held in a control memory, and a microinstruction is simply a wide word whose bits are the control signals. A microprogram counter walks through these words, and a sequencing field inside each word says what the next address should be: the next word in sequence, a jump into a named routine, or a branch on a condition such as the zero flag.",
+    "The width of the microinstruction is the main design decision. A horizontal microinstruction gives one bit per control signal, so every signal that might fire in the same step has its own bit and fires immediately; the word is wide, but the microprogram is short and needs no decoding. A vertical microinstruction packs groups of mutually exclusive signals into small fields, so the word is narrow and the control memory is small, but a decoder must be added in the signal path and more steps are usually needed.",
+    "In one line: hardwired control is faster and cheaper for a small, fixed instruction set; microprogrammed control pays one control-memory access per step but is far easier to change, which is why machines with large or evolving instruction sets chose it. Exam questions concentrate on the microprogrammed version, because that is the one that produces arithmetic — you can count bits, words and steps."
+  ],
+  "analogy": {
+    "title": "A signal box and a procedure book",
+    "text": "An old railway signal box has a lever for every point and every signal on the line, and the signaller pulls a fixed set of levers in a fixed order for each train movement. The wiring decides everything, and adding a new platform means rewiring the box: that is hardwired control. Now replace the box with a clerk who reads the next line of a printed procedure book. Each line says exactly which levers to pull and which line to read next, so a new platform is a new page rather than new wiring — but every action now costs a moment while the clerk looks up the line. That is microprogrammed control, and the book is the control memory. A book that lists every lever in full is a horizontal microinstruction; a book that says \"lever 3 of group B\" and leaves the clerk to work out which lever that is, is a vertical one."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The control unit in the middle, fed by the instruction and the clock, with its two implementations branching off and both ending in the same control signals.",
+    "nodes": [
+      {
+        "id": "inp",
+        "label": "Opcode and flags",
+        "note": "what the instruction asks for",
+        "group": "input"
+      },
+      {
+        "id": "cu",
+        "label": "Control unit",
+        "note": "decides each step",
+        "group": "key"
+      },
+      {
+        "id": "hw",
+        "label": "Hardwired",
+        "note": "gates, fixed",
+        "group": "key"
+      },
+      {
+        "id": "dec",
+        "label": "Instruction decoder",
+        "note": "one line active out of 2^m"
+      },
+      {
+        "id": "gate",
+        "label": "Combinational logic",
+        "note": "combines step and opcode"
+      },
+      {
+        "id": "micro",
+        "label": "Microprogrammed",
+        "note": "stored words",
+        "group": "key"
+      },
+      {
+        "id": "cm",
+        "label": "Control memory",
+        "note": "N words of w bits"
+      },
+      {
+        "id": "upc",
+        "label": "Micro-sequencer",
+        "note": "next-address field"
+      },
+      {
+        "id": "out",
+        "label": "Control signals",
+        "note": "to the datapath"
+      }
+    ],
+    "edges": [
+      {
+        "from": "inp",
+        "to": "cu"
+      },
+      {
+        "from": "cu",
+        "to": "hw",
+        "label": "build one way"
+      },
+      {
+        "from": "cu",
+        "to": "micro",
+        "label": "or the other"
+      },
+      {
+        "from": "hw",
+        "to": "dec"
+      },
+      {
+        "from": "dec",
+        "to": "gate"
+      },
+      {
+        "from": "micro",
+        "to": "cm"
+      },
+      {
+        "from": "cm",
+        "to": "upc"
+      },
+      {
+        "from": "gate",
+        "to": "out"
+      },
+      {
+        "from": "upc",
+        "to": "out"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A control unit is the sequential and combinational logic that maps the contents of the instruction register together with the current clock step onto the set of control signals that drive the datapath for that step. Hardwired control realises that mapping directly as a network of gates fed by an instruction decoder and a step counter. Microprogrammed control realises it as a stored program: a control memory of $N$ words, each $w$ bits wide, addressed by a microprogram counter and sequenced by a next-address field, with each bit of the word standing for one control signal (horizontal) or one field of encoded signals (vertical).",
+    "formulas": [
+      {
+        "name": "Control memory capacity",
+        "latex": "C = N \\times w \\ \\text{bits}",
+        "note": "With $N = 256$ words of $w = 32$ bits the store holds $256 \\times 32 = 8192$ bits, which is 1024 bytes."
+      },
+      {
+        "name": "Vertical field width",
+        "latex": "b = \\left\\lceil \\log_2 (k+1) \\right\\rceil",
+        "note": "$k$ mutually exclusive signals in one field also need a code for \"none active\", so the count is $k+1$: four signals need 3 bits, because 2 bits give only 4 codes."
+      },
+      {
+        "name": "Next-address field width",
+        "latex": "a = \\left\\lceil \\log_2 N \\right\\rceil",
+        "note": "$N$ microinstructions need $a$ bits to name any one of them; 256 words need 8 bits, and a 5-bit field can reach only 32 of them."
+      },
+      {
+        "name": "Instruction time and speedup",
+        "latex": "T = s \\cdot t_c, \\qquad S = \\frac{T_{\\text{hardwired}}}{T_{\\text{micro}}}",
+        "note": "$s$ is the number of clock steps (microinstructions) the instruction needs and $t_c$ the clock period; the ratio is meaningful only when both designs use the same step count."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A microprogrammed control unit has a control memory of 256 microinstructions, each 32 bits wide. Of the 32 bits, 24 are direct control signals, 3 select a branch condition, and 5 hold the next microinstruction address. (a) How many bits does the control memory hold? (b) Is the next-address field wide enough? (c) The 24 control signals fall into 6 groups of 4 mutually exclusive signals; what is the word width after vertical encoding of each group, and what does the control memory now hold? (d) If an instruction needs 7 microinstructions and the clock period is 20 ns, how long does it take, and how does that compare with a hardwired unit that needs the same 7 steps at 12 ns?",
+    "steps": [
+      {
+        "text": "Part (a): multiply the number of words by the width. 256 times 32 gives 8192 bits, and dividing by 8 gives 1024 bytes, that is 1 KiB.",
+        "math": "C = 256 \\times 32 = 8192\\ \\text{bits} = 1024\\ \\text{B}"
+      },
+      {
+        "text": "Part (b): a 5-bit field can name 2 to the power 5, which is 32 locations. The memory has 256 = 2 to the power 8 words, so the field is 3 bits short and must be 8 bits wide. The design as stated is broken.",
+        "math": "2^5 = 32 < 256 = 2^8"
+      },
+      {
+        "text": "Part (c): each group holds 4 mutually exclusive signals plus the \"none active\" case, so 5 codes. Three bits give 8 codes and 2 bits give only 4, so the ceiling of log base 2 of 5 is 3 bits per group. Six groups cost 6 times 3 = 18 bits, against 24 before, a saving of 6 bits per word.",
+        "math": "\\left\\lceil \\log_2 5 \\right\\rceil = 3,\\quad 6 \\times 3 = 18,\\quad 24 - 18 = 6"
+      },
+      {
+        "text": "Now rebuild the word: 18 control bits plus 3 condition bits plus the 8-bit address field gives 29 bits. The address field grew from 5 to 8 bits, handing back 3 of the 6 bits saved. The control memory becomes 256 times 29 = 7424 bits, a saving of 8192 minus 7424 = 768 bits, which is 256 times 3 as expected.",
+        "math": "w' = 18+3+8 = 29,\\quad C' = 256 \\times 29 = 7424\\ \\text{bits}"
+      },
+      {
+        "text": "Part (d): 7 microinstructions at 20 ns each gives 140 ns per instruction. The hardwired unit needs 7 steps at 12 ns, that is 84 ns. The extra cost is 140 minus 84 = 56 ns, a factor of 140 divided by 84, which is about 1.67.",
+        "math": "T_{\\text{micro}} = 7 \\times 20 = 140\\ \\text{ns},\\quad T_{\\text{hw}} = 7 \\times 12 = 84\\ \\text{ns},\\quad \\frac{140}{84} \\approx 1.67"
+      }
+    ],
+    "answer": "The control memory holds 8192 bits (1 KiB). The 5-bit next-address field is too narrow and must be 8 bits. Vertical encoding of the six groups gives a 29-bit word and 7424 bits of control memory, a saving of 768 bits. An instruction takes 140 ns against 84 ns hardwired, so microprogramming costs a factor of about 1.67 here — the price of being able to change the instruction set by rewriting the control memory."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Decide which style the question describes. Words like 'decoder', 'step counter', 'gates' and 'sequence counter' mean hardwired; 'control memory', 'microinstruction', 'microprogram counter' or 'sequencing field' mean microprogrammed.",
+      "If a width and a count are given, multiply them to get capacity in bits, then divide by 8 only if the question asks for bytes. State the unit in the final line.",
+      "Check every field width against what it must address or count. Address fields need the ceiling of log base 2 of the number of locations; a field that selects among mutually exclusive signals needs the ceiling of log base 2 of (signals + 1).",
+      "For a horizontal-versus-vertical question, ask how many signals can be active in the same step. Those that can be active together must have separate bits; those that never are can share one encoded field.",
+      "For a sequencing question, look at the next-address field. If the field cannot name every microinstruction in the memory, the design needs a mapping table, a wider field, or a paged scheme — say which.",
+      "For timing, multiply the number of microinstructions by the clock period. Compare the two designs only at equal step counts, and say so, because a hardwired unit often needs fewer steps.",
+      "Finish with the quantity and the unit the question asked for, plus one sentence on the trade-off, so a marker can see you understood why the numbers differ."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Reporting the size of a control memory in words instead of bits.",
+      "engineered": "The question gives 256 microinstructions of 32 bits and offers 256 and 8192 side by side. 256 is the number of words, which is a count and not a size, and it is always the first tempting option.",
+      "fix": "Multiply words by width first, on its own line. Convert to bytes only if asked, and remember 32 bits is 4 bytes."
+    },
+    {
+      "trap": "Using the ceiling of log base 2 of k for a vertical field instead of k+1.",
+      "engineered": "Four mutually exclusive signals look like 2 bits, and 2 is printed as an option. But the field must also be able to say 'none of them', which makes 5 codes and 3 bits.",
+      "fix": "Count codes, not signals: k signals plus the idle code, then take the ceiling of log base 2 of that count. 2 signals take 2 bits, 3 or 4 take 3, 5 to 8 take 4."
+    },
+    {
+      "trap": "Reversing the trade-off between the two designs.",
+      "engineered": "An option says hardwired control is flexible and microprogrammed control is fast. Both halves sound plausible and both are backwards.",
+      "fix": "Remember the direction: hardwired is fast and rigid; microprogrammed is one memory access slower but editable by rewriting a word."
+    },
+    {
+      "trap": "Encoding all control signals into one field.",
+      "engineered": "All 24 signals in one field needs only the ceiling of log base 2 of 25, which is 5 bits, and a saving of 19 bits is offered as the answer. That is only valid if no two signals ever fire together, which is false for a datapath.",
+      "fix": "Group by simultaneity. Signals that can be active in the same step must stay in separate fields; only mutually exclusive ones may share."
+    },
+    {
+      "trap": "Treating microinstructions as machine instructions.",
+      "engineered": "The question counts microinstructions per instruction and then asks for CPI, and the option equal to the microinstruction count is offered as the CPI of the machine.",
+      "fix": "A machine instruction occupies exactly one CPI slot; its microinstructions are clock steps inside that slot. Divide the step count by the number of machine instructions, not the other way round."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A control memory holds 512 microinstructions of 40 bits each. What is its capacity?",
+      "options": [
+        "512 bits",
+        "20,480 bits",
+        "2,048 bits",
+        "20,480 bytes"
+      ],
+      "answer": 1,
+      "solution": "512 times 40 = 20,480 bits. Option A is the word count, option C drops a factor of ten, and option D changes the unit from bits to bytes without dividing by 8."
+    },
+    {
+      "q": "Eight control signals are mutually exclusive and are packed into a single vertical field. How many bits does the field need?",
+      "options": [
+        "3",
+        "4",
+        "8",
+        "9"
+      ],
+      "answer": 1,
+      "solution": "Eight signals plus the 'none active' code make 9 codes. Three bits give 8 codes, which is one short, so 4 bits are needed. Option A forgets the idle code, and option C is the horizontal width."
+    },
+    {
+      "q": "Which statement about the two control designs is correct?",
+      "options": [
+        "Hardwired control is easy to modify but slower than microprogrammed control",
+        "Microprogrammed control needs a control memory access that hardwired control does not",
+        "Microprogrammed control always needs fewer clock steps per instruction",
+        "Hardwired control cannot implement a branch instruction"
+      ],
+      "answer": 1,
+      "solution": "The microinstruction must be fetched from the control memory before its bits can drive the datapath, and that access is the extra delay. Options A and C reverse the trade-off, and option D is simply false: branches are decoded in hardware all the time."
+    },
+    {
+      "q": "A microprogrammed unit needs 5 microinstructions of 25 ns per instruction; the hardwired version of the same design needs 5 steps of 15 ns. What are the two instruction times?",
+      "options": [
+        "125 ns and 75 ns",
+        "100 ns and 75 ns",
+        "125 ns and 100 ns",
+        "5 ns and 5 ns"
+      ],
+      "answer": 0,
+      "solution": "5 times 25 = 125 ns and 5 times 15 = 75 ns. Option B multiplies by 4 steps instead of 5, and option D confuses the number of steps with the time."
+    }
+  ]
+}

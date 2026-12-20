@@ -1,0 +1,209 @@
+{
+  "id": "cs.s08.t04-cpu-and-i-o-scheduling",
+  "title": "CPU and I/O scheduling",
+  "whatItIs": [
+    "Most machines have far more work waiting to be done than they have units able to do it. Something therefore has to decide, each time one unit falls free, which waiting piece of work gets it. A scheduling policy is exactly that rule of choice, written down once and then applied again and again, thousands of times a second, without anybody watching.",
+    "The work itself alternates between two very different moods. A program calculates for a while, then stops and asks a disk or a keyboard or a network for something, sits idle while the answer is fetched, and calculates again. While it sits idle, the unit that does the calculating is wasted unless a different program is allowed to use it. So there are two queues to manage, not one: which program gets the calculating unit, and in what order the waiting requests for the disk are served.",
+    "For the first queue the standard policies are first-come-first-served, shortest job first, shortest remaining time first, priority order, round robin with a fixed time slice called a quantum, and multilevel feedback queues that move jobs between several round-robin queues. They differ along two axes. One axis is whether a running process can be pushed aside when something more urgent arrives, which is called preemptive, or is always allowed to finish, which is called non-preemptive. The other axis is whether the policy needs to know how long each job will compute, a number no program announces in advance, so it must be guessed from past behaviour.",
+    "Three numbers describe any finished schedule, and every question on this topic reduces to them. Turnaround time is completion time minus arrival time. Waiting time is turnaround time minus the time the process actually spent computing. Response time is the moment it first got the unit minus its arrival. Shortest job first gives the smallest possible average waiting time when nothing may be preempted, and shortest remaining time first gives the smallest when preemption is allowed. Neither can be implemented honestly without guessing burst lengths, and both can starve a long job while short ones keep arriving.",
+    "The second queue is the disk. A disk head must travel to the right track before anything can be read, so the order in which requests are served changes the total distance the head covers. First-come-first-served is fair and slow. Shortest-seek-time-first always takes the nearest request and can starve the far tracks. SCAN sweeps from one end of the surface to the other and back, like a lift, serving everything it passes. C-SCAN sweeps one way only and jumps back without serving on the return, which makes waiting times more even. LOOK is SCAN that turns around at the last pending request instead of at the physical end of the disk.",
+    "Questions here are almost always arithmetic on a timeline: draw the chart of who ran when, read off completion times, and compute the two averages, then repeat for a second policy on the same input and compare. The conceptual version asks which policy is optimal, or whether a quantum of 1 is better than a quantum of 10, and it is settled by the metrics above rather than by preference. The one thing the arithmetic never forgives is a process appearing on the timeline before it has arrived."
+  ],
+  "analogy": {
+    "title": "One doctor, a waiting room, and a records clerk",
+    "text": "A clinic has a single doctor and a waiting room. Patients arrive at different minutes and need different lengths of consultation: one is in and out in five minutes for a form, another needs twenty. The receptionist must decide who is called next. Calling them strictly in arrival order is fair but lets a five-minute case sit behind a twenty-minute one. Calling the quickest case first shrinks the average wait dramatically, and if the receptionist is allowed to interrupt a long consultation when a quick case walks in, the average shrinks again, at the price of the long case never finishing while quick ones keep arriving. Meanwhile a second person, the records clerk, must fetch folders from shelves along a corridor. Walking to folders in the order the requests arrived means walking the corridor many times, so the clerk instead takes whatever folder is nearest and keeps going in the same direction, turning round only at the far end. That is the same trade, one for the doctor and one for the corridor."
+  },
+  "diagram": {
+    "kind": "lab",
+    "component": "sched",
+    "caption": "A scheduling lab. Load the four processes given in the parameters, then switch the policy between first-come-first-served, shortest job first, shortest remaining time first and round robin, and watch two things: the order the bars appear on the timeline, and the average waiting time printed underneath. Then shrink the round-robin quantum from 4 to 1 and watch the number of context switches climb while the average wait falls. Finally give one process a large burst and a late arrival, and watch it starve under shortest-remaining-time-first.",
+    "params": {
+      "algorithms": [
+        "FCFS",
+        "SJF",
+        "SRTF",
+        "RR",
+        "Priority"
+      ],
+      "quantum": 4,
+      "processes": [
+        {
+          "id": "P1",
+          "arrival": 0,
+          "burst": 7
+        },
+        {
+          "id": "P2",
+          "arrival": 2,
+          "burst": 4
+        },
+        {
+          "id": "P3",
+          "arrival": 4,
+          "burst": 1
+        },
+        {
+          "id": "P4",
+          "arrival": 5,
+          "burst": 4
+        }
+      ]
+    }
+  },
+  "formal": {
+    "definition": "A CPU scheduler is a function that, at every moment the processor becomes free, selects one process from the set of ready processes to run next. For a process $i$ with arrival time $a_i$, total burst $b_i$ and completion time $C_i$, its turnaround time is $T_i = C_i - a_i$ and its waiting time is $W_i = T_i - b_i$. A policy is preemptive if it may remove a running process in favour of another, and non-preemptive otherwise. A disk scheduler instead orders a set of cylinder requests against a current head position, and its cost is the total head movement in cylinders.",
+    "formulas": [
+      {
+        "name": "Turnaround and waiting time",
+        "latex": "T_i = C_i - a_i, \\qquad W_i = T_i - b_i = C_i - a_i - b_i",
+        "note": "Turnaround counts everything from arrival to finish, including waiting and computing. Waiting counts only the time not computing, so it is turnaround minus the burst. The averages are the two sums divided by $n$, and they must satisfy $\\sum T_i = \\sum W_i + \\sum b_i$; if your two columns break that identity, one of them is wrong."
+      },
+      {
+        "name": "Shortest job first is optimal",
+        "latex": "\\text{SJF}: \\; \\bar{W} \\le \\bar{W}(\\text{any non-preemptive policy})",
+        "note": "True when all processes are available at the same time and no preemption is allowed; the exchange argument swaps any inversion of two adjacent jobs and never increases the average. With different arrival times the same statement needs shortest remaining time first instead."
+      },
+      {
+        "name": "Round robin worst case",
+        "latex": "W_{\\max} \\le (n-1)q",
+        "note": "With $n$ ready processes and quantum $q$, a process waits at most $(n-1)q$ for its own next turn; a small quantum improves response time but adds a context switch per slice, and the switch cost is pure overhead."
+      },
+      {
+        "name": "Disk head movement",
+        "latex": "\\text{movement} = \\sum_{k} \\left| c_{k+1} - c_k \\right|",
+        "note": "The sum of absolute differences between consecutive cylinder numbers, starting from the current head position. This is the number every disk-scheduling question asks for."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Four processes arrive as follows: P1 at 0 with burst 7, P2 at 2 with burst 4, P3 at 4 with burst 1, P4 at 5 with burst 4. Schedule them with shortest remaining time first and find the average turnaround time and the average waiting time. Then do the same for first-come-first-served in arrival order.",
+    "steps": [
+      {
+        "text": "Write the arrival column and nothing else yet. At time 0 only P1 exists, so P1 must run from 0. At time 2, P1 has used 2 of its 7 units and has 5 left, while the newly arrived P2 needs 4. Since 4 is less than 5, P2 preempts P1.",
+        "math": "t=2:\\; \\text{rem}(P_1)=7-2=5,\\; b(P_2)=4,\\; 4<5 \\Rightarrow \\text{switch}"
+      },
+      {
+        "text": "At time 4, P2 has used 2 of its 4 units and has 2 left, and P3 arrives needing only 1. Since 1 is less than 2, P3 preempts P2. P3 finishes immediately at time 5, so its completion time is 5.",
+        "math": "t=4:\\; \\text{rem}(P_2)=4-2=2,\\; b(P_3)=1 \\Rightarrow P_3 \\text{ runs},\\; C_3=5"
+      },
+      {
+        "text": "At time 5, P4 arrives with burst 4. The candidates are P1 with 5 left, P2 with 2 left and P4 with 4. The smallest is P2, so P2 resumes and runs its remaining 2 units from 5 to 7.",
+        "math": "t=5:\\; \\text{rem}(P_1)=5,\\; \\text{rem}(P_2)=2,\\; b(P_4)=4 \\Rightarrow P_2,\\; C_2=7"
+      },
+      {
+        "text": "At time 7 the candidates are P1 with 5 left and P4 with 4. P4 is smaller, so P4 runs from 7 to 11 and finishes there. P1 then runs alone from 11 to 16.",
+        "math": "t=7:\\; 4<5 \\Rightarrow P_4 \\text{ on } [7,11),\\; C_4=11;\\; P_1 \\text{ on } [11,16),\\; C_1=16"
+      },
+      {
+        "text": "The timeline is therefore P1 [0,2), P2 [2,4), P3 [4,5), P2 [5,7), P4 [7,11), P1 [11,16). Compute turnaround for each as completion minus arrival: P1 16-0 = 16, P2 7-2 = 5, P3 5-4 = 1, P4 11-5 = 6.",
+        "math": "T = (16,\\,5,\\,1,\\,6),\\; \\sum T = 28,\\; \\bar{T} = 28/4 = 7"
+      },
+      {
+        "text": "Subtract each burst to get waiting time: P1 16-7 = 9, P2 5-4 = 1, P3 1-1 = 0, P4 6-4 = 2. The sum is 12, so the average waiting time is 3. Check against the identity: 12 + (7+4+1+4) = 12 + 16 = 28, which equals the turnaround sum, so the two columns agree.",
+        "math": "W = (9,\\,1,\\,0,\\,2),\\; \\sum W = 12,\\; \\bar{W} = 3"
+      },
+      {
+        "text": "Now first-come-first-served in arrival order P1, P2, P3, P4, with no preemption. P1 runs 0 to 7, P2 7 to 11, P3 11 to 12, P4 12 to 16. Turnarounds are 7, 9, 8, 11 summing to 35, so the average is 8.75; waiting times are 0, 5, 7, 7 summing to 19, so the average is 4.75. The identity holds again: 19 + 16 = 35.",
+        "math": "\\bar{T}_{\\text{FCFS}} = 35/4 = 8.75,\\qquad \\bar{W}_{\\text{FCFS}} = 19/4 = 4.75"
+      }
+    ],
+    "answer": "Shortest remaining time first gives average turnaround 7 and average waiting 3; first-come-first-served gives 8.75 and 4.75 on the same input. Note that P1 is interrupted twice and finishes last in both cases — the gain goes to the short jobs, and the long job pays for it."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Copy the process table into two extra blank columns headed C and rem, and copy the arrival times exactly as printed. Never assume a common start time when arrival times are given; that single slip is the most expensive one available.",
+      "Draw the timeline as a strip of intervals, not as a bar chart. Walk the clock from 0 and, at every instant when either a process arrives or the running one finishes, write down who is running and until when.",
+      "Apply the policy's rule at each of those instants only. For non-preemptive policies a running process cannot be displaced, so an arrival in the middle of a slice changes nothing until the slice ends; for preemptive ones compare the newcomer's burst against the runner's remaining time and switch only if the newcomer is strictly smaller.",
+      "Under round robin, keep an explicit queue on paper. When a slice expires, put the process at the back only if it still has work left; if its remaining time is exactly zero it is finished and must not be re-queued.",
+      "Read completion times off the timeline, then compute turnaround as completion minus arrival for every process, one line each, writing the subtraction out rather than doing it in your head.",
+      "Compute waiting time as turnaround minus burst. Then verify with the identity: the sum of turnarounds must equal the sum of waiting times plus the sum of bursts. If it does not, stop and find the arithmetic error before averaging.",
+      "Average by dividing each sum by the number of processes, and keep the fraction as well as the decimal. If the question offers options, an unsimplified fraction identifies the right one more reliably than a rounded decimal.",
+      "For a disk question, list the requests and the current head position, write the visiting order the policy produces, and sum the absolute differences between consecutive positions, starting from the head and ending at the last served cylinder."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Starting every process at time 0 even though arrival times are given.",
+      "engineered": "The paper supplies arrival times and then offers an average waiting time that is perfectly consistent with the schedule in which all four processes were queued at zero. It is a correct answer to a different question, and it is usually the most attractive option on the page.",
+      "fix": "Write the arrival column first and police it. No process may appear on the timeline before its arrival, and the processor may sit idle while the only ready work has not arrived yet. If your first bar starts at 0 and the first arrival is at 2, you have already lost."
+    },
+    {
+      "trap": "Treating shortest job first and shortest remaining time first as one policy.",
+      "engineered": "A question says shortest job first and offers the schedule in which a long job was cut short when a shorter one arrived. That schedule is correct for the preemptive version, so the distractor is not a wrong calculation but a wrong policy.",
+      "fix": "Read the words. Shortest job first, non-preemptive: once a process starts it finishes, and the choice is made only when the processor frees. Shortest remaining time first, preemptive: compare remaining times at every arrival. If the question wants the smaller average of the two, that is the preemptive one."
+    },
+    {
+      "trap": "Computing waiting time as completion minus arrival.",
+      "engineered": "That is turnaround, and it is offered as an option that is larger than the correct average by exactly the average burst. Students who average it and see a plausible number rarely go back.",
+      "fix": "Waiting time is turnaround minus burst. Apply the identity check every time: sum of turnaround must equal sum of waiting plus sum of bursts. The two minutes it takes is the cheapest insurance in this topic."
+    },
+    {
+      "trap": "Re-queueing a process whose burst ends exactly on a quantum boundary.",
+      "engineered": "With quantum 4 and a process needing exactly 8, students place it back in the queue after the second slice and then give it a third, which shifts every later completion time and inflates the whole average.",
+      "fix": "At the end of each slice ask whether remaining time is zero. If it is, the process completes at that instant, its completion time is written down, and it leaves the queue permanently. A process may only be re-queued when remaining time is strictly positive."
+    },
+    {
+      "trap": "Assuming shortest-seek-time-first minimises total head movement.",
+      "engineered": "An option claims shortest-seek-time-first is optimal because it always takes the nearest request. Greedy nearest-neighbour is not optimal: on some request sets another order covers fewer cylinders in total, and the option is built to reward the word 'nearest'.",
+      "fix": "Shortest-seek-time-first is a heuristic, not a theorem. Compute the sum for the order you are given, and only claim minimality if the question asks you to enumerate. Remember also that it starves far requests, which is the property SCAN exists to fix."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Four processes all arrive at time 0 with bursts 6, 8, 7 and 3, listed in that order. Under shortest job first, what is the average waiting time?",
+      "options": [
+        "10.25",
+        "7.0",
+        "6.75",
+        "5.5"
+      ],
+      "answer": 1,
+      "solution": "Shortest job first runs 3, then 6, then 7, then 8. Waiting times are 0, 3, 3+6 = 9, and 3+6+7 = 16, summing to 28, so the average is 28/4 = 7.0. Option A is the first-come-first-served average: 0 + 6 + 14 + 21 = 41, giving 10.25."
+    },
+    {
+      "q": "Three processes all arrive at time 0 with bursts P1 = 5, P2 = 4, P3 = 1, in that order. With round robin and quantum 4, what is the average waiting time?",
+      "options": [
+        "4.0",
+        "5.0",
+        "5.67",
+        "8.0"
+      ],
+      "answer": 2,
+      "solution": "P1 runs 0-4 leaving 1, and goes to the back. P2 runs 4-8 and finishes. P3 runs 8-9 and finishes. P1 runs 9-10 and finishes. Completion times are P1 10, P2 8, P3 9, so turnarounds are 10, 8, 9 and waiting times are 10-5 = 5, 8-4 = 4, 9-1 = 8, summing to 17 and averaging 5.67. Option C is that value; option D counts P1's second slice twice."
+    },
+    {
+      "q": "P1 arrives at 0 with burst 8 and P2 arrives at 1 with burst 4. Under shortest remaining time first, what is the average waiting time?",
+      "options": [
+        "2.0",
+        "3.0",
+        "4.0",
+        "1.0"
+      ],
+      "answer": 0,
+      "solution": "P1 runs from 0 to 1 with 7 left. At time 1, 4 < 7, so P2 runs 1 to 5 and finishes with waiting 0. P1 then runs 5 to 12, with waiting 12 - 0 - 8 = 4. The average is (4+0)/2 = 2.0. Option C is P1's waiting alone, offered as if it were the average."
+    },
+    {
+      "q": "The disk head is at cylinder 53 and requests are pending for 98, 183, 37, 122, 14, 124, 65 and 67. Using shortest-seek-time-first, what is the total head movement?",
+      "options": [
+        "236",
+        "208",
+        "177",
+        "640"
+      ],
+      "answer": 0,
+      "solution": "From 53 go to 65 (12), 67 (2), 37 (30), 14 (23), then 98 (84), 122 (24), 124 (2), 183 (59). Sum: 12+2+30+23+84+24+2+59 = 236. Option C is the partial sum if you stop after 124, and option D is the total for serving in the order printed."
+    },
+    {
+      "q": "Which statement about scheduling policies is correct?",
+      "options": [
+        "Shortest job first always beats shortest remaining time first on average waiting time",
+        "First-come-first-served can never starve a process",
+        "Round robin with a smaller quantum always gives a smaller average turnaround time",
+        "Priority scheduling never needs preemption to be well defined"
+      ],
+      "answer": 1,
+      "solution": "First-come-first-served serves in arrival order, so every process eventually runs; it is slow but starvation-free. Option A reverses the true relationship: with arrivals, preemption can only help the average. Option C is false because a tiny quantum spends most of the time switching. Option D is false: priority scheduling must state whether it is preemptive, since that changes the schedule."
+    }
+  ]
+}

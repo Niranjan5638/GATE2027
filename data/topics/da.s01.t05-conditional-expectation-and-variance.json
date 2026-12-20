@@ -1,0 +1,261 @@
+{
+  "id": "da.s01.t05-conditional-expectation-and-variance",
+  "title": "conditional expectation and variance",
+  "whatItIs": [
+    "An average tells you what to expect from a quantity over many repetitions. A conditional average tells you what to expect when you already know something else. If the average marks in a class are 62, but the average for students who attended every lecture is 71, then 71 is a conditional average, and 62 is the plain one.",
+    "The idea is simple to state and surprisingly powerful. You compute the ordinary average separately inside each group, and you get a different number for each group. Those group averages, one per group, form a new quantity that depends on which group you are in. Conditional expectation is that new quantity, and it is itself random, because which group you land in is random.",
+    "Conditional variance is the same move applied to spread. Within each group you measure how far the members sit from their own group average, and you get a variance per group. The conditional variance is that group variance, again random because the group is random. Two groups can have the same average and wildly different conditional variances, and the exam likes that contrast.",
+    "The reason this topic matters is one identity, called the law of total expectation, which says the overall average is the average of the conditional averages. It sounds like a tautology and it is, but it converts a hard computation into two easy ones. If you can find the answer by first conditioning on something informative, you usually should. The companion identity for variance splits the total spread into a part explained by the grouping and a part left over inside the groups.",
+    "That variance split is the same arithmetic as analysis of variance, and it is worth seeing as one idea rather than two. Total variance equals the variance of the conditional means plus the average of the conditional variances. The first term measures how much the group averages differ from each other; the second measures how much the members churn around inside their groups. A good predictor makes the first term large and the second small.",
+    "In the paper the questions come in three shapes: compute a conditional expectation from a joint table, compute an unconditional expectation by conditioning on a variable you were not asked about, and compute a variance using the decomposition. All three run on the same small table, so learn the table mechanics and the three questions become one."
+  ],
+  "analogy": {
+    "title": "The two-bus commute",
+    "text": "You take one of two buses to work. On most days you catch the fast bus, and on the rest the slow one. The fast bus takes 20 minutes; the slow bus takes 50. On 80 per cent of days you catch the fast bus, so your average commute is 0.8 x 20 + 0.2 x 50 = 16 + 10 = 26 minutes. That is the law of total expectation, computed by conditioning on which bus you caught. Now think about variance. Inside the fast-bus days, the trip varies a little, say a standard deviation of 3 minutes because of traffic lights; inside the slow-bus days it varies by 10 minutes because of the route. The overall spread of your commute comes from two sources: the big jump between 20 and 50, which is the variance of the conditional means, and the ordinary day-to-day jitter inside each bus type. If someone told you which bus you were on, the jitter would remain but the jump would vanish. Conditional variance is exactly the jitter that survives being told."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The conditional quantities and the two identities that connect them to the unconditional ones. The right-hand column is what the exam asks for; the left-hand column is what you compute first.",
+    "nodes": [
+      {
+        "id": "joint",
+        "label": "Joint table of X and Y",
+        "note": "The only thing you are given",
+        "group": "key"
+      },
+      {
+        "id": "cmean",
+        "label": "E[X given Y=y]",
+        "note": "Row average, weighted by the row",
+        "group": "key"
+      },
+      {
+        "id": "cvar",
+        "label": "Var(X given Y=y)",
+        "note": "Spread around that row average",
+        "group": "key"
+      },
+      {
+        "id": "tower",
+        "label": "Law of total expectation",
+        "note": "Average the conditional means over Y",
+        "group": "rule"
+      },
+      {
+        "id": "split",
+        "label": "Variance decomposition",
+        "note": "Total = between + within",
+        "group": "rule"
+      },
+      {
+        "id": "between",
+        "label": "Var of the means",
+        "note": "Explained by the grouping",
+        "group": "rule"
+      },
+      {
+        "id": "within",
+        "label": "Mean of the variances",
+        "note": "Left over inside groups",
+        "group": "rule"
+      },
+      {
+        "id": "check",
+        "label": "Consistency check",
+        "note": "Recompute Var(X) directly and compare",
+        "group": "check"
+      }
+    ],
+    "edges": [
+      {
+        "from": "joint",
+        "to": "cmean",
+        "label": "condition on each row"
+      },
+      {
+        "from": "joint",
+        "to": "cvar",
+        "label": "condition on each row"
+      },
+      {
+        "from": "cmean",
+        "to": "tower",
+        "label": "weight by P(Y=y)"
+      },
+      {
+        "from": "cmean",
+        "to": "between",
+        "label": "variance of them"
+      },
+      {
+        "from": "cvar",
+        "to": "within",
+        "label": "average of them"
+      },
+      {
+        "from": "between",
+        "to": "split",
+        "label": "adds"
+      },
+      {
+        "from": "within",
+        "to": "split",
+        "label": "adds"
+      },
+      {
+        "from": "split",
+        "to": "check",
+        "label": "must equal Var(X)"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "Let $X$ and $Y$ be discrete random variables with joint mass function $p(x,y)$. For a value $y$ with $p_Y(y) > 0$, the conditional expectation of $X$ given $Y = y$ is $E[X \\mid Y = y] = \\sum_{x} x\\, p_{X \\mid Y}(x \\mid y)$, the mean of the conditional distribution of $X$ in the slice $Y = y$. The random variable $E[X \\mid Y]$, obtained by letting $y$ vary, is a function of $Y$ alone. The conditional variance is $\\operatorname{Var}(X \\mid Y = y) = E[X^{2} \\mid Y = y] - \\left(E[X \\mid Y = y]\\right)^{2}$. The law of total expectation states $E[X] = E\\left[E[X \\mid Y]\\right]$, and the law of total variance states $\\operatorname{Var}(X) = \\operatorname{Var}\\left(E[X \\mid Y]\\right) + E\\left[\\operatorname{Var}(X \\mid Y)\\right]$.",
+    "formulas": [
+      {
+        "name": "Conditional expectation",
+        "latex": "E[X \\mid Y = y] = \\frac{\\sum_{x} x\\, p(x,y)}{p_Y(y)}",
+        "note": "A weighted average inside the slice $Y=y$, with the conditional probabilities as weights. Equivalently, the numerator is a joint-weighted sum and the denominator rescales it."
+      },
+      {
+        "name": "Law of total expectation",
+        "latex": "E[X] = \\sum_{y} E[X \\mid Y = y]\\, p_Y(y) = E\\big[E[X \\mid Y]\\big]",
+        "note": "Also called the tower property. It holds for any conditioning variable, so choose $Y$ to make the inner averages trivial."
+      },
+      {
+        "name": "Conditional variance",
+        "latex": "\\operatorname{Var}(X \\mid Y) = E[X^{2} \\mid Y] - \\big(E[X \\mid Y]\\big)^{2}",
+        "note": "Compute the conditional second moment first and subtract the square of the conditional mean. Never subtract the unconditional mean here."
+      },
+      {
+        "name": "Law of total variance",
+        "latex": "\\operatorname{Var}(X) = \\operatorname{Var}\\big(E[X \\mid Y]\\big) + E\\big[\\operatorname{Var}(X \\mid Y)\\big]",
+        "note": "Between-group plus within-group. The first term uses the variance of the conditional means, the second the probability-weighted average of the conditional variances."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Let $X \\in \\{0,1\\}$ and $Y \\in \\{0,1\\}$ have joint probabilities $p(0,0) = 0.2$, $p(0,1) = 0.3$, $p(1,0) = 0.1$, $p(1,1) = 0.4$. Find $E[X \\mid Y = 0]$, $E[X \\mid Y = 1]$, $E[X]$, $\\operatorname{Var}(X \\mid Y = 1)$, and hence $\\operatorname{Var}(X)$ by the decomposition.",
+    "steps": [
+      {
+        "text": "Get the marginal of $Y$ first, because it is the denominator of every conditional. $p_Y(0) = 0.2 + 0.1 = 0.3$ and $p_Y(1) = 0.3 + 0.4 = 0.7$. These sum to 1.0.",
+        "math": "p_Y(0) = 0.3,\\quad p_Y(1) = 0.7"
+      },
+      {
+        "text": "Conditional on $Y = 0$: the slice holds mass 0.3, split as 0.2 at $X = 0$ and 0.1 at $X = 1$. Conditional probabilities are 0.2/0.3 = 2/3 and 0.1/0.3 = 1/3. The mean of that slice is $0 \\times 2/3 + 1 \\times 1/3 = 1/3 = 0.3333$.",
+        "math": "E[X \\mid Y=0] = \\frac{0 \\times 0.2 + 1 \\times 0.1}{0.3} = \\frac{0.1}{0.3} = \\frac{1}{3}"
+      },
+      {
+        "text": "Conditional on $Y = 1$: the slice holds mass 0.7, with 0.3 at $X = 0$ and 0.4 at $X = 1$. So $E[X \\mid Y = 1] = (0 \\times 0.3 + 1 \\times 0.4)/0.7 = 0.4/0.7 = 4/7 = 0.5714$.",
+        "math": "E[X \\mid Y=1] = \\frac{0.4}{0.7} = \\frac{4}{7}"
+      },
+      {
+        "text": "Apply the law of total expectation: weight each conditional mean by the marginal of $Y$. $E[X] = (1/3)(0.3) + (4/7)(0.7) = 0.1 + 0.4 = 0.5$. Check directly from the joint: the total mass at $X = 1$ is 0.1 + 0.4 = 0.5, so $E[X] = 0.5$. Both agree.",
+        "math": "E[X] = \\tfrac{1}{3}(0.3) + \\tfrac{4}{7}(0.7) = 0.1 + 0.4 = 0.5"
+      },
+      {
+        "text": "Conditional second moments. For $Y = 1$, $E[X^{2} \\mid Y = 1] = (0^{2} \\times 0.3 + 1^{2} \\times 0.4)/0.7 = 4/7$, since $X^{2} = X$ for a 0-1 variable. So $\\operatorname{Var}(X \\mid Y = 1) = 4/7 - (4/7)^{2} = 4/7 - 16/49 = 28/49 - 16/49 = 12/49 = 0.2449$.",
+        "math": "\\operatorname{Var}(X \\mid Y=1) = \\frac{4}{7} - \\frac{16}{49} = \\frac{12}{49} \\approx 0.2449"
+      },
+      {
+        "text": "For $Y = 0$ the same way: $E[X^{2} \\mid Y = 0] = 1/3$, so $\\operatorname{Var}(X \\mid Y = 0) = 1/3 - 1/9 = 3/9 - 1/9 = 2/9 = 0.2222$. Average the two conditional variances with weights 0.3 and 0.7: $(2/9)(0.3) + (12/49)(0.7) = 0.06667 + 0.17143 = 0.23810$.",
+        "math": "E[\\operatorname{Var}(X \\mid Y)] = 0.06667 + 0.17143 = 0.23810"
+      },
+      {
+        "text": "Variance of the conditional means: the means are $1/3$ with probability 0.3 and $4/7$ with probability 0.7. Their second moment is $(1/9)(0.3) + (16/49)(0.7) = 0.03333 + 0.22857 = 0.26190$, and subtracting the square of $E[X] = 0.5$ gives $0.26190 - 0.25 = 0.01190$.",
+        "math": "\\operatorname{Var}(E[X \\mid Y]) = 0.26190 - 0.25 = 0.01190"
+      },
+      {
+        "text": "Add the two parts: $0.23810 + 0.01190 = 0.25000$. Independently, $X$ is 1 with probability 0.5, so $\\operatorname{Var}(X) = 0.5 \\times 0.5 = 0.25$. The decomposition reproduces the direct value exactly.",
+        "math": "0.23810 + 0.01190 = 0.25 = \\operatorname{Var}(X)"
+      }
+    ],
+    "answer": "$E[X \\mid Y = 0] = 1/3$, $E[X \\mid Y = 1] = 4/7$, $E[X] = 0.5$, and $\\operatorname{Var}(X \\mid Y = 1) = 12/49 \\approx 0.2449$. The decomposition gives $\\operatorname{Var}(X) = 0.23810 + 0.01190 = 0.25$, matching the direct computation from the marginal, and it also shows that almost all the spread here is inside the groups rather than between them."
+  },
+  "procedure": {
+    "title": "How to answer the standard conditional-expectation question",
+    "steps": [
+      "Write the joint table with both marginals in the margins. Every conditional quantity is a ratio built from one cell block and one margin, so the table answers most of the question by itself.",
+      "For $E[X \\mid Y = y]$, ignore all rows except the slice $Y = y$, multiply each $x$ by the joint mass in its cell, add, and divide by the marginal $p_Y(y)$. Write the denominator explicitly so you cannot forget the rescaling.",
+      "For a conditional variance, compute the conditional second moment the same way with $x^{2}$ in place of $x$, then subtract the square of the conditional mean. Keep the two conditional moments separate on the page.",
+      "If asked for an unconditional expectation and the joint is awkward, condition on whichever variable makes the inner average easy. Then apply $E[X] = \\sum_y E[X \\mid Y=y]\\,p_Y(y)$ and add.",
+      "For a variance decomposition, compute three things in order: the conditional means, their variance weighted by the marginals, and the average of the conditional variances. Add the last two.",
+      "Verify by computing $\\operatorname{Var}(X)$ directly as $E[X^{2}] - (E[X])^{2}$ from the marginal of $X$. The two routes must agree; a mismatch means a margin was copied wrong.",
+      "Check that every conditional mean lies inside the range of $X$, and that the weighted average of the conditional means lies between the smallest and largest of them."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Dividing by the joint cell instead of the marginal.",
+      "engineered": "For $E[X \\mid Y=1]$ in the table above, computing $0.4/0.4$ returns 1, and an option of 1.0 is offered. Dividing a joint-weighted sum by a single cell rather than the row total is the mistake, and it always inflates the answer towards the largest value.",
+      "fix": "The denominator of a conditional on $Y = y$ is $p_Y(y)$, the whole row or column total, never one cell. Write $p_Y(1) = 0.7$ on the page before dividing."
+    },
+    {
+      "trap": "Subtracting the unconditional mean when computing a conditional variance.",
+      "engineered": "Using $E[X^{2} \\mid Y=1] - (E[X])^{2} = 4/7 - 0.25 = 0.3214$ instead of $4/7 - 16/49 = 0.2449$. Both numbers look plausible, and 0.3214 is offered because it reuses the $E[X]$ the candidate has just computed.",
+      "fix": "Inside a conditional variance, every quantity must be conditional: the second moment and the square of the mean both carry the same condition. If a symbol has no condition on it, it does not belong in that formula."
+    },
+    {
+      "trap": "Reversing the conditioning: computing $E[Y \\mid X]$ when $E[X \\mid Y]$ was asked.",
+      "engineered": "In a two-by-two table both conditionals are easy to compute and both appear in the options. The two are usually different numbers, and the wrong one is placed first because it is the one produced by conditioning on the row you read first.",
+      "fix": "Underline which variable is being averaged and which is being conditioned on. $E[X \\mid Y]$ averages $X$; the condition sits on $Y$. Then check the range: $E[X \\mid Y]$ must lie in the range of $X$, which rules out the swapped value immediately if the ranges differ."
+    },
+    {
+      "trap": "Using $\\operatorname{Var}(E[X \\mid Y])$ alone and forgetting the within-group term.",
+      "engineered": "The between-group term is small in the worked example, 0.0119, so a candidate who computes only that reports 0.0119 for $\\operatorname{Var}(X)$ and finds it on the option list. The true answer is twenty times larger.",
+      "fix": "Total variance always has two terms. Write the identity out with both slots and fill both, then compare against the direct computation; if the two do not match, one slot is empty."
+    },
+    {
+      "trap": "Believing $E[X \\mid Y]$ is a fixed number rather than a random variable.",
+      "engineered": "A conceptual option states that $E[X \\mid Y]$ is a constant, or that $E[X \\mid Y = y]$ and $E[X \\mid Y]$ are the same object. The first is a number and the second is a function of $Y$, and the option is phrased to blur the distinction.",
+      "fix": "Keep the notation honest: $E[X \\mid Y = y]$ is a number once $y$ is fixed, and $E[X \\mid Y]$ is a random variable that takes those numbers with the probabilities of $Y$. Only the second one has an expectation, which is why the tower property is written $E[E[X \\mid Y]]$."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "In the table above, what is $E[X \\mid Y = 0]$?",
+      "options": [
+        "0.5",
+        "0.3333",
+        "0.1",
+        "0.2"
+      ],
+      "answer": 1,
+      "solution": "The slice $Y = 0$ has total mass 0.3, of which 0.1 sits at $X = 1$. So $0.1/0.3 = 1/3 = 0.3333$. Option C is the joint mass itself without dividing by the marginal, and option A is the unconditional $E[X]$."
+    },
+    {
+      "q": "A fair coin is tossed. If it lands heads, a fair die is rolled; if it lands tails, a die is rolled that shows 6 with probability 1/3 and 1 with probability 2/3. What is the expected value of the die roll?",
+      "options": [
+        "3.5",
+        "3.0833",
+        "2.6667",
+        "4.0"
+      ],
+      "answer": 1,
+      "solution": "Condition on the coin. On heads the mean is $(1+2+3+4+5+6)/6 = 3.5$. On tails the mean is $(1/3)(6) + (2/3)(1) = 2 + 0.6667 = 2.6667$. Weight by 1/2 each: $0.5 \\times 3.5 + 0.5 \\times 2.6667 = 1.75 + 1.3333 = 3.0833$, which is $37/12$. Option A is the heads mean alone, and option C is the tails mean alone."
+    },
+    {
+      "q": "If $\\operatorname{Var}(X) = 10$, $E[\\operatorname{Var}(X \\mid Y)] = 7$, what is $\\operatorname{Var}(E[X \\mid Y])$?",
+      "options": [
+        "17",
+        "3",
+        "70",
+        "0.7"
+      ],
+      "answer": 1,
+      "solution": "The decomposition gives $10 = \\operatorname{Var}(E[X \\mid Y]) + 7$, so the between-group term is 3. Option A adds the two numbers, which double-counts the total."
+    },
+    {
+      "q": "Which statement about $E[X \\mid Y]$ is correct?",
+      "options": [
+        "It is a constant equal to $E[X]$",
+        "It is a random variable, and $E[E[X \\mid Y]] = E[X]$",
+        "It is always at least $E[X]$",
+        "It is defined only when $X$ and $Y$ are independent"
+      ],
+      "answer": 1,
+      "solution": "Conditioning on $Y$ leaves a function of $Y$, so the result is random, and the tower property makes its expectation equal $E[X]$. It can be above or below $E[X]$ depending on the slice, and it exists whenever the conditional distributions are defined, independence not required."
+    }
+  ]
+}

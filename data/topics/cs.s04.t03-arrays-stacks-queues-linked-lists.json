@@ -1,0 +1,262 @@
+{
+  "id": "cs.s04.t03-arrays-stacks-queues-linked-lists",
+  "title": "Arrays, stacks, queues, linked lists",
+  "whatItIs": [
+    "An array is a numbered row of identical boxes in memory, so the computer can jump straight to box number seven without walking past the first six. A stack and a queue are two rules for taking things out of a row: a stack hands back the newest thing first, and a queue hands back the oldest thing first.",
+    "A linked list stores the same items in a different way. Instead of sitting side by side in memory, each item lives wherever there is space and carries the address of the next item, so the items are found by following a chain of addresses rather than by arithmetic.",
+    "That one difference in storage explains almost everything the exam asks. An array is compact and its $i$-th element is found with one multiplication and one addition, but inserting into the middle means shifting everything after it. A linked list inserts and deletes in constant time once you hold the right address, but finding the $i$-th item costs $i$ steps, and every node spends extra memory on its link.",
+    "A stack adds a discipline on top of storage: only the top may be touched. Push puts an item on top, pop removes the top item, and the last item pushed is the first popped, which is why the order is called last-in-first-out. A queue adds the opposite discipline: enqueue at the rear, dequeue at the front, first-in-first-out, which is exactly the behaviour of a waiting line.",
+    "The arithmetic questions come from two places. The first is address computation in a one-dimensional or two-dimensional array, where the whole answer is $i \\times \\text{size}$ added to a base. The second is the circular queue, where the rear index wraps around to 0 and the condition that tells a full queue from an empty one is the source of a famous off-by-one.",
+    "What the exam asks: the address of an element, the contents of an array after a sequence of stack and queue operations, the number of shifts caused by an insertion, the state of a circular queue after a mixed run of inserts and deletes, or a comparison of the cost of an operation on an array versus the same operation on a linked list. All of these are answerable by drawing the boxes and moving a marker through them."
+  ],
+  "analogy": {
+    "title": "A canteen tray stack, a token queue, and a train of coaches",
+    "text": "In a canteen the clean trays sit in one spring-loaded column. You take the tray off the top and the washer slides a washed tray onto the top, so the tray you get is always the one placed there most recently. Nobody can pull a tray out of the middle without lifting the ones above it: that is a stack, and lifting the ones above is exactly why only the top is cheap to reach. At the payment counter the tokens work the other way: you join at the back and the person who has been waiting longest is served next, and when the queue shuffles forward nobody changes places, they just move up one position: that is a queue, and a circular queue is simply a counter where the line is allowed to wrap around the room instead of walking out of the door. Now picture the trains: a rake of coaches joined by couplings can be lengthened or shortened in seconds by unhooking one coupling, but if you want to know what is in the 20th coach you must walk through nineteen coaches to get there. A row of numbered lockers is the array: any locker opens instantly by number, but inserting a new locker in the middle would mean renumbering every locker after it."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "A map of the four containers and the two costs that separate them. Read the left column as storage and the right column as the rule for access; the arrows show which storage supports which rule cheaply.",
+    "nodes": [
+      {
+        "id": "array",
+        "label": "Array",
+        "note": "contiguous, indexed",
+        "group": "key"
+      },
+      {
+        "id": "addr",
+        "label": "Address arithmetic",
+        "note": "base + i x size"
+      },
+      {
+        "id": "shift",
+        "label": "Shift on insert",
+        "note": "O(n) in the middle"
+      },
+      {
+        "id": "stack",
+        "label": "Stack",
+        "note": "LIFO, top only",
+        "group": "key"
+      },
+      {
+        "id": "queue",
+        "label": "Queue",
+        "note": "FIFO, front and rear",
+        "group": "key"
+      },
+      {
+        "id": "circ",
+        "label": "Circular queue",
+        "note": "indices wrap mod m"
+      },
+      {
+        "id": "list",
+        "label": "Linked list",
+        "note": "nodes plus links",
+        "group": "key"
+      },
+      {
+        "id": "follow",
+        "label": "Follow links",
+        "note": "O(k) to reach k-th node"
+      },
+      {
+        "id": "splice",
+        "label": "Splice in O(1)",
+        "note": "given the neighbour"
+      }
+    ],
+    "edges": [
+      {
+        "from": "array",
+        "to": "addr"
+      },
+      {
+        "from": "array",
+        "to": "shift",
+        "label": "insert/delete"
+      },
+      {
+        "from": "array",
+        "to": "stack",
+        "label": "top = last index"
+      },
+      {
+        "from": "array",
+        "to": "queue",
+        "label": "front and rear indices"
+      },
+      {
+        "from": "queue",
+        "to": "circ",
+        "label": "wrap around"
+      },
+      {
+        "from": "list",
+        "to": "follow"
+      },
+      {
+        "from": "list",
+        "to": "splice"
+      },
+      {
+        "from": "stack",
+        "to": "list",
+        "label": "linked stack"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "An array $A[0..n-1]$ maps index $i$ to the address $\\text{base} + i \\cdot w$, where $w$ is the width of one element in bytes; a two-dimensional array with $C$ columns stored in row-major order maps $A[i][j]$ to $\\text{base} + (i\\,C + j)\\cdot w$. A stack is an array or list with a single index $top$ and the operations push (increment $top$, store) and pop (read, decrement $top$), both $\\Theta(1)$. A queue keeps two indices, $front$ and $rear$; in a circular implementation of an array of $m$ slots both indices advance modulo $m$, and one slot is deliberately left empty so that the test $rear + 1 \\equiv front \\pmod m$ means full while $front = rear$ means empty. A linked list is a set of nodes, each holding a value and a pointer to the next node (and in a doubly linked list also to the previous node), with a head pointer giving access to the first node.",
+    "formulas": [
+      {
+        "name": "Array address, one and two dimensions",
+        "latex": "\\text{addr}(A[i]) = \\text{base} + i\\,w, \\qquad \\text{addr}(A[i][j]) = \\text{base} + (i\\,C + j)\\,w",
+        "note": "$C$ is the number of columns in row-major order; column-major uses $(j\\,R + i)\\,w$ instead. $w$ is the element width in bytes. Access is $\\Theta(1)$ because the address is arithmetic, not a search."
+      },
+      {
+        "name": "Circular queue state tests",
+        "latex": "\\text{empty} \\iff front = rear, \\qquad \\text{full} \\iff (rear + 1) \\bmod m = front",
+        "note": "With the one-empty-slot convention an array of $m$ slots holds at most $m-1$ items. The alternative convention keeps a separate count and uses all $m$ slots."
+      },
+      {
+        "name": "Cost of the basic operations",
+        "latex": "\\text{push/pop} = \\Theta(1), \\quad \\text{enqueue/dequeue} = \\Theta(1), \\quad \\text{array insert at } i = \\Theta(n-i)",
+        "note": "Shifting is what costs: inserting at the front of an array of $n$ items moves all $n$ of them, while appending at the end moves none if there is spare capacity."
+      },
+      {
+        "name": "Reaching the $k$-th node of a linked list",
+        "latex": "T(k) = \\Theta(k), \\qquad \\text{worst case } \\Theta(n)",
+        "note": "There is no arithmetic shortcut: the only way to the $k$-th node is to follow $k$ links from the head. Insertion or deletion after a node you already hold is $\\Theta(1)$."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A circular queue is implemented in an array $Q[0..6]$ of $m = 7$ slots using the one-empty-slot convention, with $front = 0$ and $rear = 0$ at the start. Perform: enqueue A, B, C, D, E; dequeue twice; enqueue F, G, H. Give the final values of $front$ and $rear$, the contents of the array, and say what happens on one more enqueue. The array base address is 3000 and each slot is 4 bytes.",
+    "steps": [
+      {
+        "text": "Start empty with both indices at 0, and note that at most $m - 1 = 6$ items can be held. The address of slot $i$ is $3000 + 4i$, so slot 5 is at $3000 + 20 = 3020$ and slot 6 at $3024$.",
+        "math": "front = rear = 0, \\quad \\text{capacity} = 6, \\quad \\text{addr}(Q[5]) = 3020"
+      },
+      {
+        "text": "Enqueue A to E. Each item is written at $rear$ and $rear$ then advances by one, with no wrap yet: A at 0, B at 1, C at 2, D at 3, E at 4, and $rear$ ends at 5.",
+        "math": "Q[0..4] = A,B,C,D,E, \\quad rear = 5, \\quad front = 0"
+      },
+      {
+        "text": "Dequeue twice. Each dequeue reads $Q[front]$ and advances $front$, leaving the stale values in place. After two dequeues $front = 2$ and three items remain.",
+        "math": "front = 2, \\quad \\text{count} = 5 - 2 = 3"
+      },
+      {
+        "text": "Enqueue F at slot 5, giving $rear = 6$. Enqueue G at slot 6, giving $rear = (6 + 1) \\bmod 7 = 0$, which is the wrap. Enqueue H at slot 0, giving $rear = 1$.",
+        "math": "Q[5]=F,\\; Q[6]=G,\\; Q[0]=H, \\quad rear = 1"
+      },
+      {
+        "text": "Count the items: three left over plus three new ones is six, which is the capacity. The full test confirms it, since $(rear + 1) \\bmod 7 = 2 = front$.",
+        "math": "(1 + 1) \\bmod 7 = 2 = front \\;\\Rightarrow\\; \\text{full}"
+      },
+      {
+        "text": "One more enqueue is refused (or overwrites the oldest item, depending on the implementation chosen). Note that the live front of the queue is now slot 2 holding C, and that slot 1 still contains the stale value B, which is not part of the queue. The queue occupies slots 2, 3, 4, 5, 6, 0 — six slots wrapped around the end of the array.",
+        "math": "\\text{live items at } 2,3,4,5,6,0"
+      }
+    ],
+    "answer": "Final state: $front = 2$, $rear = 1$, and $Q = [H, B, C, D, E, F, G]$ where the entry B in slot 1 is a stale leftover outside the queue; the live queue is C, D, E, F, G, H in six slots. The queue is full because $(rear + 1) \\bmod 7 = 2 = front$, so a further enqueue is rejected. Slot 1 is the deliberately unused slot, which is why seven slots hold only six items."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on these structures",
+    "steps": [
+      "Identify the container and the rule. 'Push' and 'pop' mean a stack, so reverse the order of arrival. 'Enqueue' and 'dequeue' mean a queue, so keep the order of arrival. Any question with both words is testing whether you keep the two orders apart.",
+      "For an address question, write the formula before touching the numbers: base, then $i$ times the element width, and for two dimensions the row index times the number of columns plus the column index. Check whether the array is row-major or column-major, and whether indices start at 0 or 1.",
+      "For a sequence of stack operations, draw the stack as a vertical column and move a pencil. Each push adds to the top, each pop removes from the top. Never hold the state in your head across more than three operations.",
+      "For a circular queue, draw seven or eight boxes in a ring, put a marker for $front$ and a marker for $rear$, and move them one step at a time, wrapping with modulo $m$. Write the item count separately and re-derive it as $(rear - front) \\bmod m$ to catch a slip.",
+      "Before inserting into the middle of anything, count what has to move. In an array of $n$ items, inserting at position $i$ (0-based) shifts $n - i$ items; deleting shifts $n - i - 1$. In a linked list, count the links you must follow instead.",
+      "Watch which structure a linked-list question assumes. In a singly linked list, deleting a node needs its predecessor, so a question that hands you only a pointer to the node and no head is usually testing that you know the copy-the-next-node trick or that the operation is impossible for the last node.",
+      "State the answer in the form asked: an array of values, a pair of indices, a count of moves, or a complexity. If the question asks for a complexity, say whether it is worst case and whether the list is sorted, because a sorted linked list changes search from linear to a different linear cost, never to logarithmic."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Reversing the order for a queue because a stack was used in the previous part of the question.",
+      "engineered": "The paper runs a stack in one sub-question and a queue in the next with the same input sequence, and offers the same four output orders for both. Students carry the reversal over from the part they have just finished, which is exactly what the matching option list is designed to catch.",
+      "fix": "Write the word LIFO or FIFO at the top of the sub-question before starting. Then trace with a column for the stack or a row for the queue, and read the output in the order the operations produce it."
+    },
+    {
+      "trap": "Using all $m$ slots of a circular queue and then failing the full test.",
+      "engineered": "A queue in an array of 8 slots is offered as holding 8 items. With the one-empty-slot convention it holds 7, because $front = rear$ already means empty and cannot also mean full. The option 8 is always present.",
+      "fix": "Ask which convention the question uses. If it says $front = rear$ means empty, the capacity is $m - 1$. If it keeps an explicit count, the capacity is $m$ and the full test is on the count."
+    },
+    {
+      "trap": "Assuming a linked list always beats an array.",
+      "engineered": "The question asks for the $k$-th element of a linked list and offers $O(1)$ next to $O(k)$, and separately asks for insertion at a known position and offers $O(n)$ next to $O(1)$. Each half has the opposite answer, so a blanket preference for one structure gets one half wrong.",
+      "fix": "Split the operation into reaching the place and doing the work. Linked list: reach is $O(k)$, work is $O(1)$. Array: reach is $O(1)$, work is $O(n-k)$. Add them for the total."
+    },
+    {
+      "trap": "Computing a two-dimensional address with the wrong stride.",
+      "engineered": "For an array declared with 10 rows and 20 columns, the options include both $4000 + (3 \\times 10 + 5) \\times 4$ and $4000 + (3 \\times 20 + 5) \\times 4$. The first uses the row count where the column count belongs and gives a plausible-looking wrong number.",
+      "fix": "In row-major order the stride between rows is the number of columns, not the number of rows. Write the declaration, underline the second dimension, and use that as the multiplier."
+    },
+    {
+      "trap": "Treating a stack overflow as a logic error rather than a capacity limit.",
+      "engineered": "A question pushes $n$ items into a stack whose array has $n - 1$ slots and asks what happens, offering 'the last item is lost' and 'the program halts with an overflow'. Both sound alarming; only one describes a fixed-size array stack correctly.",
+      "fix": "Decide whether the stack is fixed-size (overflow is an error condition) or dynamically grown (it resizes). If the question gives a slot count, it is fixed-size, so the answer is an overflow, not silent loss."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "An array $A$ is declared with 10 rows and 20 columns of 4-byte integers, stored in row-major order with base address 4000. What is the address of $A[3][5]$?",
+      "options": [
+        "4140",
+        "4260",
+        "4100",
+        "4000 + (3 + 5) x 4 = 4032"
+      ],
+      "answer": 1,
+      "solution": "Row-major means the offset is $i \\times C + j = 3 \\times 20 + 5 = 65$ elements. Multiply by the width: $65 \\times 4 = 260$. Add the base: $4000 + 260 = 4260$. Option A uses the row count 10 instead of the column count 20, the standard stride error."
+    },
+    {
+      "q": "Starting from an empty stack, the operations push 1, push 2, push 3, pop, push 4, pop, pop are performed, printing each popped value. What is printed?",
+      "options": [
+        "3, 4, 2",
+        "3, 4, 1",
+        "1, 2, 3",
+        "4, 3, 2"
+      ],
+      "answer": 0,
+      "solution": "The stack after three pushes is bottom-to-top 1, 2, 3. The first pop prints 3, leaving 1, 2. Pushing 4 gives 1, 2, 4; the next pop prints 4, then the last pop prints 2. So the output is 3, 4, 2 and item 1 is never printed."
+    },
+    {
+      "q": "A circular queue uses an array of 7 slots with the convention that one slot is always left empty. After some operations $front = 2$ and $rear = 1$. What is the state of the queue?",
+      "options": [
+        "Empty",
+        "Full",
+        "Holding 6 items",
+        "Holding 1 item"
+      ],
+      "answer": 1,
+      "solution": "Test fullness: $(rear + 1) \\bmod 7 = (1 + 1) \\bmod 7 = 2$, which equals $front$, so the queue is full. Its six items sit in slots 2, 3, 4, 5, 6, 0. Option A would require $front = rear$."
+    },
+    {
+      "q": "A singly linked list of $n$ nodes and an array of $n$ elements hold the same items. Which operation is $\\Theta(n)$ in the worst case on the list but $\\Theta(1)$ on the array?",
+      "options": [
+        "Inserting an item at the front",
+        "Reading the item at position $n-1$",
+        "Deleting the item at the front",
+        "Reporting the number of items stored"
+      ],
+      "answer": 1,
+      "solution": "Reading the last item is arithmetic on an array, $O(1)$, but on a list it means following $n-1$ links, so $\\Theta(n)$. Inserting and deleting at the front are $\\Theta(1)$ on a list (adjust the head pointer) and $\\Theta(n)$ on an array (shift everything), which is the reverse trade-off. A stored count is $\\Theta(1)$ on both."
+    },
+    {
+      "q": "An array holds $n = 100$ elements and a new element is inserted at position 3 (0-based), with room available. How many existing elements must be moved?",
+      "options": [
+        "3",
+        "96",
+        "97",
+        "100"
+      ],
+      "answer": 2,
+      "solution": "Inserting at index 3 pushes everything from index 3 upwards one place to the right. Those are indices $3, 4, \\ldots, 99$, which is $100 - 3 = 97$ elements. Option B is the count for inserting at index 4; the general rule is $n - i$ shifts for an insertion at index $i$."
+    }
+  ]
+}

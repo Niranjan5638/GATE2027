@@ -1,0 +1,273 @@
+{
+  "id": "da.s01.t06-mean-median-mode-and-standard-deviation",
+  "title": "mean, median, mode and standard deviation",
+  "whatItIs": [
+    "Four numbers summarise a pile of data, and each answers a different question. The mean is the balance point of the numbers. The median is the middle value once they are sorted. The mode is the value that appears most often. The standard deviation says how far the numbers typically sit from the mean.",
+    "The mean is computed by adding everything and dividing by how many there are. It uses every value, so it responds to all the data, and it is also dragged around by a single extreme value. The median ignores how far the extremes are, caring only about their position, which is why house prices and incomes are usually reported as medians. The mode is the only one of the four that works for categories such as the most common blood group, where arithmetic is meaningless.",
+    "Variance and standard deviation measure spread, and they are the same quantity in two units. Variance is the average squared distance from the mean, so its units are squared: rupees squared, or marks squared. Standard deviation is the square root, which brings the units back to the original scale, and that is why it is the number people quote. A standard deviation of 5 marks means a typical distance from the average of about 5 marks.",
+    "The division in the variance has a subtlety that the exam tests directly. If your numbers are the entire population, divide the sum of squared distances by $n$. If they are a sample used to estimate the spread of a larger population, divide by $n-1$. The sample version is slightly larger, which corrects for the fact that a sample's own mean sits closer to its own points than the true mean does.",
+    "These four numbers are also the inputs to almost everything later. The standard normal table is built from standardised values $(x - \\mu)/\\sigma$. Confidence intervals are mean plus or minus a multiple of standard error. The t-test compares two means. So a slip in computing a mean or a standard deviation does not stay local, it propagates into every later topic.",
+    "Two practical skills carry the marks. The first is handling grouped or frequency data, where each value stands for several observations and the sums must be weighted. The second is recognising the shape of a distribution from the relationship between the three averages: for a right-skewed distribution the mean is pulled above the median, for a left-skewed one below, and for a symmetric one they coincide. Reading that relationship in either direction is a standard question."
+  ],
+  "analogy": {
+    "title": "Six friends splitting a restaurant bill",
+    "text": "Six friends eat out and the bills come to 400, 400, 450, 500, 550 and 2000 rupees, the last being someone who ordered the expensive seafood. The mean is 4300/6 = 716.67, which describes nobody's dinner and makes the group look extravagant. The median is the average of the two middle values 450 and 500, so 475, which is a fairer picture of a typical meal. The mode is 400, the only amount that appears twice. Now the spread. Each friend's bill sits some distance from 716.67; squaring those distances, averaging them and taking the root gives a standard deviation of about 590 rupees, and that large number is the honest signal that one diner is nothing like the rest. This is why a single outlier moves the mean by hundreds of rupees and moves the median by fifty."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The four summaries, what each one is sensitive to, and how they connect. Follow the two edges out of 'spread' to see why variance is squared and standard deviation is not.",
+    "nodes": [
+      {
+        "id": "data",
+        "label": "Raw data or frequency table",
+        "note": "Sort it first, always",
+        "group": "key"
+      },
+      {
+        "id": "centre",
+        "label": "Centre",
+        "note": "Where the data sits",
+        "group": "key"
+      },
+      {
+        "id": "spread",
+        "label": "Spread",
+        "note": "How far values stray",
+        "group": "key"
+      },
+      {
+        "id": "mean",
+        "label": "Mean",
+        "note": "Sum divided by count; uses every value",
+        "group": "rule"
+      },
+      {
+        "id": "median",
+        "label": "Median",
+        "note": "Middle of the sorted list; robust",
+        "group": "rule"
+      },
+      {
+        "id": "mode",
+        "label": "Mode",
+        "note": "Most frequent; works for categories",
+        "group": "rule"
+      },
+      {
+        "id": "var",
+        "label": "Variance",
+        "note": "Mean squared distance; units squared",
+        "group": "rule"
+      },
+      {
+        "id": "sd",
+        "label": "Standard deviation",
+        "note": "Square root of variance; original units",
+        "group": "rule"
+      },
+      {
+        "id": "skew",
+        "label": "Skew test",
+        "note": "Mean above median means right skew",
+        "group": "check"
+      }
+    ],
+    "edges": [
+      {
+        "from": "data",
+        "to": "centre",
+        "label": "summarise"
+      },
+      {
+        "from": "data",
+        "to": "spread",
+        "label": "summarise"
+      },
+      {
+        "from": "centre",
+        "to": "mean",
+        "label": "arithmetic average"
+      },
+      {
+        "from": "centre",
+        "to": "median",
+        "label": "positional"
+      },
+      {
+        "from": "centre",
+        "to": "mode",
+        "label": "frequency"
+      },
+      {
+        "from": "spread",
+        "to": "var",
+        "label": "square then average"
+      },
+      {
+        "from": "var",
+        "to": "sd",
+        "label": "square root"
+      },
+      {
+        "from": "mean",
+        "to": "skew",
+        "label": "compare"
+      },
+      {
+        "from": "median",
+        "to": "skew",
+        "label": "compare"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "For observations $x_1, \\ldots, x_n$ with mean $\\bar{x} = \\frac{1}{n}\\sum_{i=1}^{n} x_i$, the population variance is $\\sigma^{2} = \\frac{1}{n}\\sum_{i=1}^{n}(x_i - \\bar{x})^{2}$ and the sample variance is $s^{2} = \\frac{1}{n-1}\\sum_{i=1}^{n}(x_i - \\bar{x})^{2}$; the standard deviation is the positive square root of either. The median is the middle observation of the sorted list when $n$ is odd, and the average of the two middle observations when $n$ is even. The mode is the value occurring with the greatest frequency, and a data set may have several modes or none. For data given as a frequency table with value $x_i$ occurring $f_i$ times and $\\sum f_i = N$, each formula replaces the count $n$ by $N$ and the sum by $\\sum_i f_i \\,(\\cdot)$.",
+    "formulas": [
+      {
+        "name": "Mean, including grouped data",
+        "latex": "\\bar{x} = \\frac{1}{n}\\sum_{i=1}^{n} x_i, \\qquad \\bar{x} = \\frac{\\sum_i f_i x_i}{\\sum_i f_i}",
+        "note": "For grouped data with class midpoints, use the midpoint of each class as $x_i$. The weighted form reduces to the plain form when every $f_i = 1$."
+      },
+      {
+        "name": "Variance, two forms",
+        "latex": "\\sigma^{2} = \\frac{1}{n}\\sum (x_i - \\bar{x})^{2} = \\frac{1}{n}\\sum x_i^{2} - \\bar{x}^{2}",
+        "note": "The second form is faster for hand computation because you sum the squares once. It is the same identity as $E[X^{2}] - (E[X])^{2}$."
+      },
+      {
+        "name": "Standard deviation and sample correction",
+        "latex": "\\sigma = \\sqrt{\\sigma^{2}}, \\qquad s^{2} = \\frac{n}{n-1}\\,\\sigma^{2}",
+        "note": "The sample variance is larger by the factor $n/(n-1)$. For $n = 10$ that factor is $10/9 = 1.111$, so $s$ is about 5.4 per cent larger than $\\sigma$."
+      },
+      {
+        "name": "Coefficient of variation",
+        "latex": "CV = \\frac{\\sigma}{\\bar{x}} \\times 100\\%",
+        "note": "A unit-free measure of relative spread, used to compare variability across data sets with different means or units. It is meaningful only when the mean is positive."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "The marks of eight students are 2, 4, 4, 4, 5, 5, 7, 9. Find the mean, the median, the mode, the population variance and standard deviation, and the sample standard deviation.",
+    "steps": [
+      {
+        "text": "Sort the data: 2, 4, 4, 4, 5, 5, 7, 9. It is already sorted here, but always check, because the median depends on position and not on the order given.",
+        "math": "2,\\,4,\\,4,\\,4,\\,5,\\,5,\\,7,\\,9"
+      },
+      {
+        "text": "Mean: add the values. 2 + 4 + 4 + 4 + 5 + 5 + 7 + 9 = 40. Divide by 8: 40/8 = 5.",
+        "math": "\\bar{x} = \\frac{40}{8} = 5"
+      },
+      {
+        "text": "Median: $n = 8$ is even, so average the 4th and 5th values. Counting along, the 4th is 4 and the 5th is 5, so the median is (4+5)/2 = 4.5.",
+        "math": "\\text{median} = \\frac{x_4 + x_5}{2} = \\frac{4+5}{2} = 4.5"
+      },
+      {
+        "text": "Mode: the value 4 appears three times, more than any other, so the mode is 4. The value 5 appears twice, so the data set is unimodal.",
+        "math": "\\text{mode} = 4"
+      },
+      {
+        "text": "Deviations from the mean and their squares: -3, -1, -1, -1, 0, 0, 2, 4 become 9, 1, 1, 1, 0, 0, 4, 16. Check the deviations sum to zero: -3-1-1-1+0+0+2+4 = 0.",
+        "math": "\\sum (x_i - \\bar{x}) = 0, \\quad \\sum (x_i - \\bar{x})^{2} = 32"
+      },
+      {
+        "text": "Population variance: divide 32 by $n = 8$, giving 4. Population standard deviation is the square root: 2.",
+        "math": "\\sigma^{2} = \\frac{32}{8} = 4, \\qquad \\sigma = 2"
+      },
+      {
+        "text": "Sample variance: divide 32 by $n - 1 = 7$, giving 32/7 = 4.5714. The sample standard deviation is the square root, about 2.1381. Cross-check with the shortcut factor: $4 \\times 8/7 = 32/7$, which matches.",
+        "math": "s^{2} = \\frac{32}{7} \\approx 4.5714, \\qquad s \\approx 2.1381"
+      },
+      {
+        "text": "Note the shape information. The mean 5 exceeds the median 4.5, and the largest value 9 sits far above the rest, so the data are mildly right-skewed. A symmetric data set would have the mean and median equal.",
+        "math": "\\bar{x} = 5 > \\text{median} = 4.5 \\Rightarrow \\text{right skew}"
+      }
+    ],
+    "answer": "Mean 5, median 4.5, mode 4, population variance 4, population standard deviation 2, and sample standard deviation $\\sqrt{32/7} \\approx 2.1381$. The mean sits above the median because the value 9 pulls it up, and the two standard deviations differ only by the $n$ versus $n-1$ divisor."
+  },
+  "procedure": {
+    "title": "How to answer the standard descriptive-statistics question",
+    "steps": [
+      "Sort the data ascending and count $n$. Write the sorted list down, because the median needs it and the range needs it, and sorting exposes duplicates for the mode.",
+      "Compute the sum and the mean first, keeping the sum as an exact integer or fraction. Nearly every later quantity reuses it, so an error here contaminates everything.",
+      "Decide whether the data are a population or a sample. The wording 'the following observations' with no mention of sampling suggests population; 'a sample of 20 items' demands $n-1$. Write the divisor you chose before computing.",
+      "For the median, if $n$ is odd take the middle value at position $(n+1)/2$; if even, average the values at positions $n/2$ and $n/2 + 1$. For grouped data, interpolate inside the median class using cumulative frequencies.",
+      "For the mode, count frequencies. If the data are grouped, the modal class is the one with the highest frequency, and no interpolation is needed unless the question asks for it.",
+      "For variance, either build a table of deviations and squares, or use $\\frac{1}{n}\\sum x_i^{2} - \\bar{x}^{2}$. The second is faster, but the first lets you verify that the deviations sum to zero, so prefer it when you have time.",
+      "Take the square root at the very end, and report the standard deviation rather than the variance if the question asks for spread in the original units.",
+      "Finish with a one-line interpretation: state the units, and note whether the mean is above or below the median, since that tells the reader the direction of the skew."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Dividing by $n$ when the question says sample.",
+      "engineered": "The data set has $n = 8$ and the sum of squared deviations is 32, so the options list both 4 and 4.5714 for the variance. Both are correct computations of different quantities, and the distractor is chosen to match whichever divisor the candidate did not read.",
+      "fix": "Look for the words 'sample', 'random sample', 'drawn from' or 'estimate'. Any of them means divide by $n-1$. If the data set is presented as the entire group of interest, divide by $n$. State the choice in the answer."
+    },
+    {
+      "trap": "Taking the mean of the sorted middle values without sorting.",
+      "engineered": "The data are given unsorted, and the two middle entries in the given order are chosen instead of the two middle values in order. The resulting median is a valid number from the list and appears in the options.",
+      "fix": "Sort before locating positions, every time, even when the list looks almost ordered. Write the sorted list out; the cost is a few seconds and the saving is the whole question."
+    },
+    {
+      "trap": "Confusing the mode with the maximum.",
+      "engineered": "With data 2, 4, 4, 4, 5, 5, 7, 9 the options include 9 as the mode. The largest value is a memorable number and it is easy to reach for when the word 'mode' is skimmed as 'most'.",
+      "fix": "The mode is the most frequent value, not the largest. Count occurrences and pick the value with the highest count; if all counts are equal, say the data have no mode."
+    },
+    {
+      "trap": "Forgetting to weight by frequency in grouped data.",
+      "engineered": "A frequency table lists marks 10, 20, 30 with frequencies 2, 5, 3, and the options include 20, the plain average of the three values, against the correct 21. The unweighted mean treats a value seen twice as equal to one seen five times.",
+      "fix": "Multiply each value by its frequency, sum, and divide by the total frequency. Here $(10 \\times 2 + 20 \\times 5 + 30 \\times 3)/10 = (20+100+90)/10 = 21$."
+    },
+    {
+      "trap": "Reporting the variance when the standard deviation is asked for, or the reverse.",
+      "engineered": "Both numbers are on the option list, 4 and 2 in this example, and the units are not stated in the options. A correct variance in the wrong slot scores nothing.",
+      "fix": "Standard deviation has the units of the data and variance has squared units. If the question mentions marks, rupees or centimetres, the answer with those units is the standard deviation."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "For the data 3, 7, 7, 9, 12, what are the mean and the median?",
+      "options": [
+        "7.6 and 7",
+        "7 and 7.6",
+        "7.6 and 9",
+        "38 and 7"
+      ],
+      "answer": 0,
+      "solution": "The sum is 3+7+7+9+12 = 38, so the mean is 38/5 = 7.6. With $n = 5$ the median is the 3rd value of the sorted list, which is 7. Option D is the sum, not the mean."
+    },
+    {
+      "q": "A frequency table gives values 1, 2, 3 with frequencies 4, 3, 3. What is the mean?",
+      "options": [
+        "2",
+        "1.9",
+        "2.1",
+        "19"
+      ],
+      "answer": 1,
+      "solution": "The weighted sum is $1 \\times 4 + 2 \\times 3 + 3 \\times 3 = 4 + 6 + 9 = 19$ over a total frequency of 10, so the mean is 1.9. Option A is the unweighted average of 1, 2 and 3, and option D forgets to divide."
+    },
+    {
+      "q": "A data set has mean 50 and population standard deviation 5. Every value is multiplied by 2. What are the new mean and standard deviation?",
+      "options": [
+        "100 and 10",
+        "100 and 5",
+        "50 and 10",
+        "100 and 20"
+      ],
+      "answer": 0,
+      "solution": "Multiplying by a constant $c$ multiplies the mean by $c$ and the standard deviation by $|c|$, so both double: mean 100, standard deviation 10. Adding a constant would shift the mean and leave the standard deviation unchanged, which is option B's confusion."
+    },
+    {
+      "q": "For a distribution, the mean is 40 and the median is 45. What does this suggest about the shape?",
+      "options": [
+        "Right-skewed, with a long tail of large values",
+        "Left-skewed, with a long tail of small values",
+        "Symmetric",
+        "Nothing, since mean and median are unrelated"
+      ],
+      "answer": 1,
+      "solution": "A mean below the median means the low values are dragging the mean down, which is the signature of a long left tail. Option A reverses the relationship: a right tail pulls the mean above the median."
+    }
+  ]
+}

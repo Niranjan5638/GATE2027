@@ -1,0 +1,270 @@
+{
+  "id": "da.s01.t11-cumulative-distribution-function-conditional-pdf",
+  "title": "cumulative distribution function, Conditional PDF",
+  "whatItIs": [
+    "A running total answers a different question from a rate. If you know how fast a queue grows, you still want to know how long it is by now. In probability the running total of probability up to a point is called the cumulative distribution function, and the rate at that point is the density you have already met.",
+    "The cumulative distribution function, or CDF, is written $F(x)$ and is defined as $P(X \\le x)$: the probability that the variable has come out at or below $x$. It exists for every kind of variable, discrete or continuous, and it is the same object in both cases — a staircase for a discrete variable, a smooth rising curve for a continuous one.",
+    "The CDF is the safer of the two descriptions. It never exceeds 1, it never decreases, and it starts at 0 on the far left and ends at 1 on the far right. A density can be larger than 1 and can jump about; the CDF cannot. Reading a probability off a CDF is one subtraction: $P(a < X \\le b) = F(b) - F(a)$.",
+    "For a continuous variable the two descriptions are linked by calculus in both directions. Differentiate the CDF and you get the density; integrate the density and you get the CDF. So the CDF is the area accumulated so far, and the density is the slope of that accumulation. Where the density is high, the CDF climbs steeply.",
+    "A conditional density answers a question after you have learned something. If you are told that the value is above 0.5, the region below 0.5 is no longer possible, so its probability has to be redistributed over what remains. The rule is to cut the density down to the surviving region and then rescale it so that its area there is 1: divide by the probability of the condition.",
+    "Conditioning changes the shape as well as the scale. A uniform density stays flat but becomes taller because it is squeezed into a narrower interval. A triangular density tilted upwards becomes even more tilted, because the low part is the part that was removed. Once you have the conditional density, every earlier tool — expectation, variance, tail probability — applies to it unchanged, with the same formulas."
+  ],
+  "analogy": {
+    "title": "A taxi meter and a trip already underway",
+    "text": "A taxi meter shows a running total that only ever goes up. It starts at zero, and the number on the display at any moment is the accumulated fare so far — that is the CDF. The rate at which the digits climb is the density: heavy traffic, fast climb. Now suppose you get in and are told the trip has already cost at least 200 rupees. The first part of the journey is off the table. The remaining possible totals are squeezed into a shorter range, so each remaining rupee of fare is now more likely than it was before you were told — that rescaling, dividing by the probability of the condition, is exactly what the conditional density does."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The left side is the unconditional story: density on top, CDF below, linked by integration one way and differentiation the other. The right side shows what conditioning does — restrict the support, divide by the probability of the condition, and renormalise.",
+    "nodes": [
+      {
+        "id": "pdf",
+        "label": "PDF f(x)",
+        "note": "height, area 1",
+        "group": "key"
+      },
+      {
+        "id": "cdf",
+        "label": "CDF F(x)",
+        "note": "area up to x",
+        "group": "key"
+      },
+      {
+        "id": "diff",
+        "label": "Differentiate",
+        "note": "f = F'"
+      },
+      {
+        "id": "int",
+        "label": "Integrate",
+        "note": "F = integral of f"
+      },
+      {
+        "id": "range",
+        "label": "P(a<X<=b)",
+        "note": "F(b) - F(a)"
+      },
+      {
+        "id": "cond",
+        "label": "Condition X > c",
+        "note": "cut the support",
+        "group": "key"
+      },
+      {
+        "id": "denom",
+        "label": "Divide by P(X>c)",
+        "note": "renormalise",
+        "group": "key"
+      },
+      {
+        "id": "cpdf",
+        "label": "Conditional PDF",
+        "note": "area 1 on the rest",
+        "group": "key"
+      },
+      {
+        "id": "cmean",
+        "label": "E[X | X>c]",
+        "note": "use the new PDF"
+      }
+    ],
+    "edges": [
+      {
+        "from": "pdf",
+        "to": "int",
+        "label": "accumulate"
+      },
+      {
+        "from": "int",
+        "to": "cdf"
+      },
+      {
+        "from": "cdf",
+        "to": "diff"
+      },
+      {
+        "from": "diff",
+        "to": "pdf"
+      },
+      {
+        "from": "cdf",
+        "to": "range",
+        "label": "subtract"
+      },
+      {
+        "from": "cond",
+        "to": "denom"
+      },
+      {
+        "from": "denom",
+        "to": "cpdf"
+      },
+      {
+        "from": "pdf",
+        "to": "cpdf",
+        "label": "restrict"
+      },
+      {
+        "from": "cpdf",
+        "to": "cmean"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "The cumulative distribution function of a random variable $X$ is $F_X(x) = P(X \\le x)$ for every real $x$. It is non-decreasing, right-continuous, $\\lim_{x \\to -\\infty} F(x) = 0$ and $\\lim_{x \\to +\\infty} F(x) = 1$, and $P(a < X \\le b) = F(b) - F(a)$. For a continuous $X$ with density $f$, $F(x) = \\int_{-\\infty}^{x} f(t)\\,dt$ and $f(x) = F'(x)$ wherever $F$ is differentiable. Given an event $A$ with $P(A) > 0$, the conditional density of $X$ given $A$ is $f_{X \\mid A}(x) = f(x)/P(A)$ for $x \\in A$ and 0 otherwise.",
+    "formulas": [
+      {
+        "name": "CDF from density",
+        "latex": "F(x) = \\int_{-\\infty}^{x} f(t)\\,dt, \\qquad f(x) = \\frac{d}{dx}F(x)",
+        "note": "Integration and differentiation undo each other, so you can move between the two descriptions at will. The density is the slope of the CDF."
+      },
+      {
+        "name": "Probability as a difference of CDF values",
+        "latex": "P(a < X \\le b) = F(b) - F(a)",
+        "note": "Works for discrete and continuous variables alike, which is why the CDF is the general tool. For continuous variables the endpoints do not matter."
+      },
+      {
+        "name": "Conditional density",
+        "latex": "f_{X \\mid X > c}(x) = \\frac{f(x)}{P(X > c)} = \\frac{f(x)}{1 - F(c)}, \\qquad x > c",
+        "note": "Set the density to 0 below $c$ and divide by the surviving mass. The result must integrate to 1 over $(c, \\infty)$ — that is the check."
+      },
+      {
+        "name": "Conditional expectation from the conditional density",
+        "latex": "E[X \\mid X > c] = \\int_c^{\\infty} x\\, f_{X \\mid X>c}(x)\\,dx",
+        "note": "Same formula as an ordinary expectation, applied to the rescaled density. The answer is always at least $c$, which is a free sanity check."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A continuous random variable has density $f(x) = 2x$ for $0 < x < 1$ and 0 elsewhere. Find the CDF, $P(0.3 < X < 0.7)$, the conditional density given $X > 0.5$, and $E[X \\mid X > 0.5]$.",
+    "steps": [
+      {
+        "text": "First confirm the density is legitimate: integrate it over its support and check the total area is 1. The integral of $2x$ is $x^2$, which is 0 at 0 and 1 at 1, so the area is exactly 1 and no rescaling is needed.",
+        "math": "\\int_0^1 2x\\,dx = \\left[x^2\\right]_0^1 = 1 - 0 = 1"
+      },
+      {
+        "text": "Build the CDF by integrating from the left edge up to $x$. Below 0 the density is 0, so the CDF is 0 there; between 0 and 1 the running area is $x^2$; above 1 all the area has been collected, so the CDF is 1.",
+        "math": "F(x) = 0 \\ (x \\le 0), \\quad F(x) = x^2 \\ (0 < x < 1), \\quad F(x) = 1 \\ (x \\ge 1)"
+      },
+      {
+        "text": "Get the interval probability as a difference of CDF values, squaring each endpoint. So 40% of the probability sits between 0.3 and 0.7.",
+        "math": "F(0.7) - F(0.3) = 0.49 - 0.09 = 0.40"
+      },
+      {
+        "text": "For the conditioning, find the probability of the condition first, since it is the denominator. $P(X > 0.5) = 1 - F(0.5) = 1 - 0.25 = 0.75$.",
+        "math": "P(X > 0.5) = 1 - 0.5^2 = 1 - 0.25 = 0.75"
+      },
+      {
+        "text": "Divide the original density by that probability to renormalise, and restrict the support to $x > 0.5$. The result must integrate to 1 over $(0.5, 1)$; check it: the integral of $8x/3$ is $4x^2/3$, which is $4/3$ at 1 and $1/3$ at 0.5, a difference of exactly 1.",
+        "math": "f(x \\mid X>0.5) = \\frac{2x}{0.75} = \\frac{8x}{3}, \\quad 0.5 < x < 1"
+      },
+      {
+        "text": "For the conditional mean, integrate $x$ times the conditional density from 0.5 to 1. The antiderivative of $8x^2/3$ is $8x^3/9$.",
+        "math": "E[X \\mid X>0.5] = \\int_{0.5}^{1} x \\cdot \\frac{8x}{3}\\,dx = \\left[\\frac{8x^3}{9}\\right]_{0.5}^{1}"
+      },
+      {
+        "text": "Evaluate at the two limits: at 1 the term is $8/9$, at 0.5 it is $8(0.125)/9 = 1/9$. Subtract to get $7/9 \\approx 0.778$, which is above 0.5 as it must be.",
+        "math": "\\frac{8}{9} - \\frac{1}{9} = \\frac{7}{9} \\approx 0.7778"
+      }
+    ],
+    "answer": "The CDF is $F(x) = x^2$ on $[0,1]$, $P(0.3 < X < 0.7) = 0.40$, the conditional density is $8x/3$ on $(0.5, 1)$, and $E[X \\mid X > 0.5] = 7/9 \\approx 0.778$. The unconditional mean is $2/3 \\approx 0.667$, so learning that $X$ exceeds 0.5 has pushed the average up, as it should."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Check the density first: integrate over the stated support and confirm the total is 1. If a constant is unknown, this is where you solve for it.",
+      "Write the CDF piecewise, always with all three parts: zero below the support, the running integral inside it, and one above it. A CDF without its outer pieces loses credit and hides errors.",
+      "Integrate from the lower limit of the support to $x$, not from 0, unless 0 is the lower limit. For a density starting at 2, the CDF on the support is the integral from 2 to $x$.",
+      "For any interval probability use $F(b) - F(a)$ rather than re-integrating. It is faster and it forces you to use the CDF you just built, which is a cross-check.",
+      "For a conditional density, first compute the denominator $P(A)$ as a CDF difference, then divide the density by it, then state the restricted support. Verify by integrating the result over the restricted support and getting 1.",
+      "For a conditional expectation or variance, apply the ordinary formula to the conditional density with the restricted limits. Do not reuse the unconditional moments.",
+      "Sanity-check the direction: a conditional mean given $X > c$ must exceed $c$, and a conditional mean given $X < c$ must be below $c$. If your answer breaks that, the limits or the denominator are wrong.",
+      "If the question mixes discrete and continuous — a mass at one point plus a density elsewhere — handle the point separately with the jump in the CDF, and do not forget that the jumps and the area together must sum to 1."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Dividing by the wrong probability when conditioning.",
+      "engineered": "For the condition $X > 0.5$, a distractor divides by $F(0.5) = 0.25$ instead of $1 - F(0.5) = 0.75$. The resulting density is three times too large, and it is offered as an option that still integrates to something plausible over the wrong range.",
+      "fix": "Write the condition as an area first and compute that area explicitly. Then check the conditional density integrates to 1 on the surviving range."
+    },
+    {
+      "trap": "Integrating the density from 0 when the support starts elsewhere.",
+      "engineered": "A density $f(x) = 1/x^2$ on $x > 1$ invites the CDF $1 - 1/x$, but an option gives $-1/x$, which is what you get by forgetting the constant that makes $F$ vanish at the left edge.",
+      "fix": "Impose the boundary condition $F(\\text{lower edge}) = 0$ after integrating. The constant of integration is determined, never free."
+    },
+    {
+      "trap": "Forgetting that the CDF must reach 1.",
+      "engineered": "A candidate CDF such as $x^2$ on all of $\\mathbb{R}$ is offered as the complete answer, without the pieces at 0 and 1. It is a correct expression on the support and wrong as a CDF.",
+      "fix": "Always write the CDF piecewise and check both limits: $F \\to 0$ as $x \\to -\\infty$ and $F \\to 1$ as $x \\to +\\infty$."
+    },
+    {
+      "trap": "Conditioning on a zero-probability event.",
+      "engineered": "A question asks for the density given $X = 0.5$ for a continuous variable. Since that event has probability 0, the conditional density is not defined by the ratio, and any option that divides by $F(0.5)$ is built from a formula applied outside its conditions.",
+      "fix": "Condition only on events of positive probability, such as intervals. Conditioning on a single point of a continuous variable needs a limiting definition and is not what the formula $f/P(A)$ computes."
+    },
+    {
+      "trap": "Using the conditional density but the unconditional limits.",
+      "engineered": "For $E[X \\mid X > 0.5]$ a distractor integrates the correct conditional density from 0 to 1, producing a smaller value that looks like a tidy fraction.",
+      "fix": "Carry the support along with the density. Whenever you write a conditional density, write its range underneath it in the same line, and integrate over exactly that range."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "For $f(x) = 2x$ on $(0,1)$, what is $F(0.5)$?",
+      "options": [
+        "0.5",
+        "0.25",
+        "1",
+        "0.75"
+      ],
+      "answer": 1,
+      "solution": "$F(x) = \\int_0^x 2t\\,dt = x^2$ on the support, so $F(0.5) = 0.25$. The option 0.5 is the right-hand endpoint itself, 1 is the total area collected by $x = 1$, and 0.75 is $1 - F(0.5)$, the probability of the upper half."
+    },
+    {
+      "q": "A uniform density on $[0,4]$ is conditioned on $X > 1$. What is the conditional density on its support?",
+      "options": [
+        "1/4",
+        "1/3",
+        "3/4",
+        "1"
+      ],
+      "answer": 1,
+      "solution": "The original density is $1/4$ and $P(X>1) = 3/4$, so the conditional density is $(1/4)/(3/4) = 1/3$ on $(1,4)$. Its area is $3 \\times 1/3 = 1$. The option 3/4 is the probability of the condition, not the density."
+    },
+    {
+      "q": "If $F(x) = 1 - e^{-2x}$ for $x \\ge 0$, what is the density?",
+      "options": [
+        "$2e^{-2x}$",
+        "$e^{-2x}$",
+        "$-2e^{-2x}$",
+        "$1 - 2e^{-2x}$"
+      ],
+      "answer": 0,
+      "solution": "Differentiate: the derivative of 1 is 0 and the derivative of $-e^{-2x}$ is $+2e^{-2x}$. The result is non-negative and integrates to 1, as a density must. The option with the minus sign is the derivative of $e^{-2x}$ without the leading minus of the original term."
+    },
+    {
+      "q": "For $f(x) = 2x$ on $(0,1)$ conditioned on $X > 0.5$, what is $P(X < 0.75 \\mid X > 0.5)$?",
+      "options": [
+        "0.3125",
+        "0.4167",
+        "0.5625",
+        "0.75"
+      ],
+      "answer": 1,
+      "solution": "Use the ratio of two unconditional probabilities. The overlap is $P(0.5 < X < 0.75) = 0.75^2 - 0.5^2 = 0.5625 - 0.25 = 0.3125$ and the condition is $P(X>0.5) = 1 - 0.25 = 0.75$, so the answer is $0.3125/0.75 = 5/12 \\approx 0.4167$. Equivalently, integrate the conditional density $8x/3$ from 0.5 to 0.75. The option 0.3125 is the overlap before dividing; 0.5625 is $0.75^2$, the CDF at 0.75; 0.75 is the probability of the condition itself."
+    },
+    {
+      "q": "Which statement about a CDF is always true?",
+      "options": [
+        "It is non-decreasing and ends at 1",
+        "It is a density",
+        "It can exceed 1 for a wide distribution",
+        "It equals the density at every point"
+      ],
+      "answer": 0,
+      "solution": "A CDF is a probability, so it lies in $[0,1]$, and accumulated probability cannot decrease. It equals the density only where it is differentiable, and a CDF can never exceed 1 no matter how wide the distribution is."
+    }
+  ]
+}

@@ -1,0 +1,263 @@
+{
+  "id": "da.s06.t03-logistic-regression",
+  "title": "logistic regression",
+  "whatItIs": [
+    "Logistic regression answers a yes-or-no question with a number between zero and one. You give it a case, it gives back the chance that the case belongs to one particular group. For a patient it might say 0.82, meaning that cases like this one turn out positive about four times in five.",
+    "The name is misleading in one respect. It is called regression because it is built from a linear score, the same weighted sum you would use to predict a quantity. But its job is classification, because the score is finally turned into a probability and then into a label by a threshold.",
+    "The score is $z = b_0 + b_1x_1 + \\dots + b_px_p$, exactly the multiple-regression expression. What changes is the link: instead of using $z$ as the answer, logistic regression passes it through the logistic function $\\sigma(z) = 1/(1+e^{-z})$, which maps any real number into the interval from zero to one. Large positive scores give probabilities near one, large negative scores give probabilities near zero, and a score of zero gives exactly one half.",
+    "The same statement read backwards is the useful one. If $p$ is the probability of the positive class, then $\\log\\big(p/(1-p)\\big) = z$. The quantity inside the log is the odds, so the model says the log-odds is a straight line in the inputs. A one-unit rise in $x_j$ adds $b_j$ to the log-odds, which multiplies the odds by $e^{b_j}$. That multiplier, not $b_j$ itself, is the number to quote when a question asks what a coefficient means.",
+    "Fitting cannot use least squares on the labels, because the loss would be a step function with no useful slope. Instead the fit minimises the negative log-likelihood, also called the log loss or cross-entropy. It is large when a confident prediction is wrong and small when a confident prediction is right, and it is a smooth bowl in the coefficients, so gradient descent works.",
+    "The bowl has no closed-form bottom, so the answer is found by iteration: compute the gradient, take a step, recompute. The gradient has a strikingly simple form, the predicted probability minus the observed label, multiplied by the input. That single expression is the most examined line in the topic, because a full gradient step can be carried out by hand on two or three points."
+  ],
+  "analogy": {
+    "title": "A referee's confidence meter",
+    "text": "Imagine a referee who must decide whether a tennis serve was in or out, and who reports not just the verdict but how sure they are. The referee first sums up the evidence — the ball's position, the speed, the angle — into a single lean, one number that says 'in' if it is positive and 'out' if it is negative. That sum is the score $z$. A good referee, however, does not shout certainty at a lean of one centimetre: near the line they say 'barely in, maybe 55 per cent', and only when the ball is a metre inside do they say 'certainly in, 99 per cent'. That flattening at both ends and steepening in the middle is the logistic curve. The slope of the lean with respect to each piece of evidence is what the coefficients measure, and the log-odds is the referee's lean written in the units of a betting market: a lean of zero is even odds, a lean of 0.7 means the odds are about two to one."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "Read it left to right: the linear score becomes a probability through the sigmoid, the probability becomes a label through the threshold, and the loss measures how badly the probability matched the label. The gradient arrow closes the loop back into the score's weights.",
+    "nodes": [
+      {
+        "id": "x",
+        "label": "Inputs x",
+        "group": "key"
+      },
+      {
+        "id": "z",
+        "label": "Linear score z",
+        "group": "key"
+      },
+      {
+        "id": "sig",
+        "label": "Sigmoid to probability",
+        "note": "squashes to 0 to 1",
+        "group": "key"
+      },
+      {
+        "id": "thr",
+        "label": "Threshold gives the label",
+        "group": "key"
+      },
+      {
+        "id": "loss",
+        "label": "Log loss / cross-entropy",
+        "group": "key"
+      },
+      {
+        "id": "grad",
+        "label": "Gradient (p minus y) times x",
+        "group": "detail"
+      },
+      {
+        "id": "odds",
+        "label": "Log-odds is linear in x",
+        "note": "coefficient means odds ratio",
+        "group": "detail"
+      },
+      {
+        "id": "bound",
+        "label": "Decision boundary is a straight line",
+        "group": "detail"
+      }
+    ],
+    "edges": [
+      {
+        "from": "x",
+        "to": "z",
+        "label": "weighted sum"
+      },
+      {
+        "from": "z",
+        "to": "sig",
+        "label": "link function"
+      },
+      {
+        "from": "sig",
+        "to": "thr",
+        "label": "cut at 0.5"
+      },
+      {
+        "from": "sig",
+        "to": "loss",
+        "label": "compare with label"
+      },
+      {
+        "from": "loss",
+        "to": "grad",
+        "label": "differentiate"
+      },
+      {
+        "from": "grad",
+        "to": "z",
+        "label": "update weights"
+      },
+      {
+        "from": "z",
+        "to": "odds",
+        "label": "invert the link"
+      },
+      {
+        "from": "z",
+        "to": "bound",
+        "label": "z = 0"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "Logistic regression models the conditional probability of a binary label $y \\in \\{0,1\\}$ as $P(y=1 \\mid x) = \\sigma(w^{\\top}x + b)$ with $\\sigma(z) = 1/(1+e^{-z})$. The parameters are estimated by maximum likelihood, equivalently by minimising the mean negative log-likelihood $J(w,b) = -\\frac{1}{n}\\sum_i \\big[y_i\\log \\hat{p}_i + (1-y_i)\\log(1-\\hat{p}_i)\\big]$. Because $J$ is convex in $(w,b)$ but has no closed-form minimiser, it is minimised by an iterative method such as gradient descent or Newton's method.",
+    "formulas": [
+      {
+        "name": "Logistic (sigmoid) link",
+        "latex": "\\hat{p} = \\sigma(z) = \\frac{1}{1+e^{-z}}, \\qquad z = b_0 + \\sum_{j} b_j x_j",
+        "note": "$\\sigma(0) = 0.5$, $\\sigma(1) \\approx 0.731$, $\\sigma(-1) \\approx 0.269$, $\\sigma(2) \\approx 0.881$. The curve is symmetric: $\\sigma(-z) = 1 - \\sigma(z)$."
+      },
+      {
+        "name": "Log-odds form",
+        "latex": "\\log\\frac{\\hat{p}}{1-\\hat{p}} = b_0 + \\sum_j b_j x_j \\quad\\Longrightarrow\\quad \\text{odds ratio per unit of } x_j = e^{b_j}",
+        "note": "A coefficient of $b_j = 0.693$ doubles the odds, because $e^{0.693} \\approx 2$. This is the interpretation the paper asks for."
+      },
+      {
+        "name": "Log loss (cross-entropy)",
+        "latex": "J = -\\frac{1}{n}\\sum_{i=1}^{n}\\Big[y_i\\log \\hat{p}_i + (1-y_i)\\log(1-\\hat{p}_i)\\Big]",
+        "note": "With $y_i = 1$ the second term vanishes; with $y_i = 0$ the first does. A confident wrong prediction sends the loss towards infinity."
+      },
+      {
+        "name": "Gradient of the loss",
+        "latex": "\\frac{\\partial J}{\\partial w_j} = \\frac{1}{n}\\sum_i (\\hat{p}_i - y_i)\\,x_{ij}, \\qquad \\frac{\\partial J}{\\partial b} = \\frac{1}{n}\\sum_i (\\hat{p}_i - y_i)",
+        "note": "The sigmoid's derivative cancels the log, which is why the result is so clean. Update: $w_j \\leftarrow w_j - \\eta\\,\\partial J/\\partial w_j$."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Two training cases: $(x=1, y=1)$ and $(x=2, y=0)$, one input and an intercept. Start from $w = 0$, $b = 0$, use learning rate $\\eta = 2$, and take one full-batch gradient step. Report the new weights, the new probabilities and the loss before and after.",
+    "steps": [
+      {
+        "text": "Start at $w = 0$, $b = 0$. Both scores are zero, so both probabilities are $\\sigma(0) = 0.5$. The starting loss is the average of $-\\log 0.5$ for each case, that is $\\log 2 \\approx 0.6931$, so $J_0 \\approx 0.6931$.",
+        "math": "\\hat{p}_1 = \\hat{p}_2 = 0.5,\\qquad J_0 = \\log 2 \\approx 0.6931"
+      },
+      {
+        "text": "Compute the per-case errors $\\hat{p}_i - y_i$: for case 1 that is $0.5 - 1 = -0.5$; for case 2 it is $0.5 - 0 = +0.5$. The two errors are equal and opposite, which is what zero initialisation gives.",
+        "math": "e_1 = -0.5,\\qquad e_2 = +0.5"
+      },
+      {
+        "text": "Form the gradient for $w$, which weights each error by its input: $(-0.5)(1) + (0.5)(2) = -0.5 + 1.0 = 0.5$. Divide by $n = 2$ to get $\\partial J/\\partial w = 0.25$.",
+        "math": "\\frac{\\partial J}{\\partial w} = \\frac{-0.5 + 1.0}{2} = 0.25"
+      },
+      {
+        "text": "Form the gradient for $b$, which is just the average error: $(-0.5 + 0.5)/2 = 0$. The intercept does not move on this step, because the two errors cancel exactly.",
+        "math": "\\frac{\\partial J}{\\partial b} = \\frac{-0.5+0.5}{2} = 0"
+      },
+      {
+        "text": "Update with $\\eta = 2$: $w = 0 - 2(0.25) = -0.5$ and $b = 0 - 2(0) = 0$. The weight goes negative, which is right: the case with the larger input has label $0$, so larger $x$ should lower the score.",
+        "math": "w = -0.5,\\qquad b = 0"
+      },
+      {
+        "text": "Recompute the scores and probabilities. Case 1: $z = -0.5$, $\\hat{p} = \\sigma(-0.5) \\approx 0.3775$. Case 2: $z = -1.0$, $\\hat{p} = \\sigma(-1) \\approx 0.2689$.",
+        "math": "\\hat{p}_1 \\approx 0.3775,\\qquad \\hat{p}_2 \\approx 0.2689"
+      },
+      {
+        "text": "Recompute the loss: case 1 contributes $-\\log(0.3775) \\approx 0.9741$; case 2 contributes $-\\log(1 - 0.2689) = -\\log(0.7311) \\approx 0.3133$. The average is $(0.9741 + 0.3133)/2 \\approx 0.6437$, down from $0.6931$.",
+        "math": "J_1 = \\frac{0.9741 + 0.3133}{2} \\approx 0.6437 < 0.6931"
+      }
+    ],
+    "answer": "After one step with $\\eta = 2$ the parameters are $w = -0.5$ and $b = 0$. The probabilities move to about $0.3775$ for the positive case and $0.2689$ for the negative case, and the average log loss falls from $\\log 2 \\approx 0.6931$ to about $0.6437$. Both cases are now predicted negative, so the loss has improved without yet producing a correct positive prediction — a normal early step."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Decide what is being asked: a probability, a label, a coefficient interpretation, or one gradient step. Each has a different first move, and mixing them wastes the time you have.",
+      "For a probability, compute $z = b_0 + \\sum b_j x_j$ first and write it on its own line, then apply $\\sigma(z)$. If the question gives log-odds directly, skip straight to the sigmoid: $\\hat{p} = 1/(1+e^{-z})$.",
+      "For a label, compare $\\hat{p}$ with the stated threshold, which is $0.5$ unless the question says otherwise. Equivalently compare $z$ with zero, which is faster and exact: $z > 0$ means the positive class.",
+      "For a coefficient, translate it into an odds ratio $e^{b_j}$ and say 'a one-unit rise in $x_j$ multiplies the odds of the positive class by $e^{b_j}$, holding the rest fixed'. A negative $b_j$ means the odds fall, not that the probability becomes negative.",
+      "For a gradient step, tabulate $x_i$, $y_i$, $z_i$, $\\hat{p}_i$ and the error $\\hat{p}_i - y_i$, then take the weighted average of the errors for each weight. Divide by $n$ only if the loss was defined as an average; if it was defined as a sum, do not divide. Check the convention in the question before dividing.",
+      "Update every parameter with the same learning rate and the same old parameter values. Never update $w$ and then use the new $w$ when computing the update for $b$ within the same step.",
+      "Check the direction of the update against common sense: if a positive case has $\\hat{p} < 0.5$, its weight on that input must rise. If your update moves it the other way, you have a sign error.",
+      "If the question asks why no closed form exists, say the normal equations would require inverting a matrix weighted by $\\hat{p}(1-\\hat{p})$, which depends on the parameters themselves, so the system is nonlinear in the unknowns."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Reading the coefficient as a change in probability.",
+      "engineered": "The paper gives $b_1 = 0.7$ and offers 'a one-unit rise in $x_1$ raises the probability by 0.7'. That would take the probability above one after two units, which is the giveaway.",
+      "fix": "A coefficient acts on the log-odds. Quote the odds ratio $e^{0.7} \\approx 2.01$, or say the probability rises but by an amount that depends on where you start: largest near $p = 0.5$, tiny at the extremes."
+    },
+    {
+      "trap": "Forgetting to divide by $n$ in the gradient, or dividing when the loss was a sum.",
+      "engineered": "Both conventions appear in textbooks, so the options list the same step with and without the factor $1/n$. Only one matches the loss as written in the question.",
+      "fix": "Write the loss definition you are using in your first line, then keep the matching gradient. If the loss is an average, the gradient is an average; if it is a sum, it is a sum."
+    },
+    {
+      "trap": "Thinking logistic regression can fit a curved boundary.",
+      "engineered": "The paper shows data where the positive cases form a ring around the negative ones and offers 'logistic regression with more iterations'. More iterations only move along the same straight boundary.",
+      "fix": "The boundary is where $z = 0$, a straight line or plane. Curvature requires adding polynomial or interaction terms to the inputs, or a different model class."
+    },
+    {
+      "trap": "Assuming a class of 90 per cent in the data means the model is good at 90 per cent accuracy.",
+      "engineered": "A skewed dataset is described, and the options include the majority-class rate as if it were a model result. Predicting the majority class always gives that rate with no model at all.",
+      "fix": "Compare against the majority-class baseline before praising any accuracy, and prefer a measure that looks at both classes. The threshold is a separate choice from the fit."
+    },
+    {
+      "trap": "Using squared error on the labels and expecting the same answer as maximum likelihood.",
+      "engineered": "A question substitutes a least-squares fit of $y$ on $x$ for the logistic fit and asks for the predicted probability. Least squares can return values below zero or above one, which is impossible for a probability.",
+      "fix": "Probabilities must come from a link function that is bounded. Only the log-loss fit is logistic regression; least squares on binary labels is a different, badly behaved estimator."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A fitted logistic model gives $z = -0.5$ for a case. What is the predicted probability of the positive class?",
+      "options": [
+        "0.269",
+        "0.378",
+        "0.500",
+        "0.622"
+      ],
+      "answer": 1,
+      "solution": "$\\sigma(-0.5) = 1/(1+e^{0.5}) = 1/(1+1.6487) \\approx 0.3775$. Option D is $\\sigma(+0.5)$, the sign error, and option A is $\\sigma(-1)$."
+    },
+    {
+      "q": "In the worked example, the errors were $-0.5$ and $+0.5$ at inputs $1$ and $2$. What is $\\partial J/\\partial w$ for the averaged loss?",
+      "options": [
+        "0.25",
+        "0.50",
+        "1.00",
+        "0"
+      ],
+      "answer": 0,
+      "solution": "$(-0.5)(1) + (0.5)(2) = 0.5$, and the average loss divides by $n = 2$, giving $0.25$. Option B forgets the $1/n$."
+    },
+    {
+      "q": "A coefficient in a logistic regression is $b_2 = 0.693$. What does it say about the odds?",
+      "options": [
+        "The odds rise by 0.693 per unit of $x_2$",
+        "The odds roughly double per unit of $x_2$",
+        "The probability rises by 69.3 per cent per unit of $x_2$",
+        "The log-odds fall by 0.693 per unit of $x_2$"
+      ],
+      "answer": 1,
+      "solution": "The coefficient adds to the log-odds, so the odds are multiplied by $e^{0.693} \\approx 2$. Option A confuses the additive change in log-odds with a change in odds."
+    },
+    {
+      "q": "Which statement about the decision boundary of logistic regression with inputs $x_1, x_2$ is correct?",
+      "options": [
+        "It is the curve where $\\hat{p} = 0.5$, and it is generally curved",
+        "It is the straight line $b_0 + b_1x_1 + b_2x_2 = 0$",
+        "It depends on the learning rate",
+        "It exists only when the classes are separable"
+      ],
+      "answer": 1,
+      "solution": "Setting $\\hat{p} = 0.5$ is the same as setting $z = 0$, and $z$ is linear in the inputs, so the boundary is a straight line. The learning rate affects the path to the solution, not the boundary's shape."
+    },
+    {
+      "q": "Why is there no closed-form solution for the logistic regression coefficients?",
+      "options": [
+        "The loss is not differentiable",
+        "The gradient equations are nonlinear in the coefficients, because the weights depend on the fitted probabilities",
+        "The design matrix is always singular",
+        "The log loss is not convex"
+      ],
+      "answer": 1,
+      "solution": "The stationarity conditions involve $\\hat{p}_i$, which is itself a function of the coefficients, so the equations cannot be solved by a single matrix inverse. The loss is smooth and convex, which is why iterative methods converge reliably."
+    }
+  ]
+}

@@ -1,0 +1,195 @@
+{
+  "id": "da.s06.t01-regression-and-classification-problems-simple-linear",
+  "title": "regression and classification problems, simple linear regression, multiple linear regression",
+  "whatItIs": [
+    "A prediction problem starts with a table of past cases. For each case you know some numbers, and you also know the answer that actually happened. You want a rule that turns the numbers into the answer for a case you have never seen. The numbers you know are called inputs or features. The answer you want to produce is called the target or output.",
+    "The target decides which kind of problem you have. If the target is a quantity, such as a price, a temperature or a count, the problem is regression. If the target is one name out of a small set of names, such as spam or not spam, the problem is classification. The table looks the same in both cases. Only the arithmetic of the answer changes.",
+    "Simple linear regression is the smallest useful regression. There is one input $x$ and one output $y$, and the rule you fit is a straight line $\\hat{y} = b_0 + b_1 x$. The hat on $\\hat{y}$ means 'predicted', so it separates the value the line gives from the value the data gives. Here $b_0$ is the intercept, the prediction when $x = 0$, and $b_1$ is the slope, the change in the prediction for each one-unit rise in $x$.",
+    "Multiple linear regression lets the rule use several inputs at once: $\\hat{y} = b_0 + b_1x_1 + b_2x_2 + \\dots + b_px_p$. Each coefficient now means the change in the prediction when its own input rises by one unit and every other input is held fixed. That phrase 'held fixed' is the whole meaning of a multiple-regression coefficient, and questions are usually built on it.",
+    "Both cases are fitted by the same principle, least squares. You draw the line or plane that makes the sum of squared vertical gaps between the data points and the predictions as small as possible. Squaring matters twice over: it stops positive and negative gaps from cancelling, and it punishes one large gap more than several small ones, so the fit bends towards the outliers.",
+    "The exam tests this topic in a small number of ways. It gives a handful of points and asks for the slope, the intercept, a prediction, or $R^2$. It gives a fitted equation and asks what a coefficient means in words. It asks for the shape or the size of the normal-equation system, or what happens when two inputs are exact copies of each other. Almost every question is a short calculation plus one sentence of interpretation."
+  ],
+  "analogy": {
+    "title": "A taxi meter and a tailor's tape",
+    "text": "Think of a taxi fare. The meter starts at a fixed amount before the wheels turn, and then adds a fixed amount for every kilometre. That is exactly $\\hat{y} = b_0 + b_1x$: the flag-fall charge is the intercept, the per-kilometre rate is the slope. Now suppose you have a week of past trips with their distances and their fares, and you want to know what a new trip should cost. You would not trust one trip, because the driver took a detour or waited in traffic. You would lay a ruler through the cloud of past trips and choose the height and the tilt that sit closest to all of them at once. Least squares is the rule for choosing that ruler: it is the position where the total of the squared vertical misses is smallest. Adding a second input, say the number of minutes spent waiting, is like adding a second charge to the meter. Each charge is read off with the other one already accounted for, which is why a coefficient only makes sense with the words 'holding the rest fixed' attached to it."
+  },
+  "diagram": {
+    "kind": "lab",
+    "component": "regression",
+    "caption": "Drag the two handles to tilt and lift the line, and watch the residuals drawn as vertical sticks change sign and length. Stop when the sum of squared sticks stops falling: that is the least-squares line. Then change one point's height and watch the line swing towards it, which is the leverage an outlier has. Finally switch the view to the fit-vs-residual plot and watch the sticks scatter without pattern when the line is right.",
+    "params": {
+      "x": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "y": [
+        2,
+        4,
+        5,
+        4,
+        5
+      ],
+      "slope": 0.6,
+      "intercept": 2.2
+    }
+  },
+  "formal": {
+    "definition": "Given $n$ observations $(x_{i1},\\dots,x_{ip},y_i)$, simple linear regression fits $\\hat{y}_i = b_0 + b_1x_i$ and multiple linear regression fits $\\hat{y}_i = b_0 + \\sum_{j=1}^{p} b_j x_{ij}$, in both cases by the least-squares estimator $\\hat{\\beta} = \\arg\\min_{\\beta} \\sum_{i=1}^{n}(y_i - \\hat{y}_i)^2$. With $X$ the $n \\times (p+1)$ design matrix whose first column is all ones, the minimiser solves the normal equations $X^{\\top}X\\hat{\\beta} = X^{\\top}y$. Classification is the case where $y_i$ takes values in a finite set of labels rather than on a continuous scale.",
+    "formulas": [
+      {
+        "name": "Least-squares slope and intercept (simple regression)",
+        "latex": "b_1 = \\frac{\\sum_{i}(x_i-\\bar{x})(y_i-\\bar{y})}{\\sum_{i}(x_i-\\bar{x})^2} = \\frac{S_{xy}}{S_{xx}}, \\qquad b_0 = \\bar{y} - b_1\\bar{x}",
+        "note": "The fitted line always passes through the point $(\\bar{x},\\bar{y})$, which gives a fast check on any intercept you compute."
+      },
+      {
+        "name": "Normal equations (multiple regression)",
+        "latex": "X^{\\top}X\\hat{\\beta} = X^{\\top}y \\quad\\Longrightarrow\\quad \\hat{\\beta} = (X^{\\top}X)^{-1}X^{\\top}y",
+        "note": "$X^{\\top}X$ is a $(p+1)\\times(p+1)$ matrix, so with $p$ inputs there are $p+1$ unknowns including the intercept. The inverse exists only if no column of $X$ is an exact linear combination of the others."
+      },
+      {
+        "name": "Coefficient of determination",
+        "latex": "R^2 = 1 - \\frac{SSE}{SST}, \\qquad SST = \\sum_i (y_i-\\bar{y})^2, \\qquad SSE = \\sum_i (y_i-\\hat{y}_i)^2",
+        "note": "In simple regression $R^2 = r^2 = S_{xy}^2/(S_{xx}S_{yy})$, so it lies between 0 and 1. In multiple regression $R^2$ can only rise when an input is added, which is why adjusted $R^2$ exists."
+      },
+      {
+        "name": "Prediction interval centre",
+        "latex": "\\hat{y}(x_0) = \\bar{y} + b_1(x_0 - \\bar{x})",
+        "note": "The centred form is numerically safer than $b_0 + b_1x_0$ and shows at once that the prediction error grows as $x_0$ moves away from $\\bar{x}$."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Five observations give $x = (1,2,3,4,5)$ and $y = (2,4,5,4,5)$. Fit the least-squares line, list the residuals, and compute $R^2$.",
+    "steps": [
+      {
+        "text": "Compute the means. $\\bar{x} = (1+2+3+4+5)/5 = 15/5 = 3$ and $\\bar{y} = (2+4+5+4+5)/5 = 20/5 = 4$.",
+        "math": "\\bar{x}=3,\\qquad \\bar{y}=4"
+      },
+      {
+        "text": "Build the deviations $x_i - \\bar{x}$: these are $-2,-1,0,1,2$. Square and add them: $4+1+0+1+4 = 10$, so $S_{xx} = 10$.",
+        "math": "S_{xx} = \\sum (x_i-\\bar{x})^2 = 10"
+      },
+      {
+        "text": "Build the deviations $y_i - \\bar{y}$: these are $-2,0,1,0,1$. Multiply each pair of deviations and add: $(-2)(-2) + (-1)(0) + (0)(1) + (1)(0) + (2)(1) = 4+0+0+0+2 = 6$, so $S_{xy} = 6$.",
+        "math": "S_{xy} = \\sum (x_i-\\bar{x})(y_i-\\bar{y}) = 6"
+      },
+      {
+        "text": "Divide to get the slope, then use the mean point for the intercept: $b_1 = 6/10 = 0.6$ and $b_0 = 4 - 0.6 \\times 3 = 4 - 1.8 = 2.2$. The line is $\\hat{y} = 2.2 + 0.6x$.",
+        "math": "b_1 = 0.6,\\qquad b_0 = 2.2"
+      },
+      {
+        "text": "Predict at each $x$: $2.8,\\ 3.4,\\ 4.0,\\ 4.6,\\ 5.2$. Subtract from the observed $y$ to get residuals $-0.8,\\ 0.6,\\ 1.0,\\ -0.6,\\ -0.2$. The residuals add to $0$, as they must when an intercept is fitted.",
+        "math": "\\hat{y}=(2.8,3.4,4.0,4.6,5.2),\\qquad e=(-0.8,0.6,1.0,-0.6,-0.2)"
+      },
+      {
+        "text": "Square and add the residuals: $0.64+0.36+1.00+0.36+0.04 = 2.40$, so $SSE = 2.4$. The total variation is $S_{yy} = 4+0+1+0+1 = 6$, so $SST = 6$.",
+        "math": "SSE = 2.4,\\qquad SST = 6"
+      },
+      {
+        "text": "Then $R^2 = 1 - 2.4/6 = 1 - 0.4 = 0.6$. Cross-check with the correlation form: $R^2 = S_{xy}^2/(S_{xx}S_{yy}) = 36/(10 \\times 6) = 36/60 = 0.6$, which agrees.",
+        "math": "R^2 = 1 - \\frac{2.4}{6} = 0.6 = \\frac{36}{60}"
+      }
+    ],
+    "answer": "The fitted line is $\\hat{y} = 2.2 + 0.6x$, with residuals $-0.8, 0.6, 1.0, -0.6, -0.2$, $SSE = 2.4$ and $R^2 = 0.60$. The slope says the prediction rises by $0.6$ for each unit of $x$, and the model explains 60 per cent of the variation in $y$ around its mean."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Classify the question in one line. If the target is a number, it is regression; if the target is a label, it is classification. Write that down, because the wording of the answer changes even when the arithmetic does not.",
+      "If the question gives points and asks for a line, build a table with columns $x$, $y$, $x-\\bar{x}$, $y-\\bar{y}$, $(x-\\bar{x})^2$ and $(x-\\bar{x})(y-\\bar{y})$, and fill it row by row. Never work from the raw sums unless the numbers are tiny, because the centred sums cannot be corrupted by a large intercept.",
+      "Add the last two columns to get $S_{xx}$ and $S_{xy}$, then write $b_1 = S_{xy}/S_{xx}$ and $b_0 = \\bar{y} - b_1\\bar{x}$ as two separate lines. Two lines are easier to check than one.",
+      "Check the line passes through $(\\bar{x},\\bar{y})$. If it does not, you have an arithmetic slip, and you have found it before it costs you the follow-up parts.",
+      "If the question asks for $R^2$, get $SST = S_{yy}$ from the same table, compute $SSE$ by squaring the residuals, and then use $R^2 = 1 - SSE/SST$. If only the sums are given, use $R^2 = S_{xy}^2/(S_{xx}S_{yy})$ instead of fitting the line at all.",
+      "If the question asks what a coefficient means, answer in the form 'a one-unit increase in $x_j$ changes the predicted $y$ by $b_j$, holding the other inputs fixed'. Add the units of $y$ per unit of $x_j$, because a bare number is not an interpretation.",
+      "If the question is about multiple regression and gives no numbers, answer structurally: the system has $p+1$ unknowns, $X^{\\top}X$ is $(p+1)\\times(p+1)$, and the fit is unique exactly when the columns of $X$ are linearly independent. Duplicated or perfectly collinear inputs make $X^{\\top}X$ singular.",
+      "Read the final line of the question again for the unit it wants — a prediction, a percentage of variation, a slope, or a word like 'underestimates'. A correct number in the wrong unit earns nothing."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Reading $R^2$ as a measure of how good the model is in absolute terms.",
+      "engineered": "The paper prints a high $R^2$ and a systematic curved residual pattern, and offers 'the linear model is adequate'. A high $R^2$ only says the line explains much of the variation in this sample; the residuals still show the wrong shape.",
+      "fix": "Say what $R^2$ measures: the share of variation in $y$ about its mean that the fit removes. Then look at the residuals for curvature or a funnel. A model can be badly wrong and still have $R^2$ above 0.9 on a narrow range of $x$."
+    },
+    {
+      "trap": "Interpreting a multiple-regression coefficient as a simple-regression slope.",
+      "engineered": "Two inputs are correlated, and the paper gives both the single-input slope and the coefficient from the two-input fit, which differ in sign. The distractor is the single-input number.",
+      "fix": "Attach 'holding the other inputs fixed' to every multiple coefficient. If two inputs move together in the data, the partial coefficient can flip sign, and that flip is a real effect of the fit, not an error."
+    },
+    {
+      "trap": "Fitting the line through the origin by habit and losing the intercept.",
+      "engineered": "The options include the slope $S_{xy}/S_{xx}$ with no intercept and the same slope with $b_0 = \\bar{y} - b_1\\bar{x}$. The first is the through-origin answer, which is only correct when the model is forced to have no intercept.",
+      "fix": "Unless the question says 'no intercept' or 'the line passes through the origin', always compute $b_0$. Then verify that $b_0 + b_1\\bar{x} = \\bar{y}$."
+    },
+    {
+      "trap": "Believing that adding inputs to a multiple regression can lower $R^2$.",
+      "engineered": "The paper adds a pure-noise input, shows $R^2$ rising slightly, and offers 'the new input is useful' as an option. $R^2$ is non-decreasing in the number of inputs, so the rise proves nothing about usefulness.",
+      "fix": "Use adjusted $R^2$ or an extra-sum-of-squares test when comparing models of different size. Plain $R^2$ compares models only when they use the same inputs."
+    },
+    {
+      "trap": "Confusing the residual with the error.",
+      "engineered": "A question gives the true line and the fitted line and asks for 'the error at $x = 4$', then offers both $y_4 - \\hat{y}_4$ and $\\hat{y}_4 - y_4$. The sign convention matters for the rest of the calculation.",
+      "fix": "Fix the convention once: residual $= y - \\hat{y}$, observed minus predicted. State it in your first line so the sign cannot be marked against you, and keep it for every later step."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "For the five points $x = (1,2,3,4,5)$, $y = (2,4,5,4,5)$, what is the least-squares intercept?",
+      "options": [
+        "0.6",
+        "2.2",
+        "3.0",
+        "4.0"
+      ],
+      "answer": 1,
+      "solution": "$\\bar{x}=3$, $\\bar{y}=4$, $S_{xx}=10$, $S_{xy}=6$, so $b_1 = 0.6$ and $b_0 = 4 - 0.6(3) = 2.2$. Option A is the slope, which is the standard swap."
+    },
+    {
+      "q": "A multiple regression has $p = 4$ inputs plus an intercept and $n = 30$ observations. What is the size of the matrix $X^{\\top}X$?",
+      "options": [
+        "$30 \\times 30$",
+        "$30 \\times 5$",
+        "$5 \\times 5$",
+        "$4 \\times 4$"
+      ],
+      "answer": 2,
+      "solution": "The design matrix $X$ is $30 \\times 5$ because the intercept adds a column of ones. Then $X^{\\top}X$ is $5 \\times 5$. Option D forgets the intercept column."
+    },
+    {
+      "q": "A fit gives $SSE = 40$ and $SST = 160$. What is $R^2$?",
+      "options": [
+        "0.25",
+        "0.60",
+        "0.75",
+        "0.80"
+      ],
+      "answer": 2,
+      "solution": "$R^2 = 1 - 40/160 = 1 - 0.25 = 0.75$. Option A is the ratio $SSE/SST$, which is the fraction of variation left unexplained, not the fraction explained."
+    },
+    {
+      "q": "Two inputs in a multiple regression are exact duplicates of each other. What happens?",
+      "options": [
+        "The coefficients are both halved and the fit is fine",
+        "The fit is unaffected because the duplicated input adds no information",
+        "$X^{\\top}X$ is singular and the least-squares coefficients are not unique",
+        "$R^2$ becomes negative"
+      ],
+      "answer": 2,
+      "solution": "A duplicated column makes the columns of $X$ linearly dependent, so $X^{\\top}X$ has no inverse. The fitted values stay unique but the split of weight between the two identical coefficients is arbitrary. $R^2$ cannot go negative when an intercept is fitted."
+    },
+    {
+      "q": "In a fitted multiple regression the coefficient of $x_2$ is $-1.5$. Which reading is correct?",
+      "options": [
+        "$y$ falls by 1.5 whenever $x_2$ is larger than average",
+        "The predicted $y$ falls by 1.5 per unit rise in $x_2$, with the other inputs held fixed",
+        "The correlation between $x_2$ and $y$ is $-1.5$",
+        "The prediction is $-1.5$ when $x_2 = 0$"
+      ],
+      "answer": 1,
+      "solution": "A partial coefficient is a rate of change with the other inputs held fixed. Option D confuses the coefficient of $x_2$ with the intercept, and option C is impossible because a correlation lies between $-1$ and $1$."
+    }
+  ]
+}

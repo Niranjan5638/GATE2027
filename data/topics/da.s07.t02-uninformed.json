@@ -1,0 +1,262 @@
+{
+  "id": "da.s07.t02-uninformed",
+  "title": "uninformed",
+  "whatItIs": [
+    "Suppose you must find your way out of a large building and nobody will tell you which way the exit is. You can only walk, one doorway at a time, and you must remember which rooms you have already tried. A search that works with nothing but that is called uninformed: it has no idea where the goal lies, so its only strategy is the order in which it visits places.",
+    "Every such search keeps two collections. The reached set holds states already visited, so the search never loops. The frontier, also called the open list, holds states that have been discovered but not yet explored. The whole difference between the standard uninformed strategies is the data structure used for the frontier and the order in which it hands states back.",
+    "Four measures decide which strategy suits a problem. Completeness asks whether the search is guaranteed to find a solution if one exists. Optimality asks whether it finds the cheapest one. Time and space complexity are counted in the number of states generated, and are usually written in terms of the branching factor $b$, the depth $d$ of the shallowest goal and the maximum depth $m$ of the tree.",
+    "Breadth-first search uses a queue, so states come out in the order they went in and the search sweeps level by level. It is complete whenever $b$ is finite, and it is optimal when every step costs the same, because the first goal it meets is also the shallowest. Its weakness is memory: it must hold an entire level, which is $O(b^{d})$ states.",
+    "Depth-first search uses a stack, so it plunges down one branch to the bottom before backing up. It needs only $O(bm)$ memory, which is the single reason it survives on large problems, but it is neither complete on an infinite branch nor optimal. Depth-limited search caps the plunge at a chosen depth, and iterative deepening repeats depth-limited search with limits 1, 2, 3 and so on, buying breadth-first's completeness with depth-first's memory.",
+    "Uniform-cost search handles edges of different costs. It keeps the frontier in a priority queue ordered by $g$, the cost paid so far, and expands the cheapest unfinished state. That is exactly Dijkstra's algorithm, and it is optimal whenever no edge has negative cost. Bidirectional search runs two searches, one from the start and one from the goal, and stops when their frontiers meet, which can cut the exponent roughly in half."
+  ],
+  "analogy": {
+    "title": "Finding your car in a multi-storey car park",
+    "text": "You have forgotten which bay your car is in, and the car park has floors, rows and bays. One plan is to walk every bay on the ground floor before setting foot on the first floor, then every bay there, and so on: that is breadth-first search, and it is guaranteed to find the car, but only after walking an entire floor, which is a lot of memory to hold in your head. Another plan is to pick a row and walk it to its far end, then come back and take the next row: that is depth-first search, and it costs almost no memory, but if the row is very long you may wander a great distance while the car sits in the first bay of the next row. A third plan is to sweep each floor but only to a depth of ten bays, then re-sweep to twenty, then thirty: that is iterative deepening, and it looks wasteful until you notice that the last sweep dominates and the earlier ones cost almost nothing extra. If instead of counting bays you counted the walking distance from the entrance and always continued from the nearest unexplored point, you would be running uniform-cost search."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The four uninformed strategies, with the frontier container written into each label. Follow the edge from depth-limited to iterative deepening: iterative deepening is nothing more than depth-limited search repeated with a rising limit. All four feed the same three parameters, and those parameters are all that the complexity formulas use.",
+    "nodes": [
+      {
+        "id": "u",
+        "label": "Uninformed search",
+        "note": "no goal hint",
+        "group": "key"
+      },
+      {
+        "id": "bfs",
+        "label": "BFS",
+        "note": "queue, level by level"
+      },
+      {
+        "id": "dfs",
+        "label": "DFS",
+        "note": "stack, one branch to the end"
+      },
+      {
+        "id": "dls",
+        "label": "Depth-limited",
+        "note": "stack with a depth cap"
+      },
+      {
+        "id": "iddfs",
+        "label": "Iterative deepening",
+        "note": "DLS with limits 1, 2, 3, ..."
+      },
+      {
+        "id": "ucs",
+        "label": "Uniform-cost",
+        "note": "priority queue on g"
+      },
+      {
+        "id": "frontier",
+        "label": "Frontier",
+        "note": "the open list"
+      },
+      {
+        "id": "params",
+        "label": "b, d, m",
+        "note": "branching, goal depth, max depth"
+      }
+    ],
+    "edges": [
+      {
+        "from": "u",
+        "to": "bfs"
+      },
+      {
+        "from": "u",
+        "to": "dfs"
+      },
+      {
+        "from": "u",
+        "to": "dls"
+      },
+      {
+        "from": "dls",
+        "to": "iddfs",
+        "label": "repeat, rising limit"
+      },
+      {
+        "from": "u",
+        "to": "ucs"
+      },
+      {
+        "from": "bfs",
+        "to": "frontier",
+        "label": "FIFO"
+      },
+      {
+        "from": "dfs",
+        "to": "frontier",
+        "label": "LIFO"
+      },
+      {
+        "from": "ucs",
+        "to": "frontier",
+        "label": "min g"
+      },
+      {
+        "from": "frontier",
+        "to": "params",
+        "label": "sizes are counted in these"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A search problem is $(S, s_0, G, \\text{succ}, c)$ with states, a start, a goal test, a successor function and non-negative edge costs. A tree-search algorithm maintains a frontier of generated states and repeatedly removes one according to its strategy, tests it for the goal, and adds its successors. BFS removes the oldest (FIFO queue), DFS the newest (LIFO stack), uniform-cost the one with smallest $g$, and iterative deepening runs depth-limited DFS with limits $0,1,2,\\dots$ until a goal is found. With branching factor $b$, shallowest goal depth $d$ and maximum depth $m$, the four strategies are compared on completeness, optimality, time and space.",
+    "formulas": [
+      {
+        "name": "Nodes in a search tree",
+        "latex": "\\text{nodes at depth } d = b^{d}, \\qquad \\text{total up to depth } d = \\frac{b^{d+1}-1}{b-1}",
+        "note": "$b$ is the branching factor. For $b=10$ and $d=5$ the total is $111{,}111$ nodes, which is why exponential blow-up is the real constraint."
+      },
+      {
+        "name": "Breadth-first search",
+        "latex": "\\text{time} = O(b^{d}), \\qquad \\text{space} = O(b^{d})",
+        "note": "Complete for finite $b$, optimal when all edge costs are equal. The space cost is the binding one: the whole frontier level must be held at once."
+      },
+      {
+        "name": "Depth-first search",
+        "latex": "\\text{time} = O(b^{m}), \\qquad \\text{space} = O(bm)",
+        "note": "Linear space in the depth, because only one root-to-leaf path plus its unexpanded siblings is stored. Not optimal, and not complete if a branch is infinite."
+      },
+      {
+        "name": "Iterative deepening overhead",
+        "latex": "N_{\\text{ID}} = \\sum_{i=0}^{d}\\sum_{j=0}^{i} b^{j} \\approx \\frac{b}{b-1}\\,b^{d}",
+        "note": "The repeated sweeps add only a constant factor: about 11% for $b=10$, because the deepest level is generated once, the one above twice, and so on."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A weighted graph has edges S to A costing 1, S to B costing 5, A to B costing 2, A to C costing 4, B to C costing 1, B to G costing 10 and C to G costing 3, with G the only goal. Trace uniform-cost search from S: give the frontier and the cost of the state expanded at each step, then give the solution path and its cost. Say also what breadth-first search would return.",
+    "steps": [
+      {
+        "text": "Start with S at cost 0 and nothing else in the frontier. Expand S, the only entry, and generate its two successors with their costs.",
+        "math": "\\text{frontier after S: } A(1),\\ B(5)"
+      },
+      {
+        "text": "Pop A, the cheapest entry at 1, and relax its edges. B is reached at $1+2=3$, which beats the 5 already recorded, so B's entry is replaced. C is reached at $1+4=5$.",
+        "math": "g(B)=1+2=3 < 5,\\qquad g(C)=1+4=5"
+      },
+      {
+        "text": "Pop B at 3. From B, C would cost $3+1=4$, which beats 5, so C is replaced. G would cost $3+10=13$, which is recorded but is not yet the cheapest way to reach the goal.",
+        "math": "g(C)=3+1=4,\\qquad g(G)=3+10=13"
+      },
+      {
+        "text": "Pop C at 4. From C, G costs $4+3=7$, which beats 13, so G is replaced.",
+        "math": "g(G)=4+3=7 < 13"
+      },
+      {
+        "text": "Pop G at 7. The goal test succeeds, so the search stops. The cost 7 is optimal because uniform-cost search expands states in non-decreasing order of $g$, so no cheaper route to the goal can exist.",
+        "math": "C^{*} = 7"
+      },
+      {
+        "text": "Recover the path by following the parents: G was reached from C, C from B, B from A, and A from S. The edge costs are 1, 2, 1 and 3, which sum to 7.",
+        "math": "1+2+1+3=7"
+      },
+      {
+        "text": "Compare with breadth-first search, which ignores costs and finds the shallowest goal. The goal first appears at depth 3, and the cheapest depth-3 route is S to A to C to G at $1+4+3=8$, so breadth-first returns 8 while uniform-cost returns 7.",
+        "math": "1+4+3=8 > 7"
+      }
+    ],
+    "answer": "Uniform-cost search expands S(0), A(1), B(3), C(4) and G(7), so it returns the path S to A to B to C to G at cost 7. Breadth-first search returns a depth-3 path costing 8, which is why breadth-first is optimal only when every edge has the same cost. Note that B was reached at cost 5 first and later improved to 3, and G at 13 first and later improved to 7; a search that never relaxes a cheaper route would have returned 13."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Read the question for the frontier rule. Queue means breadth-first, stack means depth-first, smallest $g$ means uniform-cost, and a repeated rising depth limit means iterative deepening.",
+      "Write $b$, $d$ and $m$ down from the problem statement before computing anything. Most complexity answers are one substitution into $b^{d}$ or $bm$.",
+      "For a trace, draw the frontier as an ordered list and update it after every expansion, crossing out replaced entries. Write the cost or depth beside each state so the order is visible.",
+      "For uniform-cost search, relax only downwards: a state whose new $g$ is larger than its stored $g$ is left alone, and the stale entry is discarded when popped.",
+      "For a completeness or optimality question, answer in two clauses: complete if the branching factor is finite, and optimal only if all step costs are equal (breadth-first) or if costs are non-negative and the queue is ordered by $g$ (uniform-cost).",
+      "For an iterative-deepening question, sum the generations level by level: depth $i$ is generated $d-i+1$ times. Then note that the ratio to a single sweep is about $b/(b-1)$.",
+      "Finish by naming the winning strategy for the stated constraint. If memory is the constraint, depth-first or iterative deepening wins; if the cheapest solution matters, uniform-cost wins."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Believing breadth-first search is optimal on a weighted graph.",
+      "engineered": "The graph has a short path with expensive edges and a longer path with cheap ones, and the options list the shallow goal's cost first because it 'comes first'. Breadth-first is optimal only when all edges cost the same.",
+      "fix": "Check the cost model before claiming optimality. Equal costs: breadth-first is optimal. Unequal costs: only uniform-cost search is, and the answer is the cheapest, not the shallowest."
+    },
+    {
+      "trap": "Reporting the space complexity of depth-first search as $O(b^{m})$.",
+      "engineered": "The options pair time and space for each strategy and swap the two depth-first entries. Depth-first time is $O(b^{m})$ but its space is only $O(bm)$.",
+      "fix": "Remember the reason, not the formula: depth-first stores one path plus the unexpanded siblings of each node on it, so the memory grows with depth times branching, not with depth to the power branching."
+    },
+    {
+      "trap": "Thinking iterative deepening wastes time by re-generating the shallow levels.",
+      "engineered": "A question asks for the total nodes generated and offers a number several times larger than breadth-first's, on the reasoning that depth-first runs many times. The true overhead is only the factor $b/(b-1)$.",
+      "fix": "Sum the generations: the deepest level is generated once and dominates the total. For $b=10$ and $d=5$ the totals are 123,456 against 111,111, an overhead of about 11%."
+    },
+    {
+      "trap": "Forgetting that depth-first search can loop forever.",
+      "engineered": "The graph contains a cycle and the question asks whether depth-first search is complete. The tempting answer is yes, since the state space is finite; but plain tree-search depth-first without a reached set revisits the cycle indefinitely.",
+      "fix": "Distinguish tree search from graph search. With a reached set, depth-first terminates on a finite graph; without one, it can loop. Always say which version you are analysing."
+    },
+    {
+      "trap": "Stopping uniform-cost search when the goal is first generated.",
+      "engineered": "The goal is generated early at a high cost and later at a low one. The first-generated cost is offered as an option and looks authoritative because it was printed in the trace.",
+      "fix": "Uniform-cost search declares success only when the goal is popped from the priority queue. Until then a cheaper route may still be found, which is exactly what happens in the worked example where 13 falls to 7."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A search tree has branching factor 3 and the shallowest goal is at depth 4. How many nodes does breadth-first search generate in the worst case, counting the root?",
+      "options": [
+        "81",
+        "121",
+        "243",
+        "40"
+      ],
+      "answer": 1,
+      "solution": "The counts by level are 1, 3, 9, 27 and 81, whose sum is 121, which is also $(3^5-1)/(3-1)$. Option A is only the deepest level, option C is $3^5$, and option D is the sum without the deepest level."
+    },
+    {
+      "q": "On the graph of the worked example, what cost does uniform-cost search return from S to G?",
+      "options": [
+        "7",
+        "8",
+        "13",
+        "15"
+      ],
+      "answer": 0,
+      "solution": "The cheapest path is S-A-B-C-G at $1+2+1+3=7$. Option B is the breadth-first answer, which is shallower but dearer. Option C is the first cost recorded for the goal, before it was improved, and option D is the route through S-B-G at $5+10=15$."
+    },
+    {
+      "q": "Which strategy uses memory $O(bm)$ rather than $O(b^{d})$?",
+      "options": [
+        "Breadth-first search",
+        "Uniform-cost search",
+        "Depth-first search",
+        "None of these"
+      ],
+      "answer": 2,
+      "solution": "Depth-first search keeps only the current path and the unexpanded siblings along it, which is $b$ states per level over at most $m$ levels. Breadth-first and uniform-cost both hold a whole frontier level or more, so both are exponential in $d$."
+    },
+    {
+      "q": "With branching factor 10 and goal depth 5, iterative deepening generates about how many nodes compared with a single breadth-first sweep?",
+      "options": [
+        "About 11% more",
+        "About 10 times more",
+        "About twice as many",
+        "Exactly the same number"
+      ],
+      "answer": 0,
+      "solution": "The totals are 123,456 against 111,111, a ratio of about 1.11. The repeated shallow sweeps are negligible because each level's cost is dominated by the level below it, giving the factor $b/(b-1)=10/9$."
+    },
+    {
+      "q": "Which statement about depth-limited search with limit $\\ell$ is true?",
+      "options": [
+        "It is complete for every $\\ell$",
+        "It is complete only if the goal is shallower than $\\ell$",
+        "It is optimal whenever costs are equal",
+        "It uses more memory than breadth-first search"
+      ],
+      "answer": 1,
+      "solution": "Depth-limited search cuts off at depth $\\ell$, so it finds a goal only if that goal lies within the limit; with $\\ell$ smaller than the goal depth it returns failure even though a solution exists. It is never optimal on a weighted graph, and its memory is the smallest of the four, not the largest."
+    }
+  ]
+}

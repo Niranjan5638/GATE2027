@@ -1,0 +1,257 @@
+{
+ "id": "da.s05.t02-relational-model-relational-algebra-tuple-calculus",
+ "title": "relational model: relational algebra, tuple calculus, SQL",
+ "whatItIs": [
+  "A table of rows and columns is the whole idea. Each row is one fact, each column is one field of that fact, and the column names together are the table's heading. A database built this way is called relational, and everything else on this page is a way of asking such a table, or several of them, for some of its rows.",
+  "Three words get used precisely. A relation is the table itself, a tuple is one row, and an attribute is one column. A schema names the attributes, $\\text{Student}(sid, name, dept)$, and an instance is the set of rows present at a moment. Because a relation is a set, it never contains two identical rows, and the order of rows carries no meaning.",
+  "Relational algebra is a small set of operators that take relations and return relations, so they compose. Selection $\\sigma$ keeps rows that satisfy a condition, projection $\\pi$ keeps chosen columns and removes duplicates, the product $\\times$ pairs every row of one table with every row of another, and the join $\\bowtie$ pairs only rows that agree on their common attributes. Union, intersection and difference need both sides to have the same attributes.",
+  "Tuple relational calculus is the same power written as a logical statement rather than a sequence of operators: a query is the set of tuples $t$ for which some formula is true. It uses the quantifiers $\\exists$ (there exists a row) and $\\forall$ (for all rows). Relational algebra and safe tuple calculus express exactly the same set of queries, which is why every exam question can be phrased in either and asked to translate into the other.",
+  "SQL is the practical language on top: FROM builds the combinations, WHERE filters rows, GROUP BY collects rows into groups, HAVING filters the groups, SELECT chooses and computes the output columns, and ORDER BY sorts. That order is the order of evaluation, not the order you type them in, and knowing it explains most SQL questions — for example why an aggregate cannot be used in WHERE but can be used in HAVING.",
+  "Division is the operator that catches people out, because it is the one with 'all' in its meaning: 'students who took every course' is a division, not a join with a count. It is also the one SQL does not have, so it is written with two nested NOT EXISTS clauses, one for the courses and one for the missing enrolment."
+ ],
+ "analogy": {
+  "title": "Two library registers and a single question",
+  "text": "A small library keeps two registers. One lists members: a membership number, a name, and a section. The other lists borrowings: a membership number, a book code, and the day the book went out. Now someone asks a question in plain words: 'which members have borrowed every book on the short list?' Relational algebra is the librarian's set of physical moves on those registers. Selection is running a finger down the borrowings register and keeping the rows from one month. Projection is copying one column onto a fresh sheet and crossing out repeats. Join is laying the two registers side by side so that each borrowing sits next to its member's name. Division is the hard one: put the short list beside the answer, and keep a member only if no line of that list is missing from their borrowings. Tuple calculus says the same thing as a sentence about rows: keep member $m$ if, for every book $b$ on the short list, there is a borrowing row with $m$ and $b$. SQL is how you type it into the computer, and the two nested 'no such row exists' clauses are literally the words 'no book on the list is missing from this member's borrowings'."
+ },
+ "diagram": {
+  "kind": "concept-map",
+  "component": "concept-map",
+  "caption": "Three notations, one meaning. The middle row is the operator set of relational algebra; the row below shows what each one becomes in calculus and in SQL. Read a question, name the operator, then read off its translation.",
+  "nodes": [
+   {
+    "id": "rm",
+    "label": "Relational model",
+    "note": "set of tuples",
+    "group": "key"
+   },
+   {
+    "id": "ra",
+    "label": "Relational algebra",
+    "note": "operators on relations"
+   },
+   {
+    "id": "calc",
+    "label": "Tuple calculus",
+    "note": "$\\exists$ and $\\forall$"
+   },
+   {
+    "id": "sql",
+    "label": "SQL",
+    "note": "declarative text"
+   },
+   {
+    "id": "sel",
+    "label": "$\\sigma$ and $\\pi$",
+    "note": "filter rows, keep columns"
+   },
+   {
+    "id": "join",
+    "label": "$\\bowtie$",
+    "note": "match on common attributes"
+   },
+   {
+    "id": "div",
+    "label": "$\\div$",
+    "note": "the 'for all' operator"
+   },
+   {
+    "id": "agg",
+    "label": "GROUP BY / HAVING",
+    "note": "counts and averages"
+   }
+  ],
+  "edges": [
+   {
+    "from": "rm",
+    "to": "ra"
+   },
+   {
+    "from": "rm",
+    "to": "calc",
+    "label": "same power"
+   },
+   {
+    "from": "rm",
+    "to": "sql"
+   },
+   {
+    "from": "ra",
+    "to": "sel"
+   },
+   {
+    "from": "ra",
+    "to": "join"
+   },
+   {
+    "from": "ra",
+    "to": "div"
+   },
+   {
+    "from": "calc",
+    "to": "div",
+    "label": "$\\forall$ becomes division"
+   },
+   {
+    "from": "sql",
+    "to": "agg",
+    "label": "count per group"
+   }
+  ]
+ },
+ "formal": {
+  "definition": "A relation schema $R(A_1,\\dots,A_n)$ is a set of attributes; a relation instance $r$ is a finite set of tuples over that schema. Relational algebra consists of the unary operators $\\sigma_{p}(r) = \\{t \\in r \\mid p(t)\\}$ and $\\pi_{A_1\\dots A_k}(r) = \\{t[A_1\\dots A_k] \\mid t \\in r\\}$, the binary operators $\\cup, \\cap, -$ (requiring union-compatible operands), the product $r \\times s$, and the join $r \\bowtie s$, which is $\\sigma$ over $\\times$ on the common attributes. Division $r(A,B) \\div s(B)$ returns the $A$-values that appear in $r$ paired with every $B$-value in $s$. Tuple calculus writes the same queries as $\\{t \\mid t \\in r \\wedge \\varphi(t)\\}$ with $\\varphi$ built from comparisons, $\\wedge, \\vee, \\neg, \\exists$ and $\\forall$.",
+  "formulas": [
+   {
+    "name": "Selection and projection",
+    "latex": "\\sigma_p(r) = \\{t \\in r \\mid p(t) \\text{ is true}\\}, \\qquad \\pi_{A}(r) = \\{t[A] \\mid t \\in r\\}, \\qquad |\\pi_A(r)| \\le |r|",
+    "note": "Projection is a set operation, so duplicates disappear: projecting a 5-row enrolment table onto $sid$ can give fewer than 5 rows."
+   },
+   {
+    "name": "Join size bound",
+    "latex": "|r \\bowtie s| \\le |r| \\times |s|, \\qquad |r \\bowtie_{r.K = s.K} s| = \\sum_{k} n_r(k)\\, n_s(k)",
+    "note": "The product bound is the worst case, when every pair matches. The exact size is the sum over each key value of the two multiplicities, which is how you count rows after a join."
+   },
+   {
+    "name": "Division",
+    "latex": "r(A,B) \\div s(B) = \\pi_A(r) - \\pi_A\\bigl(\\pi_A(r) \\times s - r\\bigr)",
+    "note": "Read it as 'the $A$-values with no missing $B$'. This is the operator behind every 'all' or 'every' question, and the reason such questions are not answered with COUNT."
+   },
+   {
+    "name": "Tuple calculus with the universal quantifier",
+    "latex": "\\{t \\mid t \\in S \\wedge \\forall c \\in C\\; \\exists e \\in E\\,(e.sid = t.sid \\wedge e.cid = c.cid)\\}",
+    "note": "The shape is always: outer tuple, a $\\forall$ over the 'all' set, and an $\\exists$ proving the matching row. SQL writes this as two nested NOT EXISTS."
+   }
+  ]
+ },
+ "worked": {
+  "prompt": "Student(sid, name, dept) holds (101, Asha, CSE), (102, Bala, CSE), (103, Chin, ECE), (104, Devi, MECH). Enrolled(sid, cid, marks) holds (101, C1, 80), (101, C2, 90), (102, C1, 70), (103, C2, 60), (104, C3, 50). Course(cid) holds C1 and C2. Find the names of students who have taken every course in Course, using division, tuple calculus and SQL, and state how many rows each intermediate result has.",
+  "steps": [
+   {
+    "text": "Take the pairs actually present: $\\pi_{sid,cid}(\\text{Enrolled})$ has 5 rows, namely (101,C1), (101,C2), (102,C1), (103,C2), (104,C3). Course has 2 rows, C1 and C2.",
+    "math": "|\\pi_{sid,cid}E| = 5,\\; |C| = 2"
+   },
+   {
+    "text": "Test each sid against the divisor by hand: 101 has C1 and C2, so it survives; 102 has only C1; 103 has only C2; 104 has only C3. Exactly one sid survives.",
+    "math": "\\pi_{sid,cid}E \\div C = \\{101\\}"
+   },
+   {
+    "text": "Verify with the formula. $\\pi_{sid}(E) \\times C$ has $4 \\times 2 = 8$ rows; remove the 5 that exist in $E$, leaving 3 rows: (102,C2), (103,C1), (104,C1). Projecting those gives $\\{102, 103, 104\\}$, and subtracting from $\\{101,102,103,104\\}$ leaves $\\{101\\}$.",
+    "math": "8 - 5 = 3,\\; \\{101,102,103,104\\} - \\{102,103,104\\} = \\{101\\}"
+   },
+   {
+    "text": "Join with Student and project the name: $\\pi_{name}(\\text{Student} \\bowtie (\\pi_{sid,cid}E \\div C))$ gives Asha. The join has 1 row, because only one sid matched.",
+    "math": "\\pi_{name} = \\{\\text{Asha}\\}"
+   },
+   {
+    "text": "Same query in tuple calculus: $\\{t.name \\mid t \\in \\text{Student} \\wedge \\forall c \\in \\text{Course}\\; \\exists e \\in \\text{Enrolled}(e.sid = t.sid \\wedge e.cid = c.cid)\\}$. The $\\forall$ is what makes this a division and not a join.",
+    "math": "\\forall c \\in C\\, \\exists e \\in E"
+   },
+   {
+    "text": "Same query in SQL, with no COUNT anywhere: SELECT s.name FROM Student s WHERE NOT EXISTS (SELECT * FROM Course c WHERE NOT EXISTS (SELECT * FROM Enrolled e WHERE e.sid = s.sid AND e.cid = c.cid));",
+    "math": "\\text{two nested NOT EXISTS}"
+   },
+   {
+    "text": "Now the aggregate contrast on the same data: COUNT(*) on Enrolled is 5, and AVG(marks) is $(80+90+70+60+50)/5 = 350/5 = 70$. If row (104,C3) had a NULL mark instead of 50, COUNT(*) would still be 5 but COUNT(marks) would be 4 and AVG(marks) would be $(80+90+70+60)/4 = 300/4 = 75$.",
+    "math": "350/5 = 70,\\quad 300/4 = 75"
+   }
+  ],
+  "answer": "The answer is Asha (sid 101), obtained by $\\pi_{name}(\\text{Student} \\bowtie (\\pi_{sid,cid}(\\text{Enrolled}) \\div \\text{Course}))$. The intermediate sizes are 5 rows of enrolment pairs, a 2-row divisor, an 8-row product, 3 rows that are missing, and a 1-row result. On the same data AVG(marks) is 70 over 5 rows, but 75 over 4 non-NULL marks — the NULL rule changes the answer without changing the table."
+ },
+ "procedure": {
+  "title": "How to answer the standard exam question on relational algebra and SQL",
+  "steps": [
+   "Circle the output the question wants: names, ids, counts, or 'all of'. That decides the last projection, and often the whole shape of the query.",
+   "Circle the word 'all' or 'every'. If it is there, the query is a division; if it is not, it is a join plus a filter. This single decision separates the two most common wrong answers.",
+   "Build from the inside out. Write the innermost selection first with its condition, then the projection to the columns you need, then join outward one table at a time, checking at each join which attribute the two tables share.",
+   "For a division, write the divisor (the 'all' set), the dividend (the pairs that exist), and then the result $\\pi_A(r) - \\pi_A(\\pi_A(r) \\times s - r)$. Count rows at each step; the arithmetic catches errors that the notation hides.",
+   "For SQL, remember the evaluation order FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY. A condition on a single row goes in WHERE; a condition on a group goes in HAVING; a computed output column goes in SELECT.",
+   "For 'every' in SQL, use two nested NOT EXISTS clauses and never COUNT. A COUNT-based answer silently requires the count to be compared with the size of the other table, and it breaks when the same pair appears twice or when the set is empty.",
+   "Check NULL behaviour before stating an aggregate: COUNT(*) counts rows, COUNT(col) counts non-NULL values, and SUM, AVG, MIN and MAX all skip NULLs. If the table has a NULL in the column, say which of the two counts you are using.",
+   "Finish by counting the rows of your result on the given data. If the count is impossible — more rows than the largest input table, or fewer than zero — an operator has been applied to the wrong relation."
+  ]
+ },
+ "traps": [
+  {
+   "trap": "Answering an 'every' question with a join and a count.",
+   "engineered": "The options include 'group the enrolments by sid and keep those with COUNT(cid) = 2'. That works on the sample data and fails when a student has a duplicate enrolment, or when a student has taken 3 courses of which only 1 is on the list.",
+   "fix": "Use division, or two NOT EXISTS. Counting compares a number with the size of another table only by coincidence; division tests the actual condition 'no member of the divisor is missing'."
+  },
+  {
+   "trap": "Putting a group condition in WHERE.",
+   "engineered": "The stem asks for departments whose average salary exceeds 50,000, and an option writes WHERE AVG(salary) > 50000. It reads naturally left to right, which is why it is offered.",
+   "fix": "WHERE runs before groups exist, so it can only see single rows. A condition on an aggregate belongs in HAVING, which runs after GROUP BY."
+  },
+  {
+   "trap": "Assuming projection keeps the row count.",
+   "engineered": "A question gives a 6-row table and asks for the size of a projection onto one column, offering 6 and a smaller number. Six feels safe because nothing is filtered.",
+   "fix": "Relations are sets, so $\\pi$ removes duplicate rows: projecting 6 enrolments onto 4 distinct students gives 4 rows. Only in SQL's bag semantics, and only without DISTINCT, does the count stay at 6."
+  },
+  {
+   "trap": "Joining on an attribute name that appears in both tables without checking what it means.",
+   "engineered": "Two tables both have a column called id, and a natural join is offered as the answer. The join silently matches student ids with course ids and produces nonsense row counts.",
+   "fix": "List the shared attribute names before joining, and check that they denote the same thing. If they do not, use a theta join with an explicit condition on the correctly named foreign key."
+  },
+  {
+   "trap": "Forgetting that COUNT(col) ignores NULLs.",
+   "engineered": "A table with 5 rows has one NULL mark, and the options give 5 and 4 for 'how many marks were recorded'. Both look defensible, and the AVG follow-up gives different numbers for each choice.",
+   "fix": "COUNT(*) counts rows; COUNT(col) counts non-NULL values in that column; AVG(col) divides by the non-NULL count. Decide which one the question means before doing arithmetic."
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Student(sid, name) has 6 rows. Enrolled(sid, cid) has 6 rows, and the 6 rows mention only 4 distinct students. How many rows does $\\pi_{sid}(\\text{Enrolled})$ have?",
+   "options": [
+    "2",
+    "4",
+    "6",
+    "24"
+   ],
+   "answer": 1,
+   "solution": "Projection is a set operation, so duplicates collapse: 6 enrolment rows covering 4 distinct students give 4 rows. Option C is the SQL bag count without DISTINCT."
+  },
+  {
+   "q": "In the worked data, what does $\\pi_{sid,cid}(\\text{Enrolled}) \\div \\text{Course}$ return when Course = {C1, C2}?",
+   "options": [
+    "{101, 102}",
+    "{101}",
+    "{101, 102, 103}",
+    "{101, 102, 103, 104}"
+   ],
+   "answer": 1,
+   "solution": "Division keeps the sids paired with every course in the divisor. Only 101 has both C1 and C2; 102 has C1 only, 103 has C2 only, 104 has neither. Option A is what a join-and-count on 'at least one' would give."
+  },
+  {
+   "q": "A table T(a, b) has 5 rows, one of which has b = NULL. What do COUNT(*) and COUNT(b) return?",
+   "options": [
+    "5 and 5",
+    "5 and 4",
+    "4 and 4",
+    "5 and 0"
+   ],
+   "answer": 1,
+   "solution": "COUNT(*) counts rows, so 5. COUNT(b) counts non-NULL values, so 4. Consequently AVG(b) divides the sum by 4, not by 5."
+  },
+  {
+   "q": "Which pair of relational algebra expressions is equivalent to 'names of students enrolled in at least one course'?",
+   "options": [
+    "$\\pi_{name}(\\text{Student}) \\bowtie \\pi_{sid}(\\text{Enrolled})$",
+    "$\\pi_{name}(\\text{Student} \\bowtie \\text{Enrolled})$",
+    "$\\pi_{name}(\\text{Student}) - \\pi_{name}(\\text{Student} \\bowtie \\text{Enrolled})$",
+    "$\\pi_{name}(\\text{Student} \\times \\text{Enrolled})$"
+   ],
+   "answer": 1,
+   "solution": "Join first, then project the name. Option A joins on no common attribute and therefore computes a product with Student's other columns dropped, which is not the same relation; option C computes the opposite set, students with no enrolment."
+  },
+  {
+   "q": "Which SQL clause can contain an aggregate function in its condition?",
+   "options": [
+    "WHERE",
+    "HAVING",
+    "FROM",
+    "ORDER BY"
+   ],
+   "answer": 1,
+   "solution": "HAVING is evaluated after GROUP BY, so the groups exist and an aggregate is defined. WHERE runs before grouping, on individual rows, so AVG or COUNT there is an error."
+  }
+ ]
+}

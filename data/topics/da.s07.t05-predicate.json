@@ -1,0 +1,253 @@
+{
+ "id": "da.s07.t05-predicate",
+ "title": "predicate",
+ "whatItIs": [
+  "Some statements are about one particular thing, such as 'Ravi passed the test'. Others are about a whole class of things, such as 'every student who submits the form gets a receipt', or 'some student did not submit the form'. A single true-or-false letter cannot express the second kind, because the claim is not about one fact but about a whole range of objects at once. Predicate logic supplies the missing parts: names for objects, symbols for properties and relations between objects, and two quantifiers that say 'for all' and 'there exists'.",
+  "Once sentences can be written in that form, two precise questions become answerable. Is the sentence true in every possible situation, or only in some? Does it follow from a given set of facts? Those two questions, validity and entailment, are what an exam on this topic is really asking, and both are settled by one mechanical procedure rather than by intuition or by drawing pictures of the objects.",
+  "The vocabulary is small. A constant is a name such as $\\mathrm{Ravi}$. A variable is a placeholder such as $x$ that ranges over objects. A function symbol builds a new object from old ones, so $\\mathrm{mother}(x)$ means 'the mother of $x$'. A predicate is a symbol that is true or false of objects, so $\\mathrm{CS}(x)$ means '$x$ is a computer science student' and $\\mathrm{Likes}(x,y)$ is a two-place relation. Applying a predicate to terms gives an atomic formula; connectives and quantifiers build larger formulas from it.",
+  "An interpretation supplies meaning: a non-empty domain of objects, one object for each constant, one function on that domain for each function symbol, and one relation for each predicate. A formula with no free variables is either true or false under a given interpretation, and the interesting formulas are the ones that are true under all of them. That is why the subject feels abstract: nothing is computed about any actual student, only about the shape of the sentences.",
+  "The working form for proofs is clausal form. Every formula can be rewritten as a set of clauses, each clause being a disjunction of literals. The rewrite is a fixed sequence: remove the biconditional, remove the implication, push negations inwards so they sit directly on predicates, rename variables so that no two quantifiers share a name, replace each existentially quantified variable by a Skolem constant or Skolem function of the variables it depends on, drop the remaining universal quantifiers, and finally distribute $\\vee$ over $\\wedge$. Each of those six moves is reversible or satisfiability-preserving, which is what makes the final clause set usable for proof.",
+  "Resolution then works on the clause set alone. Pick two clauses containing a literal and its negation, unify the two literals with the most general substitution, and write the disjunction of the remaining literals with that substitution applied. If the empty clause appears, the original set was unsatisfiable. To prove that a knowledge base entails a goal, you add the negation of the goal to the clause set and derive the empty clause; that single idea, refutation, converts every entailment question into one search for a contradiction."
+ ],
+ "analogy": {
+  "title": "The hotel receptionist's rule book",
+  "text": "A receptionist works from two kinds of rule. One kind names a person: 'Mr Rao in room 214 gets a wake-up call'. The other talks about guests in general: 'every guest with a booking gets a key' and 'some guest lost a key'. To apply the general rules she does not read them as one sentence; she scans the register. 'Every guest with a booking gets a key' means she walks down the whole list and ticks each name. 'Some guest lost a key' means she hunts until she finds one, and the moment she finds one the claim is settled. A guest's name in the register is a constant, 'any guest' is a variable, 'has a booking' is a predicate. The awkward case is a rule such as 'every booking has a guest who signed for it': the receptionist cannot write down one name in advance, because the person depends on which booking she is looking at. So she invents a label, 'the signer of this booking', and treats it as a name computed from the booking number. That invented label is exactly what a Skolem function is, and getting it wrong, by inventing one fixed name for all bookings, is the mistake that ruins most attempts at a proof."
+ },
+ "diagram": {
+  "kind": "concept-map",
+  "component": "concept-map",
+  "caption": "The route from an English sentence to a refutation. Terms and predicates build atomic formulas, quantifiers close them into sentences, the six rewrite rules turn a sentence into clauses, and unification plus resolution turn clauses into either the empty clause or a dead end.",
+  "nodes": [
+   {
+    "id": "terms",
+    "label": "Terms: constants, variables, functions",
+    "group": "build"
+   },
+   {
+    "id": "pred",
+    "label": "Predicates: properties, relations",
+    "group": "build"
+   },
+   {
+    "id": "atomic",
+    "label": "Atomic formula",
+    "group": "build"
+   },
+   {
+    "id": "quant",
+    "label": "Quantifiers close the formula",
+    "note": "free variable becomes bound",
+    "group": "build"
+   },
+   {
+    "id": "cnf",
+    "label": "Clausal form: set of clauses",
+    "group": "rewrite"
+   },
+   {
+    "id": "skolem",
+    "label": "Skolemise existentials",
+    "note": "constant if top level, function if under a universal",
+    "group": "rewrite"
+   },
+   {
+    "id": "unify",
+    "label": "Unification: MGU of two literals",
+    "group": "prove"
+   },
+   {
+    "id": "resolve",
+    "label": "Resolution step",
+    "group": "prove"
+   },
+   {
+    "id": "empty",
+    "label": "Empty clause means entailed",
+    "group": "prove"
+   }
+  ],
+  "edges": [
+   {
+    "from": "terms",
+    "to": "atomic"
+   },
+   {
+    "from": "pred",
+    "to": "atomic"
+   },
+   {
+    "from": "atomic",
+    "to": "quant",
+    "label": "bind variables"
+   },
+   {
+    "from": "quant",
+    "to": "cnf",
+    "label": "rewrite"
+   },
+   {
+    "from": "cnf",
+    "to": "skolem"
+   },
+   {
+    "from": "skolem",
+    "to": "unify"
+   },
+   {
+    "from": "unify",
+    "to": "resolve"
+   },
+   {
+    "from": "resolve",
+    "to": "empty",
+    "label": "contradiction found"
+   },
+   {
+    "from": "resolve",
+    "to": "resolve",
+    "label": "repeat on new clauses"
+   }
+  ]
+ },
+ "formal": {
+  "definition": "Predicate logic, also called first-order logic, is the language whose formulas are built from terms (constants, variables, and function symbols applied to terms), from atomic formulas $P(t_1,\\dots,t_k)$ for a $k$-place predicate $P$, from the connectives $\\neg,\\wedge,\\vee,\\to,\\leftrightarrow$, and from the quantifiers $\\forall x$ and $\\exists x$, which bind occurrences of the variable $x$ inside their scope. An interpretation $\\mathcal{I}$ consists of a non-empty domain $D$, an element of $D$ for each constant, a function $D^k \\to D$ for each $k$-place function symbol, and a subset of $D^k$ for each $k$-place predicate. A closed formula is valid if it is true in every interpretation, satisfiable if true in at least one, and a knowledge base $KB$ entails $\\alpha$, written $KB \\models \\alpha$, if every interpretation that makes all of $KB$ true also makes $\\alpha$ true.",
+  "formulas": [
+   {
+    "name": "Quantifier duality",
+    "latex": "\\neg \\forall x\\, P(x) \\equiv \\exists x\\, \\neg P(x), \\qquad \\neg \\exists x\\, P(x) \\equiv \\forall x\\, \\neg P(x)",
+    "note": "A negation crossing a quantifier flips it. This is the step that must be right before Skolemisation, and it is the one most often copied backwards."
+   },
+   {
+    "name": "Entailment as unsatisfiability",
+    "latex": "KB \\models \\alpha \\;\\Longleftrightarrow\\; KB \\wedge \\neg\\alpha \\ \\text{is unsatisfiable}",
+    "note": "This is why every resolution proof begins by negating the goal. The proof succeeds only when the empty clause is derived, never when the goal clause is merely reached."
+   },
+   {
+    "name": "Resolution with unification",
+    "latex": "\\frac{l_1 \\vee \\cdots \\vee l_k \\qquad m_1 \\vee \\cdots \\vee m_n}{\\left(l_1 \\vee \\cdots \\vee l_{k-1} \\vee m_1 \\vee \\cdots \\vee m_{n-1}\\right)\\sigma}, \\quad \\sigma = \\mathrm{MGU}(l_k, \\neg m_n)",
+    "note": "$\\sigma$ is the most general unifier of the two complementary literals, and it must be applied to the whole resolvent, not only to the literals that were resolved."
+   },
+   {
+    "name": "A most general unifier",
+    "latex": "\\mathrm{MGU}\\big(P(x, f(y)),\\; P(a, z)\\big) = \\{x/a,\\; z/f(y)\\}",
+    "note": "One variable is bound to a constant, the other to a term. Unifying $x$ with $f(x)$ is rejected by the occurs check, because no finite substitution makes the two sides equal."
+   }
+  ]
+ },
+ "worked": {
+  "prompt": "Take the knowledge base: (1) $\\forall x\\,(\\mathrm{CS}(x) \\to \\mathrm{Likes}(x,\\mathrm{Logic}))$; (2) $\\forall x \\forall y\\,(\\mathrm{Likes}(x,y) \\wedge \\mathrm{Hard}(y) \\to \\mathrm{Studies}(x))$; (3) $\\mathrm{Hard}(\\mathrm{Logic})$; (4) $\\mathrm{CS}(\\mathrm{Ravi})$. Prove by resolution that $\\mathrm{Studies}(\\mathrm{Ravi})$ is entailed, showing every unifier.",
+  "steps": [
+   {
+    "text": "Convert each sentence to a clause. Sentence (1) loses its implication and becomes $\\neg \\mathrm{CS}(x) \\vee \\mathrm{Likes}(x,\\mathrm{Logic})$, clause C1. Sentence (2) becomes $\\neg \\mathrm{Likes}(x,y) \\vee \\neg \\mathrm{Hard}(y) \\vee \\mathrm{Studies}(x)$, clause C2, with both variables universally quantified. Sentences (3) and (4) are already atomic, so C3 is $\\mathrm{Hard}(\\mathrm{Logic})$ and C4 is $\\mathrm{CS}(\\mathrm{Ravi})$. Nothing needs Skolemising, because no existential quantifier appears.",
+    "math": "C1: \\neg \\mathrm{CS}(x) \\vee \\mathrm{Likes}(x,\\mathrm{Logic})"
+   },
+   {
+    "text": "Negate the goal and add it as clause C5: $\\neg \\mathrm{Studies}(\\mathrm{Ravi})$. The clause set now has five clauses, and we look for a contradiction inside it.",
+    "math": "C5: \\neg \\mathrm{Studies}(\\mathrm{Ravi})"
+   },
+   {
+    "text": "Resolve C2 with C5. The complementary literals are $\\mathrm{Studies}(x)$ in C2 and $\\neg \\mathrm{Studies}(\\mathrm{Ravi})$ in C5, so the unifier is $\\sigma = \\{x/\\mathrm{Ravi}\\}$. Applying $\\sigma$ to the remaining literals of C2 leaves $\\neg \\mathrm{Likes}(\\mathrm{Ravi},y) \\vee \\neg \\mathrm{Hard}(y)$, which is C6. The variable $y$ is untouched and stays universally quantified.",
+    "math": "\\sigma=\\{x/\\mathrm{Ravi}\\},\\quad \\mathrm{C6}: \\neg \\mathrm{Likes}(\\mathrm{Ravi},y) \\vee \\neg \\mathrm{Hard}(y)"
+   },
+   {
+    "text": "Resolve C6 with C3. The complementary pair is $\\neg \\mathrm{Hard}(y)$ and $\\mathrm{Hard}(\\mathrm{Logic})$, giving $\\sigma = \\{y/\\mathrm{Logic}\\}$. The resolvent is the single literal $\\neg \\mathrm{Likes}(\\mathrm{Ravi},\\mathrm{Logic})$, clause C7.",
+    "math": "\\sigma=\\{y/\\mathrm{Logic}\\},\\quad \\mathrm{C7}: \\neg \\mathrm{Likes}(\\mathrm{Ravi},\\mathrm{Logic})"
+   },
+   {
+    "text": "Resolve C7 with C1. Now the complementary pair is $\\neg \\mathrm{Likes}(\\mathrm{Ravi},\\mathrm{Logic})$ and $\\mathrm{Likes}(x,\\mathrm{Logic})$, so $\\sigma = \\{x/\\mathrm{Ravi}\\}$, and the resolvent is $\\neg \\mathrm{CS}(\\mathrm{Ravi})$, clause C8.",
+    "math": "\\sigma=\\{x/\\mathrm{Ravi}\\},\\quad \\mathrm{C8}: \\neg \\mathrm{CS}(\\mathrm{Ravi})"
+   },
+   {
+    "text": "Resolve C8 with C4. The two clauses are $\\neg \\mathrm{CS}(\\mathrm{Ravi})$ and $\\mathrm{CS}(\\mathrm{Ravi})$; they have no remaining literals, so the resolvent is the empty clause, written $\\Box$. The set is unsatisfiable, therefore $KB \\wedge \\neg \\mathrm{Studies}(\\mathrm{Ravi})$ is unsatisfiable, therefore $KB \\models \\mathrm{Studies}(\\mathrm{Ravi})$.",
+    "math": "\\mathrm{C8} + \\mathrm{C4} \\Rightarrow \\Box"
+   }
+  ],
+  "answer": "Four resolution steps suffice: C2 with C5 under $\\{x/\\mathrm{Ravi}\\}$, then C6 with C3 under $\\{y/\\mathrm{Logic}\\}$, then C7 with C1 under $\\{x/\\mathrm{Ravi}\\}$, then C8 with C4. The empty clause is reached, so $\\mathrm{Studies}(\\mathrm{Ravi})$ is entailed. A useful check: every substitution binds a variable to a ground term here, no variable is bound twice, and no clause was reused in a way that changed its meaning."
+ },
+ "procedure": {
+  "title": "How to answer the standard exam question on predicate logic",
+  "steps": [
+   "Read the English and fix the domain. Write down the constant for each named object, and the predicate letter plus its arity for each property or relation. If the question already gives the symbols, use those letters exactly; inventing your own is where transcription errors start.",
+   "Translate with the two standard patterns. 'All A are B' becomes $\\forall x\\,(A(x) \\to B(x))$, never $\\forall x\\,(A(x) \\wedge B(x))$. 'Some A are B' becomes $\\exists x\\,(A(x) \\wedge B(x))$, never $\\exists x\\,(A(x) \\to B(x))$. Say the sentence aloud against a tiny domain to check the arrow direction.",
+   "Rewrite to clauses in the fixed order: drop $\\leftrightarrow$, drop $\\to$, push $\\neg$ inwards, rename variables so each quantifier owns a distinct name, Skolemise, drop universal quantifiers, distribute $\\vee$ over $\\wedge$. Keep the clause set on one line, numbered, because the intermediate steps are what get checked.",
+   "Skolemise with the right kind of term. An existential whose scope has no enclosing universal gets a fresh constant. An existential under enclosing universals gets a fresh function of exactly those variables, and of no others.",
+   "Negate the goal and add it to the clause set. Do not resolve the goal as written; a refutation is a search for a contradiction, and there is none until the negation is present.",
+   "Resolve one pair at a time, choosing clauses with a literal and its negation. Rename the two clauses apart first, compute the most general unifier, and write the resolvent with the substitution applied to every literal.",
+   "Stop when the empty clause appears, and only then. If no new clauses can be produced, the goal is not entailed. Delete tautologies and duplicate literals as you go, so the search stays finite.",
+   "State the conclusion in the question's vocabulary: entailed, valid, unsatisfiable, or 'no refutation exists'. Give the step count or the clause count if the question asks for one."
+  ]
+ },
+ "traps": [
+  {
+   "trap": "Resolving on the goal clause instead of its negation.",
+   "engineered": "The option shows a chain of resolutions that ends with the clause $\\mathrm{Studies}(\\mathrm{Ravi})$, and the distractor text calls that 'proving the goal'. Reaching the goal clause proves nothing; only the empty clause does.",
+   "fix": "Write 'add $\\neg$goal' as step one of every proof, and treat any derivation that stops at a non-empty clause as unfinished."
+  },
+  {
+   "trap": "Using a Skolem constant where a Skolem function is required.",
+   "engineered": "For $\\forall x \\exists y\\, \\mathrm{Parent}(x,y)$ the wrong option gives $\\mathrm{Parent}(x,c)$ with one fixed $c$, which claims every object has the same parent. The right answer uses $\\mathrm{Parent}(x, f(x))$ with a fresh function $f$.",
+   "fix": "Ask what the existential depends on. Nothing enclosing: constant. Some enclosing universal: function of exactly those variables."
+  },
+  {
+   "trap": "Confusing $\\neg \\forall x\\, P(x)$ with $\\forall x\\, \\neg P(x)$.",
+   "engineered": "Both look like 'it is not the case that everything is P', and one option is offered with the quantifier silently changed. The first says at least one object is not P; the second says every object is not P.",
+   "fix": "Push negations one quantifier at a time and write the flipped quantifier explicitly. Check with a two-element domain: one non-P object satisfies the first and refutes the second."
+  },
+  {
+   "trap": "Unifying two clauses that share a variable name.",
+   "engineered": "The distractor resolves $\\neg P(x) \\vee Q(x)$ with $P(a)$ and reports $\\{x/a\\}$, which is fine, then reuses the same $x$ from a third clause and silently produces a resolvent that is too strong. Sharing a variable name across clauses makes an illegal substitution look legal.",
+   "fix": "Rename every clause's variables apart before unifying, e.g. $x_1$, $x_2$, and write the substitution as a set. If one variable appears on both sides of your substitution set, you have skipped this step."
+  },
+  {
+   "trap": "Reading a failure to find a refutation as a proof that the goal is false.",
+   "engineered": "The option says 'no empty clause was found, so the goal is false'. It is only 'not entailed'; the negation of the goal might also not be entailed.",
+   "fix": "Resolution proves entailment when it finds the empty clause. Otherwise the answer is 'not entailed by this knowledge base', which is a different statement from 'false'."
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Which formula correctly says 'every student who submits the form gets a receipt'?",
+   "options": [
+    "$\\forall x\\,(\\mathrm{Student}(x) \\wedge \\mathrm{Submits}(x) \\to \\mathrm{Receipt}(x))$",
+    "$\\forall x\\,(\\mathrm{Student}(x) \\to (\\mathrm{Submits}(x) \\to \\mathrm{Receipt}(x)))$",
+    "$\\exists x\\,(\\mathrm{Student}(x) \\to \\mathrm{Receipt}(x))$",
+    "$\\forall x\\,(\\mathrm{Student}(x) \\to \\mathrm{Submits}(x) \\wedge \\mathrm{Receipt}(x))$"
+   ],
+   "answer": 1,
+   "solution": "The claim is conditional on two conditions, so it needs two implications under one universal quantifier. Option A uses $\\wedge$ where $\\to$ belongs and is unsatisfiable for any non-student. Option C is an existential and says only that one object satisfies the implication. Option D says every student submits and gets a receipt, which is stronger than the sentence given."
+  },
+  {
+   "q": "The sentence $\\forall x \\exists y\\, \\mathrm{Knows}(x,y)$ is Skolemised to which clause?",
+   "options": [
+    "$\\mathrm{Knows}(x,c)$ with a fresh constant $c$",
+    "$\\mathrm{Knows}(c_1,c_2)$ with fresh constants",
+    "$\\mathrm{Knows}(x,f(x))$ with a fresh function $f$",
+    "$\\mathrm{Knows}(f(y),y)$ with a fresh function $f$"
+   ],
+   "answer": 2,
+   "solution": "The existential $\\exists y$ sits inside the scope of $\\forall x$, so the witness for $y$ may depend on $x$; that dependence is recorded by a fresh function of $x$. A constant would assert one universal witness, and the argument order in option D reverses the dependency."
+  },
+  {
+   "q": "Resolving $\\neg \\mathrm{Likes}(x,\\mathrm{Logic}) \\vee \\mathrm{Passes}(x)$ with $\\neg \\mathrm{Passes}(\\mathrm{Ravi})$ gives which resolvent?",
+   "options": [
+    "$\\neg \\mathrm{Likes}(\\mathrm{Ravi},\\mathrm{Logic})$",
+    "$\\neg \\mathrm{Likes}(x,\\mathrm{Logic})$",
+    "$\\neg \\mathrm{Likes}(\\mathrm{Ravi},\\mathrm{Logic}) \\vee \\mathrm{Passes}(\\mathrm{Ravi})$",
+    "the empty clause"
+   ],
+   "answer": 0,
+   "solution": "The complementary literals are $\\mathrm{Passes}(x)$ and $\\neg \\mathrm{Passes}(\\mathrm{Ravi})$, so $\\sigma=\\{x/\\mathrm{Ravi}\\}$. Applying it to the one remaining literal gives $\\neg \\mathrm{Likes}(\\mathrm{Ravi},\\mathrm{Logic})$. Option B forgets to apply the substitution, option C keeps the resolved literal, and the empty clause would need both clauses to be unit and complementary."
+  },
+  {
+   "q": "A knowledge base entails $\\alpha$ exactly when which of the following holds?",
+   "options": [
+    "$KB \\wedge \\alpha$ is satisfiable",
+    "$KB \\wedge \\neg\\alpha$ is unsatisfiable",
+    "$\\neg KB \\vee \\alpha$ is unsatisfiable",
+    "$KB \\to \\alpha$ is satisfiable"
+   ],
+   "answer": 1,
+   "solution": "Entailment means no interpretation makes $KB$ true and $\\alpha$ false, which is exactly the unsatisfiability of $KB \\wedge \\neg\\alpha$. Option C confuses validity with unsatisfiability: $\\neg KB \\vee \\alpha$ is the valid formula corresponding to the entailment, not an unsatisfiable one."
+  }
+ ]
+}

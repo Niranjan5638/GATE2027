@@ -1,0 +1,262 @@
+{
+  "id": "cs.s07.t01-lexical-analysis",
+  "title": "Lexical analysis",
+  "whatItIs": [
+    "Before a computer can make sense of a program, it has to chop the raw text into small meaningful pieces. A name, a number, a plus sign and a semicolon are separate pieces, and the spaces and line breaks between them carry no meaning of their own. The piece of software that does the chopping is the first stage of a compiler, and its whole job is to turn one long string of characters into a tidy list of labelled items.",
+    "Each such item is a token: a class such as identifier, integer literal, keyword, or the operator symbol itself. The actual text that produced it is the lexeme, and the rule describing which strings belong to a class is the pattern. So the lexeme $\\texttt{count7}$ is an instance of the identifier pattern, and the scanner reports a pair such as (id, pointer to the symbol-table entry for $\\texttt{count7}$) rather than the characters themselves. Later stages never see characters again.",
+    "Patterns are written as regular expressions, because the classes a scanner must recognise are exactly the regular ones: names, numbers, comments, operators, whitespace. A regular expression is converted into a nondeterministic finite automaton by Thompson's construction, that automaton is converted into a deterministic one by subset construction, and the deterministic machine is turned into a two-dimensional table that the scanner walks one character at a time. Doing this at build time is what makes scanning cheap: the run-time work is one table lookup per character and never a search.",
+    "Two rules decide which token is reported when several patterns could match. Longest match, also called maximal munch, says take the longest prefix of the remaining input that any pattern accepts. Pattern priority breaks ties: among patterns that accept that same longest string, the one listed first wins, and keyword patterns are listed before the identifier pattern so that $\\texttt{if}$ is a keyword and $\\texttt{ifx}$ is a name. Because the scanner may have consumed one character too many before discovering that the longer match fails, it must be able to step back one position, which is called retraction and costs one character of lookahead in practice.",
+    "The scanner also feeds the symbol table, inserting a fresh entry the first time a name is seen and returning the existing one afterwards, and it strips comments and whitespace so that the parser never has to think about them. Errors it can detect are local: a character that no pattern accepts, an unterminated string, a malformed number. A missing semicolon or an unbalanced bracket is not a scanning problem, because the scanner does not know grammar. That division of labour is the reason the interface between scanner and parser is a plain stream of tokens.",
+    "On an exam the questions are mechanical: build the automaton for a pattern and count its states, minimise it, decide which token a given input line produces under longest match, or count how many token classes a fragment of a language needs. All of them are answered by drawing the automaton and walking the input, so the skill to practise is careful bookkeeping rather than code."
+  ],
+  "analogy": {
+    "title": "Sorting Scrabble tiles into words",
+    "text": "Imagine a bin of loose letter tiles and a dictionary of allowed words. You sweep tiles from left to right and keep extending the current run of letters as long as it is still the start of some allowed word. You only commit to a word when the next tile would break it, and if the next tile would have made a longer word you have to put that tile back and start again from it, which is exactly retraction. Two words that begin with the same letters force a rule about which one to report, and that rule is pattern priority. The sweep is fast because you never reread the tiles: at each step you glance at the next tile and consult your knowledge of the dictionary, which is the transition table. And crucially you never check whether the words form a sentence; that is somebody else's job."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "Follow the arrows to see how a pattern becomes a running scanner. The upper path is built once, at compiler-build time, and ends in a table; the lower path is the per-character loop that uses it. Both the source text and the table meet at the scanner loop, which produces tokens and writes names into the symbol table.",
+    "nodes": [
+      {
+        "id": "src",
+        "label": "Source characters",
+        "note": "one long buffer",
+        "group": "key"
+      },
+      {
+        "id": "re",
+        "label": "Regular expressions",
+        "note": "one per token class",
+        "group": "key"
+      },
+      {
+        "id": "nfa",
+        "label": "NFA",
+        "note": "Thompson construction"
+      },
+      {
+        "id": "dfa",
+        "label": "DFA",
+        "note": "subset construction"
+      },
+      {
+        "id": "tbl",
+        "label": "Transition table",
+        "note": "state x character"
+      },
+      {
+        "id": "scan",
+        "label": "Scanner loop",
+        "note": "longest match, then retract"
+      },
+      {
+        "id": "tok",
+        "label": "Token stream",
+        "note": "class plus value"
+      },
+      {
+        "id": "sym",
+        "label": "Symbol table",
+        "note": "one entry per name"
+      }
+    ],
+    "edges": [
+      {
+        "from": "re",
+        "to": "nfa",
+        "label": "Thompson"
+      },
+      {
+        "from": "nfa",
+        "to": "dfa",
+        "label": "subset"
+      },
+      {
+        "from": "dfa",
+        "to": "tbl",
+        "label": "encode"
+      },
+      {
+        "from": "tbl",
+        "to": "scan",
+        "label": "drives"
+      },
+      {
+        "from": "src",
+        "to": "scan",
+        "label": "feeds"
+      },
+      {
+        "from": "scan",
+        "to": "tok",
+        "label": "emits"
+      },
+      {
+        "from": "scan",
+        "to": "sym",
+        "label": "inserts and looks up"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A scanner is specified by a finite list of patterns $r_1, \\ldots, r_k$, each a regular expression over the input alphabet, together with a token class for each. On input $w$ it repeatedly takes the longest non-empty prefix $s$ of the remaining input such that $s \\in L(r_i)$ for some $i$, and reports the class of the smallest such $i$; if no pattern accepts any non-empty prefix, the first character is a lexical error. The recogniser is the deterministic automaton obtained from the union of the patterns by Thompson's construction followed by subset construction and minimisation, and it runs in time linear in the length of the input because it never moves its read head backwards except for one character of retraction. Names are entered in the symbol table on first occurrence, and the scanner's output is a stream of pairs (token class, attribute) where the attribute is a symbol-table index or the literal value.",
+    "formulas": [
+      {
+        "name": "Size of a Thompson automaton",
+        "latex": "\\big|\\text{states}(\\text{NFA})\\big| \\;\\le\\; 2\\,|r|",
+        "note": "Each symbol of the pattern and each operator contributes at most two states, so the automaton stays linear in the length of the pattern even when the pattern has stars and alternatives."
+      },
+      {
+        "name": "Subset construction bound",
+        "latex": "\\big|\\text{states}(\\text{DFA})\\big| \\;\\le\\; 2^{\\,|\\text{states}(\\text{NFA})|}",
+        "note": "The bound is achievable, so a short pattern can in principle need exponentially many DFA states. In practice patterns for token classes produce a handful, which is why table-driven scanners are worth building."
+      },
+      {
+        "name": "Longest match with priority",
+        "latex": "\\text{lexeme} = \\text{longest } s \\in \\bigcup_{i} L(r_i), \\quad \\text{class} = \\min\\{i : s \\in L(r_i)\\}",
+        "note": "The minimum over $i$ is the tie-break by rule order. Listing keywords before the identifier pattern is the standard way to make $\\texttt{if}$ a keyword and $\\texttt{ifx}$ a name."
+      },
+      {
+        "name": "Scanning cost",
+        "latex": "T(n) = \\Theta(n), \\qquad \\text{one table lookup per character}",
+        "note": "True for the deterministic table. Simulating the nondeterministic automaton instead costs $\\Theta(n \\cdot |\\text{states}|)$ per token and is what you get if you skip the determinisation step."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "The pattern $r = (a|b)^{*}abb$ is to be recognised by a table-driven scanner. Build the deterministic automaton by subset construction, count its states, and then show how the scanner behaves on the input $\\texttt{ababb}$.",
+    "steps": [
+      {
+        "text": "Build the Thompson automaton for $r$. Number its states 0 to 10, with 0 the start and 10 the only accepting state. The star loop returns to state 1 through an empty transition from state 6, and state 0 has empty transitions to states 1 and 7 so that the machine may either stay in the star or begin the suffix $abb$.",
+        "math": "0 \\xrightarrow{\\varepsilon} 1,\\; 1 \\xrightarrow{\\varepsilon} 2,\\; 2 \\xrightarrow{a} 3,\\; 1 \\xrightarrow{\\varepsilon} 4,\\; 4 \\xrightarrow{b} 5,\\; 3,5 \\xrightarrow{\\varepsilon} 6,\\; 6 \\xrightarrow{\\varepsilon} 1,7,\\; 7 \\xrightarrow{a} 8,\\; 8 \\xrightarrow{b} 9,\\; 9 \\xrightarrow{b} 10"
+      },
+      {
+        "text": "Take the empty-closure of the start state. From 0 we reach 1, and from 1 both branches open, so the first DFA state is the set of four NFA states.",
+        "math": "A = \\varepsilon\\text{-closure}(0) = \\{0,1,2,4,7\\}"
+      },
+      {
+        "text": "Move $A$ on $a$: state 2 goes to 3 and state 7 goes to 8, and the closure adds 6, then 1, then 2, 4 and 7. That gives the second DFA state. Move $A$ on $b$: only state 4 moves, to 5, and the closure adds 6, 1, 2, 4 and 7.",
+        "math": "A \\xrightarrow{a} B = \\{1,2,3,4,6,7,8\\}, \\quad A \\xrightarrow{b} C = \\{1,2,4,5,6,7\\}"
+      },
+      {
+        "text": "Continue from $B$. On $a$ we get the same set back, so it is a self-loop. On $b$ state 4 goes to 5 and state 8 goes to 9, giving a new state $D$.",
+        "math": "B \\xrightarrow{a} B, \\quad B \\xrightarrow{b} D = \\{1,2,4,5,6,7,9\\}"
+      },
+      {
+        "text": "From $D$, on $a$ we return to $B$; on $b$ state 4 goes to 5 and state 9 goes to the accepting state 10, so we get a new state $E$ that contains 10. From $C$ we get $B$ on $a$ and $C$ on $b$, and from $E$ we get $B$ on $a$ and $C$ on $b$.",
+        "math": "D \\xrightarrow{a} B,\\; D \\xrightarrow{b} E = \\{1,2,4,5,6,7,10\\},\\; C \\xrightarrow{a} B,\\; C \\xrightarrow{b} C"
+      },
+      {
+        "text": "No new sets appear, so the construction closes with five states. Only $E$ contains the accepting state, so $E$ is the single final state. Five states, one accepting, and the transition table has $5 \\times 2 = 10$ entries.",
+        "math": "Q_{\\text{DFA}} = \\{A,B,C,D,E\\}, \\quad F_{\\text{DFA}} = \\{E\\}"
+      },
+      {
+        "text": "Now run the input $\\texttt{ababb}$ through the table, one character at a time, and note the accepting visits on the way.",
+        "math": "A \\xrightarrow{a} B \\xrightarrow{b} D \\xrightarrow{a} B \\xrightarrow{b} D \\xrightarrow{b} E"
+      },
+      {
+        "text": "The machine ends in $E$, an accepting state, so $\\texttt{ababb}$ is accepted. The trace also shows the longest-match rule in action: after reading $\\texttt{ab}$, the scanner is in $D$, which is not accepting, so it cannot report a token there; it must keep consuming until it reaches $E$ at position five. On the shorter input $\\texttt{abab}$ it would end in $D$ and have to report a failure, or retract to the last accepting position if one existed.",
+        "math": "\\texttt{ababb} \\in L(r), \\quad \\texttt{abab} \\notin L(r)"
+      }
+    ],
+    "answer": "Subset construction gives five DFA states $A$ through $E$ with a single accepting state $E$, and the input $\\texttt{ababb}$ ends in $E$, so it is accepted. The five states are not the minimum: states $A$ and $C$ have identical behaviour on every suffix, since both go to $B$ on $a$ and to $C$ on $b$, so merging them leaves four states. A hand-built scanner for the same pattern would therefore need four states, and the difference between five and four is exactly what minimisation removes."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Read the pattern and count its symbols and operators. That number fixes the size of the Thompson automaton at no more than twice the pattern length, so you know how many states to expect before drawing anything.",
+      "Draw the Thompson automaton with a fresh number for every state, using the three rules: concatenation by an empty transition, alternation by splitting and rejoining, star by a loop back to the split. Never reuse a number, and mark the accepting state clearly.",
+      "List the empty-closure of the start state as your first subset. From then on, for each subset and each input symbol, collect the targets of that symbol and take the closure again. Write the subset as a sorted set so that you can recognise repeats.",
+      "Stop when no new subsets appear, then count them. Only subsets containing an NFA accepting state become final DFA states.",
+      "If the question asks for a minimum, test pairs of states for distinguishability, starting with final against non-final, and merge only states that agree on all inputs. The trap is merging two states that differ on a single unused-looking symbol.",
+      "For a tokenising question, fix the rule order before you start: longest match first, then earliest rule. Sweep the input left to right, extend while a transition exists, and report at the last accepting position, retracting the characters beyond it.",
+      "For a question about token counts in a program fragment, separate keywords from identifiers explicitly, and remember that operators, brackets and semicolons are each tokens even though they carry no value.",
+      "State the answer in the unit asked for: number of states, number of table entries, the token sequence, or the position of the first error. A correct automaton with the wrong count scores nothing."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Letting the identifier rule swallow keywords.",
+      "engineered": "The rule list puts the identifier pattern first, and the question asks how many tokens the line $\\texttt{if total > 0}$ has. Students answer one identifier plus three symbols, missing that $\\texttt{if}$ is a keyword. The distractor counts four tokens; the correct count is also four here, so the paper instead asks about a line where the difference shows.",
+      "fix": "Keywords are recognised by listing their patterns before the identifier pattern, and a keyword rule may be a plain string rather than a general expression. Check rule order before counting anything."
+    },
+    {
+      "trap": "Using first match instead of longest match.",
+      "engineered": "With patterns for $<$ and $<=$, the input $\\texttt{a <= b}$ invites the answer 'less-than then equals', because the shorter pattern is matched first in the rule list. Longest match overrides order and gives a single token $<=$.",
+      "fix": "Order decides only among matches of equal length. Sweep to the longest acceptable prefix first, and only then break ties by rule order."
+    },
+    {
+      "trap": "Believing the deterministic automaton is never larger than the nondeterministic one.",
+      "engineered": "A counting question gives an $n$-state pattern automaton and offers 'at most $n$ states after subset construction'. The correct bound is $2^{n}$, and small patterns do reach several states more than the NFA had.",
+      "fix": "Quote the two bounds separately: Thompson gives at most $2|r|$ NFA states, subset construction gives at most $2^{n}$ DFA states. Only minimisation is guaranteed not to increase the count."
+    },
+    {
+      "trap": "Classifying syntax errors as lexical errors.",
+      "engineered": "A question lists four bad programs and asks which the scanner can catch. A missing semicolon looks local, so it gets picked, but the scanner has no notion of statement structure and will happily emit tokens up to the end of the file.",
+      "fix": "The scanner sees only character-level legality: unknown characters, unterminated strings and comments, malformed numerals. Anything about order or balance of tokens belongs to the parser."
+    },
+    {
+      "trap": "Trying to recognise balanced constructs with a regular expression.",
+      "engineered": "A question asks for the pattern matching nested block comments, and the options include a regular expression with a star. Nesting needs unbounded counting, so no regular expression exists and the scanner must handle it with a depth counter in code.",
+      "fix": "Ask whether the language needs a counter. Balanced brackets, nested comments and matching begin-end pairs are not regular, so they cannot be a token pattern."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Rules are listed in this order: (1) $\\texttt{if}$, (2) $[a$-$z][a$-$z0$-$9]^{*}$, (3) $<$, (4) $<=$, (5) whitespace. What does the scanner report for the input $\\texttt{ifx<=1}$?",
+      "options": [
+        "keyword $\\texttt{if}$, identifier $\\texttt{x}$, $<$, $=$, number $\\texttt{1}$",
+        "identifier $\\texttt{ifx}$, $<=$, number $\\texttt{1}$",
+        "identifier $\\texttt{ifx}$, $<$, $=$, number $\\texttt{1}$",
+        "keyword $\\texttt{if}$, identifier $\\texttt{x}$, $<=$, number $\\texttt{1}$"
+      ],
+      "answer": 1,
+      "solution": "Longest match applies before rule order: $\\texttt{ifx}$ is a longer match for the identifier pattern than $\\texttt{if}$ is for the keyword pattern, so the keyword rule never gets a chance. Then $\\texttt{<=}$ is longer than $\\texttt{<}$, so it wins over rule order too. That leaves identifier, less-or-equal, number."
+    },
+    {
+      "q": "How many DFA states can subset construction produce from an NFA with 6 states, in the worst case?",
+      "options": [
+        "6",
+        "12",
+        "36",
+        "64"
+      ],
+      "answer": 3,
+      "solution": "The subsets of a 6-element set number $2^{6} = 64$, and every subset is a candidate DFA state. The bound is tight in general, though it is rarely approached by real token patterns."
+    },
+    {
+      "q": "A scanner uses longest match. Patterns are $\\texttt{a}$, $\\texttt{ab}$, $\\texttt{abc}$. Input begins $\\texttt{abx}$. Which token is reported?",
+      "options": [
+        "$\\texttt{a}$, because the pattern $\\texttt{a}$ is shortest",
+        "$\\texttt{ab}$, because it is the longest prefix that some pattern accepts",
+        "An error, because $\\texttt{abc}$ cannot match",
+        "$\\texttt{abx}$, because the scanner reads to the next whitespace"
+      ],
+      "answer": 1,
+      "solution": "$\\texttt{abx}$ is not accepted by any pattern, so the longest acceptable prefix is $\\texttt{ab}$. The scanner then retracts the $\\texttt{x}$ and starts the next token there. Option C confuses 'no pattern matches the rest' with 'no pattern matches any prefix'."
+    },
+    {
+      "q": "Which of these can a lexical analyser detect on its own?",
+      "options": [
+        "An assignment to an undeclared variable",
+        "A numeral written as $\\texttt{12e}$ with no exponent digits",
+        "A call with too few arguments",
+        "An $\\texttt{else}$ with no matching $\\texttt{if}$"
+      ],
+      "answer": 1,
+      "solution": "A malformed numeral violates the pattern for numbers, which is a character-level property and therefore lexical. Undeclared variables need the symbol table and scope rules, argument counts need types, and a dangling $\\texttt{else}$ needs the statement grammar."
+    },
+    {
+      "q": "Why is the deterministic transition table preferred over simulating the nondeterministic automaton in a production scanner?",
+      "options": [
+        "The deterministic table recognises a strictly larger set of patterns",
+        "It needs one lookup per character instead of tracking a set of states",
+        "It removes the need for a symbol table",
+        "It removes the need for the longest-match rule"
+      ],
+      "answer": 1,
+      "solution": "Both machines accept the same language, so option A is false. The deterministic table gives constant work per character, while simulating the nondeterministic machine carries a set of active states and costs time proportional to that set. Symbol tables and longest match are needed either way."
+    }
+  ]
+}

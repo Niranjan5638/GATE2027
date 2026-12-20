@@ -1,0 +1,258 @@
+{
+  "id": "cs.s01.t10-mean-median-mode-and-standard-deviation",
+  "title": "Mean, median, mode and standard deviation",
+  "whatItIs": [
+    "A long list of numbers is hard to hold in your head, so we replace it with two or three numbers that say where the middle sits and how far the values scatter. The middle is described by the mean, the median and the mode, and the scatter by the standard deviation.",
+    "The mean is the arithmetic average: add every value and divide by how many there are. It behaves like the balancing point of the list, because the distances of the values above it exactly cancel the distances below. Its weakness is that it uses the size of every value, so one very large reading pulls it towards itself and away from the typical case.",
+    "The median is the middle value once the list is sorted. Half the values lie at or below it and half at or above. Because it depends only on position and not on size, a single extreme value cannot move it far, which is why house prices and incomes are usually reported as medians. With an even number of values there is no single middle, so the median is defined as the average of the two central values.",
+    "The mode is simply the value that occurs most often. It is the only one of the three that works for data which is not numeric at all, such as the most common blood group or the most frequent answer on a survey. A list can have two modes, many modes, or no mode at all if every value appears once, so a question that asks for 'the' mode is really asking whether one exists.",
+    "The standard deviation measures spread. First compute the variance, which is the average of the squared distances from the mean, then take its square root to return to the original units. Squaring matters because signed distances would otherwise cancel out; averaging the raw distances would give zero for any list. A small standard deviation means the values huddle near the mean, and a large one means they are widely scattered.",
+    "Two rules make arithmetic fast. Adding a constant to every value shifts the mean by that constant and leaves the standard deviation untouched, because the whole list moves without changing shape. Multiplying every value by a constant multiplies the mean and the standard deviation by that constant. To compare spread between lists measured in different units, divide the standard deviation by the mean and quote the result as a percentage, which is called the coefficient of variation."
+  ],
+  "analogy": {
+    "title": "The classroom height chart",
+    "text": "A teacher lines up thirty students by height along a wall and puts a tick beside each one. The mean is the point where a see-saw placed under the line would balance, which is the same as the average height. The median is the tick of the fifteenth student in the row: exactly half stand below it. The mode is the height that appears most often, which usually means a cluster of students who happen to be nearly the same size. Now the spread: if every student were within two centimetres of each other, the ticks would bunch tightly and the standard deviation would be small; if the class mixed small children and tall adults, the ticks would spread out and the standard deviation would be large. The mean alone cannot tell those two classes apart — both could average 150 cm — which is exactly why the spread needs its own number. And if one basketball player joins the class, the mean jumps but the median barely moves, because one tick on the wall cannot shift the middle of the row."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The left column holds the three measures of the middle, the right column the two measures of spread. Notice which arrows cross: a single outlier reaches the mean but not the median.",
+    "nodes": [
+      {
+        "id": "data",
+        "label": "A list of values",
+        "group": "key"
+      },
+      {
+        "id": "mean",
+        "label": "Mean",
+        "note": "sum divided by count",
+        "group": "key"
+      },
+      {
+        "id": "median",
+        "label": "Median",
+        "note": "middle of sorted list",
+        "group": "key"
+      },
+      {
+        "id": "mode",
+        "label": "Mode",
+        "note": "most frequent value"
+      },
+      {
+        "id": "var",
+        "label": "Variance",
+        "note": "mean squared distance",
+        "group": "key"
+      },
+      {
+        "id": "sd",
+        "label": "Standard deviation",
+        "note": "square root of variance",
+        "group": "key"
+      },
+      {
+        "id": "out",
+        "label": "Outlier",
+        "note": "one extreme value"
+      },
+      {
+        "id": "cv",
+        "label": "Coefficient of variation",
+        "note": "sd over mean, as a percentage"
+      },
+      {
+        "id": "shift",
+        "label": "Shift and scale rules",
+        "note": "add c, multiply by k"
+      }
+    ],
+    "edges": [
+      {
+        "from": "data",
+        "to": "mean"
+      },
+      {
+        "from": "data",
+        "to": "median"
+      },
+      {
+        "from": "data",
+        "to": "mode"
+      },
+      {
+        "from": "mean",
+        "to": "var"
+      },
+      {
+        "from": "var",
+        "to": "sd"
+      },
+      {
+        "from": "out",
+        "to": "mean",
+        "label": "drags it"
+      },
+      {
+        "from": "out",
+        "to": "median",
+        "label": "barely moves it"
+      },
+      {
+        "from": "sd",
+        "to": "cv"
+      },
+      {
+        "from": "shift",
+        "to": "sd",
+        "label": "scale only"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "For values $x_1,\\dots,x_N$ with frequencies $f_i$ summing to $N$, the mean is $\\bar x=\\frac{1}{N}\\sum_i f_ix_i$. The median is the middle value of the sorted list, or the average of the two central values when $N$ is even. The mode is a value with maximal frequency, and need not be unique. The variance is the average squared deviation $\\sigma^2=\\frac{1}{N}\\sum_i f_i(x_i-\\bar x)^2$ and the standard deviation is its square root, $\\sigma$. When the values are a sample used to estimate a wider population, the divisor $N-1$ replaces $N$ to remove a known bias; when they are the whole population, $N$ is correct. The coefficient of variation is $\\sigma/\\bar x$, quoted as a percentage.",
+    "formulas": [
+      {
+        "name": "Mean, plain and grouped",
+        "latex": "\\bar x=\\frac{1}{N}\\sum_{i=1}^{N}x_i,\\qquad \\bar x=\\frac{\\sum_i f_ix_i}{\\sum_i f_i}",
+        "note": "The grouped version uses class midpoints $x_i$ and class frequencies $f_i$. Always divide by the total frequency, not by the number of classes."
+      },
+      {
+        "name": "Variance and standard deviation",
+        "latex": "\\sigma^2=\\frac{1}{N}\\sum_i f_i(x_i-\\bar x)^2=\\frac{\\sum_i f_ix_i^2}{N}-\\bar x^2,\\qquad \\sigma=\\sqrt{\\sigma^2}",
+        "note": "The second form is faster by hand: average the squares, then subtract the square of the mean. It must never come out negative; if it does, the arithmetic is wrong."
+      },
+      {
+        "name": "Median and mode of grouped data",
+        "latex": "\\text{median}=L+\\frac{N/2-cf}{f}\\times h,\\qquad \\text{mode}=L+\\frac{f_1-f_0}{2f_1-f_0-f_2}\\times h",
+        "note": "Here $L$ is the lower edge of the median or modal class, $h$ its width, $cf$ the cumulative frequency before it, $f$ its frequency, and $f_0,f_1,f_2$ the frequencies of the classes before, at and after the mode."
+      },
+      {
+        "name": "Shift, scale and coefficient of variation",
+        "latex": "\\bar x_{X+c}=\\bar x+c,\\quad \\sigma_{X+c}=\\sigma,\\quad \\bar x_{kX}=k\\bar x,\\quad \\sigma_{kX}=|k|\\sigma,\\quad CV=\\frac{\\sigma}{\\bar x}\\times100",
+        "note": "Adding a constant moves every value without changing the spread, so the standard deviation is unchanged. Scaling multiplies the spread by the absolute value of the factor, because a standard deviation cannot be negative."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "The values $2,\\ 4,\\ 4,\\ 5,\\ 7,\\ 9,\\ 10$ are recorded. Find the mean, the median, the mode, the variance and the standard deviation, then express the spread as a coefficient of variation.",
+    "steps": [
+      {
+        "text": "Count and sum: there are 7 values, and $2+4+4+5+7+9+10=41$. The mean is the sum divided by the count, $41/7\\approx5.857$.",
+        "math": "N=7,\\qquad \\sum x_i=41,\\qquad \\bar x=\\frac{41}{7}\\approx5.857"
+      },
+      {
+        "text": "The list is already sorted, so the median is the value in position $(7+1)/2=4$. The fourth value is 5.",
+        "math": "\\text{median}=5"
+      },
+      {
+        "text": "The value 4 appears twice and every other value appears once, so the mode is 4. It is the only repeated value, so the mode is unique here.",
+        "math": "\\text{mode}=4"
+      },
+      {
+        "text": "Square each value and add: $4+16+16+25+49+81+100=291$. Divide by 7 to get 41.5714, the average of the squares.",
+        "math": "\\frac{\\sum x_i^2}{N}=\\frac{291}{7}\\approx41.5714"
+      },
+      {
+        "text": "Square the mean: $5.857^2\\approx34.3061$. Subtracting gives the variance $41.5714-34.3061=7.2653$. Checking the long way, the deviations are $-3.857,-1.857,-1.857,-0.857,1.143,3.143,4.143$, whose squares sum to 50.857, and $50.857/7$ is the same 7.2653.",
+        "math": "\\sigma^2=41.5714-34.3061=7.2653"
+      },
+      {
+        "text": "The standard deviation is the square root: $\\sqrt{7.2653}\\approx2.695$, so values typically sit about 2.7 away from the mean of 5.86.",
+        "math": "\\sigma\\approx2.695"
+      },
+      {
+        "text": "Divide the standard deviation by the mean and multiply by 100: $2.695/5.857\\approx0.4602$, giving about 46 percent. That is a fairly wide spread for these values, since the standard deviation is nearly half the mean.",
+        "math": "CV=\\frac{2.695}{5.857}\\times100\\approx46.0\\%"
+      }
+    ],
+    "answer": "For the list $2,4,4,5,7,9,10$ the mean is $41/7\\approx5.857$, the median is 5, the mode is 4, the variance is about 7.265, the standard deviation is about 2.695, and the coefficient of variation is about 46 percent. The mean sits above the median because the two largest values, 9 and 10, pull it upwards — a small demonstration of why the median is the safer summary for skewed data."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on these four measures",
+    "steps": [
+      "Write the data in order first, whatever the question asks. Sorting is needed for the median anyway and it exposes repeats, which is what the mode needs.",
+      "Count carefully and record $N$ separately. Most errors in grouped-data questions come from dividing by the number of classes instead of the total frequency.",
+      "Compute the mean by the short formula, keeping the exact fraction until the end. Rounding early and then squaring the rounded value distorts the variance.",
+      "For the median, use position $(N+1)/2$ for an odd count and average positions $N/2$ and $N/2+1$ for an even one.",
+      "For the variance, compute the average of the squares and subtract the square of the mean. Alternatively tabulate each deviation and its square, which is slower but easier to audit.",
+      "Take the square root only at the very end, and state the units. If the question asks for variance, stop before the square root.",
+      "If the data is grouped, use the class midpoints as the values, and use the interpolation formulas for the median and the mode.",
+      "Check plausibility: the variance cannot be negative, the median must lie between the smallest and largest values, and adding a constant to every value must leave your standard deviation unchanged."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Dividing by $N-1$ when the data is the whole population, or by $N$ when it is a sample.",
+      "engineered": "A small list of five values is given and both $\\sum(x-\\bar x)^2/5$ and $\\sum(x-\\bar x)^2/4$ appear as options. Both are computed correctly; only one matches the wording of the question.",
+      "fix": "Look for the words 'sample' or 'population'. Sample variance uses $N-1$; population variance uses $N$. If neither word appears, the list is usually treated as the whole set, so use $N$."
+    },
+    {
+      "trap": "Believing that adding a constant to every value changes the standard deviation.",
+      "engineered": "A question adds 10 to every value and offers a standard deviation 10 larger. Adding shifts the whole list without altering the gaps between values, so the spread is identical.",
+      "fix": "Remember the pair of rules: adding changes the mean only, multiplying changes both. A standard deviation is a distance, so a constant shift cannot affect it."
+    },
+    {
+      "trap": "Forgetting that the median of an even-sized list is an average of two values.",
+      "engineered": "For the sorted list 3, 7, 9, 12 the options include 7 and 9 beside the correct 8. Picking either central value is the standard slip.",
+      "fix": "With an even count there is no middle element; take positions $N/2$ and $N/2+1$ and average them. Here $(7+9)/2=8$."
+    },
+    {
+      "trap": "Choosing the mean for data with a strong outlier or a skewed shape.",
+      "engineered": "A list of salaries with one very large value is given, and both the mean and the median appear as options for 'the typical salary'. The mean is arithmetically correct but not typical.",
+      "fix": "Ask what the question wants: a balancing point or a typical value. Skewed or outlier-heavy data calls for the median, and a question that says 'most representative' is pointing at the median or the mode."
+    },
+    {
+      "trap": "Assuming a mode always exists, or that it must be unique.",
+      "engineered": "A list where every value occurs once is printed and 'no mode' is offered next to a value chosen arbitrarily. A second trap prints a list with two equally frequent values and offers only one of them.",
+      "fix": "State whether the mode exists before naming it. If two values tie, both are modes; if all frequencies are equal, the list has no mode."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "What is the mean of $4,\\ 8,\\ 6,\\ 10,\\ 2$?",
+      "options": [
+        "6",
+        "5",
+        "8",
+        "7"
+      ],
+      "answer": 0,
+      "solution": "The sum is $4+8+6+10+2=30$ and there are 5 values, so the mean is $30/5=6$. Option C is the largest value and option B is the median, which coincides with the mean only in symmetric data."
+    },
+    {
+      "q": "What is the median of $3,\\ 7,\\ 9,\\ 12$?",
+      "options": [
+        "7",
+        "8",
+        "9",
+        "9.5"
+      ],
+      "answer": 1,
+      "solution": "With an even count the median is the average of the two central values: $(7+9)/2=8$. Options A and C pick one central value; option D averages the wrong pair."
+    },
+    {
+      "q": "Every value in a data set is increased by 5. What happens to the standard deviation?",
+      "options": [
+        "It is unchanged",
+        "It increases by 5",
+        "It is multiplied by 5",
+        "It increases by 25"
+      ],
+      "answer": 0,
+      "solution": "Adding a constant shifts every value and the mean by the same amount, so all gaps from the mean stay the same and the standard deviation is unchanged. Option D squares the shift, which is a rule for neither the standard deviation nor the variance."
+    },
+    {
+      "q": "Which measure of the middle is least affected by a single very large value?",
+      "options": [
+        "The median",
+        "The mean",
+        "The variance",
+        "The standard deviation"
+      ],
+      "answer": 0,
+      "solution": "The median depends only on position in the sorted list, so one extreme value moves it by at most one place. The mean uses the magnitude of every value, and both the variance and the standard deviation grow quadratically with an outlier."
+    }
+  ]
+}

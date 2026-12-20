@@ -1,0 +1,271 @@
+{
+  "id": "cs.s10.t07-dns-and-http",
+  "title": "DNS and HTTP",
+  "whatItIs": [
+    "When you type a name into a browser, two things have to happen before you see a page. The name must be turned into a numeric address, and the page's contents must be fetched from that address. The two protocols that do these jobs are the Domain Name System and the Hypertext Transfer Protocol, and this topic is about both.",
+    "The Domain Name System is a distributed database that maps names to records. It is organised as a tree: the root at the top, then top-level domains such as .com and .in, then second-level domains such as example.com, and then any number of subdomains below them. Each zone is served by authoritative name servers that hold its records and are the final word on them. Nobody holds the whole database; each server either answers for its own zone or points you one step closer to the server that can.",
+    "A lookup walks down that tree. Your machine asks a resolver, usually at your internet provider, which may already have the answer cached. If not, the resolver asks a root server, which refers it to the top-level domain servers, which refer it to the authoritative servers for the name, which return the record. That is an iterative walk by the resolver on your behalf, and the alternative is a recursive query in which you ask one server and it does all the walking. Every answer comes with a time to live, and caching is what keeps the system affordable: the first lookup of a name costs several round trips, and every lookup within the time to live costs none.",
+    "The Hypertext Transfer Protocol is a request-response protocol on top of TCP. A client sends a request line with a method and a path, some headers, and optionally a body; the server replies with a status code, headers, and a body. HTTP is stateless, which means the server keeps no memory of previous requests, and that is why cookies exist. The version in use changes only how connections are used: the original version opened a new TCP connection for every object and closed it immediately, the persistent version keeps one connection open for several objects, and pipelining lets a client send several requests without waiting for the first response.",
+    "The exam question on this topic is nearly always a timing question. You are given a page with some embedded objects, a round-trip time, and sometimes a DNS lookup cost, and you are asked how long the page takes under non-persistent connections, under persistent connections, and under persistent connections with pipelining. The arithmetic is small; the trap is forgetting that a new TCP connection costs a full round trip of its own before any data can move.",
+    "The habit that makes both halves easy is to draw time downwards. Each request-response is a step down the page, each TCP handshake is a separate step, and a cached DNS answer is simply a step you do not pay for. Once the steps are drawn, counting round trips is trivial and the answer follows."
+  ],
+  "analogy": {
+    "title": "Directory enquiries and a delivery counter",
+    "text": "Suppose you want a book from a shop whose name you know but whose street you do not. You ring directory enquiries, which does not memorise every shop in the country: it knows who handles each region, so it gives you the number of the regional office, which gives you the number of the town office, which finally gives you the shop's number. That is a name being resolved one referral at a time, and the note you scribble on your hand is the cache, good until you wash it off. Now you ring the shop. The first thing that happens is not a conversation about books: someone answers, you say who you are, and only then can you ask for anything, which is one wasted exchange before any content arrives. If you want six books and the shop hangs up after each one, you pay that opening exchange six times; if they keep the line open, you pay it once; if they let you read out all six titles before answering any of them, you pay it once and finish sooner still. Those three behaviours are exactly the three HTTP connection modes."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "Follow the arrows down the DNS tree to see that resolution is a chain of referrals ending at an authoritative server, then cross to the HTTP side: every object costs one round trip for the connection and one for the request unless the connection is reused. The cache node is what makes the left column cheap, and the persistent-connection node is what makes the right column cheap.",
+    "nodes": [
+      {
+        "id": "root",
+        "label": "Root servers",
+        "note": "refer to the top-level domain",
+        "group": "key"
+      },
+      {
+        "id": "tld",
+        "label": "Top-level domain",
+        "note": ".com, .in, .org"
+      },
+      {
+        "id": "auth",
+        "label": "Authoritative server",
+        "note": "final answer for the zone",
+        "group": "key"
+      },
+      {
+        "id": "res",
+        "label": "Resolver",
+        "note": "iterative walk on your behalf"
+      },
+      {
+        "id": "cache",
+        "label": "Cache and TTL",
+        "note": "skips the whole walk",
+        "group": "key"
+      },
+      {
+        "id": "http",
+        "label": "HTTP request",
+        "note": "method, path, headers",
+        "group": "key"
+      },
+      {
+        "id": "persist",
+        "label": "Persistent connection",
+        "note": "one TCP for many objects",
+        "group": "key"
+      },
+      {
+        "id": "rtt",
+        "label": "Round trips",
+        "note": "the unit of every timing answer",
+        "group": "key"
+      }
+    ],
+    "edges": [
+      {
+        "from": "res",
+        "to": "root",
+        "label": "step 1"
+      },
+      {
+        "from": "root",
+        "to": "tld",
+        "label": "referral"
+      },
+      {
+        "from": "tld",
+        "to": "auth",
+        "label": "referral"
+      },
+      {
+        "from": "auth",
+        "to": "cache",
+        "label": "answer plus TTL"
+      },
+      {
+        "from": "cache",
+        "to": "http",
+        "label": "address found"
+      },
+      {
+        "from": "http",
+        "to": "persist",
+        "label": "reuse the connection"
+      },
+      {
+        "from": "persist",
+        "to": "rtt",
+        "label": "saves one RTT per object"
+      },
+      {
+        "from": "http",
+        "to": "rtt",
+        "label": "handshake plus request"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "The Domain Name System is a hierarchical, distributed database of resource records keyed by domain name, served by authoritative name servers for each zone and accessed through resolvers that perform either iterative queries, following referrals from the root down to the authoritative server, or recursive queries, delegating the whole walk to one server. Answers carry a time to live that bounds caching. HTTP is a stateless request-response application protocol carried over TCP, in which a client sends a method and a path with headers and the server returns a status code with headers and an optional body. The number of round trips needed to fetch a page with one base document and $n$ embedded objects is $2(n+1)$ under non-persistent connections, $n+2$ under persistent connections without pipelining, and $2$ under persistent connections with pipelining, ignoring transmission time.",
+    "formulas": [
+      {
+        "name": "Non-persistent HTTP time",
+        "latex": "T = (n+1)\\left(2\\,\\text{RTT}\\right) + (n+1)T_{tx}",
+        "note": "Every object pays a TCP handshake plus a request-response. With $n$ embedded objects there are $n+1$ objects in total. Transmission time is often given as negligible."
+      },
+      {
+        "name": "Persistent HTTP time",
+        "latex": "T = 2\\,\\text{RTT} + n\\,\\text{RTT} + (n+1)T_{tx}",
+        "note": "One handshake for the whole page, then one round trip per object. With pipelining the object round trips collapse, giving $2\\,\\text{RTT} + (n+1)T_{tx}$."
+      },
+      {
+        "name": "Uncached DNS lookup cost",
+        "latex": "T_{DNS} = k \\cdot \\text{RTT}, \\quad k = 3 \\text{ iterative}, \\; k = 1 \\text{ recursive}",
+        "note": "An iterative walk costs one round trip each to the root, the top-level domain and the authoritative server. A recursive resolver charges you one round trip and does the rest itself; a cached answer costs nothing."
+      },
+      {
+        "name": "Objects fetched with parallel connections",
+        "latex": "T = \\left\\lceil \\frac{n+1}{m} \\right\\rceil \\cdot 2\\,\\text{RTT}",
+        "note": "Browsers open $m$ connections in parallel, typically 5 or 6, so the objects are fetched in batches. This is a common variant when a question says several connections are allowed."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A page consists of one base HTML file and five embedded images, all small enough that transmission time can be ignored. The round-trip time is 100 ms and the domain name is not cached anywhere, so one round trip is needed for the DNS lookup. Find the total time to fetch the whole page under non-persistent connections, under a single persistent connection without pipelining, and under a single persistent connection with pipelining.",
+    "steps": [
+      {
+        "text": "Count the objects: one base file plus five images is six objects in total, so $n = 5$ embedded objects.",
+        "math": "n + 1 = 6"
+      },
+      {
+        "text": "Pay the DNS lookup first, in all three cases: 1 round trip = 100 ms. Everything below is added to this.",
+        "math": "T_{DNS} = 100\\ \\text{ms}"
+      },
+      {
+        "text": "Non-persistent case. Each of the six objects needs a TCP handshake of 1 round trip and then a request-response of 1 round trip, so 2 round trips each.",
+        "math": "6 \\times 2 = 12\\ \\text{RTT}"
+      },
+      {
+        "text": "So non-persistent total is 12 round trips = 1200 ms, plus the 100 ms of DNS, giving 1300 ms.",
+        "math": "1200 + 100 = 1300\\ \\text{ms}"
+      },
+      {
+        "text": "Persistent without pipelining. One handshake serves everything, so the base file costs 1 round trip of handshake plus 1 round trip of request-response = 2, and each of the five images costs 1 round trip of request-response.",
+        "math": "2 + 5 = 7\\ \\text{RTT}"
+      },
+      {
+        "text": "That is 700 ms of HTTP time, plus 100 ms of DNS, giving 800 ms.",
+        "math": "700 + 100 = 800\\ \\text{ms}"
+      },
+      {
+        "text": "Persistent with pipelining. The client sends all five image requests as soon as it has the base file and does not wait between them, so the five object round trips collapse into a single round trip.",
+        "math": "2 + 1 = 3\\ \\text{RTT}"
+      },
+      {
+        "text": "That is 300 ms of HTTP time, plus 100 ms of DNS, giving 400 ms. The full comparison is 1300 ms, 800 ms and 400 ms, and each improvement came purely from reusing connections or overlapping requests.",
+        "math": "1300 \\gg 800 \\gg 400\\ \\text{ms}"
+      }
+    ],
+    "answer": "Non-persistent connections need 12 round trips for HTTP plus 1 for DNS, which is 1300 ms. A single persistent connection without pipelining needs 7 plus 1 round trips, which is 800 ms. The same connection with pipelining needs 3 plus 1 round trips, which is 400 ms. Persistence removes the repeated handshakes and pipelining removes the waiting between requests."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on DNS and HTTP",
+    "steps": [
+      "Draw a vertical time axis and mark one round trip as a fixed height. Every answer on this topic is a count of those heights, so drawing them prevents almost every error.",
+      "Count the objects before anything else: the base document plus each embedded object. Write the total at the top of your working and refer to it, because the difference between $n$ and $n+1$ is where most errors happen.",
+      "Add the DNS cost if the question says the name is not cached. An iterative walk costs three round trips, a recursive resolver one, and a cached name zero.",
+      "For non-persistent connections, multiply the object count by two round trips: one for the handshake and one for the request-response.",
+      "For persistent connections without pipelining, charge two round trips for the first object and one for each remaining object.",
+      "For pipelining, charge two round trips in total plus one for the whole batch of remaining objects, and note that this assumes the server can send responses back to back.",
+      "If the question allows several parallel connections, divide the objects into batches of that size, charge two round trips per batch, and round the batch count up.",
+      "Convert the final round-trip count to seconds using the given value, and state it in the same unit the options use. A correct count in the wrong unit is not the answer."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Forgetting the TCP handshake in the non-persistent case.",
+      "engineered": "For six objects the paper offers 6 round trips and 12 round trips. The 6 is the request-response only, with the handshake dropped.",
+      "fix": "Every new connection costs one round trip before any request can be sent. Multiply the object count by two, not by one."
+    },
+    {
+      "trap": "Counting $n$ objects when there are $n+1$.",
+      "engineered": "A page with five images is described as having five objects, and the options are built on five rather than six. The base document is an object too.",
+      "fix": "Add one for the base file the moment you read the word 'images' or 'embedded objects'."
+    },
+    {
+      "trap": "Treating a cached DNS answer as still costing a lookup.",
+      "engineered": "Options differ by exactly three round trips, which is the uncached iterative cost that a cache eliminates.",
+      "fix": "Read the question for the words 'cached' or 'already in the resolver'. If present, the DNS cost is zero and the whole walk disappears."
+    },
+    {
+      "trap": "Assuming pipelining removes the handshake as well as the waiting.",
+      "engineered": "Options offer 1 round trip and 2 round trips for a pipelined fetch of one base file and five images. One round trip is impossible because the handshake and the first request are sequential.",
+      "fix": "Pipelining overlaps requests, not the opening handshake. The floor for any HTTP fetch is two round trips."
+    },
+    {
+      "trap": "Thinking DNS is a single central server or that HTTP remembers you.",
+      "engineered": "Statements such as 'one root server holds all records' or 'HTTP keeps session state between requests' are offered as true. The database is distributed across zones, and HTTP is stateless by design.",
+      "fix": "Say the design intent: DNS distributes authority and caches aggressively; HTTP is stateless and needs cookies to carry state."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A page has one base file and four images, RTT 50 ms, name already cached. How long does it take with non-persistent connections, ignoring transmission time?",
+      "options": [
+        "250 ms",
+        "500 ms",
+        "450 ms",
+        "100 ms"
+      ],
+      "answer": 1,
+      "solution": "There are 5 objects, each costing 2 round trips, so 10 round trips at 50 ms = 500 ms. Option A charges one round trip per object, dropping the handshake; the DNS cost is zero because the name is cached."
+    },
+    {
+      "q": "Which sequence correctly resolves www.example.com iteratively from a cold resolver?",
+      "options": [
+        "Authoritative server, then root, then top-level domain",
+        "Root, then top-level domain, then authoritative server",
+        "Top-level domain, then root, then authoritative server",
+        "One query to a single server that holds all records"
+      ],
+      "answer": 1,
+      "solution": "Resolution descends the tree: the root refers you to the .com servers, those refer you to example.com's authoritative servers, which answer. Each referral costs a round trip, so a cold iterative lookup costs three."
+    },
+    {
+      "q": "With one persistent connection and pipelining, what is the minimum number of round trips to fetch a base file and three images, ignoring transmission time and DNS?",
+      "options": [
+        "2",
+        "4",
+        "6",
+        "8"
+      ],
+      "answer": 0,
+      "solution": "One round trip for the handshake and one for the requests and responses, since the pipelined requests travel together. The floor of two is the handshake plus the first request."
+    },
+    {
+      "q": "What does HTTP's statelessness imply?",
+      "options": [
+        "The server cannot use TCP",
+        "The server keeps no memory of previous requests, so state must be carried by the client",
+        "Every request must use a new connection",
+        "Responses cannot be cached"
+      ],
+      "answer": 1,
+      "solution": "Each request is interpreted without reference to earlier ones, so cookies or similar mechanisms must carry any state. Persistent connections are allowed, and responses can be cached with headers, so options C and D are wrong."
+    },
+    {
+      "q": "A page has one base file and nine images, RTT 100 ms, DNS cached, and the browser opens 5 parallel connections with no persistence. Roughly how long does the fetch take, ignoring transmission time?",
+      "options": [
+        "2000 ms",
+        "1000 ms",
+        "400 ms",
+        "200 ms"
+      ],
+      "answer": 2,
+      "solution": "There are 10 objects; in batches of 5 that is 2 batches, each costing 2 round trips, so 4 round trips at 100 ms = 400 ms. Option B is the serial non-persistent figure with 5 objects per batch wrongly treated as one round trip each."
+    }
+  ]
+}

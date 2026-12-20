@@ -1,0 +1,264 @@
+{
+  "id": "cs.s02.t02-design-of-combinational-and-sequential-circuits",
+  "title": "Design of combinational and sequential circuits",
+  "whatItIs": [
+    "Some circuits answer using only the switches that are pressed at this instant: change an input and the output changes at once, with no memory of what came before. Others must remember, because what they do next depends on what has already happened, so they carry an internal state that is updated at regular intervals. The first kind is called combinational, the second sequential, and nearly every digital system is a mixture of the two.",
+    "Designing combinational logic is a fixed five-step route. Write the specification as a truth table with one row per input combination. Fill in the output for each row. Minimise each output separately with a Karnaugh map. Read off the gate network. Then count the gates and the levels, because the depth of the network decides the circuit's delay. The steps never vary; only the size of the table does.",
+    "A few combinational blocks are worth knowing as finished parts, because exam questions are usually built from them. A half adder adds two bits and produces a sum and a carry. A full adder adds three bits, the third being a carry-in, and chains with others to make a ripple-carry adder. A multiplexer selects one of $2^s$ inputs using $s$ select lines, and a decoder with $n$ inputs asserts exactly one of its $2^n$ outputs. An encoder is the reverse, a comparator tests two words, and a parity generator XORs a word down to one bit. The multiplexer matters most, because any function of $n$ variables can be built from a $2^{n-1}$-to-1 multiplexer by wiring the last variable into the data inputs.",
+    "Sequential circuits add memory. The unit of memory is a flip-flop, which samples its input at a clock edge and holds the value until the next edge; a latch, by contrast, is transparent while its enable is high, which is why latches are harder to reason about in a synchronous design. Each flip-flop type is captured by a characteristic equation giving the next state in terms of the present state and the inputs, and by an excitation table giving the inputs needed to force a required transition. Those two tables are the whole toolkit: the characteristic table says what the flip-flop will do, the excitation table says what you must feed it.",
+    "Designing sequential logic is the same fixed route with two extra stages. Draw the state diagram, turn it into a state table, reduce equivalent states, assign binary codes to the remaining states, choose a flip-flop type, and use the excitation table to write each flip-flop input as a function of the present state and the external inputs; then minimise those functions with a map. Whether the output depends only on the state (a Moore machine) or on the state and the input together (a Mealy machine) changes the table, not the method. Counters and registers are the common instances: a mod-$N$ counter needs $\\lceil \\log_2 N \\rceil$ flip-flops, and a shift register moves its contents one position per clock.",
+    "The exam asks for four things. Given a state diagram, produce the next-state equations or the flip-flop inputs. Given a counter or register circuit, trace its sequence or its output waveform. Given a specification in words, say how many states or flip-flops are needed. Given a combinational block built from a multiplexer or decoder, say what function it computes. All four are exercises in filling a table carefully; the minimisation is the easy part once the table is right."
+  ],
+  "analogy": {
+    "title": "A doorbell and a bicycle combination lock",
+    "text": "Press a doorbell and it rings; the ring depends on nothing except the fact that you are pressing now, and the same press ten seconds later sounds identical. That is a combinational circuit. A bicycle combination lock is different: each click moves an internal wheel, and the same click that does nothing at position 4 opens the lock at position 9. The lock remembers, so its response depends on its history as well as on your hand. The click is the clock, the wheel positions are the state, and the shackle springing open is the output. Ask the same question of any circuit and the answer tells you which of the two kinds you are designing."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "Two design routes that share the same tools. Follow the top branch for a circuit with no memory, the bottom branch for one with state; both end in minimised equations, which is where the Karnaugh map earns its place in both.",
+    "nodes": [
+      {
+        "id": "spec",
+        "label": "Specification",
+        "group": "key"
+      },
+      {
+        "id": "tt",
+        "label": "Truth table",
+        "note": "one row per input"
+      },
+      {
+        "id": "sd",
+        "label": "State diagram",
+        "note": "circles and arrows"
+      },
+      {
+        "id": "st",
+        "label": "State table",
+        "note": "next state and output"
+      },
+      {
+        "id": "exc",
+        "label": "Excitation table",
+        "note": "inputs that force a transition"
+      },
+      {
+        "id": "km",
+        "label": "Karnaugh map",
+        "note": "one map per flip-flop",
+        "group": "key"
+      },
+      {
+        "id": "net",
+        "label": "Gate network",
+        "note": "combinational output",
+        "group": "key"
+      },
+      {
+        "id": "ff",
+        "label": "Next-state equations",
+        "note": "flip-flop inputs",
+        "group": "key"
+      }
+    ],
+    "edges": [
+      {
+        "from": "spec",
+        "to": "tt",
+        "label": "no memory"
+      },
+      {
+        "from": "tt",
+        "to": "km",
+        "label": "minimise"
+      },
+      {
+        "from": "km",
+        "to": "net",
+        "label": "read off"
+      },
+      {
+        "from": "spec",
+        "to": "sd",
+        "label": "has state"
+      },
+      {
+        "from": "sd",
+        "to": "st",
+        "label": "tabulate"
+      },
+      {
+        "from": "st",
+        "to": "exc",
+        "label": "choose a flip-flop"
+      },
+      {
+        "from": "exc",
+        "to": "km",
+        "label": "map each input"
+      },
+      {
+        "from": "km",
+        "to": "ff",
+        "label": "equations"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A combinational circuit realises a function $f: \\{0,1\\}^n \\to \\{0,1\\}^m$ in which every output depends only on the present inputs. A sequential circuit is a finite state machine with a state register $Q$ holding $k$ bits, a next-state function $Q^{+} = \\delta(Q, X)$ and an output function that is $\\lambda(Q)$ for a Moore machine or $\\lambda(Q, X)$ for a Mealy machine. A synchronous design updates $Q$ to $Q^{+}$ only at active clock edges, so the circuit passes through a sequence of states of length at most $2^k$. The design problem is to choose $k$, choose the encoding of each state, and realise each bit of $\\delta$ and $\\lambda$ as a minimised combinational function of $Q$ and $X$.",
+    "formulas": [
+      {
+        "name": "Full adder",
+        "latex": "S = A \\oplus B \\oplus C_{in}, \\qquad C_{out} = AB + C_{in}(A \\oplus B)",
+        "note": "Two half adders and an OR gate. The carry term is the majority of the three inputs."
+      },
+      {
+        "name": "Flip-flop characteristic equations",
+        "latex": "D:\\; Q^{+} = D \\qquad JK:\\; Q^{+} = J\\bar Q + \\bar K Q \\qquad T:\\; Q^{+} = T \\oplus Q",
+        "note": "Set $J = K = 1$ for a toggle, $J = Q^{+}$ and $K = \\bar Q^{+}$ for a JK used as a D."
+      },
+      {
+        "name": "Flip-flops for a mod-N counter",
+        "latex": "k = \\lceil \\log_2 N \\rceil, \\qquad 2^{k-1} < N \\le 2^{k}",
+        "note": "A mod-6 counter needs 3 flip-flops because $2^2 = 4 < 6 \\le 8$. Two of the eight states are then unused and must be steered back into the cycle."
+      },
+      {
+        "name": "Maximum clock frequency",
+        "latex": "T_{clk} \\ge t_{cq} + t_{comb} + t_{su}, \\qquad f_{max} = \\frac{1}{T_{clk}}",
+        "note": "$t_{cq}$ is the clock-to-output delay of a flip-flop, $t_{comb}$ the longest combinational path between registers, $t_{su}$ the setup time of the next flip-flop."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Design a two-bit synchronous counter that steps through the states 00, 01, 11, 10 and then repeats, using two D flip-flops $Q_1$ and $Q_0$. Give the next-state table, the minimised flip-flop input equations, and verify the sequence.",
+    "steps": [
+      {
+        "text": "Count the states. There are four, so two flip-flops are enough because $2^2 = 4$, and every one of the four codes is used, so there are no unused states to worry about.",
+        "math": "k = \\lceil \\log_2 4 \\rceil = 2"
+      },
+      {
+        "text": "Write the next-state table by reading the cycle. From 00 the counter goes to 01, from 01 to 11, from 11 to 10, and from 10 back to 00. With D flip-flops the input $D_i$ equals the required next state $Q_i^{+}$ directly, so the table of next states is also the table of $D$ inputs.",
+        "math": "00 \\to 01,\\; 01 \\to 11,\\; 11 \\to 10,\\; 10 \\to 00"
+      },
+      {
+        "text": "Tabulate $D_1 = Q_1^{+}$ over the four present states: for $Q_1Q_0 = 00$ it is 0, for 01 it is 1, for 11 it is 1, for 10 it is 0. In a two-variable map these four cells sit in the order 00, 01, 11, 10, so the two ones are adjacent and the two zeros are adjacent.",
+        "math": "D_1: \\; 00\\mapsto0,\\; 01\\mapsto1,\\; 11\\mapsto1,\\; 10\\mapsto0"
+      },
+      {
+        "text": "Group the two ones of $D_1$: the cells 01 and 11 differ only in $Q_1$, and both have $Q_0 = 1$. So $D_1 = Q_0$, with two literals saved.",
+        "math": "D_1 = Q_0"
+      },
+      {
+        "text": "Tabulate $D_0 = Q_0^{+}$: for $Q_1Q_0 = 00$ it is 1, for 01 it is 1, for 11 it is 0, for 10 it is 0. The two ones are exactly the cells where $Q_1 = 0$, so $D_0 = \\bar Q_1$.",
+        "math": "D_0: \\; 00\\mapsto1,\\; 01\\mapsto1,\\; 11\\mapsto0,\\; 10\\mapsto0 \\;\\Rightarrow\\; D_0 = \\bar Q_1"
+      },
+      {
+        "text": "Verify each transition by substituting. From 00: $D_1 = Q_0 = 0$, $D_0 = \\bar Q_1 = 1$, next state 01. From 01: $D_1 = 1$, $D_0 = 0$, next state 11. From 11: $D_1 = 1$, $D_0 = \\bar 1 = 0$, next state 10. From 10: $D_1 = 0$, $D_0 = 0$, next state 00. The cycle closes.",
+        "math": "00 \\to 01 \\to 11 \\to 10 \\to 00"
+      },
+      {
+        "text": "Note what the encoding bought. Only one bit changes at each step, so the two outputs never switch simultaneously and the counter cannot produce a spurious intermediate code. This is a Gray-code counter, and its cost is one XOR-free gate: $D_0$ is a single inverter on $Q_1$ and $D_1$ is a plain wire from $Q_0$.",
+        "math": "\\text{gates} = 1 \\text{ inverter}"
+      }
+    ],
+    "answer": "The counter needs two D flip-flops with $D_1 = Q_0$ and $D_0 = \\bar Q_1$, which is one inverter and two wires. Starting from 00 it visits 01, 11, 10 and returns to 00, so the modulus is 4 and all four states are used."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on circuit design",
+    "steps": [
+      "Decide which kind of circuit the words describe. If the question mentions memory, a sequence, a clock, or 'after three presses', it is sequential. If the output is described purely as a function of the present inputs, it is combinational and you go straight to a truth table.",
+      "For a combinational question, fix the number of inputs and write the table with rows in binary counting order, never skipping rows. Use don't-cares only where the specification truly forbids an input combination.",
+      "Minimise each output with its own map. Do not reuse a block between two outputs unless the same gates genuinely serve both; the exam wants each output minimised separately, and shared terms are a bonus you mention, not a requirement.",
+      "For a sequential question, write the state table from the diagram or the word problem before choosing flip-flops. Reduce states only if two states have identical next states and identical outputs for every input; otherwise leave them alone.",
+      "Choose the flip-flop type the question names. Convert the required transitions into inputs with the excitation table: for D, the input is the next state; for T, the input is the XOR of present and next state; for JK, read the transition 0 to 0 as $J = 0, K = X$, 0 to 1 as $J = 1, K = X$, 1 to 0 as $J = X, K = 1$, and 1 to 1 as $J = X, K = 0$.",
+      "Draw one map per flip-flop input, with the present-state bits as the map variables and the external inputs as a separate dimension if there are any. Read the equations off the maps and write them with the present-state symbols.",
+      "Check the design by walking the state table once, substituting your equations. Confirm that every required transition occurs and that any unused state leads back into the cycle rather than into a trap.",
+      "Finish with the count the question usually asks for: flip-flops, states, gates, or clock cycles until a given output. State the unit explicitly."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Using $\\lfloor \\log_2 N \\rfloor$ flip-flops for a mod-$N$ counter.",
+      "engineered": "For a mod-10 counter the options include 3 and 4. Three flip-flops give only 8 states, so 3 is the trap built from the floor of the log, and it appears first in the list.",
+      "fix": "Always round up: $2^{k-1} < N \\le 2^k$. Mod 10 needs $k = 4$, and the six unused states must be checked for a safe return path."
+    },
+    {
+      "trap": "Treating unused states of a mod-$N$ counter as don't-cares without checking where they lead.",
+      "engineered": "The minimised equations are correct for the used states, and the option built from the don't-care minimisation is offered as 'the minimal design'. It is minimal, but the counter can lock up if it powers on in an unused state.",
+      "fix": "If the question says self-starting, analyse each unused state by substituting it into your equations and confirming the chain reaches the cycle; if it does not, add a term."
+    },
+    {
+      "trap": "Confusing a Moore machine with a Mealy machine when counting states or drawing waveforms.",
+      "engineered": "The same behaviour is drawn with one fewer state in the Mealy version, so both state counts appear in the options, and the waveform options differ by half a cycle of output timing.",
+      "fix": "Moore output depends on the state alone, so it is valid for the whole cycle and is delayed by one clock. Mealy output depends on the input too, so it can change within a cycle and appears one clock earlier."
+    },
+    {
+      "trap": "Assuming a JK flip-flop with $J = K = 1$ holds its value.",
+      "engineered": "The characteristic equation $Q^{+} = J\\bar Q + \\bar K Q$ with both inputs 1 becomes $\\bar Q + Q$, which looks like 'no change' if you misread the complemented $Q$ as an uncomplemented one.",
+      "fix": "Substitute honestly: $J\\bar Q + \\bar K Q = 1\\cdot\\bar Q + 0 \\cdot Q = \\bar Q$. Both inputs high means toggle, and the output frequency is half the clock frequency."
+    },
+    {
+      "trap": "Forgetting that a ripple counter multiplies its moduli rather than adding them.",
+      "engineered": "Two cascaded mod-4 stages are offered as 'mod 6' as well as 'mod 16', and adding the moduli is the tempting arithmetic.",
+      "fix": "Cascaded stages multiply: $4 \\times 4 = 16$. Cascaded dividers also divide the frequency, so a 4-bit ripple counter driven at 1 kHz gives 62.5 Hz at its last output."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A synchronous counter must count from 0 to 9 and then repeat. What is the minimum number of flip-flops?",
+      "options": [
+        "3",
+        "4",
+        "5",
+        "10"
+      ],
+      "answer": 1,
+      "solution": "Three flip-flops hold only $2^3 = 8$ states, which cannot cover ten values. Four hold 16, so $k = \\lceil \\log_2 10 \\rceil = 4$. Option A is the floor of the logarithm, the standard distractor."
+    },
+    {
+      "q": "A 4-bit ripple counter is driven by a 1 kHz clock. What is the frequency at the last output?",
+      "options": [
+        "250 Hz",
+        "125 Hz",
+        "62.5 Hz",
+        "1 kHz"
+      ],
+      "answer": 2,
+      "solution": "Each stage divides by 2, and four stages divide by $2^4 = 16$. So $1000/16 = 62.5$ Hz. The modulus of the counter is also 16, which is the same number seen as states rather than as a divisor."
+    },
+    {
+      "q": "Compared with a Moore machine doing the same job, a Mealy machine:",
+      "options": [
+        "needs at least as many states and its output changes only at clock edges",
+        "can need fewer states, but its output can change between clock edges when an input changes",
+        "always needs more flip-flops",
+        "cannot be built from D flip-flops"
+      ],
+      "answer": 1,
+      "solution": "Because the Mealy output is a function of the present input as well as the state, it can be produced one clock earlier and often with one state fewer. The price is that a change on an input ripples straight to the output, which is a combinational path and a possible glitch."
+    },
+    {
+      "q": "How many 2-to-1 multiplexers are needed to build one 8-to-1 multiplexer?",
+      "options": [
+        "3",
+        "7",
+        "8",
+        "15"
+      ],
+      "answer": 1,
+      "solution": "A tree of 2-to-1 multiplexers with 8 data inputs has 4 multiplexers in the first level, 2 in the second and 1 in the third, giving $4 + 2 + 1 = 7$, which is also $8 - 1$."
+    },
+    {
+      "q": "A JK flip-flop has $J = 1$ and $K = 1$ and is clocked at 1 MHz. What is the frequency of its output?",
+      "options": [
+        "1 MHz",
+        "500 kHz",
+        "250 kHz",
+        "2 MHz"
+      ],
+      "answer": 1,
+      "solution": "With both inputs high the flip-flop toggles on every active edge, so it takes two clock edges to complete one output cycle. The output frequency is $1\\,\\text{MHz}/2 = 500$ kHz."
+    }
+  ]
+}

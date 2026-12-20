@@ -1,0 +1,262 @@
+{
+  "id": "cs.s07.t04-intermediate-code-generation",
+  "title": "Intermediate code generation",
+  "whatItIs": [
+    "A program's text cannot be turned into machine instructions in one move. Something in the middle rewrites it into a plain, uniform list of very small steps, and that list is what the later stages read. The list is called intermediate code, and its whole point is to be simple enough for an optimiser to analyse and neutral enough to be turned into code for any machine.",
+    "The usual form is three-address code: each instruction does one operation, and at most three names appear in it, two sources and one destination. A statement such as $x = y + z * w$ becomes a short sequence in which a fresh temporary holds each partial result. Temporaries are names the compiler invents, written $t_1, t_2, \\ldots$, and they exist only so that no instruction has to combine two operators. Because every instruction is a single operator applied to simple names, counting operations and finding repeated ones becomes trivial.",
+    "There are three standard ways to store such a program in memory. A quadruple is a record with four fields, operator, first argument, second argument and result, and instruction numbers are the positions in the list. A triple drops the result field and refers to results by the position of the instruction that produced them, which saves space but makes the code hard to move, since renumbering breaks every reference. Indirect triples keep a separate array of pointers into the triple list, so instructions can be reordered by permuting pointers instead of the triples themselves. A directed acyclic graph over a block does the same job differently: shared subexpressions become one node with two parents, so repeated work is visible as a shape rather than as text.",
+    "Control flow needs labels and jumps, and the interesting part is how conditions are translated. A boolean expression is not computed into a value but compiled into jumps, so that the short-circuit meaning survives: in $A \\parallel B$, $B$ is never evaluated when $A$ is true. The translation emits conditional jumps to a true label and a false label, and a one-pass compiler often does not yet know where those labels are. Backpatching solves that by emitting the jump with a blank target and keeping a list of the instruction numbers that need filling in, to be completed when the label is finally placed.",
+    "Intermediate code also carries the type information that earlier stages gathered. Arithmetic on mixed types inserts explicit conversions, array references become address computations with the element size folded in, and structure field accesses become offset additions. Declarations are mostly not translated at all, because they allocate nothing at run time in a stack-based scheme; they only fill in the symbol table entries that the code generator consults.",
+    "Exam questions ask you to translate a fragment and count. Given a statement, produce the three-address code, give the quadruple table, count the temporaries, or say how many instructions a given representation needs. The arithmetic is small, so almost everything depends on keeping the order of evaluation right and numbering the instructions consistently."
+  ],
+  "analogy": {
+    "title": "A kitchen's preparation sheet",
+    "text": "A restaurant kitchen does not hand the cook the original recipe prose. A prep cook rewrites it as a numbered list of single actions: chop onions, weigh 200 grams of butter, melt the butter, add the onions. Each line uses at most two things already on the bench and puts one new bowl on the bench, and the bowls are labelled rather than named, because nobody cares what is in bowl seven until the line that uses it. That is three-address code, and the labels are temporaries. Some kitchens write the list as four columns, action, first ingredient, second ingredient, bowl produced, which is a quadruple table; others just number the lines and say 'the result of line four', which is a triple. When a step is repeated, a good prep cook notices that the same chopped mixture is already on the bench and reuses it, which is common subexpression elimination. And when a step says 'if the sauce is thick, skip to the plating section', the number of the plating line is written in later, once the sheet is finished, which is backpatching."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The syntax tree on the left is rewritten into a flat list, and that list can be stored four ways. Follow the arrows to see which representation you get: quadruples keep an explicit result field, triples use the instruction position, a DAG shares repeated subexpressions. Labels and jumps handle control flow, and backpatching fills in jump targets that were not known when the jump was emitted.",
+    "nodes": [
+      {
+        "id": "ast",
+        "label": "Syntax tree",
+        "note": "from the parser",
+        "group": "key"
+      },
+      {
+        "id": "tac",
+        "label": "Three-address code",
+        "note": "one operator per instruction",
+        "group": "key"
+      },
+      {
+        "id": "temp",
+        "label": "Temporaries",
+        "note": "t1, t2, invented by compiler"
+      },
+      {
+        "id": "quad",
+        "label": "Quadruples",
+        "note": "op, arg1, arg2, result"
+      },
+      {
+        "id": "trip",
+        "label": "Triples",
+        "note": "result by instruction index"
+      },
+      {
+        "id": "dag",
+        "label": "DAG",
+        "note": "shared subexpression, one node"
+      },
+      {
+        "id": "label",
+        "label": "Labels and jumps",
+        "note": "conditions become jumps"
+      },
+      {
+        "id": "bp",
+        "label": "Backpatching",
+        "note": "fill targets later"
+      }
+    ],
+    "edges": [
+      {
+        "from": "ast",
+        "to": "tac",
+        "label": "flatten"
+      },
+      {
+        "from": "tac",
+        "to": "temp",
+        "label": "introduces"
+      },
+      {
+        "from": "tac",
+        "to": "quad",
+        "label": "store as"
+      },
+      {
+        "from": "tac",
+        "to": "trip",
+        "label": "store as"
+      },
+      {
+        "from": "tac",
+        "to": "dag",
+        "label": "share"
+      },
+      {
+        "from": "tac",
+        "to": "label",
+        "label": "control flow"
+      },
+      {
+        "from": "label",
+        "to": "bp",
+        "label": "targets unknown"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "Three-address code is a sequence of instructions each of the forms $x = y \\;\\text{op}\\; z$, $x = \\text{op}\\; y$, $x = y$, $x = y[z]$ for indexed access, or a conditional or unconditional jump. The names $x, y, z$ are either source variables, constants, or compiler-generated temporaries, and every temporary is assigned exactly once. A quadruple representation stores each instruction as the record $(\\text{op}, \\text{arg}_1, \\text{arg}_2, \\text{result})$ with the instruction number implied by the row; a triple representation stores $(\\text{op}, \\text{arg}_1, \\text{arg}_2)$ and denotes a temporary by the row number that produced it; indirect triples store triples in one array and a separate array of row numbers that gives the execution order. A basic block is a maximal straight-line sequence with a single entry and a single exit, and its DAG has one node per distinct value, with an operator node shared whenever the same operator is applied to the same operands and nothing in between has redefined them.",
+    "formulas": [
+      {
+        "name": "Three-address instruction",
+        "latex": "x = y \\;\\text{op}\\; z \\qquad\\text{or}\\qquad x = \\text{op}\\; y",
+        "note": "At most one operator and at most three names per instruction. An expression with $k$ binary operators becomes $k$ instructions and needs at most $k$ temporaries."
+      },
+      {
+        "name": "Quadruple record",
+        "latex": "(\\text{op},\\ \\text{arg}_1,\\ \\text{arg}_2,\\ \\text{result})",
+        "note": "Four fields, so a quadruple costs one field more than a triple. Triples name a result by its position, which is why moving a triple means renumbering every reference to it."
+      },
+      {
+        "name": "Short-circuit translation of a disjunction",
+        "latex": "A \\parallel B \\;\\Rightarrow\\; \\texttt{if } A \\texttt{ goto } L_{\\text{true}};\\; \\texttt{if } B \\texttt{ goto } L_{\\text{true}};\\; \\texttt{goto } L_{\\text{false}}",
+        "note": "The conjunction is dual: jump to $L_{\\text{false}}$ on either operand being false. This is why a boolean expression produces jumps and no value."
+      },
+      {
+        "name": "Backpatching a jump",
+        "latex": "i:\\ (\\texttt{goto},\\ -,\\ -,\\ \\_)\\ \\text{ with } i \\in \\text{list}; \\quad \\text{later } \\text{instr}[i].\\text{target} = p",
+        "note": "The blank target is filled when label $p$ is emitted. A list per label holds every instruction waiting for that target, which is what allows a one-pass translation of if and while."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Translate the statement $\\texttt{while } (a < b)\\ \\{ c = a + b;\\ a = a + 2;\\ \\}$ into three-address code with numbered instructions, give the quadruple table, and count the temporaries and instructions.",
+    "steps": [
+      {
+        "text": "Fix the shape of a while loop before translating anything. The condition is tested at the top, the body follows, and the last instruction of the body jumps back to the test. So the code needs three labels: the test, the first body instruction, and the exit.",
+        "math": "\\text{test} = 1, \\; \\text{body} = 3, \\; \\text{exit} = 8"
+      },
+      {
+        "text": "Emit the condition as a jump, not as a computed value. If $a < b$ holds, control falls through to the body; otherwise it jumps past the loop to the exit.",
+        "math": "1:\\ \\texttt{if } a < b \\texttt{ goto } 3 \\qquad 2:\\ \\texttt{goto } 8"
+      },
+      {
+        "text": "Translate the first statement of the body. The right side has one operator, so it needs one temporary, and the assignment to $c$ is a copy of that temporary.",
+        "math": "3:\\ t_1 = a + b \\qquad 4:\\ c = t_1"
+      },
+      {
+        "text": "Translate the second statement the same way. This needs a second temporary, because $t_1$ still holds the value assigned to $c$ and nothing should overwrite it before it is safe to.",
+        "math": "5:\\ t_2 = a + 2 \\qquad 6:\\ a = t_2"
+      },
+      {
+        "text": "Close the loop with a jump back to the test. Nothing jumps to instruction 8 yet except the condition's false branch, which already names it, so no backpatching is needed here; in a one-pass compiler the two forward targets would be filled in at this point.",
+        "math": "7:\\ \\texttt{goto } 1 \\qquad 8:\\ \\text{(next statement)}"
+      },
+      {
+        "text": "Now write the same code as a quadruple table, four columns and one row per instruction. The conditional jump stores its target in the result field, and instructions with no second argument carry a dash there.",
+        "math": "\\begin{array}{c|c|c|c} \\text{op} & \\text{arg}_1 & \\text{arg}_2 & \\text{result} \\\\ \\hline \\texttt{if<} & a & b & 3 \\\\ \\texttt{goto} & - & - & 8 \\\\ + & a & b & t_1 \\\\ = & t_1 & - & c \\\\ + & a & 2 & t_2 \\\\ = & t_2 & - & a \\\\ \\texttt{goto} & - & - & 1 \\end{array}"
+      },
+      {
+        "text": "Count. There are seven instructions, two temporaries and two labels used as targets. In the triple representation the same code needs seven triples but no result column, and the reference to $t_1$ becomes the row number 3 while $t_2$ becomes row 5.",
+        "math": "\\text{quads} = 7, \\quad \\text{temporaries} = 2, \\quad \\text{triples} = 7"
+      },
+      {
+        "text": "Finally note where the loop can be improved. The two additions are inside the loop, so they run on every iteration; a constant such as $a + 2$ cannot be folded because $a$ changes. But if the body had contained $d = a + b$ as well, the value $t_1$ would already hold $a + b$ and the second addition could be replaced by a copy, which is what the block DAG exposes.",
+        "math": "d = a + b \\;\\Rightarrow\\; d = t_1"
+      }
+    ],
+    "answer": "Seven three-address instructions: a conditional jump and an exit jump, two additions with their two temporaries, two copies, and a jump back to instruction 1. The quadruple table has seven rows with the conditional jump's target in the result field, and the loop runs as many times as the test succeeds. Two temporaries suffice because each partial result is used immediately."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Draw the syntax tree of the statement first, or at least fix the order of operations. Three-address code preserves the tree's evaluation order, and most errors come from translating a right-to-left tree in left-to-right order.",
+      "Walk the tree bottom-up, emitting one instruction per operator node and allocating a new temporary for each result. Number the instructions as you emit them and never renumber later.",
+      "For control flow, decide the labels before emitting anything: test, body, exit for a while; then, else, exit for an if. Emit conditional jumps with explicit target numbers, and remember that the false branch of a conjunction is taken as soon as any operand is false.",
+      "When the question asks for quadruples, redraw your instruction list as a four-column table with a dash in unused argument fields. When it asks for triples, replace each temporary by the number of the row that produced it, and check every reference still points at the right row.",
+      "Count what is asked for, and count it from the finished list: instructions, temporaries, quadruples, or references to a particular temporary. A count taken while emitting is usually off by one.",
+      "If a repeated expression appears in the same block, say so and reuse the temporary. That both shortens the code and is the point of the DAG representation, and questions often ask how many instructions a DAG version needs.",
+      "For a backpatching question, keep two lists per label, one for jumps that need the true target and one for the false target, and show the instruction numbers in each list before and after the label is placed.",
+      "Check the result against the source: the same number of operators, the same number of assignments, and the loop test evaluated before the body. If the count of additions differs from the source, you have translated something twice or dropped something."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Reusing a temporary that is still needed.",
+      "engineered": "Two statements in one block are translated and the options differ by one instruction, because one version overwrites $t_1$ before the copy that uses it. The shorter code looks more efficient and is wrong.",
+      "fix": "A temporary is dead only after its last use. Allocate a fresh one for every operator node and let a later optimiser reuse registers, not the translation itself."
+    },
+    {
+      "trap": "Computing a boolean expression into a variable instead of into jumps.",
+      "engineered": "For $\\texttt{if } (a < b \\parallel c > d)$ the options include a version that evaluates both comparisons into temporaries and then combines them. That version is wrong for a language with short-circuit semantics, and the question usually says so in one quiet clause.",
+      "fix": "Translate conditions as jumps to true and false labels. Only an expression whose value is genuinely assigned needs a temporary holding 0 or 1."
+    },
+    {
+      "trap": "Forgetting that triples refer to results by position.",
+      "engineered": "A question asks what happens if one triple is deleted, and offers 'nothing, the others still work'. Every reference to a deleted or shifted triple now points at the wrong row, so the code silently computes something else.",
+      "fix": "Triples are position-sensitive; quadruples and indirect triples are not. When an optimiser must move code, quadruples or the pointer array of indirect triples are the safe representations."
+    },
+    {
+      "trap": "Assuming the number of quadruples equals the number of source operators.",
+      "engineered": "A fragment with three assignments and two operators is offered as five quadruples, while the correct count includes the copies and any jumps. Students count operators only and pick the low option.",
+      "fix": "Count instructions, not operators. An assignment of a computed value is two instructions, a jump is one, and an array access adds address arithmetic."
+    },
+    {
+      "trap": "Backpatching a label that has already been placed, or leaving a list unfilled.",
+      "engineered": "A one-pass translation of an if-else is shown with the else-branch jump still blank, and the option 'the code is correct because the target is implied' is offered. An unfilled target is an invalid instruction, not a shorthand.",
+      "fix": "Every label gets its lists emptied when it is emitted. At the end of the program, all lists must be empty; a non-empty list means a jump with no destination."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "How many three-address instructions and temporaries does $x = a + b * c$ need?",
+      "options": [
+        "1 instruction, 0 temporaries",
+        "2 instructions, 1 temporary",
+        "3 instructions, 2 temporaries",
+        "2 instructions, 2 temporaries"
+      ],
+      "answer": 1,
+      "solution": "The multiply is emitted first into a temporary, then the add into $x$: $t_1 = b * c$ followed by $x = a + t_1$. Two operators, two instructions, one temporary, because the final result goes straight into $x$."
+    },
+    {
+      "q": "A block is stored as triples. Row 1 computes $b * c$, row 2 computes row 1 $+\\ 1$, and row 3 computes $2 *$ row 2. Which value does row 3 use as an operand?",
+      "options": [
+        "The result of row 2",
+        "The result of row 1",
+        "A source variable, since triples have no result field",
+        "Nothing: row 3 must be a jump"
+      ],
+      "answer": 0,
+      "solution": "A triple denotes a result by the row number that produced it, so the reference to row 2 in row 3 means the sum computed there. Row 1 is used by row 2, not by row 3, and the absence of a result field does not stop a triple from referring to another triple's result."
+    },
+    {
+      "q": "Translate $\\texttt{if } (a < b \\parallel c < d)\\ x = 1$ with short-circuit semantics. What must be true of the generated code?",
+      "options": [
+        "Both comparisons are always evaluated",
+        "The second comparison is skipped when the first is true",
+        "The condition is stored in a temporary before the jump",
+        "The statement is translated into a single conditional jump"
+      ],
+      "answer": 1,
+      "solution": "Short-circuit disjunction jumps to the true label as soon as $a < b$ holds, so $c < d$ is never evaluated in that case. Option A describes the eager version, which is wrong for this semantics, and option D undercounts because the false path also needs a jump."
+    },
+    {
+      "q": "A block contains $t_1 = b * c$, $x = a + t_1$, $t_2 = b * c$, $y = a + t_2$, and neither $a$, $b$ nor $c$ is reassigned in the block. After local common subexpression elimination, how many instructions remain?",
+      "options": [
+        "4",
+        "3",
+        "2",
+        "1"
+      ],
+      "answer": 1,
+      "solution": "The second multiplication repeats $b * c$ with both operands unchanged, so $t_2$ becomes $t_1$. Then $a + t_1$ is also repeated, so $y$ can be assigned from $x$. What remains is $t_1 = b * c$, $x = a + t_1$ and $y = x$: three instructions, and the copy $y = x$ is what a copy propagation pass would then remove."
+    },
+    {
+      "q": "Which representation allows instructions to be reordered without rewriting references to results?",
+      "options": [
+        "Triples",
+        "Quadruples",
+        "Neither, since both name results by position",
+        "Both equally, because results are always explicit"
+      ],
+      "answer": 1,
+      "solution": "A quadruple names its result explicitly in a field, so moving the row moves nothing else. A triple names its result by row number, so reordering breaks references, which is exactly the problem that indirect triples solve by permuting a pointer array."
+    }
+  ]
+}

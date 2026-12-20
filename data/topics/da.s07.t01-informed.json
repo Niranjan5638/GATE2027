@@ -1,0 +1,261 @@
+{
+  "id": "da.s07.t01-informed",
+  "title": "informed",
+  "whatItIs": [
+    "A search problem is a puzzle where you must get from where you are to where you want to be, one legal step at a time, and you want the cheapest way there. An uninformed search knows only which steps are legal, so it spreads out in every direction. An informed search also carries a hint about how far the goal still is from each place it reaches.",
+    "The hint is a number attached to every state, called a heuristic. It is a guess at the remaining cost to the goal, not the true cost, and it is usually easy to compute: straight-line distance to the destination, the number of misplaced tiles in a sliding puzzle, or the number of cities still to visit on a map.",
+    "Two quantities are tracked for each state reached. The first is $g(n)$, the cost already paid to reach $n$ from the start, which is known exactly because it is the sum of the edge costs along the path taken. The second is $h(n)$, the guessed remaining cost. Adding them gives $f(n)=g(n)+h(n)$, an estimate of the total cost of the cheapest solution that passes through $n$.",
+    "The algorithm A* keeps the states it has generated in a priority queue ordered by $f$, and always expands the state with the smallest $f$. Expanding means removing it from the queue and generating its successors. The intuition is that $f$ balances what has been spent against what is expected to remain, so A* neither rushes towards a cheap-looking dead end nor wanders through expensive regions that happen to be close to the goal.",
+    "A* is optimal, meaning it returns the cheapest solution, provided $h$ never overestimates. A heuristic that never overestimates is called admissible. A slightly stronger property, consistency, says that $h$ may not drop by more than the cost of one edge as you move along that edge; consistency implies admissibility and also guarantees that no state needs to be re-expanded.",
+    "If you throw away $g$ and order the queue by $h$ alone, you get greedy best-first search. It is usually much faster and it can be badly wrong, because it ignores the cost already paid. If you inflate $h$ by a factor above one you get weighted A*, which is faster still and returns solutions that may be up to that factor more expensive than optimal. The exam almost always asks you to tell these three apart on one small graph."
+  ],
+  "analogy": {
+    "title": "The taxi, the meter and the passenger",
+    "text": "You are in a taxi in a city you do not know. The meter shows what you have already paid to get this far: that is $g$, and it is a fact, not an estimate. The passenger beside you has lived here for years and keeps saying things like 'from this junction it is about ten more minutes', which is $h$: a guess, usually a good one, occasionally wrong. The driver decides where to turn by adding the two: the fare so far plus the passenger's estimate of what is left. That sum is $f$, and choosing the turn with the smallest sum is A*. If the driver ignored the meter and simply followed whichever road the passenger called 'closest', he would be doing greedy best-first search: he might drive through the most expensive part of town because the passenger only ever talked about distance remaining, never about the fare already run up. And if the passenger were the sort who always overestimates, the driver could be talked out of the genuinely cheapest route altogether, which is exactly why the estimate is required never to overshoot."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The small graph used in the worked example. Each node carries its heuristic value $h$, each arrow carries the edge cost, and the two extra nodes record what the frontier does and what admissibility buys you. Trace the path S to A to B to G and add the edge costs: 1 + 1 + 3.",
+    "nodes": [
+      {
+        "id": "s",
+        "label": "S",
+        "note": "h = 4"
+      },
+      {
+        "id": "a",
+        "label": "A",
+        "note": "h = 3"
+      },
+      {
+        "id": "b",
+        "label": "B",
+        "note": "h = 2"
+      },
+      {
+        "id": "c",
+        "label": "C",
+        "note": "h = 1"
+      },
+      {
+        "id": "g",
+        "label": "G",
+        "note": "h = 0, the goal"
+      },
+      {
+        "id": "frontier",
+        "label": "Frontier",
+        "note": "priority queue on f = g + h",
+        "group": "key"
+      },
+      {
+        "id": "adm",
+        "label": "Admissible h",
+        "note": "never overestimates"
+      }
+    ],
+    "edges": [
+      {
+        "from": "s",
+        "to": "a",
+        "label": "1"
+      },
+      {
+        "from": "s",
+        "to": "b",
+        "label": "4"
+      },
+      {
+        "from": "a",
+        "to": "b",
+        "label": "1"
+      },
+      {
+        "from": "a",
+        "to": "c",
+        "label": "5"
+      },
+      {
+        "from": "b",
+        "to": "c",
+        "label": "1"
+      },
+      {
+        "from": "b",
+        "to": "g",
+        "label": "3"
+      },
+      {
+        "from": "c",
+        "to": "g",
+        "label": "3"
+      },
+      {
+        "from": "s",
+        "to": "frontier",
+        "label": "pushed with f = 4"
+      },
+      {
+        "from": "adm",
+        "to": "frontier",
+        "label": "first goal popped is optimal"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A search problem is a tuple $(S, s_0, G, \\text{succ}, c)$ of states, start state, goal set, successor function and non-negative edge costs. Let $g(n)$ be the cost of the cheapest known path from $s_0$ to $n$, let $h^{*}(n)$ be the true cheapest cost from $n$ to a goal, and let $h(n)$ be a heuristic estimate of it. A* maintains a frontier ordered by $f(n)=g(n)+h(n)$ and expands the minimum-$f$ node. The heuristic is admissible if $h(n)\\le h^{*}(n)$ for every $n$, and consistent if $h(n)\\le c(n,n')+h(n')$ for every edge $(n,n')$. With an admissible $h$, A* is complete on finite graphs with non-negative costs and returns an optimal solution.",
+    "formulas": [
+      {
+        "name": "A* evaluation function",
+        "latex": "f(n) = g(n) + h(n)",
+        "note": "The frontier is a min-priority queue on $f$. Ties are broken arbitrarily, and the order among equal $f$ values may change which nodes are expanded but not the cost of the returned solution."
+      },
+      {
+        "name": "Admissibility",
+        "latex": "0 \\le h(n) \\le h^{*}(n) \\quad \\text{for all } n, \\qquad h(\\text{goal}) = 0",
+        "note": "Non-negativity is needed too, otherwise $f$ can decrease along a path and the argument that the first goal popped is optimal breaks."
+      },
+      {
+        "name": "Consistency (monotonicity)",
+        "latex": "h(n) \\le c(n,n') + h(n') \\quad \\Rightarrow \\quad f(n) \\le f(n')",
+        "note": "Consistency implies admissibility and makes $f$ non-decreasing along any path, so no node is ever reopened. Admissible but inconsistent heuristics are still correct if the algorithm reopens closed nodes."
+      },
+      {
+        "name": "Greedy best-first, for comparison",
+        "latex": "f_{\\text{greedy}}(n) = h(n), \\qquad f_{\\text{weighted}}(n) = g(n) + w\\,h(n),\\ w>1",
+        "note": "Greedy ignores $g$ and is not optimal. Weighted A* returns a solution costing at most $w$ times optimal when $h$ is admissible."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A graph has edges S to A costing 1, S to B costing 4, A to B costing 1, A to C costing 5, B to C costing 1, B to G costing 3 and C to G costing 3, with G the only goal. The heuristic is $h(S)=4$, $h(A)=3$, $h(B)=2$, $h(C)=1$, $h(G)=0$. Run A* from S, list the frontier after every expansion, and give the solution path, its cost, and the number of nodes expanded.",
+    "steps": [
+      {
+        "text": "Push the start. $g(S)=0$ and $h(S)=4$, so $f(S)=4$. The frontier is just S at cost 4.",
+        "math": "f(S)=0+4=4"
+      },
+      {
+        "text": "Pop S, the minimum $f$, and generate its successors. A gets $g=0+1=1$ and $f=1+3=4$. B gets $g=0+4=4$ and $f=4+2=6$.",
+        "math": "f(A)=1+3=4,\\qquad f(B)=4+2=6"
+      },
+      {
+        "text": "Pop A at $f=4$. Its successors are B and C. Going to B through A costs $1+1=2$, which beats the 4 already recorded for B, so B is updated and re-pushed with $f=2+2=4$. C is reached at $g=1+5=6$, so $f=6+1=7$.",
+        "math": "g(B)=1+1=2,\\ f(B)=2+2=4;\\qquad g(C)=1+5=6,\\ f(C)=6+1=7"
+      },
+      {
+        "text": "Pop B at $f=4$, the updated copy; the stale copy with $f=6$ is discarded. From B, C costs $2+1=3$, which beats 6, so C is updated to $g=3$ and $f=4$. G is reached at $g=2+3=5$, so $f=5+0=5$.",
+        "math": "g(C)=2+1=3,\\ f(C)=3+1=4;\\qquad g(G)=2+3=5,\\ f(G)=5"
+      },
+      {
+        "text": "Pop C at $f=4$. Its only successor is G, reached at $g=3+3=6$, which is worse than the 5 already recorded, so nothing changes.",
+        "math": "g(G) \\text{ via } C = 3+3 = 6 > 5"
+      },
+      {
+        "text": "Pop G at $f=5$. It is the goal, so A* stops. The solution cost is 5, along the path S, A, B, G, whose edge costs are 1, 1 and 3.",
+        "math": "1+1+3=5"
+      },
+      {
+        "text": "Check the heuristic. The true remaining costs are $h^{*}(S)=5$, $h^{*}(A)=4$, $h^{*}(B)=3$, $h^{*}(C)=3$, and every $h$ is at or below its $h^{*}$, so $h$ is admissible. Consistency also holds at every edge, for instance $h(A)=3 \\le c(A,B)+h(B)=1+2=3$.",
+        "math": "h^{*}=(5,4,3,3,0) \\ge h=(4,3,2,1,0)"
+      }
+    ],
+    "answer": "A* expands S, A, B, C and G — five expansions — and returns S to A to B to G at cost 1+1+3 = 5. Greedy best-first on the same graph would expand S, then B (h=2, the smallest neighbour value), then G, returning the path S to B to G at cost 4+3 = 7, which is 2 worse than optimal."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Draw the graph and write $g$, $h$ and $f$ next to every node in three columns. Never hold them in your head; A* questions are won by a tidy table.",
+      "Keep the frontier as a written list sorted by $f$, and record the parent of each node. When a node is reached twice, keep only the cheaper entry and cross out the stale one.",
+      "Expand the smallest $f$. On a tie, expand either, but say which you chose, because the expansion count can differ while the final cost does not.",
+      "Relax edges only downwards: if the new $g$ is smaller than the stored $g$, update it and re-push. If it is larger, leave the node alone.",
+      "Stop when the goal is popped, not when it is first generated, unless you know the heuristic is consistent.",
+      "To test admissibility, compute the true remaining cost $h^{*}$ for each node by inspection, then check $h \\le h^{*}$ everywhere. To test consistency, check $h(n) \\le c(n,n') + h(n')$ on every edge.",
+      "Finish by naming the answer in the units asked: path, cost, or number of expansions. If the question also asks for greedy best-first, rerun with $f=h$ and compare the two costs."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Confusing greedy best-first with A*.",
+      "engineered": "The question prints $h$ values only and asks for the path found, expecting you to notice that no $g$ column is needed. Students who add $g$ anyway get the A* path, which the options also contain, at a different cost.",
+      "fix": "Read the evaluation function stated in the question. $f=g+h$ is A*, $f=h$ is greedy. Greedy can return a path several times more expensive; on the worked graph it returns cost 7 against A*'s 5."
+    },
+    {
+      "trap": "Stopping when the goal is generated rather than when it is expanded.",
+      "engineered": "The graph is built so that the goal is generated early by an expensive route and reached later by a cheap one. The distractor is the expensive cost, and it is what you get if you stop at generation.",
+      "fix": "Pop the goal before declaring a solution, unless $h$ is consistent. Generation order is not cost order; only the priority queue's order is."
+    },
+    {
+      "trap": "Believing a heuristic is admissible because it looks small.",
+      "engineered": "An option offers $h$ values that are each under the edge costs but over the true remaining cost — for instance $h(A)=5$ when the true remaining cost from A is 4. The numbers feel modest, yet A* now returns a suboptimal path.",
+      "fix": "Compute $h^{*}$ for each node, not the edge costs, and compare node by node. Admissibility is a per-node inequality against the true remaining cost, not an average impression."
+    },
+    {
+      "trap": "Scaling an admissible heuristic and assuming it stays admissible.",
+      "engineered": "The question says 'multiply the straight-line distance by 2 to make the search faster' and offers 'still optimal'. Scaling by any factor above 1 destroys admissibility whenever $h$ was close to $h^{*}$.",
+      "fix": "Admissibility survives only operations that cannot increase the value: taking the maximum of several admissible heuristics, or shrinking. Multiplying by $w>1$ gives weighted A* with a bound of $w$ times optimal, not optimal."
+    },
+    {
+      "trap": "Re-expanding nothing because the heuristic is 'good'.",
+      "engineered": "A question states that $h$ is admissible and asks whether a closed node can ever need reopening. The tempting answer is no, because admissibility sounds strong; the correct answer is yes when $h$ is inconsistent.",
+      "fix": "Keep the two properties separate: admissibility gives optimality, consistency gives optimality without reopening. If the question says only 'admissible', allow reopening."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "In A*, a node has $g=7$ and $h=4$. What is its $f$ value, and what does that number estimate?",
+      "options": [
+        "3, the remaining cost only",
+        "11, the total cost of the best solution through the node",
+        "4, the heuristic estimate alone",
+        "7, the cost paid so far"
+      ],
+      "answer": 1,
+      "solution": "$f=g+h=7+4=11$. It estimates the total cost of the cheapest solution passing through this node, combining cost paid with cost remaining. Option A subtracts instead of adding, and options C and D report only one of the two parts."
+    },
+    {
+      "q": "The true cheapest remaining costs from four nodes are 6, 4, 3 and 0. Which heuristic vector is admissible?",
+      "options": [
+        "(6, 5, 3, 0)",
+        "(5, 3, 2, 0)",
+        "(7, 4, 3, 0)",
+        "(5, 3, 4, 0)"
+      ],
+      "answer": 1,
+      "solution": "Admissible means every value is at most the true remaining cost, node by node. Option A fails at the second node (5 > 4), option C fails at the first (7 > 6), and option D fails at the third (4 > 3). Only option B is at or below the truth everywhere: 5 <= 6, 3 <= 4, 2 <= 3, 0 <= 0."
+    },
+    {
+      "q": "On the graph of the worked example, which path does greedy best-first search return, and at what cost?",
+      "options": [
+        "S-A-B-G, cost 5",
+        "S-B-G, cost 7",
+        "S-A-C-G, cost 9",
+        "S-A-B-C-G, cost 6"
+      ],
+      "answer": 1,
+      "solution": "Greedy orders only by $h$: from S the smaller $h$ is B (2) rather than A (3), and from B the goal has $h=0$. The path is S-B-G at $4+3=7$. Option A is the A* answer, which is cheaper, and that difference is the whole point of keeping $g$."
+    },
+    {
+      "q": "Which condition guarantees that A* returns an optimal solution on a graph with non-negative edge costs?",
+      "options": [
+        "$h$ is consistent but not admissible",
+        "$h$ never overestimates the true remaining cost",
+        "$h$ equals the true remaining cost for every node",
+        "$h$ is computed from straight-line distance"
+      ],
+      "answer": 1,
+      "solution": "Admissibility — never overestimating — is exactly the condition needed for optimality. Consistency is stronger and also sufficient, but 'consistent but not admissible' is impossible since consistency implies admissibility, so option A is self-contradictory. Option C is a special case, and option D is only one way of building a heuristic and may be inadmissible if the metric does not match the costs."
+    },
+    {
+      "q": "With $h(S)=4$, $h(A)=3$, $h(B)=2$, $h(C)=1$ and the edges given in the worked example, how many nodes does A* expand before it stops?",
+      "options": [
+        "3",
+        "4",
+        "5",
+        "7"
+      ],
+      "answer": 2,
+      "solution": "The order is S, then A (f=4), then B (f=4 after the update), then C (f=4), then G (f=5). C is expanded before the goal because its f is smaller, and it is expanded only to discover that the route through it costs 6, worse than the 5 already found. That is five pops, the goal included. Counting only the four non-goal pops gives 4, which is the tempting wrong option."
+    }
+  ]
+}

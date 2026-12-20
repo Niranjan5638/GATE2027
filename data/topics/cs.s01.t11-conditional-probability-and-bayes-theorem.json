@@ -1,0 +1,170 @@
+{
+  "id": "cs.s01.t11-conditional-probability-and-bayes-theorem",
+  "title": "Conditional probability and Bayes theorem",
+  "whatItIs": [
+    "Conditional probability is what happens to a chance once you learn something new. Knowing that the sky is grey changes the chance of rain, and the new number is not the old one adjusted by a fixed amount.",
+    "The rule is a division. To find the chance of $A$ given that $B$ has happened, take the chance that both happen and divide by the chance that $B$ happens at all. That division is a rescaling: the world in which $B$ is false has been removed, and the remaining possibilities are stretched so that they again add up to 1. Because the denominator is a probability, the rule only makes sense when $B$ has a non-zero chance.",
+    "Rearranging the definition gives the multiplication rule, which says the chance of two things both happening is the chance of the first times the chance of the second given the first. Chains of these factors handle longer stories: draw three cards and the probability is the first draw times the second given the first times the third given the first two.",
+    "Two events are independent when learning one tells you nothing about the other, which happens exactly when the conditional probability equals the plain probability. Independence is not the same as being mutually exclusive. Two events that cannot both happen are the opposite of independent: if one occurs, the other is now impossible, so the information is total.",
+    "When the cases are not equally likely, the total probability rule splits the problem into branches. If the possibilities form a set of mutually exclusive cases covering everything, the chance of an observed event is the sum over cases of the chance of the case times the chance of the event within that case. A tree diagram with probabilities on the branches and products at the tips is the cleanest way to keep the sum complete.",
+    "Bayes' theorem reverses the direction of a conditional probability. It takes a chance you know, such as the chance of a positive test given an illness, and turns it into the chance you want, the chance of the illness given a positive test. The three ingredients have names: the prior is what you believed before the evidence, the likelihood is how well the evidence fits each case, and the posterior is the updated belief. The denominator is the total probability of the evidence, which is why a very common false alarm can swamp a rare true positive."
+  ],
+  "analogy": {
+    "title": "A smoke alarm in a kitchen",
+    "text": "Suppose one house in a hundred actually has a fire on a given day, so the prior is tiny. The alarm is good: it sounds in 99 of 100 real fires. But it also sounds when someone burns toast, which happens in 5 of every 100 fire-free days. Now the alarm rings. Should you panic? Out of 100 days, about 1 has a fire and the alarm catches 99 percent of them; the other 99 days have no fire, and 5 percent of those still set the alarm off, which is nearly 5 false alarms. So for every genuine alarm there are about five false ones, and the chance of a real fire given the ringing is about one in six, not 99 percent. Nothing is wrong with the alarm: the arithmetic is dominated by how rare fires are. This is the whole content of Bayes' theorem — the evidence is weighed against how common each explanation was to begin with, and a rare explanation needs much stronger evidence to win."
+  },
+  "diagram": {
+    "kind": "lab",
+    "component": "bayes",
+    "caption": "A Bayes laboratory. Set the prior to a small number such as 0.001, set the sensitivity to 0.99 and the false-alarm rate to 0.05, and read the posterior. Now raise the prior towards 0.5 while leaving both test numbers alone and watch the posterior climb towards 0.95: the test has not improved, only the population changed. Finally push the false-alarm rate up to 0.2 and watch the posterior collapse even though sensitivity stays at 0.99.",
+    "params": {
+      "prior": 0.001,
+      "sensitivity": 0.99,
+      "falsePositiveRate": 0.05
+    }
+  },
+  "formal": {
+    "definition": "For events $A$ and $B$ with $P(B)>0$, the conditional probability of $A$ given $B$ is $P(A\\mid B)=P(A\\cap B)/P(B)$. Events are independent when $P(A\\cap B)=P(A)P(B)$, equivalently $P(A\\mid B)=P(A)$. If $A_1,\\dots,A_n$ are mutually exclusive and together cover the sample space, the law of total probability gives $P(B)=\\sum_i P(B\\mid A_i)P(A_i)$, and Bayes' theorem gives $P(A_j\\mid B)=P(B\\mid A_j)P(A_j)/\\sum_i P(B\\mid A_i)P(A_i)$ for each $j$. Bayes' theorem is not an extra assumption; it is the definition of conditional probability applied in both directions.",
+    "formulas": [
+      {
+        "name": "Conditional probability and the multiplication rule",
+        "latex": "P(A\\mid B)=\\frac{P(A\\cap B)}{P(B)},\\qquad P(A\\cap B)=P(A\\mid B)P(B)",
+        "note": "Valid only when $P(B)>0$. The multiplication form is the one to use when the story is sequential, because each factor is then a separate stage of the story."
+      },
+      {
+        "name": "Independence",
+        "latex": "P(A\\cap B)=P(A)P(B)\\iff P(A\\mid B)=P(A)",
+        "note": "Independence is a statement about multiplication of probabilities, not about the events having no overlap. Mutually exclusive events with positive probabilities are never independent."
+      },
+      {
+        "name": "Law of total probability",
+        "latex": "P(B)=\\sum_{i}P(B\\mid A_i)\\,P(A_i)",
+        "note": "Needs the cases $A_i$ to be mutually exclusive and exhaustive, so that exactly one of them holds. Missing a case is the commonest error in Bayes questions."
+      },
+      {
+        "name": "Bayes' theorem",
+        "latex": "P(A_j\\mid B)=\\frac{P(B\\mid A_j)P(A_j)}{\\sum_i P(B\\mid A_i)P(A_i)}",
+        "note": "Prior times likelihood on top, total probability of the evidence underneath. The posterior probabilities over all the cases must sum to 1, which is a free check on the arithmetic."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A condition affects 1 person in 1000. A test detects it in 99 percent of affected people and gives a false positive in 5 percent of unaffected people. A person tests positive. What is the probability that the person actually has the condition?",
+    "steps": [
+      {
+        "text": "Name the events and write the given numbers. Let $D$ be 'has the condition' and $+$ be 'tests positive'. The prior is $P(D)=0.001$, so $P(\\text{no }D)=0.999$. The likelihood is $P(+\\mid D)=0.99$ and the false-positive rate is $P(+\\mid\\text{no }D)=0.05$.",
+        "math": "P(D)=0.001,\\quad P(+\\mid D)=0.99,\\quad P(+\\mid \\bar D)=0.05"
+      },
+      {
+        "text": "Work with a concrete population so the arithmetic is countable. Take 100,000 people. Of these, $100000\\times0.001=100$ have the condition and $100000-100=99{,}900$ do not.",
+        "math": "100\\text{ affected},\\qquad 99{,}900\\text{ unaffected}"
+      },
+      {
+        "text": "True positives: 99 percent of the 100 affected test positive, which is $100\\times0.99=99$ people.",
+        "math": "0.99\\times100=99"
+      },
+      {
+        "text": "False positives: 5 percent of the 99,900 unaffected also test positive, which is $99{,}900\\times0.05=4{,}995$ people.",
+        "math": "0.05\\times99{,}900=4{,}995"
+      },
+      {
+        "text": "All positives: add the two groups, $99+4{,}995=5{,}094$ positive tests in the population. This is the denominator, the total probability of the evidence scaled up.",
+        "math": "99+4{,}995=5{,}094"
+      },
+      {
+        "text": "Divide: the chance of having the condition given a positive test is $99/5{,}094\\approx0.01943$, that is about 1.94 percent. In the formula, the numerator is $0.99\\times0.001=0.00099$ and the denominator is $0.00099+0.05\\times0.999=0.00099+0.04995=0.05094$.",
+        "math": "P(D\\mid +)=\\frac{0.00099}{0.05094}\\approx0.0194"
+      },
+      {
+        "text": "Check that the complement is sensible: the chance of not having the condition given a positive test is $1-0.0194=0.9806$, and indeed $4995/5094\\approx0.9806$, so the two posterior probabilities add to 1 as they must.",
+        "math": "1-0.0194=0.9806=\\frac{4{,}995}{5{,}094}"
+      }
+    ],
+    "answer": "Given a positive test, the probability of actually having the condition is about 1.94 percent, or roughly 1 in 52. The test is accurate in both directions, but because the condition is rare, the large group of healthy people generates far more false positives in absolute numbers than the small group of affected people generates true positives. Raising the prior, or lowering the false-positive rate, is what moves this number — not raising the sensitivity."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on conditional probability and Bayes",
+    "steps": [
+      "List the events and label the two directions clearly, for example $D$ for disease and $+$ for a positive test. Then write every number given in the question as one of $P(D)$, $P(+\\mid D)$ or $P(+\\mid\\bar D)$ before computing anything.",
+      "Identify which conditional probability is asked for. If the question gives $P(\\text{evidence}\\mid\\text{cause})$ and wants $P(\\text{cause}\\mid\\text{evidence})$, it is a Bayes question and the answer is never the number you were given.",
+      "Draw a tree: the cases on the first branch, the evidence on the second. Multiply along each path and add the paths that produce the observed evidence.",
+      "Build the denominator as the sum over all cases, including the case you are not interested in. Leaving out the false-positive branch is the single most common error.",
+      "Divide the one path you want by the total. If the arithmetic is awkward, replace probabilities by counts out of a convenient population such as 10,000 people; the answer is identical and the numbers are easier to trust.",
+      "Check that the posterior probabilities for all cases add to 1, and that the answer lies between 0 and the ratio of the two likelihoods — a useful sanity bound.",
+      "For independence questions, test $P(A\\cap B)=P(A)P(B)$ directly. Do not infer independence from the events looking unrelated, and never from them being disjoint."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Ignoring the base rate and answering with the sensitivity.",
+      "engineered": "With a prior of 0.001 and a sensitivity of 0.99 the options include 0.99 and 0.95 beside the correct 0.019. Both wrong answers are built by dropping the rare-case weighting.",
+      "fix": "Always write the prior down first and include the healthy branch in the denominator. When the event is rare, the posterior after one positive test is usually small, and an answer near the sensitivity is a warning sign."
+    },
+    {
+      "trap": "Swapping $P(A\\mid B)$ with $P(B\\mid A)$.",
+      "engineered": "The question gives $P(\\text{positive}\\mid\\text{disease})=0.99$ and asks for $P(\\text{disease}\\mid\\text{positive})$, offering 0.99 as an option. The two numbers differ by the ratio of the priors.",
+      "fix": "Read the bar direction aloud. 'Given' introduces the condition, so $P(A\\mid B)$ means the conditioning event is $B$. Bayes is precisely the tool for reversing it, and reversing costs a factor of $P(A)/P(B)$."
+    },
+    {
+      "trap": "Treating mutually exclusive events as independent.",
+      "engineered": "A coin is tossed once; $A$ is heads, $B$ is tails, and the options include 'independent because they are unrelated'. Knowing the result is heads makes tails impossible, so the information is total.",
+      "fix": "For disjoint events with positive probability, $P(A\\cap B)=0$ while $P(A)P(B)>0$, so they are dependent. Independence requires overlap in proportion to the individual probabilities."
+    },
+    {
+      "trap": "Assuming $P(A\\mid B)+P(A\\mid\\bar B)=1$.",
+      "engineered": "A question gives $P(A\\mid B)=0.7$ and offers 0.3 for $P(A\\mid\\bar B)$. The two conditionings are different worlds; there is no reason for their probabilities to add to anything.",
+      "fix": "The complement rule applies within one conditioning: $P(A\\mid B)+P(\\bar A\\mid B)=1$. Changing the condition changes the whole denominator and no such identity holds."
+    },
+    {
+      "trap": "Leaving a branch out of the total-probability denominator.",
+      "engineered": "A three-machine factory question is asked, and one option divides by only two of the three production shares. The arithmetic is right and the missing branch makes the answer too large.",
+      "fix": "Before dividing, list every branch that could have produced the observed evidence and tick each one off. The branches must be mutually exclusive and cover everything, so the first-branch probabilities should sum to 1."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Two fair dice are rolled and the first shows 3. What is the probability that the total is 8?",
+      "options": [
+        "$\\tfrac16$",
+        "$\\tfrac{5}{36}$",
+        "$\\tfrac{1}{11}$",
+        "$\\tfrac{1}{3}$"
+      ],
+      "answer": 0,
+      "solution": "Given the first die is 3, the total is 8 only if the second shows 5, which has probability $\\tfrac16$. Option B is the unconditional probability of a total of 8, which forgets the conditioning."
+    },
+    {
+      "q": "Urn A holds 2 red and 3 blue balls; urn B holds 4 red and 1 blue. An urn is chosen at random and a red ball is drawn. What is the probability it came from urn A?",
+      "options": [
+        "$\\tfrac13$",
+        "$\\tfrac23$",
+        "$\\tfrac12$",
+        "$\\tfrac25$"
+      ],
+      "answer": 0,
+      "solution": "Both branches have probability $\\tfrac12$. The likelihoods are $\\tfrac25$ for A and $\\tfrac45$ for B, so the denominator is $\\tfrac12\\cdot\\tfrac25+\\tfrac12\\cdot\\tfrac45=\\tfrac15+\\tfrac25=\\tfrac35$ and the numerator is $\\tfrac15$. The posterior is $\\tfrac15/\\tfrac35=\\tfrac13$. Option D is the likelihood $P(\\text{red}\\mid A)$ rather than the posterior."
+    },
+    {
+      "q": "$A$ and $B$ are independent with $P(A)=0.4$ and $P(B)=0.5$. What is $P(A\\cup B)$?",
+      "options": [
+        "0.7",
+        "0.9",
+        "0.2",
+        "0.5"
+      ],
+      "answer": 0,
+      "solution": "Independence gives $P(A\\cap B)=0.4\\times0.5=0.2$, and the union rule gives $0.4+0.5-0.2=0.7$. Option B adds without subtracting the overlap, which is only correct for disjoint events."
+    },
+    {
+      "q": "$A$ and $B$ are mutually exclusive with $P(A)=0.3$ and $P(B)=0.4$. What is $P(A\\mid B)$?",
+      "options": [
+        "0",
+        "0.12",
+        "0.3",
+        "0.7"
+      ],
+      "answer": 0,
+      "solution": "Mutually exclusive means $A\\cap B$ is empty, so the numerator is 0 and the conditional probability is 0. Option B multiplies as if the events were independent, which is exactly what they are not."
+    }
+  ]
+}

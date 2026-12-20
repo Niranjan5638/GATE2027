@@ -1,0 +1,267 @@
+{
+  "id": "cs.s01.t02-sets-relations-functions-partial-orders-and",
+  "title": "Sets, relations, functions, partial orders and lattices",
+  "whatItIs": [
+    "A set is a collection of distinct things, and the only question you may ask about it is whether a given thing is inside. That is the whole of set theory at this level: membership, and the ways of combining collections. The things inside are elements, written $x \\in A$; a collection $B$ whose elements all lie in $A$ is a subset, written $B \\subseteq A$. Two sets are equal when they have the same elements, so order and repetition are invisible: $\\{1,2\\} = \\{2,1\\} = \\{1,1,2\\}$. The set with no elements is $\\emptyset$, and it is a subset of every set, including itself.",
+    "The operations are union $A \\cup B$, intersection $A \\cap B$, difference $A \\setminus B$ and complement against a fixed universe. Their sizes are governed by the inclusion-exclusion identity $|A \\cup B| = |A| + |B| - |A \\cap B|$, which you can check by drawing two overlapping circles: the overlap is counted twice on the right and must be subtracted once. The set of all subsets of $A$ is the power set $\\mathcal{P}(A)$, and a set with $n$ elements has $2^n$ subsets because each element is either in or out, independently.",
+    "A relation on a set records which pairs of elements are linked. Formally $R$ is a set of ordered pairs drawn from $A \\times A$, and we write $a \\, R \\, b$ when $(a,b) \\in R$. Because a relation is just a set of pairs, there are $2^{n^2}$ relations on a set of $n$ elements, one for every possible choice of which of the $n^2$ pairs to include. Four properties then describe the shape of the link: reflexive (every element is linked to itself), symmetric (links go both ways), transitive (two links in a row give a link), and antisymmetric (a link both ways forces the elements to be equal).",
+    "Different combinations of those properties name different objects. Reflexive, symmetric and transitive together give an equivalence relation, and an equivalence relation does exactly one job: it chops the set into disjoint blocks, called equivalence classes, so that two elements are related exactly when they sit in the same block. Reflexive, antisymmetric and transitive together give a partial order, written $\\preceq$, and a set carrying one is a poset. A partial order lets you say \"this comes before that\" without requiring every pair to be comparable: in the divisibility order on $\\{2,3\\}$ neither divides the other, so the two are incomparable, which is why the order is only partial.",
+    "A poset is drawn as a Hasse diagram: elements as dots, and a line upward from $a$ to $b$ when $a \\preceq b$ and nothing sits strictly between them. The drawing shows minimal and maximal elements at once, and a greatest element would have to sit above everything, which need not exist. A lattice is a poset in which every pair has both a least upper bound, the join, and a greatest lower bound, the meet. In a divisibility lattice the join is the least common multiple and the meet is the greatest common divisor, which is why divisibility orders are the standard source of lattice questions.",
+    "A function is a relation with a promise attached: every element of the domain appears as the first coordinate of exactly one pair. That promise forbids one input having two outputs. Injectivity forbids two inputs sharing one output, surjectivity says every element of the codomain is hit, and a bijection is both, which is exactly what makes the function reversible. Counting functions between finite sets is therefore a counting problem about sets of pairs, and the counts below are worth knowing cold."
+  ],
+  "analogy": {
+    "title": "The office floor plan",
+    "text": "Think of a company floor. The set is the list of employees. A relation is the \"shares a project with\" link, which may or may not hold for a given pair of people. If it is an equivalence relation, it behaves like the seating chart: everyone in one team is linked to everyone in that team, nobody is linked across teams, and the teams cover the floor with no one in two places — that partition is the equivalence relation, seen from the other side. A partial order is the reporting line. Some pairs are comparable, a manager above a junior, and some are simply unrelated because they sit in different branches; a greatest element would be a single person above everybody, which a company with two co-founders does not have. A lattice is the stricter office where any two people always have a shared boss nearest to them and a shared junior nearest below them. A function is a rota that assigns each employee exactly one desk: never two desks, and the desks left empty are the codomain elements nobody landed on."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The map has two halves. The upper chain is the relation family: a relation is a set of pairs, the four properties are the dials, and two settings of the dials give the two named objects, equivalence relations and partial orders. The lower chain is the function family, which is a relation with an extra promise, and the lattice branch is where partial orders acquire joins and meets.",
+    "nodes": [
+      {
+        "id": "set",
+        "label": "Set",
+        "note": "distinct elements, membership only",
+        "group": "key"
+      },
+      {
+        "id": "prod",
+        "label": "A x A",
+        "note": "all ordered pairs"
+      },
+      {
+        "id": "rel",
+        "label": "Relation",
+        "note": "a subset of A x A",
+        "group": "key"
+      },
+      {
+        "id": "props",
+        "label": "Reflexive, symmetric, transitive",
+        "note": "the four dials"
+      },
+      {
+        "id": "equiv",
+        "label": "Equivalence relation",
+        "note": "splits A into classes"
+      },
+      {
+        "id": "part",
+        "label": "Partition",
+        "note": "disjoint blocks covering A"
+      },
+      {
+        "id": "poset",
+        "label": "Partial order",
+        "note": "reflexive, antisymmetric, transitive"
+      },
+      {
+        "id": "hasse",
+        "label": "Hasse diagram",
+        "note": "covers drawn upward"
+      },
+      {
+        "id": "lattice",
+        "label": "Lattice",
+        "note": "every pair has join and meet"
+      }
+    ],
+    "edges": [
+      {
+        "from": "set",
+        "to": "prod",
+        "label": "squared gives"
+      },
+      {
+        "from": "prod",
+        "to": "rel",
+        "label": "any subset is"
+      },
+      {
+        "from": "rel",
+        "to": "props",
+        "label": "tested by"
+      },
+      {
+        "from": "props",
+        "to": "equiv",
+        "label": "three dials on"
+      },
+      {
+        "from": "equiv",
+        "to": "part",
+        "label": "is the same as"
+      },
+      {
+        "from": "props",
+        "to": "poset",
+        "label": "antisymmetric instead"
+      },
+      {
+        "from": "poset",
+        "to": "hasse",
+        "label": "drawn as"
+      },
+      {
+        "from": "poset",
+        "to": "lattice",
+        "label": "plus joins and meets"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A relation $R$ on $A$ is a subset of $A \\times A$. It is reflexive if $(a,a) \\in R$ for all $a \\in A$; symmetric if $(a,b) \\in R$ implies $(b,a) \\in R$; antisymmetric if $(a,b) \\in R$ and $(b,a) \\in R$ together imply $a = b$; transitive if $(a,b) \\in R$ and $(b,c) \\in R$ imply $(a,c) \\in R$. An equivalence relation is reflexive, symmetric and transitive, and its classes $[a] = \\{x : x \\, R \\, a\\}$ form a partition of $A$; conversely every partition yields an equivalence relation, so the two notions are the same object described twice. A partial order is a reflexive, antisymmetric, transitive relation, and $(A, \\preceq)$ is then a poset. For $a, b$ in a poset, an upper bound is any $u$ with $a \\preceq u$ and $b \\preceq u$; the least such $u$ is the join $a \\lor b$, and dually the greatest lower bound is the meet $a \\land b$. A poset is a lattice when every pair has both. A function $f : A \\to B$ is a relation in which each $a \\in A$ appears exactly once as a first coordinate.",
+    "formulas": [
+      {
+        "name": "Size of the power set",
+        "latex": "|A| = n \\;\\Rightarrow\\; |\\mathcal{P}(A)| = 2^{n}",
+        "note": "Each element is independently in or out, so subsets are bit strings of length $n$."
+      },
+      {
+        "name": "Counting relations and the reflexive ones",
+        "latex": "\\#\\,\\text{relations} = 2^{n^{2}}, \\qquad \\#\\,\\text{reflexive relations} = 2^{n^{2}-n}",
+        "note": "The $n$ diagonal pairs are forced by reflexivity, so only the $n^2 - n$ off-diagonal pairs are free."
+      },
+      {
+        "name": "Symmetric relations",
+        "latex": "\\#\\,\\text{symmetric relations} = 2^{\\,n(n+1)/2}",
+        "note": "Free choices are the diagonal ($n$ pairs) plus one choice per unordered pair off the diagonal, $\\binom{n}{2}$, and $n + \\binom{n}{2} = n(n+1)/2$."
+      },
+      {
+        "name": "Lattice condition",
+        "latex": "\\forall a,b \\in L:\\ \\exists\\, (a \\lor b) \\text{ and } \\exists\\, (a \\land b)",
+        "note": "For divisibility on a set of integers closed under gcd, the join is lcm and the meet is gcd; if an lcm leaves the set, the poset is not a lattice."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Let $A = \\{1, 2, 3, 4\\}$ and define $a \\preceq b$ when $a$ divides $b$. List the relation, verify it is a partial order, draw the Hasse diagram in words, find the maximal and minimal elements, and decide whether $(A, \\preceq)$ is a lattice.",
+    "steps": [
+      {
+        "text": "List the pairs. Every element divides itself, giving the four diagonal pairs. Beyond those, $1$ divides all of $2, 3, 4$; $2$ divides $4$; $3$ divides nothing else in $A$; $4$ divides nothing else. That is $4 + 3 + 1 = 8$ pairs.",
+        "math": "R = \\{(1,1),(2,2),(3,3),(4,4),(1,2),(1,3),(1,4),(2,4)\\}"
+      },
+      {
+        "text": "Reflexive: all four diagonal pairs are present. Antisymmetric: if $a$ divides $b$ and $b$ divides $a$ with both positive, then $a = b$, so no off-diagonal pair appears twice in both directions. Both hold.",
+        "math": "a \\mid b \\text{ and } b \\mid a \\;\\Rightarrow\\; a = b"
+      },
+      {
+        "text": "Transitive: the only chain of length two that does not already end in a diagonal is $1 \\mid 2$ and $2 \\mid 4$, and $(1,4)$ is present. So transitivity holds and $(A, \\preceq)$ is a poset.",
+        "math": "1 \\mid 2,\\ 2 \\mid 4 \\;\\Rightarrow\\; 1 \\mid 4 \\in R"
+      },
+      {
+        "text": "Draw the covers, which are the pairs with nothing strictly between. $1$ is covered by $2$ and by $3$ (nothing lies strictly between $1$ and $2$, or between $1$ and $3$), and $2$ is covered by $4$. The pair $(1,4)$ is not a cover because $2$ sits between, so it is not drawn.",
+        "math": "1 \\to 2,\\quad 1 \\to 3,\\quad 2 \\to 4"
+      },
+      {
+        "text": "Minimal elements are those with nothing below them: only $1$. Maximal elements are those with nothing above them: $4$ has nothing above it, and $3$ also has nothing above it, since no element of $A$ is a proper multiple of $3$. So there are two maximal elements and no greatest element, because a greatest element would have to be above both $3$ and $4$."
+      },
+      {
+        "text": "Test the lattice property. Meets are always fine here: $\\gcd(3,4) = 1 \\in A$ and in fact every gcd of two elements of $A$ is $1$, $2$ or $4$. Joins can fail: $\\mathrm{lcm}(3,4) = 12$, and $12 \\notin A$. So the pair $\\{3,4\\}$ has upper bounds in $A$ only if some element of $A$ is a multiple of both, and none is.",
+        "math": "3 \\lor 4 = \\mathrm{lcm}(3,4) = 12 \\notin A"
+      },
+      {
+        "text": "Since one pair has no least upper bound inside $A$, the poset is not a lattice. It becomes a lattice if you enlarge $A$ to a set closed under lcm, for example $\\{1,2,3,4,6,12\\}$.",
+        "math": "\\text{no } 3 \\lor 4 \\;\\Rightarrow\\; \\text{not a lattice}"
+      }
+    ],
+    "answer": "$R$ has 8 pairs and is a partial order on $A$. Its covers are $1 \\to 2$, $1 \\to 3$ and $2 \\to 4$. The only minimal element is $1$; the maximal elements are $3$ and $4$; there is no greatest element. The poset is not a lattice, because $\\mathrm{lcm}(3,4) = 12$ lies outside $A$, so the pair $\\{3,4\\}$ has no least upper bound."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Write the ground set and its size $n$ in the corner. Almost every count on this topic is a power of two or a binomial in $n$, so knowing $n$ first prevents the common slip of counting pairs when the question asks for subsets.",
+      "If the question asks for a number of relations, identify which pairs are forced and which are free. Reflexive forces the $n$ diagonal pairs; symmetric forces each off-diagonal choice twice; transitive forces nothing directly but must be checked afterwards. Count free choices and raise 2 to that power.",
+      "If a relation is given as a list of pairs, check the four properties in a fixed order: reflexive (scan the diagonal), symmetric (scan for a pair with its reverse missing), antisymmetric (scan for a reverse pair with distinct entries), transitive (for each chain $a \\to b \\to c$, look for $a \\to c$). One counterexample settles a property as failed.",
+      "For an equivalence relation, find the classes by starting at one element and collecting everything related to it, then repeat on what is left. The classes must partition the set; if two classes overlap, the relation was not transitive.",
+      "For a poset, list the covers rather than the full relation, then draw the Hasse diagram. Minimal means nothing below, maximal means nothing above, least means below everything, greatest means above everything. Only the last two are unique.",
+      "To test for a lattice, try the pairs that look awkward, usually two incomparable elements near the top. If their join (lcm, or union, or the smallest common upper bound) is not in the set, the poset is not a lattice. Do the same check for the meet.",
+      "For functions between finite sets with $|A| = m$ and $|B| = n$, total functions number $n^m$, injections number $n(n-1)\\cdots(n-m+1)$ when $m \\le n$ and zero otherwise, and bijections exist only when $m = n$, in which case there are $m!$.",
+      "Finish by naming the object, not just listing its pairs: \"an equivalence relation with three classes\", \"a poset that is not a lattice\". The label is what separates a complete answer from a list of pairs."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Counting relations as $2^n$ or $2^{n^2 - n}$ when the question asks for all relations.",
+      "engineered": "With $n = 3$ the options are $2^3 = 8$, $2^6 = 64$ and $2^9 = 512$. The middle one is the reflexive count and the first is the number of subsets of the ground set, both of which look like \"relations\" if you forget that a relation is a set of ordered pairs, not of elements.",
+      "fix": "Write the count as $2^{(\\text{number of pairs})}$ every time. For all relations the exponent is $n^2$; for reflexive it is $n^2 - n$; for symmetric it is $n(n+1)/2$."
+    },
+    {
+      "trap": "Believing a relation cannot be both symmetric and antisymmetric unless it is empty.",
+      "engineered": "A question asks how many relations on a 3-element set are both, and offers \"1, only the empty relation\" and \"0, impossible\". The real answer counts the relations contained in the diagonal: any subset of the diagonal is symmetric and antisymmetric at once, so there are $2^3 = 8$ of them, including the empty one.",
+      "fix": "Symmetric says $a \\, R \\, b \\Rightarrow b \\, R \\, a$; antisymmetric says $a \\, R \\, b$ and $b \\, R \\, a$ together force $a = b$. Both hold for any set of pairs with distinct entries only on the diagonal, so the diagonal is the whole story."
+    },
+    {
+      "trap": "Reading \"maximal\" as \"greatest\".",
+      "engineered": "In a poset with two incomparable top elements the paper offers \"the greatest element is 4\" beside \"4 is a maximal element\". Both sound the same in English, but a greatest element must be above every element, and $4$ is not above $3$.",
+      "fix": "Say the test out loud: maximal means nothing strictly above me; greatest means I am above everything. A finite poset has at most one greatest element but may have many maximal ones."
+    },
+    {
+      "trap": "Assuming every poset is a lattice.",
+      "engineered": "The divisibility poset on $\\{1,2,3,4\\}$ is offered as a lattice because \"gcd and lcm always exist\". They exist as integers, but the lattice must be closed: $\\mathrm{lcm}(3,4) = 12$ is not in the set, so the join is missing.",
+      "fix": "For every incomparable pair, compute the candidate join and check membership in the ground set. One pair whose lcm or union falls outside is enough to deny the lattice."
+    },
+    {
+      "trap": "Confusing the number of equivalence relations with the number of partitions of a different set, or forgetting that both count the same thing.",
+      "engineered": "For a 3-element set the options include $3$, the number of ways to split into two blocks, and $5$, the total number of partitions. The count is $5$: one block of three, three splits into $1+2$, and one split into three singletons.",
+      "fix": "Enumerate partitions by block-size pattern. For $n = 3$ the patterns are $3$, $2+1$ and $1+1+1$, giving $1 + 3 + 1 = 5$; the Bell number for $n = 3$ is $5$."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "How many reflexive relations are there on a set with 4 elements?",
+      "options": [
+        "$2^{16}$",
+        "$2^{12}$",
+        "$2^{6}$",
+        "$4! = 24$"
+      ],
+      "answer": 1,
+      "solution": "A relation on 4 elements has $4^2 = 16$ possible pairs. Reflexivity forces the 4 diagonal pairs, leaving $16 - 4 = 12$ free, so the count is $2^{12} = 4096$. Option A forgets the forced diagonal and counts all relations, option C is the answer for a 3-element set, and option D counts bijections."
+    },
+    {
+      "q": "How many equivalence relations are there on the set $\\{1,2,3\\}$?",
+      "options": [
+        "2",
+        "3",
+        "5",
+        "8"
+      ],
+      "answer": 2,
+      "solution": "Equivalence relations on a set correspond exactly to its partitions. The partitions of a 3-element set are one block $\\{1,2,3\\}$; three splits into a pair plus a singleton; and three singletons. That is $1 + 3 + 1 = 5$."
+    },
+    {
+      "q": "In the poset of divisibility on $\\{1,2,3,4\\}$, how many maximal elements are there?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": 1,
+      "solution": "An element is maximal if no other element of the set is a proper multiple of it. $4$ qualifies, and so does $3$, since $6$ and $9$ are outside the set. $1$ and $2$ are below $4$, so they are not maximal. The answer is 2, and there is no greatest element."
+    },
+    {
+      "q": "Let $|A| = 3$ and $|B| = 2$. How many functions from $A$ onto $B$ are there?",
+      "options": [
+        "2",
+        "6",
+        "8",
+        "9"
+      ],
+      "answer": 1,
+      "solution": "Total functions number $2^3 = 8$. The non-surjective ones miss an element of $B$, so they map everything into the other single element: there are 2 such constant functions. Hence $8 - 2 = 6$ onto functions. Option C is all functions, option A counts only the two constants."
+    },
+    {
+      "q": "Which statement about a relation $R$ on a set $A$ is true?",
+      "options": [
+        "If $R$ is symmetric and transitive then $R$ is reflexive",
+        "If $R$ is an equivalence relation then its classes are disjoint and cover $A$",
+        "Every partial order is also an equivalence relation",
+        "If $R$ is antisymmetric then $R$ has no pairs $(a,a)$"
+      ],
+      "answer": 1,
+      "solution": "Equivalence classes partition the set: every element lies in its own class by reflexivity, and two classes that shared an element would be equal by transitivity and symmetry. Option A fails on the empty relation, option C fails because a partial order is antisymmetric while an equivalence relation is symmetric, and option D is backwards — reflexivity forces all diagonal pairs."
+    }
+  ]
+}

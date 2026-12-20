@@ -1,0 +1,269 @@
+{
+  "id": "cs.s03.t06-instruction-pipelining-pipeline-hazards",
+  "title": "Instruction pipelining, pipeline hazards",
+  "whatItIs": [
+    "Doing one job from start to finish before starting the next leaves most of the machinery idle most of the time. A better arrangement breaks the work into stages, keeps one job in each stage, and lets jobs move forward together like a line of workers passing parts along.",
+    "The processor version of this is instruction pipelining, and the speed it buys is the main reason a modern processor executes roughly one instruction per clock even though each instruction takes several clocks to finish.",
+    "The classic pipeline has five stages: fetch the instruction, decode it and read registers, execute in the ALU or compute an address, access memory, and write the result back. In the ideal picture each stage takes one clock, one instruction enters the pipeline every clock, and one leaves every clock. A single instruction still takes five clocks from entry to exit, but the throughput is one instruction per clock, five times better than the unpipelined machine with the same stage delay.",
+    "Real pipelines never reach that ideal for three reasons. A structural hazard is a resource conflict: two instructions want the same unit in the same cycle, as when a single memory must serve both an instruction fetch and a data access. A data hazard is a dependence: an instruction needs a value that an earlier instruction has not yet written. A control hazard is a decision: the processor does not yet know the address of the next instruction, because a branch has not been resolved.",
+    "The standard cures are worth knowing by name. Forwarding, also called bypassing, sends a result from a later stage straight back to the input of the ALU, so most arithmetic dependencies cost nothing. Where forwarding cannot help — a load whose data only appears at the end of the memory stage — the pipeline stalls for a cycle or two, injecting a bubble. Control hazards are handled by predicting the branch, by delaying the branch instruction so that useful work fills the slot, or by flushing the wrongly fetched instructions and paying the penalty.",
+    "Exam questions on this topic are all counting exercises. You are given the number of stages, the number of instructions, a clock period, or a table of instructions with their dependencies, and you must count cycles. The two numbers that decide everything are how many cycles the pipeline needs to fill and drain, and how many stall cycles the dependencies add."
+  ],
+  "analogy": {
+    "title": "A four-bay car wash",
+    "text": "A car wash has four bays in a row: soap, rinse, dry, polish. One worker per bay, one car per bay, and a car moves on only when the bay ahead is free. With cars entering every minute, one car leaves every minute even though each car spends four minutes inside — that is the pipeline, and the four bays are the four stages. The first car still takes four minutes, which is the fill time, and the last car needs four more minutes after the final car enters, which is the drain time. If a car arrives with mud that needs a second pass through the rinse bay, the whole line stops for a minute: that is a stall, and the cars behind it wait even though nothing is wrong with them. If a driver cannot decide which exit to take until the polish bay, the line has fetched cars for the wrong exit and must send them round again — a control hazard and its flush."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The five stages in a row, and underneath them the three hazard families with the fix that removes each one.",
+    "nodes": [
+      {
+        "id": "if",
+        "label": "IF fetch",
+        "note": "read instruction",
+        "group": "stage"
+      },
+      {
+        "id": "id",
+        "label": "ID decode",
+        "note": "read registers",
+        "group": "stage"
+      },
+      {
+        "id": "ex",
+        "label": "EX execute",
+        "note": "ALU or address",
+        "group": "stage"
+      },
+      {
+        "id": "mem",
+        "label": "MEM memory",
+        "note": "load or store",
+        "group": "stage"
+      },
+      {
+        "id": "wb",
+        "label": "WB write back",
+        "note": "result to register",
+        "group": "stage"
+      },
+      {
+        "id": "data",
+        "label": "Data hazard",
+        "note": "value not ready",
+        "group": "key"
+      },
+      {
+        "id": "ctrl",
+        "label": "Control hazard",
+        "note": "branch unresolved",
+        "group": "key"
+      },
+      {
+        "id": "fwd",
+        "label": "Forwarding",
+        "note": "bypass the result"
+      },
+      {
+        "id": "stall",
+        "label": "Stall or flush",
+        "note": "insert bubbles"
+      }
+    ],
+    "edges": [
+      {
+        "from": "if",
+        "to": "id"
+      },
+      {
+        "from": "id",
+        "to": "ex"
+      },
+      {
+        "from": "ex",
+        "to": "mem"
+      },
+      {
+        "from": "mem",
+        "to": "wb"
+      },
+      {
+        "from": "data",
+        "to": "stall",
+        "label": "if no bypass"
+      },
+      {
+        "from": "data",
+        "to": "fwd",
+        "label": "usually"
+      },
+      {
+        "from": "ctrl",
+        "to": "stall",
+        "label": "wrong fetch"
+      },
+      {
+        "from": "fwd",
+        "to": "ex",
+        "label": "into ALU"
+      },
+      {
+        "from": "stall",
+        "to": "id",
+        "label": "freeze"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A $k$-stage instruction pipeline is a datapath in which every instruction passes through the same $k$ stages in the same order, one instruction entering per clock and one leaving per clock once the pipeline is full. If every stage takes $t_p$ and no instruction waits, $n$ instructions finish in $(k-1)+n$ clock periods instead of $kn$. A hazard is any condition that prevents the instruction in a stage from proceeding in the next clock, forcing either a stall (a bubble inserted into the pipeline) or a flush (instructions already fetched being discarded).",
+    "formulas": [
+      {
+        "name": "Pipeline time and speedup",
+        "latex": "T_k(n) = (k+n-1)\\,t_p, \\qquad S = \\frac{n\\,k}{k+n-1}",
+        "note": "As $n \\to \\infty$ the speedup tends to $k$, the number of stages. For $n = 100$ and $k = 5$ the speedup is $500/104 \\approx 4.81$, not 5."
+      },
+      {
+        "name": "Speedup with stalls",
+        "latex": "S = \\frac{n\\,k}{k+n-1+\\text{stalls}}",
+        "note": "Stalls are added to the cycle count, not to the instruction count. A stall cycle costs throughput but produces no instruction."
+      },
+      {
+        "name": "Effective CPI",
+        "latex": "\\text{CPI} = 1 + \\text{stall cycles per instruction}, \\qquad T = IC \\times \\text{CPI} \\times t_c",
+        "note": "An ideal pipeline has CPI 1. Any dependency that is not forwarded raises it above 1."
+      },
+      {
+        "name": "Branch penalty",
+        "latex": "\\text{stalls} = f_{\\text{br}} \\times p_{\\text{mispredict}} \\times \\text{penalty}",
+        "note": "$f_{\\text{br}}$ is the fraction of instructions that are branches and the penalty is the number of cycles lost per misprediction, usually the number of stages before resolution minus one."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "An unpipelined processor needs 5 ns per instruction. It is rebuilt as a 5-stage pipeline with 1 ns of logic per stage and 0.2 ns of latch delay between stages. A program has 1000 instructions. (a) What is the unpipelined time? (b) What is the ideal pipelined time and speedup? (c) 20% of the instructions are loads, and 40% of those are followed immediately by an instruction that needs the loaded value; without forwarding each such pair costs one stall cycle. What is the time and speedup now? (d) Forwarding removes half of those load stalls. Recompute.",
+    "steps": [
+      {
+        "text": "Part (a): 1000 instructions at 5 ns each is 5000 ns, so the unpipelined machine takes 5000 ns.",
+        "math": "1000 \\times 5 = 5000\\ \\text{ns}"
+      },
+      {
+        "text": "The pipeline clock is the stage logic plus the latch delay: 1 + 0.2 = 1.2 ns. Part (b): 1000 instructions in a 5-stage pipeline need 5 - 1 + 1000 = 1004 cycles, so 1004 times 1.2 = 1204.8 ns.",
+        "math": "t_c = 1 + 0.2 = 1.2\\ \\text{ns},\\qquad T = 1004 \\times 1.2 = 1204.8\\ \\text{ns}"
+      },
+      {
+        "text": "The speedup is 5000 divided by 1204.8 = 4.15, below the ideal 5 because the clock is slowed by the latch and because 4 of the 1004 cycles are fill and drain.",
+        "math": "S = \\frac{5000}{1204.8} \\approx 4.15"
+      },
+      {
+        "text": "Part (c): 20% of 1000 instructions are loads, that is 200 loads, and 40% of them, 80 loads, are followed by a dependent instruction. Each costs one stall cycle, so there are 80 stall cycles. The cycle count becomes 1004 + 80 = 1084, and the time 1084 times 1.2 = 1300.8 ns.",
+        "math": "0.20 \\times 1000 \\times 0.40 = 80,\\qquad (1004+80)\\times 1.2 = 1300.8\\ \\text{ns}"
+      },
+      {
+        "text": "The speedup falls to 5000 divided by 1300.8 = 3.84, and the effective CPI is 1084 divided by 1000 = 1.084 cycles per instruction.",
+        "math": "S = \\frac{5000}{1300.8} \\approx 3.84,\\qquad \\text{CPI} = \\frac{1084}{1000} = 1.084"
+      },
+      {
+        "text": "Part (d): forwarding removes half of the 80 stalls, leaving 40. The cycle count is 1004 + 40 = 1044, the time 1044 times 1.2 = 1252.8 ns, and the speedup 5000 divided by 1252.8 = 3.99, very close to the ideal 5 again.",
+        "math": "(1004+40)\\times 1.2 = 1252.8\\ \\text{ns},\\qquad S \\approx 3.99"
+      }
+    ],
+    "answer": "Unpipelined 5000 ns; ideal pipeline 1204.8 ns with a speedup of 4.15; with 80 load stalls 1300.8 ns and a speedup of 3.84; with forwarding halving those stalls 1252.8 ns and a speedup of about 3.99. Note how small the stall count is against 1000 instructions, yet it still costs about 8% of the run time: stalls are few but each one delays everything behind it."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Write down $k$ (stages), $n$ (instructions) and $t_p$ (clock period) before touching the numbers. If latch or register delay is given, add it to the stage delay to get $t_p$; forgetting it is the most common arithmetic slip.",
+      "Compute the no-hazard cycle count as $k-1+n$. The $k-1$ is fill and drain and it is paid once, whatever $n$ is.",
+      "Count stalls from the instruction table, instruction by instruction. A stall exists only when the consumer needs a value in a cycle before the producer can supply it; with full forwarding, arithmetic producers supply in time and only load-use pairs stall.",
+      "Add the stalls to the cycle count, multiply by $t_p$, then divide the unpipelined time by the result for the speedup.",
+      "For branch questions, multiply the branch fraction by the misprediction rate by the penalty. Count the penalty as the number of instructions fetched before the branch resolves, which is the number of stages between fetch and resolution.",
+      "Convert to CPI if the question asks for it: cycles divided by instructions. Report it to three decimal places, since the difference from 1 is the point.",
+      "Sanity-check the answer: the speedup must be below $k$ and usually well below it, and the CPI must be at least 1. A speedup above $k$ means you divided by the wrong time."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Quoting the ideal speedup $k$ as the answer for a finite program.",
+      "engineered": "With 5 stages the number 5 is printed as an option, and it is the asymptote, not the answer for 1000 instructions. The true value is 5000/1004.",
+      "fix": "Use $nk/(k+n-1)$ whenever $n$ is finite. Only say 'up to $k$' if the question explicitly asks for the limiting speedup."
+    },
+    {
+      "trap": "Forgetting the latch delay in the clock period.",
+      "engineered": "The question gives 1 ns of logic per stage and 0.2 ns of latch delay, and both 1.0 ns and 1.2 ns appear in the options. Using 1.0 ns makes the pipeline look better than it is.",
+      "fix": "The clock must cover the slowest stage plus the register that holds its output. Add the delay to every stage before choosing $t_p$."
+    },
+    {
+      "trap": "Assuming forwarding removes every data stall.",
+      "engineered": "An option says that with forwarding the CPI is exactly 1. Load-use pairs cannot be forwarded, because the loaded value is not available until the end of the memory stage.",
+      "fix": "Say 'forwarding removes ALU-to-ALU stalls; a load followed immediately by its consumer still costs one stall'."
+    },
+    {
+      "trap": "Counting stall cycles as extra instructions.",
+      "engineered": "A distractor divides the total cycles by (n + stalls) as if bubbles were instructions, giving a CPI below 1, which is impossible.",
+      "fix": "Bubbles are cycles, not instructions. Divide cycles by the real instruction count only."
+    },
+    {
+      "trap": "Treating a branch as always costing the full flush penalty.",
+      "engineered": "Options offer the penalty for every branch and the penalty weighted by mispredictions. The first overestimates whenever the predictor is right some of the time.",
+      "fix": "Multiply by the misprediction rate. A taken-branch penalty applies only when the prediction was wrong; a correctly predicted branch costs nothing extra."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A 6-stage pipeline executes 200 instructions with no stalls, one cycle per stage. How many cycles does it take?",
+      "options": [
+        "200",
+        "205",
+        "206",
+        "1200"
+      ],
+      "answer": 1,
+      "solution": "The count is k - 1 + n = 5 + 200 = 205. Option C adds 6 instead of 5, and option D is the unpipelined count n times k."
+    },
+    {
+      "q": "30% of instructions are branches, 20% of branches are mispredicted, and each misprediction costs 2 cycles. What is the average number of stall cycles per instruction?",
+      "options": [
+        "0.06",
+        "0.12",
+        "0.20",
+        "0.60"
+      ],
+      "answer": 1,
+      "solution": "0.30 times 0.20 times 2 = 0.12. Option A forgets the 2-cycle penalty, and option D multiplies by the penalty twice."
+    },
+    {
+      "q": "Which hazard is NOT removed by forwarding?",
+      "options": [
+        "An ALU result used by the next instruction",
+        "A loaded value used by the very next instruction",
+        "A register read that follows a write by two instructions",
+        "A dependency between two additions"
+      ],
+      "answer": 1,
+      "solution": "A load produces its value only at the end of the memory stage, after the consumer needs it at the start of execute, so one stall is unavoidable. The other three cases can be bypassed."
+    },
+    {
+      "q": "An unpipelined machine takes 4 ns per instruction. A 4-stage pipeline has a 1.1 ns clock. For a large program, what is the speedup?",
+      "options": [
+        "4",
+        "3.64",
+        "2.75",
+        "1.1"
+      ],
+      "answer": 1,
+      "solution": "Ideal speedup is stage time divided by clock: 4/1.1 = 3.64. Option A is the stage count, which is only reached if the clock were 1 ns."
+    },
+    {
+      "q": "A 5-stage pipeline runs 1000 instructions and suffers 100 stall cycles. What is the effective CPI?",
+      "options": [
+        "1.000",
+        "1.100",
+        "1.004",
+        "1.104"
+      ],
+      "answer": 3,
+      "solution": "Cycles = 4 + 1000 + 100 = 1104, so CPI = 1104/1000 = 1.104. Option C forgets the stalls, and option B forgets the fill cycles."
+    }
+  ]
+}

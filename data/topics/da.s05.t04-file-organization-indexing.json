@@ -1,0 +1,261 @@
+{
+ "id": "da.s05.t04-file-organization-indexing",
+ "title": "file organization, indexing",
+ "whatItIs": [
+  "A table eventually lives on a disk, and a disk does not hand over one character at a time. It hands over a whole chunk, so the cost of finding a row is counted in chunks read, not in rows examined. That chunk is called a block, and every question on this topic is a count of block accesses.",
+  "File organisation is how the rows are laid out in those blocks. In a heap file they sit in the order they were inserted, so a new row costs one block write but finding a row means reading blocks until it turns up. In a sequential file they are kept sorted on one search key, so a search can use the sorted order and binary search the blocks, but an insert has to shift rows to keep the order. A hash file computes the block from the key, so an equality search reads one block, but a range search has to look everywhere.",
+  "An index is a small file that maps a search-key value to the block where the row lives. It is smaller than the data file because each entry holds a key and a pointer rather than a whole row, so an index is the same trick as the back-of-the-book index: a few pages that tell you which page of the book to open.",
+  "Two properties describe an index. Dense means one entry per row; sparse means one entry per block, and a sparse index can only be built on the attribute the file is sorted on. Clustered (also called primary) means the data file itself is sorted on that key, so the rows arrive in index order; there can be at most one clustered index per file, while any number of non-clustered (secondary) indexes can exist, each needing an extra block read per matching row.",
+  "A B+ tree is the index structure that keeps the cost logarithmic as rows are inserted. Internal nodes hold keys and child pointers; all the data pointers live in the leaves, and the leaves are chained left to right so a range scan can walk them in order. Because every path from root to leaf has the same length, a lookup always costs the height of the tree in block reads, and the height stays small because the fanout — the number of children per node — is in the hundreds for a 4 KB block."
+ ],
+ "analogy": {
+  "title": "Finding a receipt in a shoebox, a sorted drawer, or a labelled envelope",
+  "text": "A shop keeps last year's receipts. Thrown into a shoebox in the order they arrived, finding one from 14 March means digging from the top until you see it — on average half the box, and that is a heap file. Now stack them in date order: you can cut the stack in half, look at the middle receipt, and keep the half you need, so about ten peeks find one date among a thousand. But slipping today's receipt into the right place means lifting everything above it, and that is why sorted files are cheap to read and expensive to write. The third shop does something different: it keeps the receipts in the shoebox, unsorted, but hangs a small card on the front listing 'March: box 2, April: box 2, May: box 3'. The card is tiny because it lists months, not receipts — one line per box rather than one per receipt — and that is a sparse index. If a shop instead listed every single receipt on a card, the card would be a second shoebox and the saving would be gone."
+ },
+ "diagram": {
+  "kind": "concept-map",
+  "component": "concept-map",
+  "caption": "Two decisions dominate this map: how the rows are laid out (left) and what the index looks like (right). The cost of a search is the sum of the two — index blocks plus data blocks — which is why the two branches meet at the bottom.",
+  "nodes": [
+   {
+    "id": "io",
+    "label": "Block access",
+    "note": "the unit of cost",
+    "group": "key"
+   },
+   {
+    "id": "org",
+    "label": "File organisation"
+   },
+   {
+    "id": "heap",
+    "label": "Heap",
+    "note": "insert cheap, search linear"
+   },
+   {
+    "id": "seq",
+    "label": "Sequential",
+    "note": "sorted, binary search"
+   },
+   {
+    "id": "hash",
+    "label": "Hash file",
+    "note": "equality only"
+   },
+   {
+    "id": "idx",
+    "label": "Index"
+   },
+   {
+    "id": "dense",
+    "label": "Dense or sparse",
+    "note": "one per row or per block"
+   },
+   {
+    "id": "clus",
+    "label": "Clustered or secondary",
+    "note": "one vs many"
+   },
+   {
+    "id": "bpt",
+    "label": "B+ tree",
+    "note": "height = block reads"
+   }
+  ],
+  "edges": [
+   {
+    "from": "io",
+    "to": "org"
+   },
+   {
+    "from": "org",
+    "to": "heap"
+   },
+   {
+    "from": "org",
+    "to": "seq"
+   },
+   {
+    "from": "org",
+    "to": "hash"
+   },
+   {
+    "from": "io",
+    "to": "idx"
+   },
+   {
+    "from": "idx",
+    "to": "dense"
+   },
+   {
+    "from": "idx",
+    "to": "clus"
+   },
+   {
+    "from": "idx",
+    "to": "bpt"
+   },
+   {
+    "from": "seq",
+    "to": "dense",
+    "label": "sparse needs sorted"
+   }
+  ]
+ },
+ "formal": {
+  "definition": "A file of $r$ records, each of size $R$ bytes, is stored in blocks of size $B$ bytes; the blocking factor is $bfr = \\lfloor B/R \\rfloor$ records per block and the file occupies $b = \\lceil r/bfr \\rceil$ blocks. The cost of a search is measured in block accesses. An index on attribute $A$ is a file of entries $(\\text{key}, \\text{pointer})$ of size $K + P$; it is dense if it has one entry per record and sparse if it has one entry per block. In a B+ tree of order $p$ every internal node holds at most $p-1$ keys and $p$ pointers, and every leaf is at the same depth $h$, so a point lookup costs $h$ index block reads, plus one more read to fetch the data block unless the index is clustered.",
+  "formulas": [
+   {
+    "name": "Blocking factor and file size",
+    "latex": "bfr = \\left\\lfloor \\frac{B}{R} \\right\\rfloor, \\qquad b = \\left\\lceil \\frac{r}{bfr} \\right\\rceil",
+    "note": "Rounding matters: 4096/100 = 40.96 gives 40 records per block, not 41, because a record cannot be split across blocks in these models."
+   },
+   {
+    "name": "Search cost on an unsorted and a sorted file",
+    "latex": "\\text{heap: } \\frac{b}{2} \\text{ blocks on average}, \\qquad \\text{sorted: } \\lceil \\log_2 b \\rceil + 1",
+    "note": "The binary search is over blocks, not records, so the logarithm takes $b$ as its argument. For $b = 2500$ that is 12 + 1 = 13 accesses against 1250."
+   },
+   {
+    "name": "B+ tree order and height",
+    "latex": "p = \\left\\lfloor \\frac{B + K}{K + P} \\right\\rfloor, \\qquad h \\le \\left\\lceil \\log_p \\frac{r}{p_{\\text{leaf}}} \\right\\rceil + 1",
+    "note": "$K$ is the key size and $P$ the pointer size. A 4 KB block with 10-byte keys and 6-byte pointers gives $p = \\lfloor 4106/16 \\rfloor = 256$ children per node."
+   },
+   {
+    "name": "Index size, dense versus sparse",
+    "latex": "b_{\\text{dense}} = \\left\\lceil \\frac{r}{p_{\\text{leaf}}} \\right\\rceil, \\qquad b_{\\text{sparse}} = \\left\\lceil \\frac{b}{p_{\\text{leaf}}} \\right\\rceil",
+    "note": "Sparse indexes are smaller by the blocking factor, but they are legal only on the attribute the data file is ordered by."
+   }
+  ]
+ },
+ "worked": {
+  "prompt": "A relation has $r = 100{,}000$ records of 100 bytes each. Blocks are 4096 bytes, index keys are 10 bytes and pointers are 6 bytes. Compare the cost of finding one record by (a) a linear scan of a heap file, (b) binary search on a file sorted by the search key, (c) a B+ tree index, and find the size of a dense and of a sparse index on that key.",
+  "steps": [
+   {
+    "text": "Blocking factor: $\\lfloor 4096/100 \\rfloor = 40$ records per block. The file therefore occupies $\\lceil 100000/40 \\rceil = 2500$ blocks.",
+    "math": "bfr = 40,\\; b = 2500"
+   },
+   {
+    "text": "Linear scan on the heap: on average half the blocks are read before the record is found, so $2500/2 = 1250$ block accesses. The worst case is 2500.",
+    "math": "1250 \\text{ accesses}"
+   },
+   {
+    "text": "Binary search on the sorted file: $\\lceil \\log_2 2500 \\rceil = 12$ halvings, plus one final read of the block containing the record, giving 13 block accesses. Note that the logarithm is taken over blocks, not records.",
+    "math": "\\lceil \\log_2 2500 \\rceil + 1 = 13"
+   },
+   {
+    "text": "B+ tree order: $p = \\lfloor (4096 + 10)/(10 + 6) \\rfloor = \\lfloor 4106/16 \\rfloor = 256$ children per internal node. A leaf holds about $\\lfloor 4096/16 \\rfloor = 256$ entries, ignoring the one pointer to the next leaf.",
+    "math": "p = 256"
+   },
+   {
+    "text": "Height check: two levels hold $256 \\times 256 = 65{,}536$ entries, which is fewer than 100,000; three levels hold $256^3 = 16{,}777{,}216$, which is more. So the tree has height 3 and a lookup costs 3 index block reads.",
+    "math": "65{,}536 < 100{,}000 \\le 16{,}777{,}216"
+   },
+   {
+    "text": "If the index is clustered, the data block is the leaf's block and the cost stays 3. If it is a secondary index, one more block read fetches the record: 4 accesses. Either way it beats 13.",
+    "math": "3 \\text{ or } 4 \\text{ accesses}"
+   },
+   {
+    "text": "Dense index: one entry per record, so $\\lceil 100000/256 \\rceil = 391$ blocks. Sparse index: one entry per data block, so $\\lceil 2500/256 \\rceil = 10$ blocks — about 39 times smaller.",
+    "math": "391 \\text{ vs } 10 \\text{ blocks}"
+   }
+  ],
+  "answer": "A linear scan costs 1250 block accesses on average, binary search on the sorted file costs 13, and the B+ tree costs 3 (clustered) or 4 (secondary). The dense index occupies 391 blocks and the sparse index only 10. The lesson is the ratio: an index buys a factor of about 100 in read cost and pays for itself with a few hundred blocks of extra space and one extra write per insert."
+ },
+ "procedure": {
+  "title": "How to answer the standard exam question on file organisation and indexing",
+  "steps": [
+   "Write down the five given numbers first: block size $B$, record size $R$, key size $K$, pointer size $P$, and number of records $r$. Every question on this topic is arithmetic on these, and mixing them up is the main source of error.",
+   "Compute the blocking factor with a floor, then the number of blocks with a ceiling. Never round the record size down to make the division come out even; 40.96 records per block is 40.",
+   "Decide what is being counted: block accesses for a search, block accesses for an insert, or blocks of storage. The three answers are different and the question usually names one.",
+   "For an unsorted file, the average search is $b/2$; for a sorted file, binary search is $\\lceil \\log_2 b \\rceil + 1$ because of the final fetch; for a hash file on the key, it is 1 for equality and $b$ for a range.",
+   "For a B+ tree, compute the fanout $p$ from the block size and the entry size, then find the smallest height whose leaf capacity covers $r$. Do not use $\\log_2$: a B+ tree branches $p$ ways, not 2.",
+   "Add the fetch cost explicitly. Index blocks plus data blocks: a clustered index needs no extra read because the leaf points at the block that holds the record; a secondary index needs one read per matching record.",
+   "For dense versus sparse, count entries first (one per record or one per block), then divide by the leaf capacity and take the ceiling. A sparse index is legal only on the sort key of the data file.",
+   "Sanity-check the answer against the brute force: an index must be cheaper than a linear scan for a point query, or there is no reason to build it. If your index cost exceeds $b/2$, you have multiplied where you should have added."
+  ]
+ },
+ "traps": [
+  {
+   "trap": "Taking the logarithm over records instead of blocks.",
+   "engineered": "The question gives $r = 100{,}000$ records and asks for a binary search cost, offering 17 (which is $\\lceil \\log_2 100000 \\rceil$) beside 13. The record count is printed first and larger, so it attracts the log.",
+   "fix": "Binary search on a file moves between blocks, so the argument is $b = 2500$, giving 13 accesses. Records inside a block are found by scanning the block, which is already counted."
+  },
+  {
+   "trap": "Reporting the height of the B+ tree as the total search cost.",
+   "engineered": "The tree has height 3 and the options are 3 and 4. Both look right, and the difference is exactly the data fetch that a non-clustered index adds.",
+   "fix": "Ask whether the index is clustered. Height is the number of index blocks; a secondary index adds one read per matching record. State both and pick the one the question's wording supports."
+  },
+  {
+   "trap": "Assuming a sparse index can be built on any attribute.",
+   "engineered": "A question asks for the smallest possible index on a non-key attribute and offers the sparse size. It is smaller, so it looks like the better answer.",
+   "fix": "Sparse means one entry per block, which requires the rows in that block to be contiguous in key order, which requires the file to be sorted on that key. Only one such attribute exists per file."
+  },
+  {
+   "trap": "Rounding the blocking factor up.",
+   "engineered": "With a block of 4096 bytes and records of 100 bytes, $41 \\times 100 = 4100$ exceeds the block, yet 41 is offered because $4096/100$ looks close to 41.",
+   "fix": "Use the floor: 40 records. Then check the ceiling on the block count separately. An off-by-one in the blocking factor changes every later number by a factor of about 40."
+  },
+  {
+   "trap": "Counting a B+ tree's internal keys as data entries.",
+   "engineered": "A two-level tree with fanout 256 is described as holding $256^2 = 65{,}536$ data entries, and the option 'two levels are enough for 100,000 records' follows from adding the internal nodes as well.",
+   "fix": "Only leaves hold data pointers. A tree of height $h$ holds about $p^{\\,h}$ leaf entries, not $p^{\\,h} + p^{\\,h-1}$. For 100,000 records with $p = 256$, height 2 is short and height 3 is needed."
+  }
+ ],
+ "quiz": [
+  {
+   "q": "A file has 20,000 records of 200 bytes and blocks of 4000 bytes. How many blocks does the file occupy?",
+   "options": [
+    "1000",
+    "2000",
+    "100",
+    "40,000"
+   ],
+   "answer": 0,
+   "solution": "The blocking factor is $\\lfloor 4000/200 \\rfloor = 20$ records per block, so the file needs $\\lceil 20000/20 \\rceil = 1000$ blocks. Option B is the number of blocks if each held 10 records, a typical rounding slip."
+  },
+  {
+   "q": "A sorted file occupies 4096 blocks. What is the worst-case cost of a binary search for one record?",
+   "options": [
+    "12",
+    "13",
+    "2048",
+    "4096"
+   ],
+   "answer": 1,
+   "solution": "$\\lceil \\log_2 4096 \\rceil = 12$ halvings, plus one read of the final block, gives 13. Option A forgets the final fetch and option C is the average for a linear scan."
+  },
+  {
+   "q": "A block is 4096 bytes, index keys are 8 bytes and pointers are 8 bytes. What is the fanout of an internal B+ tree node?",
+   "options": [
+    "128",
+    "256",
+    "255",
+    "512"
+   ],
+   "answer": 1,
+   "solution": "$p = \\lfloor (4096 + 8)/(8 + 8) \\rfloor = \\lfloor 4104/16 \\rfloor = 256$ children. The extra key in the numerator accounts for the fact that a node with $p$ pointers has only $p-1$ keys, so $p \\cdot 8 + (p-1) \\cdot 8 \\le 4096$ gives $p \\le 256.5$."
+  },
+  {
+   "q": "Which index requires the data file to be physically sorted on the search key?",
+   "options": [
+    "A dense secondary index",
+    "A sparse index",
+    "A hash index",
+    "A B+ tree on a non-key attribute"
+   ],
+   "answer": 1,
+   "solution": "A sparse index has one entry per block and relies on the rows of a block being contiguous in key order, which only a file sorted on that key provides. A dense index can be built on any attribute, at the cost of one entry per record."
+  },
+  {
+   "q": "A query returns 50 rows scattered across a file using a non-clustered B+ tree of height 3. How many block accesses are needed at minimum?",
+   "options": [
+    "3",
+    "50",
+    "53",
+    "150"
+   ],
+   "answer": 2,
+   "solution": "Three index reads to reach the leaves, plus one data read per matching row because a non-clustered index gives no guarantee that the 50 rows share blocks: $3 + 50 = 53$. A clustered index would be 3 plus the number of distinct blocks the rows occupy, often far fewer."
+  }
+ ]
+}

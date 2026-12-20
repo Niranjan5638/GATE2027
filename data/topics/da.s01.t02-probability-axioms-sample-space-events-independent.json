@@ -1,0 +1,269 @@
+{
+  "id": "da.s01.t02-probability-axioms-sample-space-events-independent",
+  "title": "probability axioms, Sample space, events, independent events, mutually exclusive events",
+  "whatItIs": [
+    "Probability is a number between 0 and 1 that says how often something happens if you repeat the same situation many times. Zero means never, one means always, and one half means about half the time in the long run. Everything else in this topic is bookkeeping around those three facts.",
+    "To talk about chance you first need a list of everything that could happen. That list is the sample space, and each item in it is an outcome. A collection of outcomes that you care about is an event. If you roll a die, the sample space is the six faces, and the event 'the roll is even' is the set of three faces 2, 4 and 6.",
+    "Three rules, called the axioms, pin the idea down. Probabilities are never negative. The whole sample space has probability 1. And if two events cannot happen together, the chance of either one happening is the sum of their chances. Almost every formula on this page, including the union rule and the complement rule, is these three rules applied twice.",
+    "Two pairs of words get confused, and they are the centre of this topic. Two events are mutually exclusive if they cannot both happen at once: rolling a 2 and rolling a 5 with the same die. Two events are independent if knowing that one happened does not change the chance of the other: rain today and the price of a stock. These are different ideas, and an event pair can be one, both, or neither.",
+    "The distinction matters arithmetically. Mutually exclusive events have zero overlap, so their probabilities add. Independent events multiply, because the multiplication rule for conditional probability simplifies when the condition carries no information. The union rule $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$ is the one formula that covers both cases, and it is the safest thing to reach for.",
+    "There is a neat fact that catches people out: two events with positive probability cannot be both mutually exclusive and independent. If they are mutually exclusive, seeing one tells you the other definitely did not happen, which is the strongest possible change in information. So the two ideas are not just different, they are in tension, and the exam tests whether you know that."
+  ],
+  "analogy": {
+    "title": "Two light switches on one corridor",
+    "text": "Think of two lamps in a corridor, each wired to its own switch. If the lamps are on separate circuits, then switching one on tells you nothing about the other: the four combinations of on and off all appear, and the chance of both being on is the product of the individual chances. That is independence. Now think of a single lamp and a single switch feeding it: the lamp being off and the lamp being on cannot both happen at the same moment. That is mutual exclusivity, and the two states split the whole of possibility between them so their chances add to one. Now the subtle case. Suppose the corridor has a rule that at most one lamp may ever be on. Then 'lamp one on' and 'lamp two on' are mutually exclusive, but they are certainly not independent, because seeing lamp one on tells you for certain that lamp two is off. Whenever a question says 'at most one', it has given you exclusivity, and exclusivity of positive-probability events rules out independence."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The vocabulary and the rules, arranged from the definitions at the top down to the two decision rules at the bottom. Read the note on each node: the independence node and the mutual-exclusivity node are the pair that the exam likes to swap.",
+    "nodes": [
+      {
+        "id": "ss",
+        "label": "Sample space S",
+        "note": "Every possible outcome, exactly once",
+        "group": "key"
+      },
+      {
+        "id": "ev",
+        "label": "Event A",
+        "note": "A subset of S",
+        "group": "key"
+      },
+      {
+        "id": "ax",
+        "label": "Axioms",
+        "note": "Non-negative, total 1, disjoint add",
+        "group": "rule"
+      },
+      {
+        "id": "comp",
+        "label": "Complement",
+        "note": "$P(A^c) = 1 - P(A)$",
+        "group": "rule"
+      },
+      {
+        "id": "me",
+        "label": "Mutually exclusive",
+        "note": "$A \\cap B = \\emptyset$, so subtract nothing",
+        "group": "key"
+      },
+      {
+        "id": "ind",
+        "label": "Independent",
+        "note": "$P(A \\cap B) = P(A)P(B)$",
+        "group": "key"
+      },
+      {
+        "id": "union",
+        "label": "Union rule",
+        "note": "Add and subtract the overlap",
+        "group": "rule"
+      },
+      {
+        "id": "cond",
+        "label": "Conditional probability",
+        "note": "Rescales to the conditioning event",
+        "group": "rule"
+      },
+      {
+        "id": "warn",
+        "label": "Tension",
+        "note": "Positive-probability exclusive events cannot be independent",
+        "group": "check"
+      }
+    ],
+    "edges": [
+      {
+        "from": "ss",
+        "to": "ev",
+        "label": "subset of"
+      },
+      {
+        "from": "ev",
+        "to": "ax",
+        "label": "governed by"
+      },
+      {
+        "from": "ax",
+        "to": "comp",
+        "label": "implies"
+      },
+      {
+        "from": "ax",
+        "to": "union",
+        "label": "implies"
+      },
+      {
+        "from": "ev",
+        "to": "me",
+        "label": "relation"
+      },
+      {
+        "from": "ev",
+        "to": "ind",
+        "label": "relation"
+      },
+      {
+        "from": "me",
+        "to": "union",
+        "label": "overlap is zero"
+      },
+      {
+        "from": "ind",
+        "to": "cond",
+        "label": "condition carries no news"
+      },
+      {
+        "from": "me",
+        "to": "warn",
+        "label": "excludes"
+      },
+      {
+        "from": "ind",
+        "to": "warn",
+        "label": "excludes"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A probability space is a triple $(\\Omega, \\mathcal{F}, P)$ where $\\Omega$ is the sample space of outcomes, $\\mathcal{F}$ is a collection of subsets of $\\Omega$ called events, and $P$ assigns a real number to each event. The Kolmogorov axioms require: (1) $P(A) \\ge 0$ for every event $A$; (2) $P(\\Omega) = 1$; (3) for any countable sequence of pairwise disjoint events $A_1, A_2, \\ldots$, $P\\left(\\bigcup_i A_i\\right) = \\sum_i P(A_i)$. Events $A$ and $B$ are mutually exclusive when $A \\cap B = \\emptyset$, and independent when $P(A \\cap B) = P(A)P(B)$, a condition that also requires $P(A) > 0$ and $P(B) > 0$ for the equivalent statement $P(A \\mid B) = P(A)$ to be meaningful.",
+    "formulas": [
+      {
+        "name": "Complement rule",
+        "latex": "P(A^{c}) = 1 - P(A)",
+        "note": "The fastest route whenever a question says 'at least one'. For three independent components each failing with probability 0.1, the chance at least one works is $1 - 0.1^3 = 0.999$."
+      },
+      {
+        "name": "Addition rule for two events",
+        "latex": "P(A \\cup B) = P(A) + P(B) - P(A \\cap B)",
+        "note": "Always true. If the events are mutually exclusive the last term is zero and the rule collapses to plain addition, which is the case most readers remember and misapply."
+      },
+      {
+        "name": "Independence",
+        "latex": "P(A \\cap B) = P(A)\\,P(B) \\iff P(A \\mid B) = P(A)",
+        "note": "Applies to intersections, never to unions. Independence of $A$ and $B$ does not imply independence of $A$ and $B^{c}$ in general, although for two events it happens to hold; for three events pairwise independence is weaker than mutual independence."
+      },
+      {
+        "name": "Three-event inclusion and exclusion",
+        "latex": "P(A \\cup B \\cup C) = P(A)+P(B)+P(C) - P(A \\cap B) - P(A \\cap C) - P(B \\cap C) + P(A \\cap B \\cap C)",
+        "note": "The triple intersection comes back with a plus sign because the pairwise subtractions removed it three times and it must be counted once."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "In a certain population, events $A$, $B$ and $C$ have probabilities $P(A) = 0.5$, $P(B) = 0.4$, $P(C) = 0.3$. Their pairwise intersections are $P(A \\cap B) = 0.20$, $P(A \\cap C) = 0.15$, $P(B \\cap C) = 0.10$, and the triple intersection is $P(A \\cap B \\cap C) = 0.05$. Find $P(A \\cup B \\cup C)$ and then $P(\\text{none of the three})$.",
+    "steps": [
+      {
+        "text": "Write the three-event inclusion and exclusion formula before substituting anything, so the signs cannot drift.",
+        "math": "P(A \\cup B \\cup C) = \\sum P(\\text{single}) - \\sum P(\\text{pair}) + P(\\text{triple})"
+      },
+      {
+        "text": "Add the three single probabilities: 0.5 + 0.4 + 0.3 = 1.2. This is already above 1, which is normal, because the overlaps have been counted more than once.",
+        "math": "0.5 + 0.4 + 0.3 = 1.2"
+      },
+      {
+        "text": "Add the three pairwise intersections: 0.20 + 0.15 + 0.10 = 0.45. Subtract this from the previous total: 1.2 - 0.45 = 0.75.",
+        "math": "1.2 - 0.45 = 0.75"
+      },
+      {
+        "text": "Add back the triple intersection once, because the region belonging to all three was added three times and then subtracted three times, leaving it at zero. 0.75 + 0.05 = 0.80.",
+        "math": "0.75 + 0.05 = 0.80"
+      },
+      {
+        "text": "The union has probability 0.80. By the complement rule, the chance that none of the three events occurs is 1 - 0.80 = 0.20.",
+        "math": "P(\\text{none}) = 1 - 0.80 = 0.20"
+      },
+      {
+        "text": "Check that the answer is consistent with the individual pieces. The region belonging to exactly one event is $P(A) - P(A \\cap B) - P(A \\cap C) + P(A \\cap B \\cap C) = 0.5 - 0.20 - 0.15 + 0.05 = 0.20$ for $A$, similarly 0.15 for $B$ and 0.10 for $C$; the pairwise-only regions are $0.20-0.05=0.15$, $0.15-0.05=0.10$, $0.10-0.05=0.05$; adding $0.20+0.15+0.10+0.15+0.10+0.05+0.05 = 0.80$. Both routes agree.",
+        "math": "0.20+0.15+0.10+0.15+0.10+0.05+0.05 = 0.80"
+      }
+    ],
+    "answer": "$P(A \\cup B \\cup C) = 0.80$ and the probability that none of the three events occurs is $0.20$. Note that the three events are not mutually exclusive, since every pairwise intersection is positive, so plain addition of 0.5, 0.4 and 0.3 would have produced the impossible value 1.2."
+  },
+  "procedure": {
+    "title": "How to answer the standard axioms-and-events question",
+    "steps": [
+      "Write down the sample space and check it is exhaustive and has no duplicates. If the outcomes are not equally likely, do not count them; use the given probabilities or a distribution.",
+      "Translate each phrase into set notation. 'A or B' is a union. 'A and B' is an intersection. 'A but not B' is $A \\cap B^{c}$. 'At least one' is a union, and its complement 'none' is usually the cheaper computation.",
+      "Decide which rule the question is asking about by looking for the keyword: 'cannot happen together' or 'at most one' signals mutually exclusive; 'independent' or 'does not affect' signals the product rule; nothing at all signals you must use the general addition rule with an unknown overlap.",
+      "Use $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$ as the default and set the last term to zero only when you have argued exclusivity. This single habit prevents the most common error on the topic.",
+      "For three or more events use inclusion and exclusion with alternating signs, single minus pair plus triple, and count the terms: three singles, three pairs, one triple for three events.",
+      "Whenever 'at least one' appears, compute the complement instead: $1 - P(\\text{none})$, and for independent trials $P(\\text{none}) = \\prod (1 - p_i)$.",
+      "Check the answer for the three sanity conditions: it lies in $[0,1]$; every union is at least as large as each of its parts; and a union of mutually exclusive events is at most 1."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Adding probabilities of events that are not mutually exclusive.",
+      "engineered": "The question gives $P(A) = 0.6$ and $P(B) = 0.7$ and asks for $P(A \\cup B)$, offering 1.3 as one option. 1.3 is impossible, yet it is exactly what plain addition produces, and readers who do not pause at a probability above 1 select it.",
+      "fix": "Any union answer above 1 is automatically wrong, and it also tells you the events overlap. Subtract the intersection. If the intersection is not given, the union is not determined: only a bound can be stated, namely at least 0.7 and at most 1."
+    },
+    {
+      "trap": "Multiplying probabilities of mutually exclusive events.",
+      "engineered": "Two events are described as mutually exclusive with $P(A) = 0.3$ and $P(B) = 0.4$, and the options include $0.12$ for $P(A \\cap B)$ alongside $0$. The product 0.12 is engineered from the two numbers in the question and looks like the 'independent' formula applied correctly.",
+      "fix": "Mutually exclusive means the intersection is empty, so $P(A \\cap B) = 0$ by definition. Multiply only when the word independent appears or when a physical argument justifies it."
+    },
+    {
+      "trap": "Assuming independence from the absence of a stated relationship.",
+      "engineered": "A question gives marginal probabilities only and asks for the chance of both, offering the product as the answer. Nothing in the data licenses the product, and the product is placed first because it is the only number that can be computed from what is shown.",
+      "fix": "If the question does not say independent and gives no conditional probabilities, the joint probability is not determined. Say so, or bound it by $\\max(0, P(A)+P(B)-1) \\le P(A \\cap B) \\le \\min(P(A), P(B))$."
+    },
+    {
+      "trap": "Confusing 'at least one' with 'exactly one'.",
+      "engineered": "Two independent trials succeed with probability 0.5 each, and the options for 'at least one success' include 0.5, obtained as $2 \\times 0.5 \\times 0.5 = 0.5$, which is the probability of exactly one success. The two phrases differ by the case where both succeed.",
+      "fix": "For 'at least one', go through the complement: $1 - 0.5^2 = 0.75$. For 'exactly one', add the two orderings: $0.5 \\times 0.5 + 0.5 \\times 0.5 = 0.5$. Write the phrase you are computing above the arithmetic."
+    },
+    {
+      "trap": "Believing mutually exclusive events are independent because they 'do not affect' each other.",
+      "engineered": "An option states that disjoint events with positive probability are independent, phrased as 'since one excludes the other, the outcome of one is irrelevant to the other'. The wording borrows the intuition of independence while describing the opposite.",
+      "fix": "Exclusivity is maximal dependence: if $A$ happens, $P(B \\mid A) = 0$, whereas independence would demand $P(B \\mid A) = P(B) > 0$. So positive-probability disjoint events are never independent."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A and B are independent with $P(A) = 0.4$ and $P(B) = 0.3$. What is $P(A \\cup B)$?",
+      "options": [
+        "0.70",
+        "0.58",
+        "0.12",
+        "0.82"
+      ],
+      "answer": 1,
+      "solution": "$P(A \\cap B) = 0.4 \\times 0.3 = 0.12$, so the union is $0.4 + 0.3 - 0.12 = 0.58$. Option A is plain addition ignoring the overlap and option C is the intersection instead of the union."
+    },
+    {
+      "q": "Three independent components each work with probability 0.9. What is the probability that at least one works?",
+      "options": [
+        "0.999",
+        "0.729",
+        "0.271",
+        "0.3"
+      ],
+      "answer": 0,
+      "solution": "The complement is that all three fail, which has probability $0.1^3 = 0.001$. So the answer is $1 - 0.001 = 0.999$. Option B is all three working and option C is the probability that at least one fails."
+    },
+    {
+      "q": "If $A$ and $B$ are mutually exclusive with $P(A) = 0.25$ and $P(B) = 0.35$, which statement is true?",
+      "options": [
+        "$P(A \\cap B) = 0.0875$ and they are independent",
+        "$P(A \\cup B) = 0.60$ and they are not independent",
+        "$P(A \\cup B) = 0.60$ and they are independent",
+        "$P(A \\mid B) = 0.25$"
+      ],
+      "answer": 1,
+      "solution": "Disjoint events add without subtraction, giving 0.60. They are dependent because $P(A \\mid B) = 0$, not 0.25, so the option pairing the correct union with independence is the trap."
+    },
+    {
+      "q": "A fair die is rolled. Let $A$ be 'the roll is even' and $B$ be 'the roll is at most 3'. What is $P(A \\cup B)$?",
+      "options": [
+        "1",
+        "5/6",
+        "2/3",
+        "1/2"
+      ],
+      "answer": 1,
+      "solution": "$A = \\{2,4,6\\}$ so $P(A) = 3/6$, $B = \\{1,2,3\\}$ so $P(B) = 3/6$, and $A \\cap B = \\{2\\}$ so $P(A \\cap B) = 1/6$. Then $3/6 + 3/6 - 1/6 = 5/6$. Option A is plain addition, which overcounts the outcome 2."
+    }
+  ]
+}

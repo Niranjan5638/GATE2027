@@ -1,0 +1,193 @@
+{
+  "id": "cs.s08.t05-memory-management-and-virtual-memory",
+  "title": "Memory management and virtual memory",
+  "whatItIs": [
+    "A running program needs somewhere to keep what it is working on, and that somewhere is a small, shared, fast pool of storage. Several programs are usually alive at once, each believing it has room of its own, and none of them can be trusted to stay inside a line it was given. Memory management is the part of the operating system, plus a little hardware, that hands out room, keeps the occupants apart, and takes room back.",
+    "The neat trick that makes this practical is that the addresses a program uses are not the addresses of real memory. Each program is given a private, imaginary range of addresses, and something underneath translates every access from that private number to a real one. The program never learns where it truly sits, and can therefore be moved, grown, or pushed out to disk without noticing.",
+    "The simplest arrangement gives each process one contiguous run of real memory. With fixed-size partitions that run is a whole number of partitions, so a process smaller than its partition wastes the remainder, which is called internal fragmentation. With variable-size partitions the run is cut to fit exactly, but holes of the wrong size accumulate between processes, which is called external fragmentation, and the cure is either compaction, which means shifting processes around, or giving up on contiguity.",
+    "Giving up on contiguity gives paging. Real memory is cut into fixed frames, the imaginary space is cut into pages of the same size, and any page may sit in any frame. A per-process page table records which frame holds which page, and the hardware splits every address into a page number and an offset, looks up the frame, and joins them back. Because the table is consulted on every single access, a small fast cache of recent translations sits beside the processor; it is the translation lookaside buffer, and its hit ratio is the number that decides how much the translation actually costs.",
+    "Nothing forces all of a process to be in memory at once, which is demand paging. Each page-table entry carries a valid bit; touching a page whose bit is clear traps to the operating system, which finds a free frame or evicts a page to make one, reads the page in from disk, fixes the table and restarts the instruction. Choosing the victim is page replacement, and the standard policies are FIFO, LRU and the unrealisable optimal policy that evicts whatever will not be used for longest. When processes spend more time waiting for pages than computing, the machine is thrashing, and the fix is to run fewer of them.",
+    "The questions on this topic are short calculations with long consequences: how many bits of an address are offset, how large a page table is, what effective access time a given hit ratio buys, and how many faults a reference string produces under two policies. Almost every mark is lost on units and on off-by-one errors in bit counts rather than on the idea."
+  ],
+  "analogy": {
+    "title": "A hotel that renumbers its rooms",
+    "text": "A hotel has real rooms numbered 101 to 140, but no guest is ever told a real number. Each guest is handed a private list that says 'your room 1, your room 2, your room 3', and the receptionist keeps the sheet that maps each guest's private numbers onto real ones. Guest A's private room 1 may be real room 117, and guest B's private room 1 may be real room 103, so both can believe they started at 1 without colliding. When a guest goes out for the day, the hotel can move their belongings to another real room and simply rewrite the sheet; the guest comes back, says 'room 2' as always, and never knows. The receptionist keeps a sticky note of the last few mappings because the same guest asks for the same room over and over, and reading the sticky note is much faster than opening the ledger. If a guest asks for a room whose contents have been sent to the basement store, the receptionist fetches the box up, which takes ages, and that is a page fault."
+  },
+  "diagram": {
+    "kind": "sim",
+    "component": "paging",
+    "caption": "A paging simulation. Set the reference string to 1,2,3,4,1,2,5,1,2,3,4,5, set the number of frames to 3, and step through it with FIFO. Note where each fault occurs and which frame is overwritten. Then switch to LRU with the same three frames and watch the fault count change. Finally raise the frame count to 4 and run FIFO again: the count goes up rather than down, which is the anomaly you are looking for. Watch the frame boxes and the fault counter, not the reference string.",
+    "params": {
+      "frames": 3,
+      "algorithm": "FIFO",
+      "referenceString": [
+        1,
+        2,
+        3,
+        4,
+        1,
+        2,
+        5,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "pageSize": 1024
+    }
+  },
+  "formal": {
+    "definition": "Paging divides a virtual address space of size $2^{v}$ bytes into pages of size $P = 2^{p}$ bytes and physical memory into frames of the same size. A virtual address is the pair (page number, offset), and the page table of a process maps page number $i$ to the frame holding it. A translation lookaside buffer of $h$ hit ratio is consulted first. Under demand paging with page-fault rate $p$, a memory access either completes normally at cost $m$ or faults and costs the fault service time $s$; the average is the effective access time.",
+    "formulas": [
+      {
+        "name": "Splitting the address",
+        "latex": "\\text{offset bits} = \\log_2 P, \\qquad \\text{VPN bits} = \\log_2 V - \\log_2 P",
+        "note": "For a 4 KB page the offset is 12 bits, since $2^{12} = 4096$; with a 32-bit virtual address the page number is the remaining 20 bits. The offset is never translated, which is why page size must be a power of two."
+      },
+      {
+        "name": "Effective access time with a TLB",
+        "latex": "\\text{EMAT} = h\\,(t + m) + (1-h)\\,(t + 2m)",
+        "note": "Here $t$ is the TLB lookup time, $m$ the memory access time, and $h$ the fraction of accesses whose translation is already cached. On a hit the data costs one memory access; on a miss the table costs one more. The TLB is probed on every access, so $t$ appears in both terms."
+      },
+      {
+        "name": "Effective access time with page faults",
+        "latex": "\\text{EAT} = (1-p)\\,m + p\\,s, \\qquad p < \\frac{m_a - m}{s - m}",
+        "note": "With fault rate $p$ and fault service time $s$. The inequality is the condition for paging to cost less than a stated acceptable access time $m_a$; because $s$ is in milliseconds and $m$ in nanoseconds, only a fault rate below roughly one in a million keeps the average near $m$."
+      },
+      {
+        "name": "Page table size",
+        "latex": "\\text{entries} = 2^{\\text{VPN bits}}, \\qquad \\text{bytes} = \\text{entries} \\times e",
+        "note": "With $e$ bytes per entry. One entry is needed per page, not per byte: a 32-bit space with 4 KB pages needs $2^{20}$ entries, and with 4-byte entries that is 4 MB of table per process, which is the reason for multi-level tables."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Part (a): a processor has a TLB with a hit ratio of 0.8, a TLB lookup costing 20 ns, and memory access costing 100 ns. Find the effective memory access time, and compare it with the same machine without a TLB. Part (b): with three frames and the reference string 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5, count the page faults under FIFO and under LRU, and say what happens under FIFO with four frames.",
+    "steps": [
+      {
+        "text": "Part (a). On a hit, the TLB is consulted and then memory is read once: 20 + 100 = 120 ns. On a miss the TLB is still consulted, then the page table is read, then the data: 20 + 100 + 100 = 220 ns.",
+        "math": "t_{\\text{hit}} = 20+100 = 120\\text{ ns},\\qquad t_{\\text{miss}} = 20+2(100) = 220\\text{ ns}"
+      },
+      {
+        "text": "Weight by the hit ratio: 0.8 of the accesses cost 120 ns and 0.2 cost 220 ns. So 0.8 x 120 = 96 and 0.2 x 220 = 44, and the sum is 140 ns. Without a TLB every access needs the page table and then the data, which is 200 ns, so the buffer saves 60 ns per access here.",
+        "math": "\\text{EMAT} = 0.8(120) + 0.2(220) = 96 + 44 = 140\\text{ ns}"
+      },
+      {
+        "text": "Part (b). FIFO with three frames. Reference 1 faults into an empty frame; 2 faults; 3 faults, and now the frames are full. Reference 4 faults and replaces 1, the oldest arrival.",
+        "math": "1F,\\;2F,\\;3F,\\;4F \\Rightarrow \\text{frames } \\{4,2,3\\}"
+      },
+      {
+        "text": "Reference 1 faults again and replaces 2, the next oldest. Reference 2 faults and replaces 3. Reference 5 faults and replaces 4. That is seven faults in the first seven references, and the frames now hold 5, 1, 2.",
+        "math": "1F \\to \\{4,1,3\\},\\; 2F \\to \\{4,1,2\\},\\; 5F \\to \\{5,1,2\\}"
+      },
+      {
+        "text": "References 1 and 2 are now hits, since both are in frames. Reference 3 faults and replaces 1, the oldest arrival still present. Reference 4 faults and replaces 2. Reference 5 is a hit. Total faults: the first seven, plus 3 and 4, giving 9 faults out of 12 references.",
+        "math": "\\text{FIFO faults} = 7 + 2 = 9"
+      },
+      {
+        "text": "LRU with three frames. The first three references fault, then 4 evicts 1 because 1 was used least recently, then 1 evicts 2, then 2 evicts 3, then 5 evicts 4 — seven faults again. After that, 1 and 2 are hits.",
+        "math": "1F,2F,3F,4F \\to \\{2,3,4\\},\\; 1F \\to \\{3,4,1\\},\\; 2F \\to \\{4,1,2\\},\\; 5F \\to \\{1,2,5\\}"
+      },
+      {
+        "text": "Under LRU the last three references are 3, 4 and 5, and none of them is in the frames, so all three fault. The count is 7 + 3 = 10, one worse than FIFO on this string. LRU is the better policy in general; it simply loses here because the string is short and adversarial.",
+        "math": "\\text{LRU faults} = 10"
+      },
+      {
+        "text": "Now FIFO with four frames. The first four references fault and fill the frames with 1, 2, 3, 4. References 1 and 2 are then hits, so the count is still 4 after six references. Reference 5 faults and evicts 1; then 1, 2, 3 and 4 each fault in turn, each evicting the oldest arrival present, and the final 5 faults as well.",
+        "math": "1F,2F,3F,4F \\to \\{1,2,3,4\\};\\; 1,2 \\text{ hit};\\; 5F \\to \\{5,2,3,4\\};\\; 1F \\to \\{5,1,3,4\\};\\; \\ldots \\Rightarrow 10"
+      },
+      {
+        "text": "Four frames give 10 faults while three frames gave 9. More memory produced more faults, which cannot happen with LRU or the optimal policy but can with FIFO, because FIFO is not a stack algorithm: the set of pages held with three frames is not necessarily a subset of the set held with four. This is Belady's anomaly.",
+        "math": "\\text{FIFO}: 3 \\text{ frames} \\to 9, \\quad 4 \\text{ frames} \\to 10"
+      }
+    ],
+    "answer": "Part (a): the effective access time is 140 ns with the buffer against 200 ns without it. Part (b): FIFO gives 9 faults and LRU gives 10 on three frames, and FIFO with four frames gives 10, so this string exhibits Belady's anomaly."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Identify which of the four calculations is being asked. Offset bits and page-table size are pure bit arithmetic; effective access time is a weighted average; a fault count is a simulation; fragmentation is a definition. Do not start writing until you have named it.",
+      "For bit arithmetic, convert the page size to a power of two first and write the exponent down as the offset width. A 4 KB page is 12 offset bits, an 8 KB page is 13. Then subtract from the address width to get the page number width, and raise 2 to that power for the entry count.",
+      "For a page table, ask whether the question means the number of entries, the bytes per table, or the bytes per process including all levels. One entry per page is the rule; multiply by the entry size only when bytes are wanted.",
+      "For effective access time with a TLB, draw two lines, one for a hit and one for a miss, and price each separately before weighting. The TLB lookup goes in both lines. Then check the answer lies between the hit cost and the miss cost — if it does not, the weights were swapped.",
+      "For a fault count, draw one column per frame and one row per reference, and write the reference in the frame box you place it in. For FIFO keep a separate arrow marking the oldest frame and move the arrow, never the boxes. For LRU, move the used page to the most-recent end of your list every time it is referenced, whether or not it faults.",
+      "Count faults as you go, in a running total, rather than counting rows afterwards. A hit never changes the frame contents but does change the LRU order, and forgetting that is the commonest simulation error.",
+      "If the question asks about more frames, rerun rather than reasoning by analogy. Belady's anomaly means the count may rise, so an assumption that more frames must help is not merely risky, it can be exactly wrong.",
+      "Finally, answer in the unit asked for — nanoseconds, number of faults, bits or bytes — and state the policy alongside the number, because a fault count without its policy means nothing."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Leaving the TLB lookup out of the miss path in the effective access time.",
+      "engineered": "The option is computed as 0.8 x 120 + 0.2 x 200 = 136 ns, or as 0.8 x 100 + 0.2 x 200 = 120 ns. Both are built from the same numbers as the correct answer and differ by one lookup, so they look like arithmetic slips rather than modelling slips.",
+      "fix": "The buffer is probed before anything else on every access, hit or miss. Write the miss path as lookup plus table plus data, three terms, and the hit path as lookup plus data, two terms. Correct answer for the numbers above is 140 ns."
+    },
+    {
+      "trap": "Assuming that giving a process more frames can never increase its fault count.",
+      "engineered": "A question supplies a reference string, gives counts for three frames, and asks for the count with four, offering a number smaller than the three-frame count as the obvious option. With FIFO the truth can be larger.",
+      "fix": "Only stack algorithms, which include LRU and the optimal policy, guarantee that more frames never hurt. FIFO does not, and Belady's anomaly is exactly that counterexample. If the policy is FIFO and frames are added, simulate."
+    },
+    {
+      "trap": "Swapping internal and external fragmentation.",
+      "engineered": "The options pair the two names with the two causes in both possible orders, and both read fluently. Fixed partitions and paging waste inside an allocated block; variable partitions leave unusable gaps between blocks.",
+      "fix": "Internal means the waste is inside the piece you were given, so it happens whenever allocation is in fixed units: fixed partitions, and the last page of a file. External means the free space exists but is scattered in gaps too small to use: variable partitions. Paging has internal fragmentation only, and no external fragmentation at all."
+    },
+    {
+      "trap": "Using the page size where the number of offset bits belongs.",
+      "engineered": "For a 4 KB page the paper offers 4096 bits of offset next to 12 bits, and the follow-up page-table size question then gives an absurd answer that students accept because they have already committed to the first number.",
+      "fix": "Offset width is the exponent, not the size: $2^{12} = 4096$, so 12 bits. Write the equation rather than the answer, and check that offset bits plus page-number bits equals the address width exactly."
+    },
+    {
+      "trap": "Treating a page fault as a change of page-table entry only, ignoring that the instruction restarts.",
+      "engineered": "An option says the faulting instruction continues from where it stopped. On a fault the instruction has not completed, so after the page is loaded the processor re-executes it from the beginning; that difference is why the fault must be restartable.",
+      "fix": "A fault is not an interrupt at an arbitrary point: it happens on a specific access, before the access takes effect, and the instruction is restarted afterwards. Keep that in mind when a question asks what happens to the program counter."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A TLB has hit ratio 0.9, lookup time 10 ns, and memory access time 100 ns. What is the effective memory access time?",
+      "options": [
+        "110 ns",
+        "119 ns",
+        "120 ns",
+        "200 ns"
+      ],
+      "answer": 2,
+      "solution": "Hit path 10 + 100 = 110 ns; miss path 10 + 200 = 210 ns. EMAT = 0.9(110) + 0.1(210) = 99 + 21 = 120 ns. Option B comes from leaving the lookup out of the miss path, and option D is the time with no TLB at all."
+    },
+    {
+      "q": "A 32-bit virtual address space uses 4 KB pages and 4-byte page-table entries, with a single-level table. How large is one page table?",
+      "options": [
+        "4 KB",
+        "1 MB",
+        "4 MB",
+        "16 MB"
+      ],
+      "answer": 2,
+      "solution": "Offset bits = log2 4096 = 12, so page number bits = 32 - 12 = 20, giving 2^20 = 1,048,576 entries. At 4 bytes each that is 4,194,304 bytes = 4 MB. Option A is the page size, which is the entry count mistaken for bytes per entry."
+    },
+    {
+      "q": "With three frames and the reference string 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5, how many page faults occur under FIFO?",
+      "options": [
+        "7",
+        "8",
+        "9",
+        "10"
+      ],
+      "answer": 2,
+      "solution": "The first seven references all fault, leaving frames 5, 1, 2. Then 1 and 2 hit, 3 faults and evicts 1, 4 faults and evicts 2, and 5 hits. Total 9. Option D is the LRU count for the same string, which is one higher here."
+    },
+    {
+      "q": "Which page-replacement policy can suffer Belady's anomaly?",
+      "options": [
+        "LRU",
+        "FIFO",
+        "Optimal",
+        "Every policy, because it is a property of the reference string"
+      ],
+      "answer": 1,
+      "solution": "FIFO is not a stack algorithm, so the set of pages it holds with n frames need not be contained in the set held with n+1 frames, and the fault count can rise. LRU and Optimal are stack algorithms and cannot exhibit it. Option D is the attractive wrong idea: the anomaly is a property of the policy, demonstrated on a string."
+    }
+  ]
+}

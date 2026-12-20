@@ -1,0 +1,260 @@
+{
+  "id": "da.s06.t14-dimensionality-reduction-principal-component-analysis",
+  "title": "dimensionality reduction, principal component analysis",
+  "whatItIs": [
+    "Data often arrives with far more columns than you can draw or reason about: a photograph is thousands of numbers, a customer record is dozens. Dimensionality reduction means replacing those many columns with a few new ones that carry most of the same information. The new columns are not a subset of the old ones; they are combinations, built so that a small number of them captures the variation that the original columns had.",
+    "The usual reason to do it is that most of that variation is redundant. Height in centimetres and height in inches are two columns carrying one fact. Two columns that move together can be replaced by one that moves with them plus a small leftover. Principal component analysis is the standard way of finding the directions in which the data actually spread, and of measuring how much of the spread each direction accounts for.",
+    "The picture is a cloud of points in $d$ dimensions. Its shape is an ellipsoid: long in some directions and short in others. The first principal component is the direction of the longest axis of that ellipsoid. The second is the longest direction perpendicular to the first, and so on. Projecting the points onto the first few axes and discarding the rest is the reduction: you keep the long axes, where the data varies, and throw away the short ones, where it barely moves.",
+    "The arithmetic comes from the covariance matrix, a $d \\times d$ table whose diagonal holds the variance of each column and whose off-diagonal entries hold how strongly two columns move together. The axes of the ellipsoid are the eigenvectors of that matrix, and the length of each axis squared is its eigenvalue. Sorting the eigenvalues from largest to smallest sorts the components from most to least informative, and the share of total variance carried by a component is its eigenvalue divided by the sum of all the eigenvalues.",
+    "Three habits decide whether the answer is sensible. Always subtract the column means before computing anything, or the first component will simply point at the mean instead of at the spread. Standardise the columns when they are measured in different units, because a column in rupees has a variance thousands of times larger than a column in years and will otherwise own the first component by default. And remember that the components are uncorrelated but not independent, and that the directions come with a sign that is arbitrary: an eigenvector and its negative describe the same axis.",
+    "What PCA does not do is look at any label. It is unsupervised, so it keeps the directions of greatest spread, and the direction of greatest spread is not necessarily the direction that separates two classes. It is also a linear method: a curved manifold gets flattened rather than unrolled. Its main uses are compression, denoising, visualisation in two dimensions, and removing the near-duplicate columns that make a regression unstable."
+  ],
+  "analogy": {
+    "title": "Photographing a crowd from the one angle that shows the most",
+    "text": "A wedding party is standing in a loose group on a lawn, and you have one photograph to describe the shape of the group. From some angles the group looks like a narrow line, everyone hidden behind everyone else; from one particular angle it looks as wide as it really is. That best angle is the first principal component — the direction in which the group is most spread out. A second photograph taken at right angles to the first captures whatever spread is left, which is usually much less. Two photographs from those two angles describe the group almost completely, and the hundreds of other angles you could have chosen would each have shown a squashed version of the same thing. If one person stands far off to the side, the best angle tilts toward them, which is why a single outlier can rotate the whole picture."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "From the data table to a reduced set of columns: centre, measure covariance, take eigenvectors, order by eigenvalue, keep the largest few.",
+    "nodes": [
+      {
+        "id": "data",
+        "label": "Data table",
+        "note": "n rows, d columns",
+        "group": "key"
+      },
+      {
+        "id": "centre",
+        "label": "Centre and scale",
+        "note": "subtract means, standardise if units differ",
+        "group": "key"
+      },
+      {
+        "id": "cov",
+        "label": "Covariance matrix",
+        "note": "d x d, variances on the diagonal",
+        "group": "key"
+      },
+      {
+        "id": "eig",
+        "label": "Eigenvectors",
+        "note": "the axes of the cloud",
+        "group": "key"
+      },
+      {
+        "id": "val",
+        "label": "Eigenvalues",
+        "note": "variance along each axis",
+        "group": "key"
+      },
+      {
+        "id": "order",
+        "label": "Order by size",
+        "note": "largest eigenvalue first",
+        "group": "key"
+      },
+      {
+        "id": "proj",
+        "label": "Project",
+        "note": "dot each row with the kept axes"
+      },
+      {
+        "id": "keep",
+        "label": "Keep m of d",
+        "note": "explained variance ratio decides m"
+      }
+    ],
+    "edges": [
+      {
+        "from": "data",
+        "to": "centre",
+        "label": "prepare"
+      },
+      {
+        "from": "centre",
+        "to": "cov",
+        "label": "measure spread"
+      },
+      {
+        "from": "cov",
+        "to": "eig",
+        "label": "solve"
+      },
+      {
+        "from": "cov",
+        "to": "val",
+        "label": "solve"
+      },
+      {
+        "from": "val",
+        "to": "order",
+        "label": "sort"
+      },
+      {
+        "from": "eig",
+        "to": "proj",
+        "label": "the axes used"
+      },
+      {
+        "from": "order",
+        "to": "keep",
+        "label": "how many"
+      },
+      {
+        "from": "keep",
+        "to": "proj",
+        "label": "m axes"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "Let $X$ be an $n \\times d$ data matrix whose columns have been centred to mean zero, and let $\\Sigma = \\frac{1}{n-1} X^{\\top} X$ be its $d \\times d$ covariance matrix. Principal component analysis finds an orthonormal set of directions $u_1, \\dots, u_d$, the eigenvectors of $\\Sigma$, ordered so that their eigenvalues $\\lambda_1 \\ge \\lambda_2 \\ge \\dots \\ge \\lambda_d \\ge 0$ decrease. The $j$-th principal component of a row $x$ is the scalar $z_j = u_j^{\\top} x$, the coordinate of $x$ along that axis. Keeping the first $m$ components replaces each row by $m$ numbers instead of $d$, and the fraction of total variance retained is the sum of the first $m$ eigenvalues divided by the sum of all of them.",
+    "formulas": [
+      {
+        "name": "Covariance matrix",
+        "latex": "\\Sigma = \\frac{1}{n-1}\\sum_{i=1}^{n} (x_i - \\bar{x})(x_i - \\bar{x})^{\\top}",
+        "note": "Symmetric, with the variance of column j on the diagonal at position (j,j) and the covariance of columns j and k off the diagonal. Centring first is what makes the diagonal a variance rather than a second moment about zero."
+      },
+      {
+        "name": "Principal axes",
+        "latex": "\\Sigma u_j = \\lambda_j u_j, \\qquad u_j^{\\top} u_k = 0 \\ \\text{for} \\ j \\neq k",
+        "note": "The eigenvectors are the axes of the ellipsoid and the eigenvalues are the variances along them. Because $\\Sigma$ is symmetric, the axes can always be chosen mutually perpendicular."
+      },
+      {
+        "name": "Explained variance ratio",
+        "latex": "\\mathrm{EVR}(m) = \\frac{\\sum_{j=1}^{m} \\lambda_j}{\\sum_{j=1}^{d} \\lambda_j}",
+        "note": "The denominator is the trace of $\\Sigma$, the total variance of all columns. This is the number quoted when a question asks how much information the reduction kept."
+      },
+      {
+        "name": "Reconstruction and its error",
+        "latex": "\\hat{x} = \\sum_{j=1}^{m} z_j u_j, \\qquad \\lVert x - \\hat{x} \\rVert^{2} = \\sum_{j=m+1}^{d} z_j^{2}",
+        "note": "Dropping a component costs exactly the squared length of the row along that axis. The expected loss per row is the sum of the discarded eigenvalues."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A two-feature dataset has covariance matrix $\\Sigma = \\begin{bmatrix} 4 & 3 \\\\ 3 & 4 \\end{bmatrix}$, the columns having already been centred. Find both eigenvalues, the first principal component, and the fraction of variance it retains. Then project the point $(2, 4)$ onto the first component, reconstruct it, and verify the reconstruction error against the discarded variance.",
+    "steps": [
+      {
+        "text": "Read off the two summaries of the matrix. The trace is the sum of the diagonal entries, 4 + 4 = 8, and it equals the sum of the eigenvalues. The determinant is 4 x 4 - 3 x 3 = 16 - 9 = 7, and it equals the product of the eigenvalues.",
+        "math": "\\mathrm{tr}\\,\\Sigma = 8, \\qquad \\det \\Sigma = 7"
+      },
+      {
+        "text": "The characteristic equation is lambda squared minus the trace times lambda plus the determinant, set to zero: lambda^2 - 8 lambda + 7 = 0. This factorises as (lambda - 7)(lambda - 1) = 0, so the eigenvalues are 7 and 1. Their sum is 8 and their product is 7, matching step 1.",
+        "math": "\\lambda^{2} - 8\\lambda + 7 = 0 \\;\\Rightarrow\\; \\lambda_1 = 7,\\ \\lambda_2 = 1"
+      },
+      {
+        "text": "Find the eigenvector for the larger eigenvalue 7. Subtract 7 from the diagonal: the first row becomes (4 - 7, 3) = (-3, 3). The equation (-3)x + 3y = 0 gives y = x, so the eigenvector points along (1, 1). Normalising it to unit length divides by the square root of 2, giving 0.7071 in each coordinate.",
+        "math": "u_1 = \\frac{1}{\\sqrt{2}}\\begin{bmatrix} 1 \\\\ 1 \\end{bmatrix} = \\begin{bmatrix} 0.7071 \\\\ 0.7071 \\end{bmatrix}"
+      },
+      {
+        "text": "Check with the second eigenvalue. Subtract 1 from the diagonal: the first row becomes (3, 3), whose equation 3x + 3y = 0 gives y = -x, so the second axis is (1, -1) normalised. It is perpendicular to the first, as symmetry guarantees.",
+        "math": "u_2 = \\begin{bmatrix} 0.7071 \\\\ -0.7071 \\end{bmatrix}, \\qquad u_1^{\\top} u_2 = 0"
+      },
+      {
+        "text": "The first component retains 7 of the total 8 units of variance, so the explained variance ratio is 7/8 = 0.875, or 87.5%. The second component keeps the remaining 1/8 = 12.5%.",
+        "math": "\\mathrm{EVR}(1) = \\frac{7}{7 + 1} = 0.875"
+      },
+      {
+        "text": "Project the point (2, 4). The coordinate along the first axis is the dot product 0.7071 x 2 + 0.7071 x 4 = 1.4142 + 2.8284 = 4.2426.",
+        "math": "z_1 = u_1^{\\top} x = 0.7071(2) + 0.7071(4) = 4.2426"
+      },
+      {
+        "text": "Reconstruct by multiplying the coordinate back by the axis: 4.2426 x 0.7071 = 3.0000 in each coordinate, so the reconstruction is (3, 3). The error vector is (2 - 3, 4 - 3) = (-1, 1), whose squared length is 1 + 1 = 2.",
+        "math": "\\hat{x} = 4.2426\\begin{bmatrix} 0.7071 \\\\ 0.7071 \\end{bmatrix} = \\begin{bmatrix} 3 \\\\ 3 \\end{bmatrix}, \\qquad \\lVert x - \\hat{x} \\rVert^{2} = 2"
+      },
+      {
+        "text": "Verify the error the other way. The squared length of the point is 4 + 16 = 20 and the squared coordinate along the kept axis is 4.2426 squared = 18.0, so the leftover is 20 - 18 = 2, exactly the error computed from the reconstruction. The component dropped was the coordinate along (1,-1)/root 2, which is (2 - 4)/1.4142 = -1.4142, and its square is 2.",
+        "math": "\\lVert x \\rVert^{2} - z_1^{2} = 20 - 18 = 2, \\qquad z_2^{2} = (-1.4142)^{2} = 2"
+      }
+    ],
+    "answer": "The eigenvalues are 7 and 1, so the first principal component is $0.7071 x_1 + 0.7071 x_2$ — the direction along which the two features agree — and it retains 7/8 = 87.5% of the total variance. The point (2,4) projects to 4.2426, reconstructs as (3,3), and loses a squared distance of exactly 2, which is both the square of its dropped second coordinate and the difference between its squared length 20 and the retained 18."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Write the covariance matrix as given, or compute it from the data by centring each column first. If the question gives raw sums rather than a matrix, subtract the mean before squaring anything.",
+      "Get the eigenvalues from trace and determinant, not from expanding the polynomial from scratch. Trace equals the sum and determinant equals the product, which gives you a free check on any pair of roots you find.",
+      "For a 2x2 matrix the roots are the solutions of lambda squared minus trace times lambda plus determinant equals zero, so they are (trace plus or minus the square root of (trace squared minus four times determinant)) divided by two.",
+      "Take the larger eigenvalue first and solve (Sigma minus lambda I)u = 0 for its eigenvector. Normalise to unit length, and keep the square root of 2 as a decimal to four places, 0.7071.",
+      "Report the component as a linear combination with those coefficients, in the order of the original features, and say which feature it leans toward. A component that loads equally on both means the two features move together.",
+      "Compute the explained variance ratio as the largest eigenvalue divided by the sum of all eigenvalues, which is the trace. Report it as a fraction and as a percentage, because questions ask for either.",
+      "To project a point, dot it with the unit eigenvector. To reconstruct, multiply the projection by the same vector. Check that the reconstruction lies on the line through the origin in that direction.",
+      "Verify with the error identity: squared length of the point minus the square of the retained coordinate equals the sum of the squares of the discarded coordinates. If it does not match, your eigenvector is not normalised."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Running PCA on uncentred data.",
+      "engineered": "The question gives a covariance-like matrix built as the average of x times x transpose without subtracting means, and offers a first component that points toward the mean of the data rather than along its spread.",
+      "fix": "Centre every column before forming the matrix. If the matrix you are handed already has variances on the diagonal, it is centred; if the diagonal is much larger than the spreads you can see in the data, it is not."
+    },
+    {
+      "trap": "Not standardising when the columns have different units.",
+      "engineered": "One column is in thousands of rupees and another in years; the first component comes out almost purely the first column, and an option states that this is the dominant direction of variation.",
+      "fix": "It is the dominant direction of variance, not necessarily of information. Standardise to unit variance when units differ, and say so explicitly, because the two answers differ."
+    },
+    {
+      "trap": "Reporting the eigenvalue as the explained variance.",
+      "engineered": "With eigenvalues 7 and 1 the options include 7 and 0.875, and 7 looks like the answer to \"how much variance is retained\".",
+      "fix": "The eigenvalue is an amount of variance in the units of the data squared; the ratio is the eigenvalue over the trace. Always divide by the sum of all eigenvalues before quoting a proportion."
+    },
+    {
+      "trap": "Forgetting to normalise the eigenvector.",
+      "engineered": "The vector (1,1) and the vector (0.7071, 0.7071) both solve the eigenvector equation, and the unnormalised one is offered as the principal component. Projecting with it inflates every coordinate by root 2.",
+      "fix": "Divide by the length. A principal component is a direction, so it must be a unit vector; if your projections are larger than the coordinates of the point, the vector is not normalised."
+    },
+    {
+      "trap": "Assuming the components that carry the most variance are the ones that separate the classes.",
+      "engineered": "A two-class dataset where the classes differ along the low-variance direction is projected onto the first component, and the option says the classes are now better separated.",
+      "fix": "PCA never looks at labels. It keeps the largest spread, which may be the direction in which both classes vary together. When the goal is separation, a supervised method is the right tool."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A centred two-feature covariance matrix is [[5, 4], [4, 5]]. What is its largest eigenvalue?",
+      "options": [
+        "5",
+        "9",
+        "1",
+        "4"
+      ],
+      "answer": 1,
+      "solution": "Trace = 5 + 5 = 10 and determinant = 25 - 16 = 9, so the roots solve lambda^2 - 10 lambda + 9 = 0, giving 9 and 1. The larger is 9. Option A is a diagonal entry and option D is the off-diagonal one."
+    },
+    {
+      "q": "For the matrix in the worked example, what fraction of total variance does the second component retain?",
+      "options": [
+        "0.125",
+        "0.5",
+        "0.875",
+        "1"
+      ],
+      "answer": 0,
+      "solution": "The eigenvalues are 7 and 1, whose sum is 8. The second component retains 1/8 = 0.125, and the first retains 7/8 = 0.875. The two ratios add to 1, which is a quick check."
+    },
+    {
+      "q": "The point (2, 4) is projected onto the unit vector (0.7071, 0.7071) and reconstructed. What is the squared reconstruction error?",
+      "options": [
+        "0",
+        "2",
+        "4",
+        "18"
+      ],
+      "answer": 1,
+      "solution": "The projection is 0.7071(2) + 0.7071(4) = 4.2426, and the reconstruction is 4.2426(0.7071, 0.7071) = (3, 3). The error vector is (-1, 1), whose squared length is 2. Option D is the retained energy, not the error."
+    },
+    {
+      "q": "Why is it usually wrong to apply PCA to a table where one column is a price in rupees and another is an age in years, without standardising?",
+      "options": [
+        "PCA requires all columns to be positive",
+        "The column with the larger variance dominates the components",
+        "PCA cannot handle more than two columns",
+        "The covariance matrix becomes singular"
+      ],
+      "answer": 1,
+      "solution": "Variance is in squared units, so a price column spanning lakhs has a variance millions of times larger than an age column spanning decades. The first component then aligns almost exactly with the price column, and the age information is buried in a later component with a tiny eigenvalue."
+    }
+  ]
+}

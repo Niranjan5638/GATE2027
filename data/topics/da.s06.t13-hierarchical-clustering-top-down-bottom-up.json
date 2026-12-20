@@ -1,0 +1,260 @@
+{
+  "id": "da.s06.t13-hierarchical-clustering-top-down-bottom-up",
+  "title": "hierarchical clustering, top-down, bottom-up: single-linkage, multiple-linkage",
+  "whatItIs": [
+    "Some methods do not hand you a single grouping. They hand you a whole ladder of groupings, from every item alone at the bottom to everything in one group at the top, and lets you choose the level you want. The ladder is drawn as a tree called a dendrogram, where the height at which two branches join records how far apart those groups were when they merged.",
+    "There are two ways to build the ladder. Bottom-up, also called agglomerative, starts with every item in its own group and repeatedly merges the two closest groups until only one remains. Top-down, also called divisive, starts with everything in one group and repeatedly splits a group into two until every item is alone. Bottom-up is far more common because each merge only needs the distances between groups, which are cheap to keep updated, while top-down has to decide at every step how to split a group, and the number of possible splits is enormous.",
+    "The one decision that changes everything is how you measure the distance between two groups, once a group has more than one item. This is called the linkage rule, and it is a rule about pairs of groups, not about individual items.",
+    "Single linkage takes the distance between two groups to be the distance between their closest pair of members. It therefore only needs one pair of neighbours to be close for two groups to merge, and it has a strong tendency to chain: a long sequence of points each slightly near the next is swallowed into a single sprawling group. Complete linkage, also called multiple or maximum linkage, takes the distance between two groups to be the distance between their farthest pair, so two groups merge only when every member of one is reasonably close to every member of the other. Complete linkage produces compact, roughly equal groups and resists chaining, but it can split a long genuine group in half. Average linkage sits between the two and uses the mean of all cross-pair distances.",
+    "Reading the dendrogram is the practical skill. Each leaf is one item. Each horizontal join is a merge, and its height is the distance at which that merge happened. Two items that join low down are similar; two items that join near the top are not. To obtain a grouping, cut the tree horizontally at a chosen height: every branch you sever becomes one cluster. Cutting low gives many small clusters, cutting high gives few large ones, and the number of clusters equals the number of vertical lines the cut crosses.",
+    "Because the tree is built once and read at any level, hierarchical clustering is often used when the number of groups is not known in advance, and when a picture of the relationships is itself the deliverable. The costs are real: the distance matrix alone takes memory proportional to the square of the number of items, and once a merge is made it is never undone, so an early mistake stays in the tree. For large data, $k$-means is the cheaper tool."
+  ],
+  "analogy": {
+    "title": "Merging village schools on a district map",
+    "text": "A district has five village schools and a shrinking budget. The officer starts with five separate schools and asks which two are closest together; those two share a bus and become one unit. Then she asks the same question again, now measuring distance between units, and merges the next closest pair, and so on until one unit is left. The record of the merges is a plan she can read at any level: stop after two merges and she has three units, stop after three and she has two. The rule she uses to measure the distance between two units is the whole argument. If she says two units are close whenever any two of their villages are close, a long thin chain of villages along one road will all end up as one unit — that is single linkage. If she says two units are close only when every village of one is close to every village of the other, she gets tidy compact units, but a genuinely long string of villages gets cut in two — that is complete linkage."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The two directions of building the tree, the linkage rule that decides every merge, and the cut that turns the tree into a grouping.",
+    "nodes": [
+      {
+        "id": "items",
+        "label": "Items",
+        "note": "each starts as its own group",
+        "group": "key"
+      },
+      {
+        "id": "dm",
+        "label": "Distance matrix",
+        "note": "one number per pair",
+        "group": "key"
+      },
+      {
+        "id": "link",
+        "label": "Linkage rule",
+        "note": "closest, farthest or average pair",
+        "group": "key"
+      },
+      {
+        "id": "merge",
+        "label": "Merge two closest",
+        "note": "never undone",
+        "group": "key"
+      },
+      {
+        "id": "dendro",
+        "label": "Dendrogram",
+        "note": "join height = merge distance",
+        "group": "key"
+      },
+      {
+        "id": "cut",
+        "label": "Cut the tree",
+        "note": "one cluster per severed branch",
+        "group": "key"
+      },
+      {
+        "id": "divisive",
+        "label": "Top-down",
+        "note": "split one group at a time"
+      },
+      {
+        "id": "agglom",
+        "label": "Bottom-up",
+        "note": "merge one pair at a time"
+      }
+    ],
+    "edges": [
+      {
+        "from": "items",
+        "to": "dm",
+        "label": "measure all pairs"
+      },
+      {
+        "from": "dm",
+        "to": "link",
+        "label": "choose a rule"
+      },
+      {
+        "from": "link",
+        "to": "merge",
+        "label": "which pair wins"
+      },
+      {
+        "from": "merge",
+        "to": "dendro",
+        "label": "record the height"
+      },
+      {
+        "from": "merge",
+        "to": "dm",
+        "label": "update distances"
+      },
+      {
+        "from": "dendro",
+        "to": "cut",
+        "label": "choose a level"
+      },
+      {
+        "from": "agglom",
+        "to": "merge",
+        "label": "direction"
+      },
+      {
+        "from": "divisive",
+        "to": "cut",
+        "label": "direction"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "Agglomerative hierarchical clustering begins with the partition of the $n$ items into $n$ singleton clusters and, at each step, merges the pair of clusters whose inter-cluster distance is smallest, recording that distance as the height of the merge, until one cluster remains. Divisive clustering runs the other way, starting from one cluster and successively splitting. The inter-cluster distance is fixed by a linkage rule: single linkage uses the minimum distance over all cross pairs, complete (or multiple) linkage the maximum, and average linkage the mean. The sequence of merges defines a dendrogram, and any horizontal cut of that dendrogram yields a partition whose clusters are the branches severed by the cut.",
+    "formulas": [
+      {
+        "name": "Single linkage",
+        "latex": "d_{\\mathrm{single}}(A,B) = \\min_{a \\in A,\\; b \\in B} \\lVert a - b \\rVert",
+        "note": "Also called nearest-neighbour linkage. Cheap to update: the new distance is the smaller of the two old ones. It chains, because one close pair is enough to merge two large groups."
+      },
+      {
+        "name": "Complete (multiple) linkage",
+        "latex": "d_{\\mathrm{complete}}(A,B) = \\max_{a \\in A,\\; b \\in B} \\lVert a - b \\rVert",
+        "note": "Also called farthest-neighbour linkage. The update takes the larger of the two old distances. It gives compact clusters and is sensitive to outliers, because a single distant member sets the whole distance."
+      },
+      {
+        "name": "Average linkage",
+        "latex": "d_{\\mathrm{avg}}(A,B) = \\frac{1}{|A|\\,|B|}\\sum_{a \\in A}\\sum_{b \\in B} \\lVert a - b \\rVert",
+        "note": "The mean over all cross pairs. It is a compromise: less chaining than single linkage, less brittle than complete linkage, and more expensive to update."
+      },
+      {
+        "name": "Cutting the dendrogram",
+        "latex": "\\text{clusters at height } h = \\text{number of branches crossing the line } y = h",
+        "note": "A cut at height h keeps every merge made below h and discards every merge above it. Raising h can only reduce the number of clusters, never increase it."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Five shops stand at kilometre posts 1, 4, 5, 10 and 12 along one straight road, so the distance between two shops is the difference of their positions. Run agglomerative clustering by hand under single linkage and then under complete linkage. Give the merge order and the height of each merge, and state how many clusters each tree gives if it is cut at height 4.",
+    "steps": [
+      {
+        "text": "List all ten pairwise distances. The adjacent gaps are 1 to 4 = 3, 4 to 5 = 1, 5 to 10 = 5, 10 to 12 = 2, and the rest follow by adding: 1 to 5 = 4, 1 to 10 = 9, 1 to 12 = 11, 4 to 10 = 6, 4 to 12 = 8, 5 to 12 = 7.",
+        "math": "d(4,5)=1,\\ d(10,12)=2,\\ d(1,4)=3,\\ d(1,5)=4,\\ d(5,10)=5,\\ d(4,10)=6"
+      },
+      {
+        "text": "The smallest distance is 1, between 4 and 5, so the first merge is {4} with {5} at height 1. Under both linkage rules this merge is the same, because both rules reduce to the same single distance when both clusters are single items.",
+        "math": "\\{4,5\\}\\ \\text{at height } 1"
+      },
+      {
+        "text": "Recompute distances from {4,5} to the others. Single linkage takes the minimum: to 1 it is min(3, 4) = 3; to 10 it is min(6, 5) = 5; to 12 it is min(8, 7) = 7. Complete linkage takes the maximum: to 1 it is max(3, 4) = 4; to 10 it is max(6, 5) = 6; to 12 it is max(8, 7) = 8.",
+        "math": "\\text{single: } 3, 5, 7 \\qquad \\text{complete: } 4, 6, 8"
+      },
+      {
+        "text": "The remaining single-item distances are 1 to 10 = 9, 1 to 12 = 11 and 10 to 12 = 2. Under both rules the smallest available distance is 2, between 10 and 12, so the second merge is {10} with {12} at height 2.",
+        "math": "\\{10,12\\}\\ \\text{at height } 2"
+      },
+      {
+        "text": "Third merge under single linkage. The clusters are now {1}, {4,5} and {10,12}. The distances are 3 from {1} to {4,5}, 9 from {1} to {10,12}, and 5 from {4,5} to {10,12}, since min(10-4, 10-5, 12-4, 12-5) = min(6, 5, 8, 7) = 5. The smallest is 3, so {1} joins {4,5} at height 3.",
+        "math": "\\{1,4,5\\}\\ \\text{at height } 3,\\quad \\text{single linkage}"
+      },
+      {
+        "text": "Third merge under complete linkage. The distance from {1} to {4,5} is max(3, 4) = 4, and from {4,5} to {10,12} it is max(6, 5, 8, 7) = 8. The smallest is 4, so again {1} joins {4,5}, but at height 4 rather than 3.",
+        "math": "\\{1,4,5\\}\\ \\text{at height } 4,\\quad \\text{complete linkage}"
+      },
+      {
+        "text": "Final merge. The six cross pairs between {1,4,5} and {10,12} are 1 to 10 = 9, 1 to 12 = 11, 4 to 10 = 6, 4 to 12 = 8, 5 to 10 = 5 and 5 to 12 = 7. Single linkage takes the smallest of these, which is 5; complete linkage takes the largest, which is 11, the distance from shop 1 to shop 12.",
+        "math": "\\min = 5, \\qquad \\max = 11"
+      },
+      {
+        "text": "Cut both trees at height 4. Single linkage has merges at 1, 2 and 3 below the cut and one merge at 5 above it, so the cut crosses two branches and gives 2 clusters: {1,4,5} and {10,12}. Complete linkage has merges at 1, 2 and 4 at or below the cut and one at 11 above it, so it also gives 2 clusters, the same two. The trees differ in shape, not in this cut.",
+        "math": "\\text{cut at } 4: \\ \\{1,4,5\\},\\ \\{10,12\\}\\ \\text{for both}"
+      }
+    ],
+    "answer": "Single linkage merges at heights 1, 2, 3 and 5, giving the tree ((4,5),(1)) joined to (10,12) at the top. Complete linkage merges at heights 1, 2, 4 and 11, giving the same shape with a taller final join. Cut at height 4, both trees yield two clusters, {1,4,5} and {10,12}. The difference shows up in the heights, not in this cut: single linkage reaches the top at 5 while complete linkage needs 11, because single linkage only requires the two closest members to be 5 apart, while complete linkage requires the two farthest, which are shop 1 and shop 12, to be 11 apart."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Write the full distance matrix, or for one-dimensional points just the sorted list of pairwise distances. Every later step reads from it, and a missing entry is the usual cause of a wrong merge order.",
+      "Name the linkage rule in the first line of your answer. Single linkage means minimum, complete or multiple linkage means maximum, average linkage means the mean over cross pairs. Getting this backwards reverses the whole tree.",
+      "Merge the closest pair, then recompute the distance from the new cluster to every other cluster, using the linkage rule and not the item distances. Write the updated distances out; do not carry them in your head.",
+      "Repeat until one cluster remains, recording each merge as (pair, height). The heights must be non-decreasing under single, complete and average linkage, so a decreasing sequence means an arithmetic error.",
+      "To draw the dendrogram, put the items along the bottom in any order, join the first pair at their height with a horizontal bar, and join clusters at the height where they merged. A merge of a cluster with a single item is drawn as a step up to that item.",
+      "To answer a cut question, count how many merges happen at or below the cut height, or simply count the vertical lines a horizontal line at that height crosses. That count is the number of clusters.",
+      "For a comparison question, run both rules side by side in two columns and compare the final heights. Single linkage's top height is small and its clusters are elongated; complete linkage's top height is large and its clusters are compact.",
+      "State the answer as the merge sequence with heights, then the requested number of clusters, in that order."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Recomputing distances between individual items instead of between clusters.",
+      "engineered": "After merging 4 and 5, the question offers the distance from the new cluster to 10 as 5 (from item 5) when the rule in play is complete linkage, where it should be 6 (from item 4). The option exists because the single-linkage answer was computed and then reused.",
+      "fix": "After every merge, write the new cluster as a set and compute the rule over all pairs, one from each set. Label the column with the linkage rule so you cannot drift."
+    },
+    {
+      "trap": "Swapping single and complete linkage.",
+      "engineered": "The options give two merge sequences that are both plausible trees on the same data, one with a small top height and one with a large one. Only the linkage rule in the question decides which is correct.",
+      "fix": "Fix the vocabulary: single = closest pair = minimum; complete = farthest pair = maximum; average = mean. Chaining, where one long group swallows everything, is the signature of single linkage."
+    },
+    {
+      "trap": "Reading the dendrogram height as the number of clusters.",
+      "engineered": "A question asks how many clusters a cut at height 3 gives and offers 3, which is the height rather than the count.",
+      "fix": "Count the vertical lines crossed by the cut, or count the merges strictly below it and add one. The height is a distance in the data's units, never a count."
+    },
+    {
+      "trap": "Treating top-down and bottom-up as two names for the same procedure.",
+      "engineered": "The question asks which direction builds the tree by splitting, and offers \"bottom-up, because it merges\" as though the two were interchangeable.",
+      "fix": "Bottom-up is agglomerative: it merges. Top-down is divisive: it splits. They can give different trees on the same data, because neither is guaranteed to find the best partition."
+    },
+    {
+      "trap": "Assuming the tree can be corrected after a bad merge.",
+      "engineered": "The question notes that two items merged too early and asks whether a later merge can undo it, offering \"yes, when the distances are recomputed\".",
+      "fix": "Merges are final. Agglomerative clustering is greedy, which is why the linkage rule and the distance measure must be chosen before the first step, not after seeing the tree."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Five points lie at 1, 4, 5, 10 and 12 on a line. Under single linkage, what is the height of the second merge?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": 1,
+      "solution": "The smallest distance overall is 1, between 4 and 5, so that is the first merge. The next smallest remaining distance is 12 - 10 = 2, between 10 and 12, so the second merge happens at height 2. Option C is the third merge under single linkage."
+    },
+    {
+      "q": "Which linkage rule is most likely to put a long chain of closely spaced points into one cluster?",
+      "options": [
+        "Single linkage",
+        "Complete linkage",
+        "Average linkage",
+        "Ward's criterion"
+      ],
+      "answer": 0,
+      "solution": "Single linkage merges two groups as soon as any one pair of members is close, so a chain of points each near the next merges step by step into one elongated cluster. Complete linkage requires every cross pair to be close and therefore resists chaining; average linkage is a compromise."
+    },
+    {
+      "q": "A dendrogram is cut at a height that crosses exactly three vertical branches. How many clusters result, and what does the height itself represent?",
+      "options": [
+        "Three clusters; the height is the number of clusters",
+        "Three clusters; the height is the distance at which the last merge below the cut occurred",
+        "Two clusters; the height is the number of merges",
+        "It cannot be determined from a cut"
+      ],
+      "answer": 1,
+      "solution": "The number of clusters equals the number of branches the cut severs, which is three. The height is a distance in the units of the data: everything merged below it is inside a cluster, and everything merged above it is outside. It is not a count of anything."
+    },
+    {
+      "q": "In the worked example, why does complete linkage reach the top of its tree at height 11 while single linkage reaches it at 5?",
+      "options": [
+        "Complete linkage uses squared distances",
+        "Complete linkage measures the farthest cross pair, which is shop 1 to shop 12 at 11",
+        "Complete linkage merges fewer times",
+        "Single linkage ignored the pair 10 and 12"
+      ],
+      "answer": 1,
+      "solution": "Complete linkage takes the maximum over cross pairs, so the final distance between {1,4,5} and {10,12} is 12 - 1 = 11. Single linkage takes the minimum, which is 10 - 5 = 5. Both perform the same number of merges — four — and neither uses squared distances."
+    }
+  ]
+}

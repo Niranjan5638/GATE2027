@@ -1,0 +1,257 @@
+{
+  "id": "cs.s05.t03-greedy",
+  "title": "greedy",
+  "whatItIs": [
+    "A greedy method builds an answer one small piece at a time. At each step it takes the piece that looks best right now and never goes back to change a choice it has already made. That single rule — best now, no regrets, no undo — is the whole method.",
+    "The reason the idea is worth a name is that it is often right and always cheap. When it is right, it turns a problem that seems to need trying every combination into a single pass over a sorted list. When it is wrong, it fails quietly: it returns an answer that looks reasonable and is not the best one. So the exam tests two things — can you run the method, and can you tell whether it was allowed to work.",
+    "Three ingredients are always present. A set of candidates (the intervals, the items, the edges). A feasibility test that says whether adding a candidate keeps the partial answer legal. A ranking that says which candidate is locally best. The algorithm is then a loop: look at the candidates in rank order, add each one that passes the feasibility test, and stop when the answer is complete. Change the ranking and you get a different greedy algorithm, which may or may not be correct.",
+    "Correctness is proved by an exchange argument, and this is what most students skip. You assume some optimal answer exists that differs from yours, find the first place they differ, and show that swapping your choice into the optimal answer cannot make it worse. Since the optimal answer was already as good as possible, it must now be equally good and agree with you one step further. Repeat and the two answers coincide. The argument only works because a greedy choice is safe: taking it never blocks a better future.",
+    "The classic successes are interval scheduling by earliest finishing time, the fractional knapsack by value per unit weight, Huffman coding by merging the two smallest frequencies, minimum spanning trees by Kruskal or Prim, and single-source shortest paths with non-negative weights by Dijkstra. The classic failures are the 0/1 knapsack (you cannot take a fraction of an item, so a cheap-looking item can block a much better pair), coin change under an arbitrary set of denominations, and longest simple path. The pattern is that greedy survives when the choice can be made irreversible without loss, and dies when a locally attractive choice consumes a shared, limited resource.",
+    "In cost terms, greedy algorithms are usually a sort followed by a linear scan, so $O(n \\log n)$ dominates and the memory is $O(n)$ for the sorted list plus whatever the feasibility test needs. That low cost is exactly why the technique is worth checking first, and exactly why a wrong greedy answer is so tempting under time pressure."
+  ],
+  "analogy": {
+    "title": "Counting notes at a cash counter",
+    "text": "You have to pay 1,873 rupees and you want the fewest notes. The cashier does not think about combinations. She takes the largest note that still fits — 500, then another 500, then a third — and repeats with smaller notes: 500, 500, 500, 200, 100, 50, 20, 2, 1, which is nine notes and leaves nothing over. Each choice was the best available at that moment and none was ever reconsidered. Now change the shop: suppose the counter has only 1, 3 and 4 rupee coins and you owe 6. The same rule hands you 4 + 1 + 1, three coins, while 3 + 3 is two. The method did not get worse; the currency stopped cooperating. That is the entire greedy story in one counter: the rule is fixed, and the proof that the rule is safe depends on the instance."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The greedy machine: a ranked candidate list feeds a feasibility test, which grows the answer one irreversible choice at a time. The two boxes on the right are the proof obligations that decide whether the machine is allowed to run.",
+    "nodes": [
+      {
+        "id": "cand",
+        "label": "Candidates",
+        "note": "intervals, items, edges",
+        "group": "input"
+      },
+      {
+        "id": "rank",
+        "label": "Local ranking",
+        "note": "earliest finish, value per weight",
+        "group": "input"
+      },
+      {
+        "id": "feas",
+        "label": "Feasibility test",
+        "note": "is the partial answer still legal?",
+        "group": "step"
+      },
+      {
+        "id": "pick",
+        "label": "Irrevocable pick",
+        "note": "no undo, ever",
+        "group": "key"
+      },
+      {
+        "id": "answer",
+        "label": "Answer",
+        "group": "output"
+      },
+      {
+        "id": "gcp",
+        "label": "Greedy-choice property",
+        "note": "a safe first move exists",
+        "group": "proof"
+      },
+      {
+        "id": "exch",
+        "label": "Exchange argument",
+        "note": "swap greedy into OPT, cost unchanged",
+        "group": "proof"
+      },
+      {
+        "id": "fail",
+        "label": "Counterexample",
+        "note": "0/1 knapsack, odd coin sets",
+        "group": "proof"
+      }
+    ],
+    "edges": [
+      {
+        "from": "cand",
+        "to": "rank",
+        "label": "sort"
+      },
+      {
+        "from": "rank",
+        "to": "feas",
+        "label": "next best"
+      },
+      {
+        "from": "feas",
+        "to": "pick",
+        "label": "accept"
+      },
+      {
+        "from": "feas",
+        "to": "rank",
+        "label": "reject, skip"
+      },
+      {
+        "from": "pick",
+        "to": "answer",
+        "label": "until complete"
+      },
+      {
+        "from": "gcp",
+        "to": "exch",
+        "label": "makes safe"
+      },
+      {
+        "from": "exch",
+        "to": "pick",
+        "label": "licenses"
+      },
+      {
+        "from": "fail",
+        "to": "pick",
+        "label": "blocks"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A greedy algorithm solves an optimisation problem by maintaining a partial solution $S$, initially empty, and repeatedly extending it with the best candidate that keeps $S$ feasible, never removing a choice already made. It is correct exactly when the problem has the greedy-choice property (some optimal solution contains the locally best choice) and optimal substructure (an optimal solution to the whole contains optimal solutions to the subproblems that remain after the choice). For interval scheduling the candidates are intervals, the ranking is increasing finishing time, and feasibility is that the new interval starts at or after the finish of the last accepted one.",
+    "formulas": [
+      {
+        "name": "Interval scheduling by earliest finish",
+        "latex": "\\text{sort so } f_1 \\le f_2 \\le \\cdots \\le f_n;\\quad \\text{accept } i \\text{ if } s_i \\ge f_{\\text{last}}",
+        "note": "Gives the maximum number of mutually compatible intervals; the running time is the sort, $O(n \\log n)$."
+      },
+      {
+        "name": "Fractional knapsack",
+        "latex": "\\frac{v_1}{w_1} \\ge \\frac{v_2}{w_2} \\ge \\cdots;\\quad V = \\sum_{i<k} v_i + \\frac{W - \\sum_{i<k} w_i}{w_k}\\, v_k",
+        "note": "Take items in decreasing value per unit weight; item $k$ is the first one that does not fit whole, so only it is split. Optimal for fractions, wrong for 0/1."
+      },
+      {
+        "name": "Huffman merge rule",
+        "latex": "L = \\sum_i f_i \\,\\ell_i, \\qquad H(X) \\le L < H(X) + 1",
+        "note": "$f_i$ is a frequency, $\\ell_i$ its code length, $L$ the weighted path length. Repeatedly merging the two smallest frequencies minimises $L$."
+      },
+      {
+        "name": "What the exchange argument proves",
+        "latex": "O' = \\bigl(O \\setminus \\{o\\}\\bigr) \\cup \\{g\\}, \\qquad \\mathrm{cost}(O') \\le \\mathrm{cost}(O)",
+        "note": "$g$ is the greedy choice, $o$ the choice it replaces in an optimal solution $O$. If cost cannot rise, greedy is optimal."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Seven jobs each need one room, given as (start, finish): A(1,4), B(3,5), C(0,6), D(5,7), E(3,9), F(5,9), G(6,10), H(8,11), I(8,12), J(2,14), K(12,16). Schedule as many as possible in one room, and show why the obvious 'earliest start' rule gives a worse answer.",
+    "steps": [
+      {
+        "text": "Sort the eleven intervals by finishing time. The order is A(1,4), B(3,5), C(0,6), D(5,7), E(3,9), F(5,9), G(6,10), H(8,11), I(8,12), J(2,14), K(12,16). This sort is the only real work; the rest is one pass.",
+        "math": "f:\\ 4,5,6,7,9,9,10,11,12,14,16"
+      },
+      {
+        "text": "Take A(1,4). The room is free, so accept it and remember last finish = 4. One job scheduled.",
+        "math": "S=\\{A\\},\\ f_{\\text{last}}=4"
+      },
+      {
+        "text": "B(3,5): start 3 is less than 4, so it overlaps A. Reject. C(0,6): start 0 < 4, reject. D(5,7): start 5 is at least 4, so it is compatible. Accept, last finish becomes 7. Two jobs.",
+        "math": "3<4 \\Rightarrow \\text{skip},\\quad 0<4 \\Rightarrow \\text{skip},\\quad 5 \\ge 4 \\Rightarrow S=\\{A,D\\}"
+      },
+      {
+        "text": "E(3,9): 3 < 7, reject. F(5,9): 5 < 7, reject. G(6,10): 6 < 7, reject. H(8,11): 8 is at least 7, accept. Last finish becomes 11. Three jobs.",
+        "math": "8 \\ge 7 \\Rightarrow S=\\{A,D,H\\},\\ f_{\\text{last}}=11"
+      },
+      {
+        "text": "I(8,12): 8 < 11, reject. J(2,14): 2 < 11, reject. K(12,16): 12 is at least 11, accept. The list is finished.",
+        "math": "12 \\ge 11 \\Rightarrow S=\\{A,D,H,K\\}"
+      },
+      {
+        "text": "Now try the tempting rule 'take the interval that starts earliest'. That takes C(0,6) first, since it starts at 0. After C the room is busy until 6, so G(6,10) is the next compatible one and then K(12,16). That is three jobs, against four from earliest finish.",
+        "math": "\\text{earliest start}: \\{C,G,K\\} = 3 < 4"
+      },
+      {
+        "text": "Count the work: sorting eleven intervals takes about $11 \\log_2 11 \\approx 11 \\times 3.46 \\approx 38$ comparisons, and the single pass makes 10 comparisons of start against last finish. The answer does not depend on how long the jobs are, only on their order of finishing.",
+        "math": "\\approx 38 + 10 = 48 \\text{ comparisons}"
+      }
+    ],
+    "answer": "Four jobs can share the room: A, D, H and K, with total busy time (4-1) + (7-5) + (11-8) + (16-12) = 3 + 2 + 3 + 4 = 12 units out of the 16 the schedule spans. Four is the maximum, and earliest-finish reaches it while earliest-start reaches only three."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on greedy algorithms",
+    "steps": [
+      "First decide what is being optimised and what the unit of choice is: one interval, one item, one edge, one merge. Every greedy question names a resource that is consumed — time in a room, weight in a bag, budget, bandwidth.",
+      "Write the ranking explicitly as a comparison, not as a feeling: 'increasing finish time', 'decreasing value per unit weight', 'increasing edge weight'. Then sort a small instance by that comparison and say what the sorted order is.",
+      "Run the loop by hand on the given instance, writing the current partial answer and the current state of the resource after every accept or reject. The state (last finish, remaining capacity, set of joined components) is what makes the next decision, not the earlier list.",
+      "When the question offers several greedy rules and asks which is optimal, test each rule on the smallest instance you can build where they disagree, usually four to six items. A rule dies on one counterexample.",
+      "If the question asks for a proof, do not argue from intuition. Say: let $O$ be optimal, let $g$ be the greedy first choice, and let $o$ be the choice in $O$ that conflicts with $g$. Then show replacing $o$ by $g$ leaves $O$ feasible and does not increase its cost. That single sentence is what the question is looking for.",
+      "For a fractional-versus-0/1 pair, compute both. The fractional answer is the greedy one; the 0/1 answer is usually smaller and is found by inspection on small inputs. Do not report the fractional value for the 0/1 question.",
+      "Quote the cost as sort plus scan: $O(n \\log n)$ time and $O(n)$ or $O(1)$ extra space. If the question asks for the number of comparisons, count the sort and the scan separately.",
+      "Check the answer against the total resource: the accepted items can never exceed the capacity, and the count can never exceed the number of candidates. A count larger than the input is a signal that you reused an item."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Assuming that because a problem is an optimisation problem, the greedy answer must be optimal.",
+      "engineered": "The question gives three items of weight 2, 3, 4 with values 3, 4, 5 and a bag of capacity 5, then offers the greedy pick 'best value first' = 5 as the answer. The true best is items of weight 2 and 3, worth 3 + 4 = 7. The distractor is the first item taken by the rule the question just described.",
+      "fix": "Separate the two questions: is the item divisible, and is the resource shared? Divisible means fractional and greedy is optimal. Indivisible means 0/1 and you must check small cases by hand before trusting any rule."
+    },
+    {
+      "trap": "Confusing 'locally best' with 'globally best' when the local ranking is measured on the wrong quantity.",
+      "engineered": "In interval scheduling the paper offers 'shortest interval first' and 'earliest start first' as options. Both look like sensible local rules and both can be beaten. Students who reason only about the first choice, without running the second, pick one of them.",
+      "fix": "A ranking is only justified by an exchange argument. Earliest finish is justified because swapping an earlier-finishing interval into any optimal schedule frees the room sooner; earliest start is not, because a long job that starts at zero blocks everything."
+    },
+    {
+      "trap": "Forgetting the feasibility test and only applying the ranking.",
+      "engineered": "Asked for the edges of a minimum spanning tree, a student takes the three cheapest edges in the graph. If those three edges form a triangle, they are a cycle, not a tree, and the offered 'sum of the three cheapest' is exactly the trap answer.",
+      "fix": "Write the feasibility condition next to the ranking before starting: for a tree, 'the edge must join two different components'. Then every accepted edge is checked, not assumed."
+    },
+    {
+      "trap": "Reading the exchange argument backwards and proving the wrong direction.",
+      "engineered": "The options include 'greedy is optimal because it takes the best available at each step'. That is a restatement of the algorithm, not a proof, and it is the option students choose when the real proof would take a paragraph.",
+      "fix": "The proof must compare two complete solutions, greedy and optimal, and show that greedy's first choice can be forced into an optimal solution without loss. Anything that only talks about one step is not a proof."
+    },
+    {
+      "trap": "Believing a coin system is 'obviously' greedy-safe because the rupee system is.",
+      "engineered": "With denominations 1, 3 and 4 and a target of 6, the greedy answer is 4 + 1 + 1 = 3 coins, and the paper offers 3 next to the correct 2 (from 3 + 3). The familiar rupee denominations reward the greedy habit, so the counterexample is easy to miss.",
+      "fix": "Greedy coin change is optimal only for canonical systems. If a question gives unusual denominations, test the target with both rules before answering."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A coin system has denominations 1, 3 and 4. Using the greedy rule 'always take the largest coin that fits', how many coins are used for the amount 6, and what is the minimum possible?",
+      "options": [
+        "3 coins greedy, 2 minimum",
+        "2 coins greedy, 2 minimum",
+        "3 coins greedy, 3 minimum",
+        "2 coins greedy, 3 minimum"
+      ],
+      "answer": 0,
+      "solution": "Greedy takes 4, leaving 2, then 1 and 1: three coins. The best is 3 + 3: two coins. So greedy is not optimal here, and the numbers are 3 and 2."
+    },
+    {
+      "q": "Items (value, weight) are (60, 10), (100, 20), (120, 30) and the bag holds 50 units. What is the maximum value in the fractional knapsack?",
+      "options": [
+        "240",
+        "220",
+        "280",
+        "250"
+      ],
+      "answer": 0,
+      "solution": "Value per unit weight is 6, 5 and 4, so take them in that order: 10 units give 60, 20 more units give 100 (total weight 30, value 160), then 20 of the remaining 30 units give 120 × 20/30 = 80. Total 160 + 80 = 240. Option 220 is the 0/1 answer (items two and three), which is the wrong model."
+    },
+    {
+      "q": "Frequencies of five symbols are 5, 9, 12, 13, 16 and a sixth symbol has frequency 45. What is the weighted external path length of the Huffman code?",
+      "options": [
+        "208",
+        "200",
+        "224",
+        "216"
+      ],
+      "answer": 0,
+      "solution": "Merge 5+9=14; merge 12+13=25; merge 14+16=30; merge 25+30=55; merge 45+55=100. Lengths: 45→1, 16→2, 12→3, 13→3, 9→4, 5→4. Weighted length = 45 + 32 + 36 + 39 + 36 + 20 = 208."
+    },
+    {
+      "q": "Which problem is solved optimally by the natural greedy rule?",
+      "options": [
+        "0/1 knapsack",
+        "Fractional knapsack",
+        "Longest simple path in a weighted graph",
+        "Minimum number of coins for any denomination set"
+      ],
+      "answer": 1,
+      "solution": "With divisible items, taking the best value per unit weight first is provably optimal by an exchange argument. The 0/1 knapsack, longest path and arbitrary coin systems all have counterexamples, so a single greedy pass cannot be trusted for them."
+    }
+  ]
+}

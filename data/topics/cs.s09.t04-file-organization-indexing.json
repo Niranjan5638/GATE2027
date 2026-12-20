@@ -1,0 +1,191 @@
+{
+  "id": "cs.s09.t04-file-organization-indexing",
+  "title": "File organization, indexing (e.g., B and B+ trees)",
+  "whatItIs": [
+    "A database on disk does not hand you one record when you ask for it. The disk moves in fixed-size chunks, so every read costs you a whole block whether you wanted one row from it or fifty. That single fact decides how fast every query feels: what matters is not how many records you touch, but how many blocks you have to fetch to touch them. This topic is about arranging records so that fewer blocks are needed, and that splits into two separate decisions. The first is how the records themselves are laid out in the file: piled in arrival order, kept sorted on some field, or scattered by a computed address. The second is whether to maintain a small side structure that maps a search value to the place where its record lives, so that finding one record does not mean scanning everything. The first decision is called file organization; the second is called indexing.",
+    "The common file organizations are few. A heap file appends records wherever there is space, so inserting is cheap and searching for one record means reading every block. A sequential file keeps records sorted on a search key, so a search on that key can use binary search over blocks, but inserting in the middle is expensive. A hashed file computes the block address from the key, so an equality search is one block, but a range search is hopeless. A clustered file keeps records of two or more relations physically together so that a frequently used join needs no extra reads.",
+    "An index is a file of pairs: a search key value and a pointer to the block or record holding it. If the data file is sorted on the index's key, the index is a primary or clustering index, and it can be sparse, holding one entry per block rather than per record. If the data file is not sorted on that key, the index is secondary, and it must be dense, with one entry per distinct key value, because a sparse entry would have no orderly neighbourhood to point into. When an index itself grows too large to search in one block, you build an index over the index, and the result is a multilevel index.",
+    "A B+ tree is the multilevel index done properly. Every key and its record pointer live in a leaf; internal nodes hold only separator keys and child pointers, and they exist purely to route. The leaves are linked left to right, so a range query reads one leaf and then walks the chain. Because internal nodes carry no data, they fit many separators per block, so the fan-out is large and the height is small. A B tree differs in one respect: it stores record pointers in internal nodes too, which can end a search one level early but fits fewer separators per block and makes range scans awkward.",
+    "Hashing goes the other way. Instead of ordering keys, you compute a bucket number from the key with a hash function and put the record there, so an equality lookup needs one block access in the ideal case. When several keys land in the same bucket, the bucket overflows into a chain, and the load factor, the number of records divided by the total bucket capacity, predicts how bad that gets. Static hashing cannot grow gracefully; extendible hashing splits only the buckets that overflow, doubling the directory when needed.",
+    "Exam questions are arithmetic on these structures: given an order and a number of keys, find the height; given a file of so many blocks, count the block accesses; given an index type, count the entries. Learn the occupancy rules exactly, because every number you compute flows from them and a wrong rule gives a wrong answer that looks perfectly reasonable."
+  ],
+  "analogy": {
+    "title": "The courier hub's sorting wall",
+    "text": "A courier hub receives parcels all day and has one wall of pigeonholes. Each pigeonhole is labelled with the last digit of the destination PIN code, and a clerk throwing a parcel works out that digit in a second and drops the parcel straight in. That is hashing: no searching, just arithmetic and one movement. When a pigeonhole fills up, the clerk starts a shelf underneath it and piles the rest there, which is exactly bucket overflow with chaining, and the length of that shelf is the load factor made visible. Now suppose a supervisor asks for every parcel for a range of PIN codes. The wall is useless for that, because consecutive codes are scattered across different pigeonholes, so the clerks have to walk the whole wall: that is why hashing serves equality but not ranges. The alternative is a second signboard at the entrance listing PIN ranges and which aisle to start from, and a third signboard listing which ranges each of those covers. Walking the signboards is a multilevel index, and the number of signboards you read before you reach the right aisle is the height of the tree. Add a rule that no aisle may be less than half full, and you have the occupancy rule that makes the height predictable."
+  },
+  "diagram": {
+    "kind": "sim",
+    "component": "hashing",
+    "caption": "Insert the keys one at a time and watch which bucket each one lands in. Then change the number of buckets from 8 to 16 and insert the same keys again: every key moves to a new bucket, and the long chain at bucket 5 breaks up. Change the collision policy to open addressing and watch a key that collides walk forward into a neighbouring bucket instead of starting a chain. The number to watch is the load factor shown for the table: as it climbs past about 0.7, the average number of probes per lookup climbs with it.",
+    "params": {
+      "buckets": 8,
+      "hashFunction": "k mod 8",
+      "insertKeys": [
+        13,
+        21,
+        5,
+        29,
+        37,
+        44,
+        9
+      ],
+      "collisionPolicy": "chaining"
+    }
+  },
+  "formal": {
+    "definition": "A file is a collection of records stored in blocks of $B$ bytes; the cost of an operation is measured in block accesses. An index on search key $K$ is a file of entries $(k, p)$ where $k$ is a value of $K$ and $p$ locates a record or block containing it; the index is dense if it has an entry for every search key value present, and sparse if it has an entry only for some, which requires the data file to be ordered on $K$. A B+ tree of order $p$ is a balanced tree in which every internal node has between $\\lceil p/2 \\rceil$ and $p$ children, every leaf holds between $\\lceil (p-1)/2 \\rceil$ and $p-1$ keys, the root has at least two children unless it is a leaf, all leaves are at the same depth, and consecutive leaves are linked.",
+    "formulas": [
+      {
+        "name": "B+ tree occupancy for order p",
+        "latex": "\\text{internal}: \\lceil p/2 \\rceil \\le \\text{children} \\le p;\\qquad \\text{leaf}: \\left\\lceil \\tfrac{p-1}{2} \\right\\rceil \\le \\text{keys} \\le p-1",
+        "note": "Order means the maximum number of child pointers in a node, so the maximum number of keys is $p-1$. Read the question's definition of order before substituting, because some texts call the key capacity the order."
+      },
+      {
+        "name": "Height from the number of keys",
+        "latex": "(p-1)\\,p^{\\,h-1} \\ge N \\ \\Rightarrow\\ h_{\\min};\\qquad N \\ge 2\\left\\lceil \\tfrac{p}{2} \\right\\rceil^{h-2}\\left\\lceil \\tfrac{p-1}{2} \\right\\rceil \\ \\Rightarrow\\ h_{\\max}",
+        "note": "The first bound assumes every node is full and counts keys in the leaves only. The second assumes every node is as empty as the rules allow. Height counts the root as level 1."
+      },
+      {
+        "name": "Search cost in blocks",
+        "latex": "\\text{accesses} = h \\ (\\text{index only}), \\qquad h + 1 \\ (\\text{with the data block})",
+        "note": "If the index stores the full record in its leaves, as a clustered B+ tree does, the extra block is not needed."
+      },
+      {
+        "name": "Hashing load factor",
+        "latex": "\\alpha = \\frac{n}{m\\,b}, \\qquad \\text{successful search} \\approx 1 + \\frac{\\alpha}{2}\\ (\\text{chaining})",
+        "note": "$n$ records, $m$ buckets, $b$ records per bucket. With open addressing the cost is $\\tfrac{1}{2}(1 + 1/(1-\\alpha))$, which grows sharply as $\\alpha \\to 1$."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "A B+ tree of order $p = 6$ indexes $N = 2{,}000$ search key values. Using the convention that order is the maximum number of child pointers in a node, find the smallest and largest possible height, and the worst-case number of block accesses for a search that must also fetch the data block.",
+    "steps": [
+      {
+        "text": "Write down the occupancy rules for p = 6 before computing anything. An internal node has between 3 and 6 children and therefore between 2 and 5 keys. A leaf holds between 3 and 5 keys, since the ceiling of (6-1)/2 is 3. The maximum keys per node is 5.",
+        "math": "p=6:\\ \\text{leaf} \\in [3,5],\\ \\text{internal children} \\in [3,6]"
+      },
+      {
+        "text": "Find the minimum height: assume every node is completely full. All keys sit in leaves, so with the root at level 1 there are $6^{h-1}$ leaves and each holds 5 keys, giving $5 \\cdot 6^{h-1}$ keys.",
+        "math": "N_{\\max}(h) = 5 \\cdot 6^{h-1}"
+      },
+      {
+        "text": "Evaluate that bound: height 3 holds at most 5 x 36 = 180 keys, height 4 holds 5 x 216 = 1080, height 5 holds 5 x 1296 = 6480. Since 1080 is below 2,000 and 6480 is above it, the tree cannot be shorter than 5 levels.",
+        "math": "180,\\ 1080,\\ 6480 \\Rightarrow h_{\\min} = 5"
+      },
+      {
+        "text": "Find the maximum height: assume every node is as empty as the rules allow. The root has 2 children, every other internal node has 3, so level $k$ has $2 \\cdot 3^{k-2}$ nodes for $k \\ge 2$. Each leaf then holds the minimum 3 keys.",
+        "math": "N_{\\min}(h) = 2 \\cdot 3^{h-2} \\cdot 3 = 6 \\cdot 3^{h-2}"
+      },
+      {
+        "text": "Evaluate: height 6 gives 6 x 81 = 486 keys, height 7 gives 6 x 243 = 1458, height 8 gives 6 x 729 = 4374. Only at height 8 does the minimum capacity reach 2,000, so a legal tree of this order could be as tall as 8 levels.",
+        "math": "486,\\ 1458,\\ 4374 \\Rightarrow h_{\\max} = 8"
+      },
+      {
+        "text": "A search descends from the root to a leaf, reading one block per level, so the number of index block accesses equals the height. Add one more block to fetch the record itself.",
+        "math": "\\text{index reads} = h \\le 8,\\quad \\text{total} \\le 8 + 1 = 9"
+      },
+      {
+        "text": "Sanity-check the answer against the fan-out intuition: with 6 children per node, 5 levels reach 6480 keys, which is the same order of magnitude as 2,000, and the tall case only arises because of the half-full occupancy rule. Both numbers are consistent with the rules, so the height lies in the range 5 to 8.",
+        "math": "5 \\le h \\le 8"
+      }
+    ],
+    "answer": "The height is between 5 and 8 levels: 5 if the tree is packed as tightly as the rules allow, 8 if it is as sparse as they allow. A search therefore costs between 5 and 8 index block reads, and at most 9 block reads in total once the data block is fetched."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Write down the definition of order the question uses, in your own line: order as maximum children, or as maximum keys. Then write the three occupancy numbers it implies — maximum keys per node, minimum children per internal node, minimum keys per leaf. Every later number comes from these three.",
+      "Decide whether the question wants the smallest or the largest height. Smallest means every node full, so the keys double-and-multiply as (max keys) x (order)^(h-1). Largest means every node minimally filled, so the fan-out is the ceiling of order/2 and the leaves hold the minimum.",
+      "Tabulate heights 2, 3, 4, 5 and so on against the key capacity, and stop at the first height whose capacity crosses the given number of keys. Tabulating is faster and safer than solving a logarithm by hand.",
+      "For a block-access count, add one per level for the index and one for the data block, unless the question says the leaves hold the records themselves. Say which of these you assumed.",
+      "For an index-entry count, ask whether the index is dense or sparse. Dense counts distinct search key values or records; sparse counts blocks of the data file, which is records divided by records per block, rounded up.",
+      "For a hashing question, compute the bucket for every key in the given insertion order and never reorder them. Draw the buckets and, for chaining, draw each chain in insertion order.",
+      "For a load factor, divide the number of records by the total bucket capacity, not by the number of buckets. If the answer exceeds 1, the table has overflowed and the closed-form probe formulas no longer apply.",
+      "Finish by naming the unit of the answer: levels, block accesses, entries or probes. A correct number in the wrong unit is scored as wrong."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Confusing the order of a B+ tree with its maximum number of keys.",
+      "engineered": "For order 6 the distractor uses 6 keys per node, which inflates every capacity by a factor of 6/5 and changes the computed height. Both numbers appear in the option list.",
+      "fix": "Order is the maximum number of child pointers, so the maximum number of keys is one less. Write the pair down before substituting: order 6 means at most 6 children and at most 5 keys."
+    },
+    {
+      "trap": "Using the maximum-fill formula when the question asks for the worst case.",
+      "engineered": "The question asks for the maximum possible height, and the option list contains the answer to the minimum-height formula, which is smaller and looks like a clean result.",
+      "fix": "Worst case means minimally filled nodes, so the fan-out is the ceiling of order/2 and the leaves hold the minimum keys. The two formulas give different numbers; label which one you are using."
+    },
+    {
+      "trap": "Counting index entries per record for a sparse index.",
+      "engineered": "A sparse primary index over 1000 records in blocks of 10 records is offered as 1000 entries rather than 100, because the word 'index' suggests one entry per record.",
+      "fix": "A sparse index has one entry per block of the data file, so divide the record count by the records per block. Only a dense index has an entry per distinct key value."
+    },
+    {
+      "trap": "Building a sparse secondary index.",
+      "engineered": "The question says the file is sorted on RollNo and an index is wanted on Name. The option offers a sparse index on Name with one entry per block, which is impossible because the Name values are not clustered by block.",
+      "fix": "A secondary index on a non-ordering key must be dense. Sparse is legal only when the data file is physically ordered on the indexed key."
+    },
+    {
+      "trap": "Assuming hashing serves every kind of query well.",
+      "engineered": "After a hashing question about equality lookup in one block, the next option claims range queries are also cheap because the records are already grouped.",
+      "fix": "Hashing destroys adjacency: consecutive keys land in unrelated buckets, so a range query reads every bucket. Use a B+ tree when ranges matter, hashing when they do not."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A B+ tree of order 6 holds keys only in its leaves and every node is completely full. How many keys can it hold at height 3, counting the root as level 1?",
+      "options": [
+        "108",
+        "180",
+        "216",
+        "1296"
+      ],
+      "answer": 1,
+      "solution": "A full tree of order 6 has 6 children per node, so at height 3 there are 6 x 6 = 36 leaves, each holding at most 5 keys. That gives 36 x 5 = 180. Option C is the count of child pointers, option D is 6 cubed."
+    },
+    {
+      "q": "For a B+ tree of order 6 with 2,000 keys, what is the maximum possible height if every node is minimally filled?",
+      "options": [
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "answer": 3,
+      "solution": "Minimum keys at height h is 6 x 3^(h-2). At h = 7 that is 6 x 243 = 1458, too small for 2,000; at h = 8 it is 6 x 729 = 4374, enough. So the maximum height is 8. Option A is the minimum height."
+    },
+    {
+      "q": "A data file has 4000 records of 100 bytes each, and a block holds 4000 bytes. A sparse primary index is built on the ordering key. How many index entries does it need at least?",
+      "options": [
+        "40",
+        "100",
+        "4000",
+        "1000"
+      ],
+      "answer": 1,
+      "solution": "Each block holds 4000/100 = 40 records, so the file occupies 4000/40 = 100 blocks. A sparse index needs one entry per block, so 100 entries. Option C is the dense count."
+    },
+    {
+      "q": "A B+ tree of height 4, counting the root as level 1, indexes a file whose records are not stored in the leaves. How many block accesses does a search for one record take in the worst case?",
+      "options": [
+        "3",
+        "4",
+        "5",
+        "8"
+      ],
+      "answer": 2,
+      "solution": "Four index blocks, one per level, plus one access to fetch the record's block, gives 5. Option B forgets the data block."
+    },
+    {
+      "q": "A hash table with 10 buckets holds 40 records with 4 records per bucket and uses chaining. What is the load factor, and what does it tell you?",
+      "options": [
+        "4, so every bucket is full but no chain exists",
+        "1, so the buckets are exactly full on average",
+        "0.25, so the table is lightly loaded",
+        "10, so the table must be doubled"
+      ],
+      "answer": 1,
+      "solution": "Capacity is 10 x 4 = 40 records and 40 records are stored, so the load factor is 40/40 = 1. At that point the average successful chain search is about 1 + 0.5 = 1.5 probes, and further inserts must overflow."
+    }
+  ]
+}

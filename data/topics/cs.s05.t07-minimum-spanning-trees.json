@@ -1,0 +1,257 @@
+{
+  "id": "cs.s05.t07-minimum-spanning-trees",
+  "title": "minimum spanning trees",
+  "whatItIs": [
+    "A spanning tree is a set of links that keeps everything connected while using the fewest links possible. The minimum spanning tree is the cheapest such set when every link carries a price.",
+    "The two halves of that sentence are separate requirements. Spanning means every vertex is reachable and the chosen links contain no cycle, so on $V$ vertices exactly $V-1$ links are chosen. Minimum means no other spanning set has a smaller total weight. A graph can have many spanning trees and the exam often asks you to count or compare them, so it matters that 'minimum' is a statement about the total, not about any single link.",
+    "Two properties do all the work, and every correct algorithm is an application of the first. The cut property says that if you split the vertices into two non-empty groups and take the cheapest edge with one end in each group, that edge belongs to some minimum spanning tree — it is always safe to commit to it. The cycle property is the mirror image: the heaviest edge on any cycle can always be left out. Kruskal's algorithm repeatedly applies the cut property to the cut induced by the growing set of components; Prim's applies it to the cut between the tree built so far and everything else.",
+    "Kruskal sorts all edges by weight and scans them in order, accepting an edge only when its two endpoints lie in different components, which is checked with a disjoint-set structure. Prim starts from any vertex and repeatedly adds the cheapest edge leaving the current tree, which needs a priority queue. Both are greedy, and both are correct — this is the rare topic where the greedy answer really is the optimal one, and the proof is the exchange argument behind the cut property.",
+    "The costs differ in a way worth remembering. Kruskal is dominated by sorting, $O(E \\log E)$, which is also $O(E \\log V)$ since $E \\le V^2$; it is the better choice on sparse graphs and when the edges arrive as a list. Prim with a binary heap is $O(E \\log V)$ and is better on dense graphs, while Prim on a matrix with an array scan is $O(V^2)$ and beats both when the graph is very dense. All of them use $O(V)$ extra memory for bookkeeping.",
+    "A minimum spanning tree is not a shortest-path tree, and the two are confused constantly. The tree minimises the sum of its own edges; the path between two particular vertices inside that tree can be far longer than the shortest path in the graph. If the question asks for the cheapest way to connect everything, it wants the tree; if it asks for the cheapest way to get from one vertex to another, it wants a shortest-path algorithm."
+  ],
+  "analogy": {
+    "title": "Laying water pipes to six villages",
+    "text": "Six villages sit on a plain and a contractor must connect all of them to a water main so that every village can be reached from every other, laying the least total length of pipe. Between some pairs a pipe is cheap because the land is flat; between others it is expensive because a canal is in the way. The contractor may not simply lay the shortest pipe on the map, because the two villages at its ends might already be joined through other pipes, and adding it would form a loop that supplies nothing new. He also cannot skip a village. So he sorts the possible pipes from cheapest to dearest and lays each one that joins two groups not yet connected, stopping when everything is one group — that is Kruskal. Or he starts at the main and repeatedly lays the cheapest pipe from the connected set outwards — that is Prim. Either way he ends with five pipes for six villages, and the total length is the smallest any set of five connecting pipes can have. Notice that the pipe between the two villages furthest apart may be left out entirely, which is why the tree is not a set of shortest routes."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "Everything hangs off the cut property: it is the licence that makes a greedy choice safe. Kruskal and Prim are two different ways of applying that same licence, and the cycle property is its mirror image.",
+    "nodes": [
+      {
+        "id": "span",
+        "label": "Spanning tree",
+        "note": "V-1 edges, no cycle, all connected",
+        "group": "input"
+      },
+      {
+        "id": "cost",
+        "label": "Total weight",
+        "note": "sum of the chosen edges",
+        "group": "input"
+      },
+      {
+        "id": "cut",
+        "label": "Cut property",
+        "note": "lightest crossing edge is safe",
+        "group": "key"
+      },
+      {
+        "id": "cycle",
+        "label": "Cycle property",
+        "note": "heaviest edge on a cycle is out",
+        "group": "key"
+      },
+      {
+        "id": "kruskal",
+        "label": "Kruskal",
+        "note": "sort edges, union-find",
+        "group": "algo"
+      },
+      {
+        "id": "prim",
+        "label": "Prim",
+        "note": "grow one tree, priority queue",
+        "group": "algo"
+      },
+      {
+        "id": "uf",
+        "label": "Disjoint sets",
+        "note": "same component? cheap test",
+        "group": "tool"
+      },
+      {
+        "id": "notsp",
+        "label": "Not shortest paths",
+        "note": "MST path need not be shortest",
+        "group": "boundary"
+      }
+    ],
+    "edges": [
+      {
+        "from": "span",
+        "to": "cost",
+        "label": "minimise"
+      },
+      {
+        "from": "cost",
+        "to": "cut",
+        "label": "proved by"
+      },
+      {
+        "from": "cut",
+        "to": "kruskal",
+        "label": "applied to components"
+      },
+      {
+        "from": "cut",
+        "to": "prim",
+        "label": "applied to the tree cut"
+      },
+      {
+        "from": "cycle",
+        "to": "cut",
+        "label": "dual"
+      },
+      {
+        "from": "uf",
+        "to": "kruskal",
+        "label": "makes fast"
+      },
+      {
+        "from": "notsp",
+        "to": "span",
+        "label": "do not confuse"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "Let $G = (V,E)$ be a connected undirected graph with a real weight $w(e)$ on each edge. A spanning tree is a subgraph $T$ that is connected and acyclic, hence has exactly $|V|-1$ edges. Its weight is $w(T) = \\sum_{e \\in T} w(e)$, and a minimum spanning tree is a spanning tree of minimum weight. The cut property states that for any partition of $V$ into non-empty sets $S$ and $V \\setminus S$, a minimum-weight edge crossing that cut belongs to some minimum spanning tree; the cycle property states that for any cycle $C$, if $e \\in C$ has weight strictly greater than every other edge of $C$, then $e$ belongs to no minimum spanning tree. When all edge weights are distinct the minimum spanning tree is unique.",
+    "formulas": [
+      {
+        "name": "Size and weight of a spanning tree",
+        "latex": "|E_T| = |V| - 1, \\qquad w(T) = \\sum_{e \\in E_T} w(e)",
+        "note": "Any set of $V-1$ edges that is acyclic on a connected graph is a spanning tree. Adding any further edge creates exactly one cycle."
+      },
+      {
+        "name": "Cut property",
+        "latex": "e^{*} = \\arg\\min\\{\\, w(e) : e \\text{ crosses } (S,\\, V \\setminus S) \\,\\} \\;\\Rightarrow\\; e^{*} \\in T_{\\min} \\text{ for some MST}",
+        "note": "The proof is an exchange: if an optimal tree avoids $e^{*}$, adding $e^{*}$ creates a cycle containing another crossing edge $e'$ with $w(e') \\ge w(e^{*})$, so swapping keeps the weight no larger."
+      },
+      {
+        "name": "Kruskal",
+        "latex": "\\text{sort } E \\text{ by } w; \\; \\text{accept } e=(u,v) \\iff \\mathrm{find}(u) \\ne \\mathrm{find}(v), \\; \\text{then union}",
+        "note": "Time $O(E \\log E)$ for the sort plus near-linear union-find work. Stops after exactly $V-1$ accepted edges."
+      },
+      {
+        "name": "Prim",
+        "latex": "T \\leftarrow \\{s\\}; \\; \\text{repeat: add the lightest } e \\text{ with one end in } T",
+        "note": "Time $O(E \\log V)$ with a binary heap, $O(V^2)$ with a matrix and a linear scan. Grows one tree, so it never needs a cycle test."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Six vertices A to F with weighted edges A–B 4, A–C 2, B–C 1, B–D 5, C–D 8, C–E 10, D–E 2, D–F 6, E–F 3. Run Kruskal's algorithm to find the minimum spanning tree and its total weight, then confirm the same total with Prim's algorithm from A.",
+    "steps": [
+      {
+        "text": "Sort the nine edges by weight: B–C 1, A–C 2, D–E 2, E–F 3, A–B 4, B–D 5, D–F 6, C–D 8, C–E 10. Six vertices means the tree will have exactly $6-1 = 5$ edges, so five of the nine will be accepted.",
+        "math": "|V| - 1 = 5"
+      },
+      {
+        "text": "Take B–C (1). B and C are in different components, so accept it. Total 1. Components: {B, C}, {A}, {D}, {E}, {F}.",
+        "math": "w = 1"
+      },
+      {
+        "text": "Take A–C (2). A is alone and C is in {B, C}, so the edge joins two components. Accept. Total 1 + 2 = 3. Components: {A, B, C}, {D}, {E}, {F}.",
+        "math": "w = 1 + 2 = 3"
+      },
+      {
+        "text": "Take D–E (2). Different components. Accept. Total 3 + 2 = 5. Components: {A, B, C}, {D, E}, {F}.",
+        "math": "w = 3 + 2 = 5"
+      },
+      {
+        "text": "Take E–F (3). F is alone, E is in {D, E}. Accept. Total 5 + 3 = 8. Components: {A, B, C}, {D, E, F}.",
+        "math": "w = 5 + 3 = 8"
+      },
+      {
+        "text": "Take A–B (4). A and B are both already in {A, B, C}, so accepting would create the cycle A–B–C–A. Reject. Next, B–D (5): B is in {A, B, C} and D is in {D, E, F}, so the edge joins the two remaining components. Accept. Total 8 + 5 = 13. Now there is a single component and five edges, so stop.",
+        "math": "w = 8 + 5 = 13,\\ 5 \\text{ edges}"
+      },
+      {
+        "text": "Confirm with Prim from A. Cut edges out of {A}: A–C 2 and A–B 4, so take A–C (2), total 2. Out of {A, C}: A–B 4, B–C 1, C–D 8, C–E 10, so take B–C (1), total 3. Out of {A, B, C}: B–D 5, C–D 8, C–E 10, so take B–D (5), total 8. Out of {A, B, C, D}: D–E 2, D–F 6, C–E 10, so take D–E (2), total 10. Out of {A, B, C, D, E}: E–F 3, D–F 6, so take E–F (3), total 13. Done.",
+        "math": "2 + 1 + 5 + 2 + 3 = 13"
+      },
+      {
+        "text": "Both runs chose the same five edges — A–C, B–C, B–D, D–E, E–F — with total weight 13. As a check on optimality, replacing the heaviest chosen edge B–D (5) with the only alternative that reconnects the two sides, C–D (8), would raise the total to 16, and dropping E–F (3) for D–F (6) would raise it to 16 as well.",
+        "math": "13 - 5 + 8 = 16"
+      }
+    ],
+    "answer": "The minimum spanning tree is A–C (2), B–C (1), B–D (5), D–E (2), E–F (3), with total weight 2 + 1 + 5 + 2 + 3 = 13. Kruskal accepted five edges and rejected A–B, D–F, C–D and C–E, four edges out of nine; Prim from A produced the identical tree. Note that the tree is not a set of shortest paths: the A-to-D route inside the tree is A–C–B–D with weight 2 + 1 + 5 = 8, while the direct road A–B–D has weight 4 + 5 = 9 and A–C–D is 10, so in this graph the tree route happens to be cheapest too — a coincidence that the general theory does not promise."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on minimum spanning trees",
+    "steps": [
+      "Count vertices and edges first, and note whether the graph is connected. The tree will have $V-1$ edges, so the number of edges to reject is $E - (V-1)$.",
+      "For Kruskal, sort the edge list by weight and write the sorted list out. Then process strictly in that order, drawing the components as groups of letters and updating them after every acceptance.",
+      "Accept an edge only if its endpoints are in different groups. If they are in the same group the edge closes a cycle — say so explicitly, because the rejected edge is usually the distractor in the options.",
+      "Stop the moment $V-1$ edges have been accepted. Continuing past that point adds only cycles, and it wastes time you need elsewhere.",
+      "For Prim, draw a boundary around the tree built so far and at each step list every edge crossing the boundary, then pick the lightest. Writing the whole crossing list prevents the common error of picking a light edge that is internal to the tree.",
+      "Add the accepted weights as you go and write the running total after each line. At the end, re-add the five or six numbers in a different order to catch a slip.",
+      "If two edges have equal weight, check whether accepting either leads to the same total. Equal weights can give several different minimum trees; the total is unique even when the tree is not.",
+      "If the question is really about cheapest routes between two named vertices, stop: that is a shortest-path question, not a spanning-tree one, and the spanning tree is the trap answer."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Refusing to trust a greedy algorithm because 'greedy is not always optimal'.",
+      "engineered": "A question describes Kruskal's rule and asks whether it gives the minimum tree, offering 'no, a greedy choice can be suboptimal' beside the correct 'yes'. The general warning about greedy is true in the abstract and false here, and it is the option that sounds sophisticated.",
+      "fix": "Kruskal and Prim are correct because the cut property guarantees the locally lightest safe edge is globally safe. Greedy fails when a choice consumes a shared resource; here the only constraint is acyclicity, which the cut property handles."
+    },
+    {
+      "trap": "Taking the cheapest edges in the graph without checking for cycles.",
+      "engineered": "On a graph whose three lightest edges form a triangle, the paper offers their sum as the tree weight. Three edges on a triangle join three vertices into a cycle and contribute nothing to spanning.",
+      "fix": "Every accepted edge must join two different components. Draw the components as you go; an edge inside one component is rejected no matter how light it is."
+    },
+    {
+      "trap": "Confusing the minimum spanning tree with a shortest-path tree.",
+      "engineered": "The options include 'the path between any two vertices in the minimum spanning tree is a shortest path in the graph'. That is false in general, and the counterexample is usually the very graph printed with the question.",
+      "fix": "The tree minimises one number, the sum of its edges. Shortest paths minimise a different number, the weight of one route. If the question says 'cheapest to connect all', it is the tree; if it says 'cheapest from X to Y', it is not."
+    },
+    {
+      "trap": "Using Prim's matrix implementation cost for a sparse graph question, or vice versa.",
+      "engineered": "The options list $O(V^2)$ and $O(E \\log V)$ for Prim, and the question adds 'the graph is sparse, with $E = O(V)$'. Both complexities are correct for Prim in general; only one is right for that input.",
+      "fix": "Match the cost to the representation and the density: matrix or very dense, $O(V^2)$; adjacency list with a heap, $O(E \\log V)$; Kruskal with sorting, $O(E \\log E)$. Say which implementation you are quoting."
+    },
+    {
+      "trap": "Assuming the minimum spanning tree is always unique.",
+      "engineered": "With two edges of equal weight crossing the same cut, the paper offers one specific tree as 'the' answer and treats the other valid tree as wrong. Both have the same total weight.",
+      "fix": "Uniqueness needs distinct weights. With ties, several minimum trees may exist, so answer with the total weight and the set of weights used, and say that the tree itself is not unique."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "For the graph with edges A–B 4, A–C 2, B–C 1, B–D 5, C–D 8, C–E 10, D–E 2, D–F 6, E–F 3, what is the total weight of a minimum spanning tree?",
+      "options": [
+        "12",
+        "13",
+        "14",
+        "15"
+      ],
+      "answer": 1,
+      "solution": "Kruskal takes B–C 1, A–C 2, D–E 2, E–F 3, rejects A–B 4 as a cycle, then takes B–D 5 to join the two groups. Total 1 + 2 + 2 + 3 + 5 = 13. Any tree must use five edges, and the five lightest that avoid a cycle sum to 13."
+    },
+    {
+      "q": "A connected graph has 9 vertices and 14 edges. How many edges must be removed to obtain a spanning tree?",
+      "options": [
+        "5",
+        "6",
+        "8",
+        "14"
+      ],
+      "answer": 1,
+      "solution": "A spanning tree on 9 vertices has $9 - 1 = 8$ edges, so $14 - 8 = 6$ edges are removed. Each removal breaks one cycle, so the graph has 6 independent cycles, which is also $E - V + 1$."
+    },
+    {
+      "q": "Prim's algorithm is implemented with adjacency lists and a binary min-heap. What is its time complexity?",
+      "options": [
+        "$O(V^2)$",
+        "$O(E \\log V)$",
+        "$O(E^2)$",
+        "$O(V \\log E)$"
+      ],
+      "answer": 1,
+      "solution": "Each edge is inserted or decreased in the heap at most once and each heap operation costs $O(\\log V)$, so the total is $O(E \\log V)$. Option A is the matrix-and-linear-scan version, which is better only on very dense graphs."
+    },
+    {
+      "q": "Which statement about a minimum spanning tree $T$ of a connected weighted graph is true?",
+      "options": [
+        "The path in $T$ between any two vertices is a shortest path in the graph",
+        "$T$ contains the lightest edge of every cycle in the graph",
+        "The heaviest edge of any cycle in the graph can be excluded from some minimum spanning tree",
+        "$T$ is unique whenever the graph has more than one spanning tree"
+      ],
+      "answer": 2,
+      "solution": "That is the cycle property: a strictly heaviest edge on a cycle is in no minimum spanning tree, so some minimum tree excludes it. Option A confuses the tree with shortest paths, option B is false because a light edge can sit on a cycle whose other edges are lighter, and option D is false whenever weights tie."
+    }
+  ]
+}

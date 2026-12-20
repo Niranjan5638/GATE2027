@@ -1,0 +1,268 @@
+{
+  "id": "cs.s07.t06-data-flow-analyses-constant-propagation-liveness",
+  "title": "Data flow analyses: constant propagation, liveness analysis, common sub expression elimination",
+  "whatItIs": [
+    "Deciding whether a rewrite is safe needs facts that hold at each point of a program. Which values will still be needed later? Which calculations have already been done on every path that leads here? Which variables hold a known number at this line? No single instruction answers any of those, because the answer depends on the instructions that can run before and after it.",
+    "The program is therefore drawn as a control-flow graph: one node per basic block, one edge for each possible jump or fall-through. A fact is then attached to the entry and exit of every node, and the facts are computed by repeatedly applying two rules. A transfer function says how a block changes the fact as control passes through it, and a meet operation says how facts arriving along different edges are combined. Repeating both until nothing changes gives a fixed point, which is the set of facts the optimiser is allowed to trust.",
+    "Two design choices decide the character of an analysis. Direction: a backward analysis pushes facts against the flow of control, and a forward analysis pushes them with it. Conjunction: a may analysis takes a fact to hold if it holds on some path, and combines with union, which is the cautious choice for proving that something is needed; a must analysis takes a fact to hold only if it holds on every path, and combines with intersection, which is the cautious choice for proving that something is safe to reuse.",
+    "Liveness is backward and may. A variable is live at a point if some path from that point reads it before assigning it again, so a later read makes it live and an intervening assignment kills it. The transfer function removes the block's definitions and adds its uses, and the meet is union over successors. Liveness is what tells a register allocator which values must be kept in registers at the same time, and what tells a dead code pass which assignments nobody will ever read.",
+    "Available expressions is forward and must. An expression is available at a point if every path from the entry has computed it and no operand has been redefined since, so the meet is intersection over predecessors and the initial value is the set of all expressions, which is the top of the lattice. Availability is the licence for common subexpression elimination: at a point where $b * c$ is available, a fresh computation of $b * c$ can be replaced by a reference to the earlier one. Constant propagation is forward as well, but its values form a lattice of top, concrete constants, and bottom, with meet taking the conservative value when predecessors disagree.",
+    "The exam version of this topic is one or two rounds of iteration on a small graph. You are given four or five blocks with uses and definitions, and asked for the IN and OUT sets, for the number of iterations to reach the fixed point, or for the code after an optimisation is applied. Draw the graph, write the equations on the diagram, and fill the sets block by block in the direction the analysis runs."
+  ],
+  "analogy": {
+    "title": "Passing a message around a room of people",
+    "text": "A room full of people is seated so that each person can pass a note only to certain neighbours, and each person rewrites the note before passing it on. One question you might ask is who still needs to hear the news: start from the people who actually act on it and pass the question backwards, and a person counts as needing it if anyone they can pass to needs it. That is liveness, it runs backwards, and it takes the union over neighbours because one interested neighbour is enough. Another question is who has certainly already heard it: pass forwards from the door, and a person counts as having heard it only if everyone who could have told them had heard it, so the answer is the intersection over the people who can pass to them. That is availability, it runs forwards, and it is strict. When people disagree the note gets vaguer, and the passing stops when no note changes any more, which is the fixed point."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The control-flow graph supplies blocks, and gen and kill summarise what each block does to a fact. From there the two families split: liveness runs backwards with union over successors, while available expressions and constant propagation run forwards, the first with intersection and the second on a lattice of values. Availability is what licenses common subexpression elimination, and the fixpoint loop is what makes any of it computable.",
+    "nodes": [
+      {
+        "id": "cfg",
+        "label": "Control-flow graph",
+        "note": "blocks and edges",
+        "group": "key"
+      },
+      {
+        "id": "gen",
+        "label": "gen and kill",
+        "note": "per-block summary"
+      },
+      {
+        "id": "live",
+        "label": "Liveness",
+        "note": "backward, may, union",
+        "group": "key"
+      },
+      {
+        "id": "avail",
+        "label": "Available expressions",
+        "note": "forward, must, intersect",
+        "group": "key"
+      },
+      {
+        "id": "cprop",
+        "label": "Constant propagation",
+        "note": "forward, lattice of values"
+      },
+      {
+        "id": "cse",
+        "label": "Common subexpression",
+        "note": "reuse if available"
+      },
+      {
+        "id": "fix",
+        "label": "Fixpoint iteration",
+        "note": "repeat until unchanged"
+      },
+      {
+        "id": "lat",
+        "label": "Lattice and meet",
+        "note": "top, values, bottom"
+      }
+    ],
+    "edges": [
+      {
+        "from": "cfg",
+        "to": "gen",
+        "label": "summarise"
+      },
+      {
+        "from": "gen",
+        "to": "live",
+        "label": "transfer"
+      },
+      {
+        "from": "gen",
+        "to": "avail",
+        "label": "transfer"
+      },
+      {
+        "from": "gen",
+        "to": "cprop",
+        "label": "transfer"
+      },
+      {
+        "from": "avail",
+        "to": "cse",
+        "label": "licenses"
+      },
+      {
+        "from": "lat",
+        "to": "fix",
+        "label": "gives meet"
+      },
+      {
+        "from": "fix",
+        "to": "live",
+        "label": "solves"
+      },
+      {
+        "from": "fix",
+        "to": "avail",
+        "label": "solves"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A control-flow graph has one node per basic block and an edge $p \\to n$ whenever control can pass from $p$ to $n$. For each block $n$, $\\text{use}(n)$ is the set of variables read in $n$ before being assigned in $n$, $\\text{def}(n)$ is the set of variables assigned in $n$, $\\text{gen}(n)$ is the set of expressions computed in $n$ and not subsequently invalidated inside $n$, and $\\text{kill}(n)$ is the set of expressions whose operands are reassigned in $n$. A data-flow analysis assigns to every node an $\\text{IN}$ and an $\\text{OUT}$ set and solves a pair of equations relating them along edges. Liveness is the backward may analysis $\\text{OUT}(n) = \\bigcup_{s \\in \\text{succ}(n)} \\text{IN}(s)$ and $\\text{IN}(n) = \\text{use}(n) \\cup (\\text{OUT}(n) - \\text{def}(n))$. Available expressions is the forward must analysis $\\text{IN}(n) = \\bigcap_{p \\in \\text{pred}(n)} \\text{OUT}(p)$ and $\\text{OUT}(n) = \\text{gen}(n) \\cup (\\text{IN}(n) - \\text{kill}(n))$, initialised with the set of all expressions at the entry and with the empty set at every other node. A solution is a fixed point when no set changes on a further pass.",
+    "formulas": [
+      {
+        "name": "Liveness equations",
+        "latex": "\\text{OUT}(n) = \\bigcup_{s \\in \\text{succ}(n)} \\text{IN}(s), \\qquad \\text{IN}(n) = \\text{use}(n) \\cup \\big(\\text{OUT}(n) - \\text{def}(n)\\big)",
+        "note": "Backward and may. Start every set empty and iterate over nodes in reverse order; the sets only grow, so the process terminates when a pass changes nothing."
+      },
+      {
+        "name": "Available expressions equations",
+        "latex": "\\text{IN}(n) = \\bigcap_{p \\in \\text{pred}(n)} \\text{OUT}(p), \\qquad \\text{OUT}(n) = \\text{gen}(n) \\cup \\big(\\text{IN}(n) - \\text{kill}(n)\\big)",
+        "note": "Forward and must. The entry starts with all expressions, so intersection is not vacuous; the sets only shrink as the iteration proceeds."
+      },
+      {
+        "name": "Constant propagation lattice",
+        "latex": "\\text{IN}(n) = \\sqcap_{p \\in \\text{pred}(n)} \\text{OUT}(p), \\qquad \\top \\sqcap c = c, \\; c_1 \\sqcap c_2 = \\bot \\text{ if } c_1 \\neq c_2",
+        "note": "Top means no information yet, a constant means the variable holds it on every path so far, and bottom means the paths disagree. Only a constant value, never top or bottom, may be substituted into the code."
+      },
+      {
+        "name": "When CSE is legal",
+        "latex": "e \\in \\text{IN}(n) \\Rightarrow \\text{a computation of } e \\text{ in } n \\text{ may reuse the earlier value}",
+        "note": "Availability is exactly the guarantee that every path computed $e$ and no operand changed. Without that guarantee the reuse is a gamble, and the wrong answer in the multiple-choice version."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Take the loop with blocks $B_1$: $i = 0$; $s = 0$; then $B_2$: if $i < n$ goto $B_3$ else goto $B_5$; then $B_3$: $s = s + i$; $i = i + 1$; then $B_4$: goto $B_2$; and $B_5$: print $s$. Compute the live-in and live-out sets of every block by iterating the liveness equations until they stop changing.",
+    "steps": [
+      {
+        "text": "List uses and definitions per block, taking a variable as used only if it is read before being written in that block. $B_1$ defines both $i$ and $s$ and reads neither; $B_2$ reads $i$ and $n$; $B_3$ reads $s$ and $i$ and then writes both; $B_4$ is a bare jump; $B_5$ reads $s$.",
+        "math": "\\text{use}(B_1)=\\varnothing, \\text{def}(B_1)=\\{i,s\\};\\; \\text{use}(B_2)=\\{i,n\\};\\; \\text{use}(B_3)=\\{s,i\\}, \\text{def}(B_3)=\\{s,i\\};\\; \\text{use}(B_5)=\\{s\\}"
+      },
+      {
+        "text": "Write down the successor edges, because liveness flows against them. $B_2$ has two successors, and $B_4$ closes the loop back to $B_2$; $B_5$ has none, which is why its live-out set stays empty.",
+        "math": "B_1 \\to B_2, \\; B_2 \\to \\{B_3, B_5\\}, \\; B_3 \\to B_4, \\; B_4 \\to B_2, \\; B_5 \\to \\varnothing"
+      },
+      {
+        "text": "First pass, in reverse order, starting from all sets empty. $B_5$ has no successors, so its live-out is empty and its live-in is just its use. $B_4$ inherits from $B_2$, which is still empty on this pass, so it stays empty.",
+        "math": "\\text{OUT}(B_5)=\\varnothing, \\text{IN}(B_5)=\\{s\\}; \\quad \\text{OUT}(B_4)=\\varnothing, \\text{IN}(B_4)=\\varnothing"
+      },
+      {
+        "text": "Continue the first pass upwards. $B_3$ takes the union over its single successor $B_4$, and subtracts its own definitions while adding its uses, which leaves the two variables it reads. $B_2$ takes the union of the live-ins of $B_3$ and $B_5$.",
+        "math": "\\text{OUT}(B_3)=\\varnothing, \\text{IN}(B_3)=\\{s,i\\}; \\quad \\text{OUT}(B_2)=\\{s,i\\}\\cup\\{s\\}=\\{s,i\\}, \\text{IN}(B_2)=\\{i,n\\}\\cup\\{s,i\\}=\\{s,i,n\\}"
+      },
+      {
+        "text": "Finish the first pass with $B_1$. Its live-out is the live-in of $B_2$, and its live-in removes the two variables it defines, so only $n$ survives.",
+        "math": "\\text{OUT}(B_1)=\\{s,i,n\\}, \\quad \\text{IN}(B_1)=\\varnothing \\cup (\\{s,i,n\\}-\\{i,s\\})=\\{n\\}"
+      },
+      {
+        "text": "Second pass, same order. $B_5$ does not change, but $B_4$ now inherits the larger live-in of $B_2$, and $B_3$ inherits from $B_4$. $B_2$ then takes the union again, and $B_1$ follows.",
+        "math": "\\text{IN}(B_4)=\\{s,i,n\\}; \\; \\text{OUT}(B_3)=\\{s,i,n\\}, \\text{IN}(B_3)=\\{s,i,n\\}; \\; \\text{OUT}(B_2)=\\{s,i,n\\}, \\text{IN}(B_2)=\\{s,i,n\\}; \\; \\text{OUT}(B_1)=\\{s,i,n\\}"
+      },
+      {
+        "text": "Third pass changes nothing at all, so the fixed point has been reached. The loop took two full passes because $B_4$ feeds $B_2$ and the information had to travel once around the cycle before settling.",
+        "math": "\\text{pass } 3: \\text{no set changes} \\Rightarrow \\text{stop}"
+      },
+      {
+        "text": "Read the answer off the fixed point. Nothing in the loop is dead, because $s$ and $i$ are live across every edge of the cycle, which is what a register allocator needs to know: both must be held somewhere for the whole loop.",
+        "math": "\\text{live at } B_2 \\text{ entry} = \\{s,i,n\\}"
+      }
+    ],
+    "answer": "At the fixed point: $\\text{IN}(B_1)=\\{n\\}$, $\\text{OUT}(B_1)=\\{s,i,n\\}$; $\\text{IN}(B_2)=\\text{OUT}(B_2)=\\{s,i,n\\}$; $\\text{IN}(B_3)=\\text{OUT}(B_3)=\\{s,i,n\\}$; $\\text{IN}(B_4)=\\text{OUT}(B_4)=\\{s,i,n\\}$; $\\text{IN}(B_5)=\\{s\\}$, $\\text{OUT}(B_5)=\\varnothing$. Two full passes were needed because of the back edge, and the third pass confirmed the fixed point. Since $s$ and $i$ are live on every edge inside the loop, neither can be dropped, and the loop body has no dead assignment."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Draw the control-flow graph and label every edge. For a liveness question mark which way the information flows, backwards, and for an availability or constant question mark it forwards; getting this wrong produces plausible numbers that are all wrong.",
+      "Write use and def for each block, reading a variable as used only if it is read before being written inside that block. The subtle cases are the ones where a block both reads and writes the same variable, since the read counts and the write kills.",
+      "Write the equations beside the graph before computing anything. Two equations, one for IN and one for OUT, with the meet symbol explicit, union or intersection, is enough to keep the iteration honest.",
+      "Initialise correctly, because the two analyses start at opposite ends. Liveness starts every set empty and grows; available expressions starts the entry with all expressions and shrinks. Swapping the initialisation gives an answer that never stabilises or stabilises on nonsense.",
+      "Iterate in the direction of the analysis, reverse order for backward analyses and forward order for forward ones, which converges in fewer passes. Write a new column per pass so that the arrival at the fixed point is visible.",
+      "Stop only when a whole pass changes nothing, and say how many passes that took. A question that asks for the number of iterations is asking exactly for this.",
+      "For an optimisation question, apply the licence the analysis gives: replace a computation only where the expression is available, delete an assignment only where its target is not live, substitute a constant only where the lattice value is a concrete constant.",
+      "State the final sets or the final code in the form asked for, and check one edge by hand: the live-out of a block must equal the union of the live-ins of its successors, and the IN of a block must equal the intersection of the OUTs of its predecessors for availability."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Using intersection for liveness or union for availability.",
+      "engineered": "A liveness question offers a version of the sets computed with intersection, which gives small tidy sets and looks convincing on a diamond-shaped graph. Liveness is a may analysis, so one path that reads the variable makes it live.",
+      "fix": "Fix the pair in memory by direction: backward goes with union, forward goes with intersection for availability. If a variable is read on any path forward from a point, it is live at that point."
+    },
+    {
+      "trap": "Initialising an availability analysis with empty sets.",
+      "engineered": "With every set empty at the start, the intersection over predecessors is empty and the analysis reports that nothing is ever available, so no common subexpression is found. The options include 'the optimiser finds no CSE', which follows from the wrong initialisation.",
+      "fix": "Availability is a must analysis over all paths, so its top element is the set of all expressions. The entry node is initialised with that set, and the sets shrink from there."
+    },
+    {
+      "trap": "Reading liveness as a textual question about later lines.",
+      "engineered": "A variable is printed at the bottom of the program and also reassigned before that print, and the options claim it is live at the earlier point because the print is later in the text. Liveness is about a read before the next assignment along some path.",
+      "fix": "Follow paths, not line numbers. An intervening assignment kills the liveness of the earlier value, and the print makes live only the value that reaches it."
+    },
+    {
+      "trap": "Assuming one pass over the blocks gives the answer.",
+      "engineered": "On a loop, a single reverse pass leaves the back edge's information stale, and the sets in the first block come out too small. The paper prints those smaller sets as a distractor, because they are what a careful-looking single pass produces.",
+      "fix": "Iterate until a pass changes nothing. Loops always need at least one extra pass for information to travel around the cycle, and nested loops need more."
+    },
+    {
+      "trap": "Confusing availability of an expression with availability of its value.",
+      "engineered": "An expression is available but one of its operands is later assigned, and the options reuse the old value. Availability already accounts for redefinitions, so a single reassignment in any path makes the expression unavailable there.",
+      "fix": "Availability is a property of an expression at a program point, defined with the redefinition condition built in. Check the kill set of every block on the path, not just the block where the computation appears."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A block $B$ has $\\text{use}(B) = \\{x, y\\}$, $\\text{def}(B) = \\{y, z\\}$ and $\\text{OUT}(B) = \\{y, w\\}$. What is $\\text{IN}(B)$?",
+      "options": [
+        "$\\{x, y, w\\}$",
+        "$\\{x, y\\}$",
+        "$\\{x, w\\}$",
+        "$\\{x, y, z, w\\}$"
+      ],
+      "answer": 0,
+      "solution": "Liveness is $\\text{use} \\cup (\\text{OUT} - \\text{def})$, so $\\{x,y\\} \\cup (\\{y,w\\} - \\{y,z\\}) = \\{x,y\\} \\cup \\{w\\} = \\{x,y,w\\}$. Option C wrongly removes $y$ because it appears in def, but a variable read in the block is live even when the block also writes it."
+    },
+    {
+      "q": "Which analysis is backward and uses union?",
+      "options": [
+        "Available expressions",
+        "Constant propagation",
+        "Liveness",
+        "Reaching definitions"
+      ],
+      "answer": 2,
+      "solution": "Liveness asks what will be needed later, so it runs against the flow and unions over successors because one path that reads the variable is enough. Available expressions and constant propagation are forward, and reaching definitions is forward with union."
+    },
+    {
+      "q": "An availability analysis starts with the entry node holding the set of all expressions and every other node empty. What is the first thing to notice?",
+      "options": [
+        "That is the correct initialisation for a must analysis",
+        "It is the correct initialisation for liveness",
+        "It is wrong, since availability starts everywhere empty",
+        "It is wrong, since availability uses union"
+      ],
+      "answer": 0,
+      "solution": "Availability is forward and must, so its top element, the set of all expressions, is the correct starting point at the entry, and the sets shrink as intersection is applied. Liveness is the analysis that starts everywhere empty."
+    },
+    {
+      "q": "In the loop of the worked example, how many full passes are needed before no set changes?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "It never stabilises"
+      ],
+      "answer": 2,
+      "solution": "The first pass fills in what a single sweep can see, the second carries information around the back edge through $B_4$ into $B_2$, and the third changes nothing, which is the pass that establishes the fixed point. Answers of one or two count only the passes that changed something."
+    },
+    {
+      "q": "Which condition justifies replacing a repeated computation of $b * c$ in a block by a reference to an earlier one?",
+      "options": [
+        "$b$ and $c$ are live at that point",
+        "The expression $b * c$ is available at that point",
+        "The expression $b * c$ was computed somewhere earlier in the program text",
+        "The block is inside a loop"
+      ],
+      "answer": 1,
+      "solution": "Availability says every path computed $b * c$ and neither operand has been reassigned since, which is exactly the safety condition. Liveness is about values needed later and says nothing about reuse, and a textual earlier computation may sit on a path that never reaches this point."
+    }
+  ]
+}

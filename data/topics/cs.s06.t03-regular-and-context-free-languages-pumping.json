@@ -1,0 +1,273 @@
+{
+  "id": "cs.s06.t03-regular-and-context-free-languages-pumping",
+  "title": "Regular and context-free languages, pumping lemma",
+  "whatItIs": [
+    "Some families of strings can be checked by a machine that carries a fixed, small amount of memory, and some need memory that grows with the length of the string. This topic is about drawing that line exactly and then proving that a particular family falls on one side of it. The proof technique is the pumping lemma, and it is the only tool the exam expects you to use for such a negative result.",
+    "The regular languages are the ones a finite automaton can check, equivalently the ones a regular expression can describe. They are closed under every operation you would naturally try: union, intersection, complement, concatenation and star. Their membership question is decidable by simply running the machine, and two regular languages can be tested for equality by minimising the automata and comparing them.",
+    "The context-free languages are the ones a grammar or a push-down automaton can describe, and they are strictly larger: every regular language is context-free, because any finite automaton is already a push-down automaton that never touches its stack. The inclusion is proper, since equal counts of two symbols need a stack. Closure is lopsided here: union, concatenation and star are preserved, but intersection and complement are not.",
+    "The pumping lemma for regular languages says that in any regular language, every sufficiently long string contains a short non-empty block that can be repeated any number of times, or deleted, and the result stays in the language. The reason is counting: a machine with $p$ states that reads more than $p$ symbols must visit some state twice, and the segment between the two visits is a loop it can go round again. The lemma for context-free languages is the same idea with two blocks pumped together, because a parse tree deep enough has a repeated variable on one root-to-leaf path.",
+    "Both lemmas are one-directional. If a language is regular, it pumps; if a language does not pump, it is not regular. The converse fails, so a language that does pump may still be non-regular, and a proof that pumping works for your chosen string proves nothing. This asymmetry is the single most tested point about the lemma, and it is why the proof must pick the string yourself rather than accept one given.",
+    "Beyond the two families, the exam also asks where a language sits relative to them. A useful independent test is the Myhill-Nerode index: the minimal DFA of a regular language has one state per equivalence class of strings that behave identically under every continuation, and a language is regular exactly when that index is finite. For non-regularity, that gives a second proof method when the pumping argument is awkward to phrase."
+  ],
+  "analogy": {
+    "title": "A lift that must pass the same floor twice",
+    "text": "Suppose a small building has four floors and a lift that only records which floor it is on. A journey of ten stops is longer than the number of floors, so by the time it ends the lift must have been on some floor at least twice, and whatever it did between those two visits is a loop it could have made twice, or skipped entirely, ending on the same floor. That is the pumping lemma exactly: too many steps for too few places means a repeat, and a repeat can be turned up or down without changing where you finish. The number of floors is the pumping length, the repeated stretch is the block being pumped, and the whole argument fails for a machine with a stack, because a stack has no fixed number of places to be in."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The two families and the tests that separate them. Follow the left column for what a language is, the middle for what machine recognises it, and the right for the proof you use when the answer is no.",
+    "nodes": [
+      {
+        "id": "reg",
+        "label": "Regular languages",
+        "note": "finite memory",
+        "group": "family"
+      },
+      {
+        "id": "cfl",
+        "label": "Context-free languages",
+        "note": "one stack of memory",
+        "group": "family"
+      },
+      {
+        "id": "dfa",
+        "label": "DFA or NFA",
+        "note": "recognises exactly the regular languages",
+        "group": "machine"
+      },
+      {
+        "id": "pda",
+        "label": "Push-down automaton",
+        "note": "recognises exactly the CFLs",
+        "group": "machine"
+      },
+      {
+        "id": "plr",
+        "label": "Pumping lemma, regular",
+        "note": "one block repeated",
+        "group": "proof"
+      },
+      {
+        "id": "plc",
+        "label": "Pumping lemma, CFL",
+        "note": "two blocks repeated together",
+        "group": "proof"
+      },
+      {
+        "id": "mn",
+        "label": "Myhill-Nerode",
+        "note": "finite index means regular",
+        "group": "proof"
+      },
+      {
+        "id": "clo",
+        "label": "Closure properties",
+        "note": "union, star, complement, intersection",
+        "group": "proof"
+      }
+    ],
+    "edges": [
+      {
+        "from": "reg",
+        "to": "cfl",
+        "label": "proper subset of"
+      },
+      {
+        "from": "reg",
+        "to": "dfa",
+        "label": "recognised by"
+      },
+      {
+        "from": "cfl",
+        "to": "pda",
+        "label": "recognised by"
+      },
+      {
+        "from": "reg",
+        "to": "plr",
+        "label": "proved not by"
+      },
+      {
+        "from": "cfl",
+        "to": "plc",
+        "label": "proved not by"
+      },
+      {
+        "from": "reg",
+        "to": "mn",
+        "label": "decided by"
+      },
+      {
+        "from": "reg",
+        "to": "clo",
+        "label": "closed under all"
+      },
+      {
+        "from": "cfl",
+        "to": "clo",
+        "label": "not closed under all"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A language $L \\subseteq \\Sigma^{*}$ is regular if some deterministic finite automaton accepts it, equivalently if some regular expression denotes it. It is context-free if some context-free grammar generates it, equivalently if some push-down automaton accepts it. Every regular language is context-free, and the inclusion is strict. Two strings $x$ and $y$ are indistinguishable for $L$, written $x \\equiv_L y$, when for every $z \\in \\Sigma^{*}$ either both $xz$ and $yz$ lie in $L$ or neither does; the number of equivalence classes is the index of $L$. The pumping lemma for regular languages states that for every regular $L$ there is a length $p$ such that every $w \\in L$ with $|w| \\ge p$ can be written $w = xyz$ with $|xy| \\le p$, $|y| \\ge 1$ and $xy^{i}z \\in L$ for every $i \\ge 0$. The lemma for context-free languages states that every context-free $L$ has a length $p$ such that every $w \\in L$ with $|w| \\ge p$ can be written $w = uvxyz$ with $|vxy| \\le p$, $|vy| \\ge 1$ and $uv^{i}xy^{i}z \\in L$ for every $i \\ge 0$.",
+    "formulas": [
+      {
+        "name": "Pumping lemma for regular languages",
+        "latex": "\\exists p\\;\\forall w\\in L,\\ |w|\\ge p:\\ w = xyz,\\ |xy|\\le p,\\ |y|\\ge 1,\\ \\forall i\\ge 0:\\ xy^{i}z\\in L",
+        "note": "The quantifier order is the whole content: the adversary supplies $p$, you choose $w$, the adversary splits it, you choose $i$. Negating it to prove non-regularity therefore means 'for every $p$ there is a $w$ such that every legal split can be defeated'."
+      },
+      {
+        "name": "Pumping lemma for context-free languages",
+        "latex": "\\exists p\\;\\forall w\\in L,\\ |w|\\ge p:\\ w = uvxyz,\\ |vxy|\\le p,\\ |vy|\\ge 1,\\ \\forall i\\ge 0:\\ uv^{i}xy^{i}z\\in L",
+        "note": "Both $v$ and $y$ are pumped the same number of times, and $vxy$ together is short. The condition on $|vy|$ allows one of the two to be empty, but not both."
+      },
+      {
+        "name": "Myhill-Nerode index",
+        "latex": "L \\text{ is regular} \\iff \\equiv_L \\text{ has finitely many classes}, \\qquad |Q_{\\min}| = \\text{index}(L)",
+        "note": "For $L = \\{a^{n}b^{n}\\}$ the strings $a^{k}$ are pairwise distinguishable, because $a^{k}b^{k} \\in L$ but $a^{j}b^{k} \\notin L$ for $j \\ne k$, so the index is infinite and $L$ is not regular."
+      },
+      {
+        "name": "Closure, side by side",
+        "latex": "\\text{regular: } \\cup,\\ \\cap,\\ \\overline{L},\\ \\cdot,\\ ^{*} \\qquad \\text{context-free: } \\cup,\\ \\cdot,\\ ^{*},\\ \\text{not } \\cap \\text{ or } \\overline{L}",
+        "note": "A context-free language intersected with a regular language is still context-free; two context-free languages intersected need not be. Complementation fails because it would give intersection back through De Morgan."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Prove that $L = \\{a^{n}b^{n} : n \\ge 0\\}$ is not regular, using the pumping lemma, with every step of the argument shown.",
+    "steps": [
+      {
+        "text": "Suppose, for contradiction, that $L$ is regular. Then the pumping lemma applies and there is a pumping length $p$, a number we are not told and must not choose. Everything that follows must work for an arbitrary $p$, so we keep $p$ as a symbol.",
+        "math": "\\text{assume } L \\text{ regular} \\Rightarrow \\exists p"
+      },
+      {
+        "text": "Choose the string. Take $w = a^{p}b^{p}$. It is in $L$, since it has $p$ a's followed by $p$ b's, and its length is $2p$, which is at least $p$. This choice is ours, not the adversary's, which is why it may use $p$ itself.",
+        "math": "w = a^{p}b^{p},\\quad |w| = 2p \\ge p"
+      },
+      {
+        "text": "Apply the lemma to split $w = xyz$. The conditions are $|xy| \\le p$ and $|y| \\ge 1$. Since the first $p$ symbols of $w$ are all a's, the whole of $xy$ lies inside that run of a's, and therefore $y$ is a non-empty block of a's only.",
+        "math": "|xy| \\le p \\Rightarrow xy \\in a^{p} \\Rightarrow y = a^{k},\\ k \\ge 1"
+      },
+      {
+        "text": "Write the split concretely. $x = a^{p-k-j}$, $y = a^{k}$ and $z = a^{j}b^{p}$ for some $j \\ge 0$ with $k+j \\le p$. The count of a's in $w$ is $p-k-j+k+j = p$, as it must be.",
+        "math": "x = a^{p-k-j},\\quad y = a^{k},\\quad z = a^{j}b^{p}"
+      },
+      {
+        "text": "Pump up by taking $i = 2$. Then $xy^{2}z = a^{p-k-j}a^{2k}a^{j}b^{p} = a^{p+k}b^{p}$, which has $p+k$ a's and only $p$ b's. Since $k \\ge 1$, the counts differ, so this string is not in $L$.",
+        "math": "xy^{2}z = a^{p+k}b^{p} \\notin L \\text{ because } p+k \\ne p"
+      },
+      {
+        "text": "Pump down by taking $i = 0$. Then $xz = a^{p-k-j}a^{j}b^{p} = a^{p-k}b^{p}$, which has $p-k$ a's against $p$ b's, again unequal. Deleting the block also escapes the language, which is the alternative defeat if pumping up had happened to work.",
+        "math": "xy^{0}z = a^{p-k}b^{p} \\notin L \\text{ because } p-k < p"
+      },
+      {
+        "text": "Check with numbers. If $p = 4$ then $w = aaaabbbb$, and a legal split might be $x = a$, $y = aa$, $z = abbbb$. Pumping up gives $a\\,aaaa\\,abbbb = aaaaaabbbb$, six a's and four b's, which is outside $L$.",
+        "math": "p=4:\\ aaaabbbb \\to aaaaaabbbb \\notin L"
+      },
+      {
+        "text": "Conclude. Every legal split of our chosen $w$ is defeated, and the only freedom the lemma gave us was the split, so the assumption that $L$ is regular is false. Note that $L$ is still context-free, generated by $S \\to aSb \\mid \\varepsilon$, so this proves non-regularity and nothing stronger.",
+        "math": "L \\notin \\text{REG},\\quad L \\in \\text{CFL}"
+      }
+    ],
+    "answer": "$L = \\{a^{n}b^{n}\\}$ is not regular. Choosing $w = a^{p}b^{p}$ forces the pumped block $y$ to consist of a's only, so pumping up gives $a^{p+k}b^{p}$ with $k \\ge 1$, which has unequal counts and lies outside $L$. The language is nevertheless context-free, since $S \\to aSb \\mid \\varepsilon$ generates it."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on language classes and the pumping lemma",
+    "steps": [
+      "Decide first which way the answer goes: is the language regular, context-free but not regular, or neither? Look for a count that must match. No matching count usually means regular; one matching count means context-free; two counts that must match each other means not context-free.",
+      "If the claim is 'regular', try to build the automaton or the regular expression directly. If that succeeds you are done, and no pumping argument is needed. Only reach for the lemma when the answer is negative.",
+      "For a non-regularity proof, write the four quantifier moves explicitly: assume regular, take an arbitrary $p$, choose your own $w$ of length at least $p$, then handle every legal split. Say out loud that $p$ is arbitrary and that the split is the adversary's.",
+      "Choose $w$ so that the bound $|xy| \\le p$ restricts the split to one region of the string. For $\\{a^{n}b^{n}\\}$ that means starting with a long run of a's; for a language over one symbol, any $w$ works because the whole string is one run.",
+      "For each legal split, state which block $y$ can be, then exhibit a single $i$ that breaks the language. One working $i$ per split is enough; $i = 2$ or $i = 0$ usually works and $i = 2$ is the safer first attempt.",
+      "Write the pumped string out in full and count the symbols. A proof that says 'clearly not in $L$' is not a proof; one that says '$p+k$ a's against $p$ b's' does not.",
+      "For a non-context-freeness proof, use the two-block version and pick $w = a^{p}b^{p}c^{p}$. The condition $|vxy| \\le p$ means $vxy$ meets at most two of the three letter blocks, so pumping changes at most two counts and the third is left behind.",
+      "Close the argument by naming what you have and have not proved. Non-regular is not the same as non-context-free, and saying which one you established protects you when the options include both."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Treating the pumping lemma as a sufficient condition for regularity.",
+      "engineered": "A question offers 'a language that satisfies the pumping lemma is regular', which is the converse of the true statement and is false. A language that pumps may still fail a different test.",
+      "fix": "The lemma is necessary only. It is used to prove non-regularity, never regularity. To prove regularity, exhibit an automaton, a regular expression, or a finite Myhill-Nerode index."
+    },
+    {
+      "trap": "Letting the adversary choose the string to be pumped.",
+      "engineered": "A written solution starts 'let $w$ be any string in $L$ with $|w| \\ge p$' and then gets stuck, because a string that happens to be easy to split defeats nothing. Students then conclude the language is regular.",
+      "fix": "You choose $w$, and you may use $p$ in choosing it. The order is: adversary gives $p$, you give $w$, adversary splits, you give $i$."
+    },
+    {
+      "trap": "Allowing the pumped block to be empty.",
+      "engineered": "A proof takes $y = \\varepsilon$ and then observes that pumping changes nothing, so no contradiction appears. The lemma guarantees $|y| \\ge 1$, so that split is not legal and the case must be excluded.",
+      "fix": "Use $|y| \\ge 1$ explicitly, and use $|xy| \\le p$ to say where $y$ can lie. Between them the two conditions pin $y$ down to a specific region of the string."
+    },
+    {
+      "trap": "Assuming context-free languages are closed under complement and intersection.",
+      "engineered": "The options list 'closed under union, intersection and complement', which is true for regular languages and reads as if it carries over. Only union, concatenation and star carry over.",
+      "fix": "Keep the two lists separate. Regular: all the usual operations. Context-free: union, concatenation, star, and intersection with a regular language. Intersection and complement of two context-free languages can leave the class."
+    },
+    {
+      "trap": "Concluding 'not regular' when the question asked 'not context-free'.",
+      "engineered": "For $\\{a^{n}b^{n}\\}$ a full and correct regular pumping proof is written, and the option 'the language is not context-free' is then chosen because the proof felt decisive.",
+      "fix": "Match the conclusion to the class you tested. $\\{a^{n}b^{n}\\}$ is context-free; $\\{a^{n}b^{n}c^{n}\\}$ is the one that needs the two-block argument."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "For $L = \\{a^{n}b^{n} : n \\ge 0\\}$ with pumping length $p$, which choice of string makes the proof work?",
+      "options": [
+        "$w = (ab)^{p}$",
+        "$w = a^{p}b^{p}$",
+        "$w = a^{p}$",
+        "$w = b^{p}a^{p}$"
+      ],
+      "answer": 1,
+      "solution": "$a^{p}b^{p}$ puts all of the first $p$ symbols inside one run of a's, so $|xy| \\le p$ forces $y$ to be a block of a's and pumping up breaks the count. $(ab)^{p}$ has $|xy| \\le p$ landing inside a mixed region and can be pumped in ways that stay in the language; $a^{p}$ is not in $L$ at all for $p \\ge 1$; $b^{p}a^{p}$ is not in $L$ either."
+    },
+    {
+      "q": "Which statement about the pumping lemma for regular languages is true?",
+      "options": [
+        "It is necessary and sufficient for regularity",
+        "It is necessary but not sufficient",
+        "It is sufficient but not necessary",
+        "It applies only to infinite languages"
+      ],
+      "answer": 1,
+      "solution": "Every regular language satisfies it, so it is necessary. Some non-regular languages also satisfy it, so it is not sufficient. Finite languages trivially satisfy it as well, with $p$ larger than the longest string, so the last option is wrong."
+    },
+    {
+      "q": "Which language is context-free but NOT regular?",
+      "options": [
+        "$\\{a^{n}b^{n} : n \\ge 0\\}$",
+        "$\\{a^{n}b^{n}c^{n} : n \\ge 0\\}$",
+        "$\\{w \\in \\{a,b\\}^{*} : w \\text{ has even length}\\}$",
+        "$\\{a^{n} : n \\text{ is prime}\\}$"
+      ],
+      "answer": 0,
+      "solution": "$\\{a^{n}b^{n}\\}$ needs a stack, so it is context-free, and needs unbounded counting, so it is not regular. $\\{a^{n}b^{n}c^{n}\\}$ is not even context-free. Even length is regular. Primality is not regular, and it is not context-free either."
+    },
+    {
+      "q": "In the pumping lemma for context-free languages, which condition set is correct for the split $w = uvxyz$?",
+      "options": [
+        "$|vxy| \\le p$ and $|vy| \\ge 1$",
+        "$|uvx| \\le p$ and $|v| \\ge 1$",
+        "$|vx| \\le p$ and $|vxy| \\ge 1$",
+        "$|uvxy| \\le p$ and $|vy| \\ge 1$"
+      ],
+      "answer": 0,
+      "solution": "The two conditions bound the middle section and force at least one of the pumped blocks to be non-empty. The others misplace the bound: $vxy$ is the part that must be short, because $v$ and $y$ are the parts that get pumped, and $|vy| \\ge 1$ prevents both from being empty at once."
+    },
+    {
+      "q": "The language $L = \\{a^{n}b^{n}\\}$ is intersected with the regular language $a^{*}b^{*}$. What is the result, and what does it show?",
+      "options": [
+        "$\\{a^{n}b^{n}\\}$, which is context-free but not regular",
+        "$\\{a^{n}b^{n}\\}$, which is regular",
+        "$a^{*}b^{*}$, which is regular",
+        "The empty language"
+      ],
+      "answer": 0,
+      "solution": "Every string of the form $a^{n}b^{n}$ already matches $a^{*}b^{*}$, so the intersection is $L$ itself. The point of the example is that a context-free language intersected with a regular language stays context-free, which is why the failure of closure under intersection needs two context-free languages rather than one of each."
+    }
+  ]
+}

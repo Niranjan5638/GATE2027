@@ -1,0 +1,268 @@
+{
+  "id": "da.s02.t01-vector-space-subspaces-linear-dependence-and",
+  "title": "Vector space, subspaces, linear dependence and independence of vectors",
+  "whatItIs": [
+    "Take a handful of arrows and ask one plain question: does each arrow bring new information, or is it a copy of information the others already carry? Some arrows can be built from the rest by stretching and adding them together, and some cannot. Almost everything in this section is a careful version of that one question.",
+    "Start with the setting. A vector space is a collection of objects that can be added to each other and multiplied by numbers, with the eight familiar rules holding: addition is commutative and associative, a zero object exists, every object has a negative, and multiplying by 1 changes nothing. In this paper the objects are almost always columns of real numbers such as $v = (2, -1, 3)$, and the numbers are the real scalars. Addition and scaling are done entry by entry, so $(2,-1,3) + (1,4,0) = (3,3,3)$ and $3(2,-1,3) = (6,-3,9)$.",
+    "A subspace is a smaller vector space sitting inside a bigger one. To check that a set $U$ is a subspace of $\\mathbb{R}^n$ you need only three facts: the zero vector is in $U$, the sum of any two members of $U$ is in $U$, and any scalar multiple of a member of $U$ is in $U$. The line $y = 2x$ in the plane passes all three checks. The line $y = 2x + 1$ fails the first one immediately, because $(0,0)$ is not on it, and this is why 'flat through the origin' is the mental picture to keep.",
+    "Now the central idea. A linear combination of vectors $v_1, \\dots, v_k$ is any sum $c_1v_1 + \\cdots + c_kv_k$ with numbers $c_i$. The set of all such sums is the span of the vectors, written $\\operatorname{span}(v_1,\\dots,v_k)$, and it is always a subspace. The vectors are linearly independent if the only way to combine them into the zero vector is to use all coefficients equal to zero; if some non-trivial choice of coefficients gives zero, they are dependent, and at least one of them was redundant. A basis is an independent set that spans the space, and the number of vectors in any basis is the dimension, which does not depend on which basis you picked.",
+    "Every one of these words turns into arithmetic the moment you write the vectors as the columns of a matrix $A$. The span is the column space, its dimension is the rank $r$, and independence of the columns means $r$ equals the number of columns, that is, the only solution of $Ax = 0$ is $x = 0$. Row reduction is the one tool that answers all of it: the number of pivots is the rank, the pivot columns of the original matrix form a basis of the column space, and the number of free columns is the nullity, the dimension of the set of solutions of $Ax = 0$.",
+    "In the exam this topic rarely appears as a definition to recite. It appears as a dimension question, as 'are these four vectors independent', as 'find a basis for this subspace', or as a consistency question about $Ax = b$ disguised as a geometry question. In every case the safe move is the same: put the vectors in a matrix, reduce it, count pivots, and read the answer off the pivots rather than off the original rows."
+  ],
+  "analogy": {
+    "title": "Four recipes and three ingredients",
+    "text": "Suppose a kitchen keeps only three ingredients: flour, sugar and butter. A recipe is a list of how much of each it uses, so the recipe '2 cups flour, 1 cup sugar, 0 butter' is really the triple $(2,1,0)$. Now four recipes arrive. The first is $(1,1,2)$, the second $(2,3,5)$, the third $(1,2,3)$ and the fourth $(3,4,7)$. The third is just the second minus the first, so cooking it teaches the kitchen nothing new; the fourth is the first plus the second, so it too is redundant. Only two genuinely different recipes exist, which is why the pantry's real variety is two, not four. A basis is a shortest list of recipes from which every other recipe on the menu can be mixed, and the dimension is the length of that shortest list."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "The structure of the topic. Read it top to bottom: the axioms of a vector space are inherited by subspaces, subspaces are described by spans, spans are measured by independence and basis, and all of it is computed as rank and nullity of a matrix.",
+    "nodes": [
+      {
+        "id": "vs",
+        "label": "Vector space",
+        "note": "closed under + and scalar multiple, eight axioms",
+        "group": "key"
+      },
+      {
+        "id": "sub",
+        "label": "Subspace",
+        "note": "contains 0, closed under + and scaling",
+        "group": "key"
+      },
+      {
+        "id": "span",
+        "label": "Span",
+        "note": "all linear combinations",
+        "group": "core"
+      },
+      {
+        "id": "indep",
+        "label": "Independence",
+        "note": "sum zero only with all coefficients zero",
+        "group": "key"
+      },
+      {
+        "id": "basis",
+        "label": "Basis",
+        "note": "independent and spanning",
+        "group": "core"
+      },
+      {
+        "id": "dim",
+        "label": "Dimension",
+        "note": "size of any basis",
+        "group": "core"
+      },
+      {
+        "id": "rank",
+        "label": "Rank",
+        "note": "pivots after row reduction",
+        "group": "compute"
+      },
+      {
+        "id": "nullity",
+        "label": "Nullity",
+        "note": "n minus rank",
+        "group": "compute"
+      },
+      {
+        "id": "sol",
+        "label": "Ax = 0 solutions",
+        "note": "free variables give the dependence relations",
+        "group": "compute"
+      }
+    ],
+    "edges": [
+      {
+        "from": "vs",
+        "to": "sub",
+        "label": "inherit axioms"
+      },
+      {
+        "from": "sub",
+        "to": "span",
+        "label": "generated by"
+      },
+      {
+        "from": "span",
+        "to": "basis",
+        "label": "trim to a basis"
+      },
+      {
+        "from": "indep",
+        "to": "basis",
+        "label": "second half"
+      },
+      {
+        "from": "basis",
+        "to": "dim",
+        "label": "count"
+      },
+      {
+        "from": "indep",
+        "to": "rank",
+        "label": "measured by"
+      },
+      {
+        "from": "rank",
+        "to": "nullity",
+        "label": "n − rank"
+      },
+      {
+        "from": "nullity",
+        "to": "sol",
+        "label": "free variables"
+      },
+      {
+        "from": "sol",
+        "to": "indep",
+        "label": "nonzero solution ⇒ dependent"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A real vector space is a set $V$ with an addition and a scalar multiplication satisfying the eight vector-space axioms. A subset $U \\subseteq V$ is a subspace if $0 \\in U$ and $U$ is closed under both operations. Vectors $v_1, \\dots, v_k$ are linearly independent if $c_1v_1 + \\cdots + c_kv_k = 0$ forces $c_1 = \\cdots = c_k = 0$, and linearly dependent otherwise. A basis of $U$ is an independent list of vectors that spans $U$, and the dimension $\\dim U$ is the number of vectors in any such list. For a matrix $A \\in \\mathbb{R}^{m \\times n}$, the rank is $\\operatorname{rank} A = \\dim \\mathcal{C}(A)$ and the nullity is $\\dim \\mathcal{N}(A)$.",
+    "formulas": [
+      {
+        "name": "Linear combination and span",
+        "latex": "\\operatorname{span}(v_1,\\dots,v_k) = \\left\\{\\sum_{i=1}^{k} c_i v_i : c_i \\in \\mathbb{R}\\right\\}",
+        "note": "The span is always a subspace, even when the original list is dependent or contains the zero vector."
+      },
+      {
+        "name": "Independence test by rank",
+        "latex": "v_1,\\dots,v_k \\text{ independent} \\iff \\operatorname{rank}\\big[v_1 \\mid \\cdots \\mid v_k\\big] = k",
+        "note": "Put the vectors in as columns and reduce. Fewer pivots than columns means a free variable, hence a non-trivial dependence."
+      },
+      {
+        "name": "Rank-nullity",
+        "latex": "\\operatorname{rank} A + \\operatorname{nullity} A = n \\quad (A \\in \\mathbb{R}^{m \\times n})",
+        "note": "The single most used identity in the section. Nullity counts the free columns of the reduced matrix."
+      },
+      {
+        "name": "Dimension bound",
+        "latex": "\\dim\\operatorname{span}(v_1,\\dots,v_k) \\le \\min(k, n) \\quad \\text{for } v_i \\in \\mathbb{R}^n",
+        "note": "More than $n$ vectors in $\\mathbb{R}^n$ are automatically dependent; that needs no computation at all."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "In $\\mathbb{R}^3$ take $v_1 = (1,1,2)$, $v_2 = (2,3,5)$, $v_3 = (1,2,3)$ and $v_4 = (3,4,7)$. Decide whether the four vectors are independent, find the dimension of their span, and write down every dependence relation you can see.",
+    "steps": [
+      {
+        "text": "Write the four vectors as the rows of a matrix, since row operations replace rows by linear combinations of rows and therefore preserve the span of the rows.",
+        "math": "M = \\begin{bmatrix} 1 & 1 & 2 \\\\ 2 & 3 & 5 \\\\ 1 & 2 & 3 \\\\ 3 & 4 & 7 \\end{bmatrix}"
+      },
+      {
+        "text": "Clear the first column below the pivot. Subtract twice row 1 from row 2, once row 1 from row 3, and three times row 1 from row 4. All three results are the same row $(0,1,1)$.",
+        "math": "R_2 - 2R_1 = (0,1,1), \\quad R_3 - R_1 = (0,1,1), \\quad R_4 - 3R_1 = (0,1,1)"
+      },
+      {
+        "text": "The matrix now has one non-zero row in the first column and three identical rows in the remaining columns. Take row 2 as the second pivot and subtract it from rows 3 and 4; both become zero rows.",
+        "math": "\\begin{bmatrix} 1 & 1 & 2 \\\\ 0 & 1 & 1 \\\\ 0 & 0 & 0 \\\\ 0 & 0 & 0 \\end{bmatrix}"
+      },
+      {
+        "text": "Count the pivots. There are two, in columns 1 and 2, so the rank is 2 and the dimension of the span is 2. Since 2 < 4, the four vectors are dependent — no determinant is needed, and indeed a 4 by 3 matrix has no determinant.",
+        "math": "\\operatorname{rank} M = 2, \\qquad \\dim\\operatorname{span}(v_1,\\dots,v_4) = 2"
+      },
+      {
+        "text": "Read the dependence relations straight off the elimination. The row operation that produced the zero row in row 3 was $R_3 - R_1 - (R_2 - 2R_1) = 0$, that is $R_3 - R_2 + R_1 = 0$, so $v_1 - v_2 + v_3 = 0$, giving $v_3 = v_2 - v_1$. Check it: $(2,3,5) - (1,1,2) = (1,2,3)$.",
+        "math": "v_3 = v_2 - v_1"
+      },
+      {
+        "text": "The zero row in row 4 came from $R_4 - 3R_1 - (R_2 - 2R_1) = 0$, that is $R_4 - R_1 - R_2 = 0$, so $v_4 = v_1 + v_2$. Check it: $(1,1,2) + (2,3,5) = (3,4,7)$.",
+        "math": "v_4 = v_1 + v_2"
+      },
+      {
+        "text": "The two relations are independent of each other, which is exactly the statement nullity $= 4 - 2 = 2$: there are two free parameters in the general dependence $c_1v_1 + c_2v_2 + c_3v_3 + c_4v_4 = 0$. A basis of the span is $\\{v_1, v_2\\}$, and in the reduced matrix the pivot columns are columns 1 and 2 of $M$, which is the same answer.",
+        "math": "\\operatorname{nullity} = 4 - 2 = 2"
+      }
+    ],
+    "answer": "The vectors are linearly dependent, the span has dimension 2, and $\\{v_1, v_2\\}$ is a basis. The two independent relations are $v_3 = v_2 - v_1$ and $v_4 = v_1 + v_2$, matching a nullity of 2."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Decide what kind of object the question gives you: a list of vectors, a set described by a condition, or a matrix. Each has a different first move, and reading the question for the word 'span', 'subspace' or 'independent' tells you which.",
+      "For a set defined by a condition, test the three subspace properties in order: is $0$ in it, is a sum of two members in it, is a multiple in it. A single counterexample kills it, so look for the zero-vector failure first — it is the fastest.",
+      "For a list of vectors, write them as the columns of a matrix and row reduce. Count pivots to get the rank, and compare the rank with the number of vectors to decide independence.",
+      "If the question asks for a basis of the span, take the pivot columns of the original matrix, not of the reduced one. Those are the vectors that actually belong to the given set.",
+      "If it asks for a dependence relation, use the free columns: each free column gives one relation in which that column's vector equals a combination of the pivot columns.",
+      "Use the dimension shortcut whenever the count is obvious: more than $n$ vectors in $\\mathbb{R}^n$ are dependent, fewer than $n$ cannot span $\\mathbb{R}^n$, and $n$ vectors in $\\mathbb{R}^n$ are independent exactly when their determinant is non-zero.",
+      "Close with a sentence in the language of the question — 'independent', 'dimension 2', 'not a subspace' — and give the witness: the pivot count, the determinant, or the specific counterexample vector."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Assuming dependence means one vector is a scalar multiple of another.",
+      "engineered": "Three vectors in $\\mathbb{R}^3$ are shown, none a multiple of another, and the option 'independent' is offered. Their determinant is nevertheless zero, because the dependence involves all three at once, for example $v_1 + v_2 - v_3 = 0$.",
+      "fix": "Dependence means some combination with coefficients not all zero gives zero. Always reduce and count pivots; never eyeball for proportional pairs."
+    },
+    {
+      "trap": "Reporting the number of vectors as the dimension.",
+      "engineered": "Four vectors spanning a 2-dimensional space are given and the options include 4 and 2. The number 4 is the count of vectors; the dimension is the rank, which is 2.",
+      "fix": "Dimension is the number of pivots, always. Write 'rank = number of pivots' at the top of your rough work before computing anything."
+    },
+    {
+      "trap": "Believing $n$ vectors in $\\mathbb{R}^n$ are always independent.",
+      "engineered": "A square matrix is shown with four non-zero, distinct rows, and 'independent, since there are as many vectors as entries' is an option. The matrix can still be singular.",
+      "fix": "For a square set the test is $\\det \\ne 0$. Compute the determinant or reduce; distinctness of the rows proves nothing."
+    },
+    {
+      "trap": "Calling any set containing the zero vector a subspace, or any line a subspace.",
+      "engineered": "The set $\\{(x,y) : y = x + 1\\}$ is offered as a subspace because it is a straight line. It fails because $(0,0)$ is not on it, so it is not closed under scaling either.",
+      "fix": "Check the zero vector first, in one line. A subspace must pass through the origin; a line or plane that misses the origin never qualifies."
+    },
+    {
+      "trap": "Thinking rank and nullity are independent quantities that both need computing from scratch.",
+      "engineered": "A question gives a $5 \\times 3$ matrix of rank 2 and asks for the dimension of the solution set of $Ax = 0$, offering 2 and 3. The nullity is $3 - 2 = 1$.",
+      "fix": "Nullity is $n$ minus rank, where $n$ is the number of columns. Identify which number is the column count before subtracting."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Which of these subsets of $\\mathbb{R}^2$ is a subspace?",
+      "options": [
+        "$\\{(x,y) : xy = 0\\}$",
+        "$\\{(x,y) : y = 3x\\}$",
+        "$\\{(x,y) : x + y = 1\\}$",
+        "$\\{(x,y) : x \\ge 0\\}$"
+      ],
+      "answer": 1,
+      "solution": "The line $y = 3x$ contains $(0,0)$ and is closed under addition and scaling. Option A is the union of the two axes: $(1,0)$ and $(0,1)$ are in it but their sum $(1,1)$ is not. Option C misses the origin, and option D is not closed under multiplication by a negative number."
+    },
+    {
+      "q": "The vectors $(1,1,2)$, $(2,3,5)$ and $(1,2,3)$ in $\\mathbb{R}^3$ are:",
+      "options": [
+        "linearly independent",
+        "linearly dependent, with $v_3 = v_2 - v_1$",
+        "linearly dependent, with $v_2 = 2v_1$",
+        "dependent only if the scalars are restricted to integers"
+      ],
+      "answer": 1,
+      "solution": "Compute $v_2 - v_1 = (1,2,3) = v_3$, so $v_1 - v_2 + v_3 = 0$ with coefficients not all zero. The matrix of these rows reduces to two pivots, so the rank is 2. Option C is the proportional-pair trap: no two of the three are proportional."
+    },
+    {
+      "q": "A matrix $A$ has 6 columns and rank 4. What is the dimension of the set of solutions of $Ax = 0$?",
+      "options": [
+        "4",
+        "6",
+        "2",
+        "0"
+      ],
+      "answer": 2,
+      "solution": "By rank-nullity, nullity $= n - \\operatorname{rank} = 6 - 4 = 2$. Option A is the rank itself and option B the column count — both are quantities you have to combine, not report."
+    },
+    {
+      "q": "How many vectors can a basis of $\\operatorname{span}\\{(1,0,1,0),(0,1,0,1),(1,1,1,1)\\}$ have at most?",
+      "options": [
+        "4",
+        "3",
+        "2",
+        "1"
+      ],
+      "answer": 2,
+      "solution": "The third vector is the sum of the first two, so the span is 2-dimensional and every basis has exactly 2 vectors. At most 3 would be the trap answer, since three vectors are listed."
+    }
+  ]
+}

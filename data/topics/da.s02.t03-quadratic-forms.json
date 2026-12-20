@@ -1,0 +1,272 @@
+{
+  "id": "da.s02.t03-quadratic-forms",
+  "title": "quadratic forms",
+  "whatItIs": [
+    "Write down a sum of squares and mixed products — something like $2x^2 + 4xy + 5y^2$ — and you have the shape of expression this topic is about. Such an expression turns up whenever a quantity is measured by adding up weighted squares, and the interesting question is whether it can ever drop below zero.",
+    "In matrix language, a quadratic form in $n$ variables is $Q(x) = x^TAx$ for a square matrix $A$. With $x = (x_1,x_2)$ and $A = \\begin{bmatrix} a & b \\\\ c & d \\end{bmatrix}$, expanding gives $Q = ax_1^2 + (b+c)x_1x_2 + dx_2^2$. Only the symmetric part of $A$ matters, because $x^TAx = x^T\\tfrac{1}{2}(A + A^T)x$ for every $x$; so we always take $A$ symmetric, and then the off-diagonal entry $b$ is exactly half the coefficient of the mixed term.",
+    "The classification is geometric. A positive definite form is a bowl: it is zero at the origin and strictly positive everywhere else, and its level curves are ellipses. A positive semi-definite form is a valley: never negative, but flat along at least one direction, so it is zero along a whole line or plane. A negative definite form is an upside-down bowl. An indefinite form is a saddle: positive in some directions, negative in others, and its level curves are hyperbolas.",
+    "There are four ways to decide which case you are in, and the exam accepts any of them. Look at the eigenvalues of $A$: all positive means definite, all non-negative means semi-definite, mixed signs means indefinite. Look at the leading principal minors, which is Sylvester's criterion. Complete the square, which is the same computation done by hand and shows the answer immediately. Or change variables: if $x = Pz$ with $P$ invertible, then $Q = z^T(P^TAP)z$, and Sylvester's law of inertia says the count of positive, negative and zero eigenvalues is unchanged by that substitution.",
+    "Two numbers travel with a quadratic form. Its rank is the rank of $A$, which is the number of non-zero eigenvalues, and the number of zero eigenvalues is the dimension of the flat directions where the form vanishes. The largest and smallest values of $Q$ on the unit sphere are the largest and smallest eigenvalues, which is what the Rayleigh quotient says. For a positive definite form those two numbers are the widths of the bowl, and the ratio of them measures how elongated it is.",
+    "This is why the topic matters beyond algebra. Whenever a function is expanded near a minimum, the second-order part is a quadratic form whose matrix is the Hessian, and 'positive definite Hessian' is the algebraic statement that the point really is a minimum. In statistics the covariance matrix is positive semi-definite by construction, and a singular one means some combination of variables has zero variance."
+  ],
+  "analogy": {
+    "title": "A satellite dish, a gutter and a saddle",
+    "text": "Put a marble on a satellite dish and it rolls to the bottom and stays: that surface is positive definite, because every direction away from the centre goes up. Now bend a sheet of metal into a long gutter. The marble still rolls to the lowest line and then can slide freely along it without gaining height: that is positive semi-definite, flat along one direction, never negative but zero along a whole line of points. Turn the dish upside down and the marble runs away in every direction: negative definite. Finally take a horse saddle or a mountain pass. Walk forwards and backwards and you climb; walk left or right and you descend. That is indefinite, and the two opposite curvatures are the one positive and one negative eigenvalue. Reading the eigenvalues of $A$ is exactly reading the curvature of the surface in its own preferred directions."
+  },
+  "diagram": {
+    "kind": "concept-map",
+    "component": "concept-map",
+    "caption": "How a quadratic form is classified. The same expression can be attacked through its matrix, its eigenvalues, its minors or by completing the square, and all four routes end at the same label.",
+    "nodes": [
+      {
+        "id": "q",
+        "label": "Q(x) = xᵀAx",
+        "note": "symmetric A only",
+        "group": "key"
+      },
+      {
+        "id": "sym",
+        "label": "Symmetrise",
+        "note": "b is half the xy coefficient",
+        "group": "step"
+      },
+      {
+        "id": "eig",
+        "label": "Eigenvalues of A",
+        "note": "signs decide the class",
+        "group": "test"
+      },
+      {
+        "id": "minors",
+        "label": "Leading minors",
+        "note": "Sylvester criterion",
+        "group": "test"
+      },
+      {
+        "id": "sq",
+        "label": "Complete the square",
+        "note": "coefficients show the signs",
+        "group": "test"
+      },
+      {
+        "id": "pd",
+        "label": "Positive definite",
+        "note": "bowl, all λ > 0",
+        "group": "class"
+      },
+      {
+        "id": "psd",
+        "label": "Semi-definite",
+        "note": "valley, λ ≥ 0, flat directions",
+        "group": "class"
+      },
+      {
+        "id": "ind",
+        "label": "Indefinite",
+        "note": "saddle, mixed signs",
+        "group": "class"
+      },
+      {
+        "id": "rq",
+        "label": "Rayleigh quotient",
+        "note": "range on unit sphere is [λmin, λmax]",
+        "group": "result"
+      }
+    ],
+    "edges": [
+      {
+        "from": "q",
+        "to": "sym",
+        "label": "A ← (A+Aᵀ)/2"
+      },
+      {
+        "from": "sym",
+        "to": "eig",
+        "label": "spectrum"
+      },
+      {
+        "from": "sym",
+        "to": "minors",
+        "label": "determinants"
+      },
+      {
+        "from": "sym",
+        "to": "sq",
+        "label": "algebra"
+      },
+      {
+        "from": "eig",
+        "to": "pd",
+        "label": "all > 0"
+      },
+      {
+        "from": "eig",
+        "to": "psd",
+        "label": "all ≥ 0"
+      },
+      {
+        "from": "eig",
+        "to": "ind",
+        "label": "both signs"
+      },
+      {
+        "from": "minors",
+        "to": "pd",
+        "label": "all > 0"
+      },
+      {
+        "from": "eig",
+        "to": "rq",
+        "label": "extreme values"
+      }
+    ]
+  },
+  "formal": {
+    "definition": "A quadratic form on $\\mathbb{R}^n$ is a function $Q(x) = x^TAx$ where $A$ is a real symmetric $n \\times n$ matrix, called the matrix of the form. $Q$ is positive definite if $Q(x) > 0$ for all $x \\ne 0$, positive semi-definite if $Q(x) \\ge 0$ for all $x$, negative definite if $Q(x) < 0$ for all $x \\ne 0$, and indefinite if it takes both strictly positive and strictly negative values. The rank of the form is $\\operatorname{rank} A$; its signature is the pair (number of positive eigenvalues, number of negative eigenvalues).",
+    "formulas": [
+      {
+        "name": "Expansion",
+        "latex": "Q(x) = x^{T}Ax = \\sum_{i=1}^{n} a_{ii}x_i^{2} + 2\\sum_{i<j} a_{ij}x_ix_j",
+        "note": "The cross term $x_ix_j$ collects $a_{ij} + a_{ji} = 2a_{ij}$ when $A$ is symmetric, so $a_{ij}$ is half the printed coefficient."
+      },
+      {
+        "name": "Sylvester's criterion",
+        "latex": "Q \\text{ positive definite} \\iff \\Delta_1 > 0, \\; \\Delta_2 > 0, \\; \\dots, \\; \\Delta_n = \\det A > 0",
+        "note": "$\\Delta_k$ is the determinant of the top-left $k \\times k$ block. All positive gives definite; the alternating condition $(-1)^k\\Delta_k > 0$ gives negative definite."
+      },
+      {
+        "name": "Eigenvalue test",
+        "latex": "\\lambda_i > 0 \\; \\forall i \\iff \\text{PD}, \\qquad \\lambda_i \\ge 0 \\; \\forall i \\iff \\text{PSD}, \\qquad \\text{mixed signs} \\iff \\text{indefinite}",
+        "note": "Since $A$ is symmetric the eigenvalues are real, so 'mixed signs' is a complete description of the indefinite case."
+      },
+      {
+        "name": "Rayleigh quotient",
+        "latex": "\\lambda_{\\min} \\le \\frac{x^{T}Ax}{x^{T}x} \\le \\lambda_{\\max} \\quad (x \\ne 0)",
+        "note": "Equality holds at the corresponding eigenvectors. This is the fastest way to bound $Q$ over a sphere without diagonalising anything."
+      }
+    ]
+  },
+  "worked": {
+    "prompt": "Classify the quadratic form $Q(x) = 2x_1^2 - 2x_1x_2 + 2x_2^2 + 3x_3^2$ by three different routes — minors, eigenvalues, and completing the square — and find its rank and its minimum value on the unit sphere.",
+    "steps": [
+      {
+        "text": "Write the symmetric matrix. The diagonal entries are the coefficients of the squares: $2$, $2$, $3$. The only cross term is $-2x_1x_2$, so $a_{12} = a_{21} = -1$. All other cross coefficients are zero.",
+        "math": "A = \\begin{bmatrix} 2 & -1 & 0 \\\\ -1 & 2 & 0 \\\\ 0 & 0 & 3 \\end{bmatrix}"
+      },
+      {
+        "text": "Compute the leading principal minors. $\\Delta_1 = 2$. $\\Delta_2 = (2)(2) - (-1)(-1) = 4 - 1 = 3$. $\\Delta_3 = \\det A$, and expanding along the third row gives $3 \\cdot \\Delta_2 = 9$.",
+        "math": "\\Delta_1 = 2, \\quad \\Delta_2 = 3, \\quad \\Delta_3 = 9"
+      },
+      {
+        "text": "All three are positive, so by Sylvester's criterion $Q$ is positive definite.",
+        "math": "\\Delta_1, \\Delta_2, \\Delta_3 > 0 \\;\\Rightarrow\\; Q \\text{ is PD}"
+      },
+      {
+        "text": "Confirm with eigenvalues. The matrix is block diagonal, so the spectrum is the spectrum of $\\begin{bmatrix} 2 & -1 \\\\ -1 & 2 \\end{bmatrix}$ together with the entry $3$. That $2 \\times 2$ block has trace $4$ and determinant $3$, so its eigenvalues solve $\\lambda^2 - 4\\lambda + 3 = 0$, giving $\\lambda = 3$ and $\\lambda = 1$.",
+        "math": "\\lambda^2 - 4\\lambda + 3 = (\\lambda - 3)(\\lambda - 1) = 0"
+      },
+      {
+        "text": "So the eigenvalues are $3, 1, 3$, all positive, which agrees. Their product $3 \\cdot 1 \\cdot 3 = 9$ is the determinant, and their sum $7$ is the trace $2 + 2 + 3 = 7$; both cross-checks hold. The rank is 3, and there are no zero eigenvalues, so there is no flat direction.",
+        "math": "\\lambda = 3, 1, 3, \\qquad \\operatorname{rank} A = 3"
+      },
+      {
+        "text": "Now complete the square in $x_1$ and $x_2$. Factor 2 out of the first two terms, then add and subtract $(x_2/2)^2$: $2\\left(x_1^2 - x_1x_2\\right) = 2\\left(x_1 - x_2/2\\right)^2 - x_2^2/2$. Adding the remaining $2x_2^2$ leaves $(2 - 1/2)x_2^2 = \\tfrac{3}{2}x_2^2$.",
+        "math": "Q = 2\\left(x_1 - \\tfrac{x_2}{2}\\right)^{2} + \\tfrac{3}{2}x_2^{2} + 3x_3^{2}"
+      },
+      {
+        "text": "Every coefficient in that sum is positive and each square is non-negative, so $Q \\ge 0$, with equality only when all three squares vanish, that is at $x = 0$. That is the definition of positive definite, and it also shows the smallest eigenvalue is $1$: the substitution $u = x_1 - x_2/2$, $v = x_2$, $w = x_3$ has turned $Q$ into $2u^2 + 1.5v^2 + 3w^2$, whose coefficients are the eigenvalues by Sylvester's law of inertia.",
+        "math": "Q \\ge 0, \\quad Q = 0 \\iff x = 0"
+      },
+      {
+        "text": "Check the Rayleigh bound at a concrete vector. Take $x = (1,1,0)$, where $x^Tx = 2$ and $Q = 2 - 2 + 2 = 2$, so the quotient is $1$. That is exactly $\\lambda_{\\min} = 1$, as the theory says it must be at an eigenvector for the smallest eigenvalue.",
+        "math": "\\frac{x^{T}Ax}{x^{T}x} = \\frac{2}{2} = 1 = \\lambda_{\\min}"
+      }
+    ],
+    "answer": "$Q$ is positive definite, with matrix $A$ of rank 3, eigenvalues $3, 1, 3$, and completing the square gives $Q = 2(x_1 - x_2/2)^2 + \\tfrac{3}{2}x_2^2 + 3x_3^2$. Its value on the unit sphere lies between $1$ and $3$, so the minimum is $1$ and the maximum is $3$."
+  },
+  "procedure": {
+    "title": "How to answer the standard exam question on this topic",
+    "steps": [
+      "Write the symmetric matrix first, and be careful with the halving. Read each coefficient: a squared term goes on the diagonal unchanged, and a cross term $c\\,x_ix_j$ contributes $c/2$ to both $a_{ij}$ and $a_{ji}$.",
+      "Choose the fastest test for the shape of the matrix. A $2 \\times 2$ or $3 \\times 3$ with many zeros is quickest by minors; a triangular or block matrix is quickest by eigenvalues read off the diagonal; a form with obvious squares is quickest by completing the square.",
+      "For Sylvester's criterion compute the leading minors in order and stop at the first one that breaks the pattern. If $\\Delta_2 < 0$ the form is indefinite, whatever $\\Delta_3$ turns out to be.",
+      "If a leading minor is zero, Sylvester's criterion is silent. Switch to eigenvalues or to the squared form, and decide between semi-definite and indefinite by testing one or two explicit vectors.",
+      "For a rank or signature question, count eigenvalues of each sign. The rank is the number of non-zero ones, and the number of zeros is the dimension of the set where $Q$ vanishes.",
+      "For a maximum or minimum on the unit sphere, quote the Rayleigh quotient and answer with $\\lambda_{\\min}$ or $\\lambda_{\\max}$; do not optimise with calculus.",
+      "If the question gives a parameter, for example 'for which $k$ is this positive definite', impose the conditions on the minors as inequalities and solve the resulting system. State the answer as an interval."
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Confusing positive semi-definite with positive definite.",
+      "engineered": "The form $x_1^2 + 2x_1x_2 + x_2^2 = (x_1+x_2)^2$ is offered with the option 'positive definite'. It is never negative, but it is zero at $(1,-1)$, so it is only semi-definite and its matrix has determinant 0.",
+      "fix": "Definite needs strict positivity off the origin. Check whether $\\det A = 0$; a zero determinant rules out definite at once, because a zero eigenvalue means a direction where the form vanishes."
+    },
+    {
+      "trap": "Putting the whole cross coefficient on the off-diagonal.",
+      "engineered": "For $Q = 2x_1^2 - 2x_1x_2 + 2x_2^2$ the option matrix $\\begin{bmatrix} 2 & -2 \\\\ -2 & 2 \\end{bmatrix}$ is offered beside the correct one. That matrix has determinant $4 - 4 = 0$, so it wrongly classifies a definite form as semi-definite.",
+      "fix": "Divide the cross coefficient by 2: $a_{12} = -2/2 = -1$. Sanity-check by expanding your matrix back into the original expression."
+    },
+    {
+      "trap": "Assuming positive diagonal entries make a form positive definite.",
+      "engineered": "$\\begin{bmatrix} 1 & 3 \\\\ 3 & 1 \\end{bmatrix}$ has both diagonal entries positive, and the option 'positive definite' looks safe. Its eigenvalues are $4$ and $-2$, so it is indefinite, and $Q(1,-1) = 1 - 6 + 1 = -4$.",
+      "fix": "Diagonal entries are only the values along the axes. Off-diagonal size can dominate; always check $\\Delta_2 = ad - b^2 > 0$ as well."
+    },
+    {
+      "trap": "Concluding 'definite' from $\\det A > 0$ alone.",
+      "engineered": "$A = \\begin{bmatrix} -1 & 0 \\\\ 0 & -1 \\end{bmatrix}$ has determinant $+1$ and is offered as positive definite. It is negative definite: $Q = -(x_1^2 + x_2^2)$.",
+      "fix": "Use the full criterion: all leading minors positive for PD, or alternating signs starting with $\\Delta_1 < 0$ for negative definite. The determinant alone never decides."
+    },
+    {
+      "trap": "Reporting the number of variables as the rank of the form.",
+      "engineered": "A form in three variables whose matrix has rank 2 is given, and the options include 3 and 2. The extra variable corresponds to a zero eigenvalue, that is a direction in which the form does not change.",
+      "fix": "Rank of the form means rank of $A$, that is the count of non-zero eigenvalues. Count them, or reduce the matrix."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "The matrix of the quadratic form $x_1^2 + 4x_1x_2 + x_2^2$ is:",
+      "options": [
+        "$\\begin{bmatrix} 1 & 4 \\\\ 4 & 1 \\end{bmatrix}$",
+        "$\\begin{bmatrix} 1 & 2 \\\\ 2 & 1 \\end{bmatrix}$",
+        "$\\begin{bmatrix} 1 & 1 \\\\ 1 & 1 \\end{bmatrix}$",
+        "$\\begin{bmatrix} 1 & 0 \\\\ 4 & 1 \\end{bmatrix}$"
+      ],
+      "answer": 1,
+      "solution": "The cross coefficient 4 is split as $a_{12} = a_{21} = 2$, since $2a_{12} = 4$. Option A would expand to $x_1^2 + 8x_1x_2 + x_2^2$, and option D is not symmetric."
+    },
+    {
+      "q": "Which statement about $Q(x) = x_1^2 + 2x_1x_2 + x_2^2$ is true?",
+      "options": [
+        "positive definite",
+        "positive semi-definite but not definite",
+        "indefinite",
+        "negative semi-definite"
+      ],
+      "answer": 1,
+      "solution": "The form equals $(x_1+x_2)^2 \\ge 0$, and it is 0 at $x = (1,-1) \\ne 0$, so it is semi-definite. The matrix $\\begin{bmatrix} 1&1\\\\1&1\\end{bmatrix}$ has determinant 0 and eigenvalues 2 and 0."
+    },
+    {
+      "q": "For the form with matrix $\\begin{bmatrix} 2 & 0 \\\\ 0 & 5 \\end{bmatrix}$, the maximum of $Q(x)$ subject to $x_1^2 + x_2^2 = 1$ is:",
+      "options": [
+        "2",
+        "5",
+        "$\\sqrt{10}$",
+        "7"
+      ],
+      "answer": 1,
+      "solution": "The Rayleigh quotient lies between the eigenvalues, here 2 and 5, so the maximum on the unit sphere is 5, attained at $(0,1)$. Option D is the trace, which is the sum of the eigenvalues, not the maximum."
+    },
+    {
+      "q": "A symmetric $3 \\times 3$ matrix has eigenvalues $2$, $0$ and $-3$. The quadratic form is:",
+      "options": [
+        "positive semi-definite",
+        "indefinite of rank 3",
+        "indefinite of rank 2",
+        "negative definite"
+      ],
+      "answer": 2,
+      "solution": "Both signs are present, so the form is indefinite. One eigenvalue is zero, so the rank is 2, not 3, and the form vanishes along the corresponding eigenvector."
+    }
+  ]
+}
