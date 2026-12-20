@@ -1,0 +1,118 @@
+{
+ "id": "cs-computer-organization",
+ "title": "Computer Organization and Architecture",
+ "paper": "CS",
+ "subject": "Computer Organization and Architecture",
+ "why": "Computer Organization and Architecture carries a mean share of 14.1 per cent of the CS paper (0.1405) and a mean of 18.70 marks a year over the 2007 to 2026 papers analysed \u2014 220 questions worth 374 marks in total. That puts it at priority rank 1 of 13. The trend arrow is flat: the share went from 10.8 per cent in 2007 to 11.2 per cent in 2026, a move of +0.4 points, which is inside the one-point band that would count as a real change. The peak year is 2013 at 72 marks, and it is a one-year spike rather than a trend, so do not plan around it. The difficulty profile is 32 per cent in band 4 (analytical), with a mean band of 2.69 out of 4. Read together, that means the topic is worth about 18.7 marks a year, so it belongs in the first pass of revision.",
+ "what": "This topic asks how a machine that can only add, compare and move numbers manages to run a whole program quickly, and how much of the program and its data can be kept close to hand. You will be shown a diagram of the parts or a table of timings and asked to work out how long a job takes, or how much of it fits in a small fast memory. The processor is a datapath plus a control unit. The datapath holds registers, an arithmetic and logic unit that does the adding and comparing, and the buses that carry values between them; the control unit reads each instruction and decides which datapath lines to switch on, either with fixed hardwired logic or by reading a small internal program called a microprogram. Instructions themselves are described by the instruction set and by their addressing modes, which say where an operand lives: inside the instruction, in a register, at an address in memory, or at an address computed from a register plus an offset. Memory is arranged as a hierarchy because fast memory is expensive. A small cache sits next to the processor and holds recently used blocks; main memory sits behind it, and disk behind that. Cache questions ask you to split a physical address into a tag, a set index and a block offset, then simulate which blocks survive as addresses arrive. Input and output enter through an interface that either interrupts the processor when a device is ready or, for bulk transfers, takes over the bus itself using direct memory access so the processor is not involved byte by byte. Finally, pipelining overlaps the stages of several instructions; the questions here are about timing diagrams, speedup and the three hazard families that force stalls. The syllabus lists exactly these blocks: instruction set and addressing modes, ALU and control unit design, memory hierarchy and cache mapping, I/O with interrupts and DMA, and pipelining with hazards.",
+ "analogy": "Think of a small restaurant kitchen with one cook, a counter, a pantry and a wholesale market. The counter holds the few things the cook reaches for constantly, the pantry holds a week of stock, and the market is a bus ride away. Every time the cook needs something that is not on the counter, the whole kitchen stops while somebody fetches it, and the cost of that trip is enormous next to the cost of picking the item up. That is exactly the cache problem, and every cache question is really asking: how often will the cook have to leave, and how long will that cost? The block size is how much you carry back per trip. If you carry a whole tray, one trip serves the next few requests as long as they happen to be for things on the same tray, which is why caches work at all. The tag is the label on the tray telling you which shelf it came from, the index is which slot on the counter the tray may sit in, and the offset is where on the tray the item is. Set-associativity is how many trays may share one slot: with one tray per slot you must throw a tray out to make room; with two or four you have some choice, and least-recently-used is the rule for choosing. Pipelining is the assembly line version of the same kitchen: instead of one cook doing a whole dish start to finish, five stations each do one step, and a new dish enters every clock. The line only runs at full speed when no station is waiting on another, and a hazard is precisely a station standing idle with its hands empty.",
+ "svg": "<svg viewBox=\"0 0 900 420\" role=\"img\" font-family=\"Georgia, serif\">\n<title>Splitting a 32-bit address into a 17-bit tag, a 9-bit set index and a 6-bit block offset for a two-way 64 KiB cache</title>\n<rect width=\"900\" height=\"420\" fill=\"#ffffff\"/>\n<text x=\"450\" y=\"30\" text-anchor=\"middle\" font-size=\"20\" fill=\"#12263a\">How a 32-bit address is split for a two-way 64 KiB cache with 64-byte blocks</text>\n<text x=\"450\" y=\"52\" text-anchor=\"middle\" font-size=\"15\" fill=\"#4a5b6a\">1024 lines divided by 2 ways gives 512 sets, so the index needs 9 bits</text>\n<text x=\"281\" y=\"86\" text-anchor=\"middle\" font-size=\"14\" fill=\"#4a5b6a\">bits 31 to 15</text>\n<text x=\"574\" y=\"86\" text-anchor=\"middle\" font-size=\"14\" fill=\"#4a5b6a\">bits 14 to 6</text>\n<text x=\"742\" y=\"86\" text-anchor=\"middle\" font-size=\"14\" fill=\"#4a5b6a\">bits 5 to 0</text>\n<rect x=\"90\" y=\"96\" width=\"382\" height=\"60\" fill=\"#cfe4ff\" stroke=\"#12263a\" stroke-width=\"2\"/>\n<rect x=\"472\" y=\"96\" width=\"203\" height=\"60\" fill=\"#ffe0bd\" stroke=\"#12263a\" stroke-width=\"2\"/>\n<rect x=\"675\" y=\"96\" width=\"135\" height=\"60\" fill=\"#d6f0d6\" stroke=\"#12263a\" stroke-width=\"2\"/>\n<text x=\"281\" y=\"132\" text-anchor=\"middle\" font-size=\"17\" fill=\"#12263a\">TAG: 17 bits</text>\n<text x=\"573\" y=\"132\" text-anchor=\"middle\" font-size=\"16\" fill=\"#12263a\">SET INDEX: 9</text>\n<text x=\"742\" y=\"132\" text-anchor=\"middle\" font-size=\"16\" fill=\"#12263a\">OFFSET: 6</text>\n<g stroke=\"#12263a\" stroke-width=\"2\" fill=\"none\">\n<line x1=\"281\" y1=\"156\" x2=\"281\" y2=\"196\"/>\n<line x1=\"573\" y1=\"156\" x2=\"573\" y2=\"196\"/>\n<line x1=\"742\" y1=\"156\" x2=\"742\" y2=\"196\"/>\n<path d=\"M274 190 L281 200 L288 190\"/>\n<path d=\"M566 190 L573 200 L580 190\"/>\n<path d=\"M735 190 L742 200 L749 190\"/>\n</g>\n<rect x=\"40\" y=\"200\" width=\"290\" height=\"76\" rx=\"6\" fill=\"#f2f6fa\" stroke=\"#4a5b6a\" stroke-width=\"1.5\"/>\n<text x=\"185\" y=\"226\" text-anchor=\"middle\" font-size=\"14\" fill=\"#12263a\">Compared with the tag of</text>\n<text x=\"185\" y=\"246\" text-anchor=\"middle\" font-size=\"14\" fill=\"#12263a\">both lines in set 169</text>\n<text x=\"185\" y=\"266\" text-anchor=\"middle\" font-size=\"14\" fill=\"#4a5b6a\">match means a cache hit</text>\n<rect x=\"400\" y=\"200\" width=\"330\" height=\"76\" rx=\"6\" fill=\"#f2f6fa\" stroke=\"#4a5b6a\" stroke-width=\"1.5\"/>\n<text x=\"565\" y=\"226\" text-anchor=\"middle\" font-size=\"14\" fill=\"#12263a\">Chooses one of the 512 sets</text>\n<text x=\"565\" y=\"246\" text-anchor=\"middle\" font-size=\"14\" fill=\"#12263a\">169 means set number 169</text>\n<text x=\"565\" y=\"266\" text-anchor=\"middle\" font-size=\"14\" fill=\"#4a5b6a\">index = (address / 64) mod 512</text>\n<rect x=\"760\" y=\"200\" width=\"110\" height=\"76\" rx=\"6\" fill=\"#f2f6fa\" stroke=\"#4a5b6a\" stroke-width=\"1.5\"/>\n<text x=\"815\" y=\"226\" text-anchor=\"middle\" font-size=\"14\" fill=\"#12263a\">Picks 1 of</text>\n<text x=\"815\" y=\"246\" text-anchor=\"middle\" font-size=\"14\" fill=\"#12263a\">64 bytes in</text>\n<text x=\"815\" y=\"266\" text-anchor=\"middle\" font-size=\"14\" fill=\"#12263a\">the block</text>\n<text x=\"450\" y=\"316\" text-anchor=\"middle\" font-size=\"16\" fill=\"#12263a\">Address 0x00012A40 = 76352 decimal gives tag 2, set 169, offset 0</text>\n<text x=\"450\" y=\"344\" text-anchor=\"middle\" font-size=\"15\" fill=\"#4a5b6a\">Check: 2 x 32768 + 169 x 64 + 0 = 65536 + 10816 = 76352</text>\n<text x=\"450\" y=\"376\" text-anchor=\"middle\" font-size=\"15\" fill=\"#4a5b6a\">tag bits = 32 - 9 - 6 = 17, and 17 + 9 + 6 = 32</text>\n<text x=\"450\" y=\"402\" text-anchor=\"middle\" font-size=\"14\" fill=\"#4a5b6a\">offset = log2 64 = 6 bits, index = log2 512 = 9 bits</text>\n</svg>",
+ "definition": "Instruction set architecture: the programmer-visible contract of a machine, its instructions, registers and addressing modes, as opposed to how those are built. Addressing mode: the rule that produces an effective address, for example immediate (operand inside the instruction), register, direct, indirect, indexed, base-plus-offset, and stack-relative. ALU: the combinational block that performs add, subtract, AND, OR and comparisons, usually built around a carry-look-ahead adder for speed. Control unit: hardwired control uses fixed gates and a decoder and is fast but rigid; microprogrammed control stores each instruction's control signals as a microinstruction in a control store and is flexible but slower. Memory hierarchy: registers, then cache, then main memory, then secondary storage, each level larger, slower and cheaper per byte than the one above. Hit ratio: the fraction of accesses found in a level; miss penalty: the extra time to fetch from the next level. AMAT: average memory access time = hit time + miss rate \u00d7 miss penalty. Direct mapped: each block has exactly one possible line. Fully associative: a block may go anywhere. Set associative: a block may go into any of k lines within one set. Tag: the part of the address kept in the line to prove the line holds the block you want. Index: the bits that select the set. Offset: the bits that select a byte inside the block. Write-through and write-back: whether a store goes to memory at once or waits until the dirty line is evicted. Interrupt: a signal that makes the processor save its state and jump to a handler. DMA: a controller that moves a block between device and memory without per-byte processor help. Pipelining: overlapping the stages of several instructions. Hazard: structural (two instructions want one resource), data (an instruction needs a result not yet written, described by RAW, WAR and WAW), or control (the next address is not known yet because of a branch). Forwarding or bypassing: sending a result straight from a later stage to where it is needed, removing some data stalls.",
+ "formulas": [
+  {
+   "name": "Average memory access time",
+   "expr": "AMAT = hit time + miss rate \u00d7 miss penalty",
+   "note": "Use it level by level for a two-level cache, taking the L2 cost as the L1 miss penalty."
+  },
+  {
+   "name": "Offset bits",
+   "expr": "offset bits = log2(block size in bytes)",
+   "note": "A 64-byte block gives 6 bits; a 64-word block gives 6 bits only if a word is 1 byte."
+  },
+  {
+   "name": "Index bits",
+   "expr": "index bits = log2(number of sets) = log2(blocks / associativity)",
+   "note": "128 lines with 4-way associativity gives 32 sets and 5 index bits."
+  },
+  {
+   "name": "Tag bits",
+   "expr": "tag bits = address bits - index bits - offset bits",
+   "note": "32-bit address, 7 index bits and 6 offset bits leave 19 tag bits."
+  },
+  {
+   "name": "Cache size",
+   "expr": "cache size = sets \u00d7 associativity \u00d7 block size",
+   "note": "512 sets, 2 ways, 64-byte blocks gives 64 KiB."
+  },
+  {
+   "name": "Pipeline cycles for n instructions in k stages",
+   "expr": "cycles = k + n - 1",
+   "note": "Add one cycle for every stall you actually insert; the first instruction still takes all k stages."
+  },
+  {
+   "name": "Ideal pipeline speedup",
+   "expr": "speedup = k \u00d7 n / (k + n - 1)",
+   "note": "Tends to k as n grows, so the number of stages is the ceiling."
+  },
+  {
+   "name": "Effective CPI with stalls",
+   "expr": "CPI = base CPI + stall cycles per instruction",
+   "note": "Multiply by instruction count and clock period for CPU time."
+  }
+ ],
+ "worked": "The question: a 32-bit machine has a 64 KiB two-way set-associative cache with 64-byte blocks. Find the number of tag, index and offset bits, and say which set the address 0x00012A40 maps to.\n\nStep 1. Find the block offset. The block holds 64 bytes, so the offset must be able to name any one of 64 positions: offset bits = log\u208264 = 6.\n\nStep 2. Find the number of blocks in the cache. Cache size \u00f7 block size = 65536 \u00f7 64 = 1024 lines. (64 KiB is 64 \u00d7 1024 = 65536 bytes.)\n\nStep 3. Find the number of sets. The cache is two-way, so two lines share each set: sets = 1024 \u00f7 2 = 512.\n\nStep 4. Find the index bits. index bits = log\u2082512 = 9, since 2\u2079 = 512. So the index field runs over bits 14 down to 6.\n\nStep 5. Find the tag bits. tag bits = 32 \u2212 9 \u2212 6 = 17. So the layout is tag bits 31\u201315, index bits 14\u20136, offset bits 5\u20130, and 17 + 9 + 6 = 32 checks out.\n\nStep 6. Split the address 0x00012A40. Write it in binary, low 16 bits first: 0x2A40 = 0010 1010 0100 0000. The upper part 0x0001 contributes bit 16, so the full 32-bit pattern has bits 16 and 13, 11 and 9, 6 set.\n\nStep 7. Read the offset. The low 6 bits are 000000, so the offset is 0: the block starts exactly at this address.\n\nStep 8. Read the index. Bits 14\u20136 are the value (address \u00f7 64) taken modulo 512. First address \u00f7 64 = 0x12A40 \u00f7 0x40 = 0x4A9 = 1193. Then 1193 mod 512 = 1193 \u2212 1024 = 169. So the set is 169.\n\nStep 9. Read the tag. Tag = address \u00f7 (64 \u00d7 512) = address \u00f7 32768. 0x12A40 = 76352, and 76352 \u00f7 32768 = 2 remainder 10816, so the tag is 2. Check: 2 \u00d7 32768 = 65536, and 65536 + 169 \u00d7 64 + 0 = 65536 + 10816 = 76352, which is the address we started with.\n\nStep 10. State the answer. Tag 2, set 169, offset 0. If the directory keeps 17 tag bits plus a valid bit and a dirty bit per line, it costs 1024 \u00d7 19 = 19,456 bits, which is 2432 bytes \u2014 worth knowing because questions often ask for the overhead rather than the data.",
+ "procedure": [
+  "Convert everything to bytes and blocks first: cache size in bytes, block or line size in bytes, number of lines, associativity. Write the three quantities on one line so they cannot be confused.",
+  "Compute blocks = cache size \u00f7 block size, then sets = blocks \u00f7 associativity, then index bits = log2(sets) and offset bits = log2(block size in bytes).",
+  "Get tag bits by subtraction: address bits \u2212 index bits \u2212 offset bits. If the answer is not a whole number, you have mismatched bytes and words somewhere, so stop and recheck.",
+  "To place a given address, compute set = (address \u00f7 block size) mod (number of sets) and tag = address \u00f7 (block size \u00d7 number of sets). Do not try to read 32 bits by eye unless the number is small.",
+  "For a sequence of addresses, keep a small table with one row per set and the tags currently in it; process requests left to right, mark hit or miss, and apply LRU by moving the used tag to the front of its set.",
+  "Count hits and misses, then finish with AMAT = hit time + miss rate \u00d7 miss penalty, and quote the unit (ns, cycles, bytes) explicitly.",
+  "For a pipeline question, draw one row per instruction and one column per cycle, shift each row right by one cycle, and insert a stall only where a hazard is genuinely unresolved after forwarding."
+ ],
+ "traps": [
+  {
+   "trap": "Mixing words and bytes when a line size is quoted in words.",
+   "how": "The line size is given as 64 words with a 20-bit word address, and the options are numbers of bits. If a word is 1 byte here, 64 words gives 6 offset bits, 5 index bits for 32 sets and 9 tag bits, and that is option (A). Options built on 64 bytes as if each word were 4 bytes, giving 8 offset bits, or on treating 128 lines as 128 sets, appear beside it. Read the address unit stated in the question and keep every quantity in that unit until the last line."
+  },
+  {
+   "trap": "Using the number of lines as the number of sets in a set-associative cache.",
+   "how": "A 4-way cache with 128 lines has 32 sets, so 5 index bits, not 7. The wrong option is computed with index = log\u2082128, which steals 2 bits from the tag and gives a tag that is too small. Because the question usually asks only for the tag, the error hides until you check that tag + index + offset equals the address width."
+  },
+  {
+   "trap": "Adding the miss penalty to the hit time instead of multiplying it by the miss rate.",
+   "how": "Options are built as hit time + penalty (always-miss) and as hit time + miss rate (rate used as if it were a time). The correct line is hit time + miss rate \u00d7 miss penalty. A 2 ns hit time with a 5 per cent miss rate and an 80 ns penalty gives 2 + 0.05 \u00d7 80 = 6 ns, and 82 and 2.05 both appear as options."
+  },
+  {
+   "trap": "Reporting pipeline speedup as the number of stages, or as n \u00f7 k.",
+   "how": "With n instructions in k stages the cycles are k + n \u2212 1, not n, so the speedup is k\u00b7n \u00f7 (k + n \u2212 1), which is slightly less than k. The option equal to k exactly is the asymptotic value and is wrong for a finite instruction count; the option n \u00f7 k is wrong at the other end. Substitute the actual n before choosing."
+  },
+  {
+   "trap": "Assuming forwarding removes every data hazard.",
+   "how": "The classic statement question pairs \"bypassing can handle all RAW hazards\" with \"bypassing cannot handle load-use hazards\". Forwarding cannot help when the value is only produced at the end of a memory stage, so a load followed immediately by a use of the loaded register still costs a stall. Options that say forwarding removes all hazards, or that it removes none, both appear; the true statement is the narrow one."
+  }
+ ],
+ "quiz": [
+  {
+   "q": "A direct-mapped cache of 8 KiB has 64-byte blocks and the machine uses 32-bit addresses. How many bits are used for the tag, the index and the offset?",
+   "answer": "Tag 19, index 7, offset 6",
+   "solution": "Offset: the block holds 64 bytes, so log\u208264 = 6 bits. Lines: 8 KiB \u00f7 64 bytes = 8192 \u00f7 64 = 128 lines. Direct mapped means one line per set, so sets = 128 and index = log\u2082128 = 7 bits. Tag = 32 \u2212 7 \u2212 6 = 19 bits. Check: 19 + 7 + 6 = 32. Options that give 6 index bits come from dividing by 128 wrongly, and options with a 20-bit tag come from forgetting the offset.",
+   "band": 1
+  },
+  {
+   "q": "A 4-way set-associative cache has 128 lines, each of 64 words, and the machine uses 20-bit word addresses. How many tag, index and offset bits are there?",
+   "answer": "Tag 9, index 5, offset 6",
+   "solution": "Offset: 64 words per line needs log\u208264 = 6 bits of word offset. Sets: 128 lines \u00f7 4 ways = 32 sets, so index = log\u208232 = 5 bits. Tag = 20 \u2212 5 \u2212 6 = 9 bits. Check: 9 + 5 + 6 = 20. The tempting error is to use 128 as the number of sets, which gives 7 index bits and a 7-bit tag; the sum still looks plausible, so the only defence is the associativity division.",
+   "band": 2
+  },
+  {
+   "q": "A cache has a hit time of 2 ns. The miss rate is 5 per cent and the miss penalty is 80 ns. What is the average memory access time?",
+   "answer": "6 ns",
+   "solution": "AMAT = hit time + miss rate \u00d7 miss penalty = 2 + 0.05 \u00d7 80 = 2 + 4 = 6 ns. The 4 ns is the average cost of the misses spread over all accesses, which is why the penalty is multiplied by the rate and not added whole. Adding it whole gives 82 ns, the time of an access that always misses; using 0.05 as if it were nanoseconds gives 2.05 ns.",
+   "band": 3
+  },
+  {
+   "q": "A two-way set-associative cache has 4 sets and uses LRU replacement. Blocks are requested in the order 0, 8, 0, 6, 8 and the set is chosen as block number mod 4. How many hits occur?",
+   "answer": "2 hits",
+   "solution": "Set of each block = block mod 4: 0 \u2192 set 0, 8 \u2192 set 0, 0 \u2192 set 0, 6 \u2192 set 2, 8 \u2192 set 0. Trace set 0 and set 2 separately. Request 0: set 0 is empty, miss, set 0 now holds {0}. Request 8: set 0 has room for a second line, miss, set 0 holds {0, 8}. Request 0: found in set 0, hit (1). Request 6: set 2 is empty, miss, set 2 holds {6}. Request 8: found in set 0, hit (2). Total 2 hits and 3 misses. In a direct-mapped cache of the same size the answer would be 0 hits, because 8 would evict 0 and then 0 would evict 8.",
+   "band": 4
+  },
+  {
+   "q": "A processor has a 5-stage pipeline (IF, ID, EX, MEM, WB) and runs 20 instructions with no forwarding. Every instruction after the first depends on the result of the one before it, and each such dependency costs 2 stall cycles. How many cycles does the run take?",
+   "answer": "62 cycles",
+   "solution": "Ideal cycles with no stalls = k + n \u2212 1 = 5 + 20 \u2212 1 = 24. Stalls: there are 19 adjacent pairs, each dependent, and each costs 2 cycles, so 19 \u00d7 2 = 38 extra cycles. Total = 24 + 38 = 62 cycles. Watch the counting: it is pairs of consecutive instructions (n \u2212 1), not instructions (n), that produce a dependency, and the first instruction has nothing to wait for. Using 20 dependencies would give 64.",
+   "band": 4
+  }
+ ],
+ "word_count": 2169
+}

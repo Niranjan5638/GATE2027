@@ -1,0 +1,112 @@
+{
+ "id": "cs-discrete-maths",
+ "title": "Discrete Mathematics",
+ "paper": "CS",
+ "subject": "Engineering Mathematics",
+ "why": "Discrete Mathematics carries a mean share of 6.9 per cent of the CS paper (0.0693) and a mean of 9.10 marks a year over the 2007 to 2026 papers analysed \u2014 115 questions worth 182 marks in total. That puts it at priority rank 8 of 13. The trend arrow is falling: the share went from 7.7 per cent in 2007 to 5.3 per cent in 2026, a move of -2.4 points, which is outside the one-point band that would count as a real change. The peak year is 2014 at 23 marks, and it is a one-year spike rather than a trend, so do not plan around it. The difficulty profile is 40 per cent in band 1 (recall), 32 per cent in band 3 (multi-step), with a mean band of 2.03 out of 4. Read together, that means the topic is worth about 9.1 marks a year, so it belongs in the second pass, after the heavy topics are secure.",
+ "what": "Some questions ask you to count the number of ways something can be done, to decide whether two situations are really the same arrangement viewed from a different angle, or to work out what must be true if a set of rules is followed. These questions have nothing to do with measurement or continuous change; they are about distinct, separated things. This topic teaches you the standard tools for answering them quickly and without listing every case by hand.\n\nFormally, the syllabus covers propositional and first order logic, sets, relations, functions, partial orders and lattices, monoids and groups, graphs with connectivity, matching and colouring, and combinatorics through counting, recurrence relations and generating functions. That is a long list, but it collapses into three skills.\n\nThe first is logic. You translate an English sentence into a formula using quantifiers and connectives, and you learn that \"not every graph is connected\" is not the same sentence as \"every graph is not connected\". The negation of a for-all statement is a there-exists statement, and the connective inside it flips from implication to conjunction. Most logic questions in the paper are decided by that single rule.\n\nThe second is counting and structure. You count functions, relations, subsets, strings and graphs, often with a recurrence: a small case, a rule that builds the next case from the last two, and a table of values you can fill in by hand in under a minute. Generating functions are the formal version of the same idea, turning a sequence into the coefficients of a power series.\n\nThe third is graphs. A graph is a set of vertices with edges between them. You will be asked whether a walk exists that uses every edge exactly once (Euler), whether every vertex can be reached from every other (connectivity), how few colours a picture needs so that neighbours differ (colouring), and how many edges a graph can have before it must be non-planar. Each of these has a crisp necessary-and-sufficient condition, and the exam tests whether you know the condition rather than whether you can search.",
+ "analogy": "Think of a large joint family at a wedding, and the seating chart for the reception. The chart is not a picture of people; it is a picture of who may sit with whom. Some pairs are fine together, some pairs must be kept apart, and your job is to fill the tables without breaking any rule.\n\nCounting is asking how many seating charts exist. A recurrence relation is a rule a helpful aunt gives you: \"however many charts worked for nine guests, add the ones that worked for eight, because the last guest either sits alone at the head table or joins the couple next to them.\" Logic is the sentence on the invitation card, \"every guest must be seated\", and the sharp question of what its exact opposite is. Graphs are the friendship lines drawn between names, and colouring is how many different table-cloth colours you need so that no two feuding relatives share a colour. Once you see the seating chart, the vocabulary stops feeling abstract: the mathematics is only the bookkeeping.",
+ "svg": "<svg viewBox=\"0 0 900 420\" role=\"img\" font-family=\"Helvetica, Arial, sans-serif\">\n<title>Hasse diagram of the divisors of 12 under divisibility, showing the least element 1, the greatest element 12, join of 2 and 3 as 6, and meet of 4 and 6 as 2</title>\n<rect x=\"0\" y=\"0\" width=\"900\" height=\"420\" fill=\"#ffffff\"/>\n<text x=\"30\" y=\"34\" font-size=\"18\" fill=\"#111111\">Partial order on the divisors of 12, ordered by divisibility</text>\n<line x1=\"450\" y1=\"120\" x2=\"450\" y2=\"190\" stroke=\"#333333\" stroke-width=\"2\"/>\n<line x1=\"450\" y1=\"120\" x2=\"330\" y2=\"190\" stroke=\"#333333\" stroke-width=\"2\"/>\n<line x1=\"450\" y1=\"120\" x2=\"570\" y2=\"190\" stroke=\"#333333\" stroke-width=\"2\"/>\n<line x1=\"330\" y1=\"230\" x2=\"230\" y2=\"300\" stroke=\"#333333\" stroke-width=\"2\"/>\n<line x1=\"330\" y1=\"230\" x2=\"450\" y2=\"300\" stroke=\"#333333\" stroke-width=\"2\"/>\n<line x1=\"570\" y1=\"230\" x2=\"450\" y2=\"300\" stroke=\"#333333\" stroke-width=\"2\"/>\n<line x1=\"230\" y1=\"340\" x2=\"450\" y2=\"390\" stroke=\"#333333\" stroke-width=\"2\"/>\n<line x1=\"450\" y1=\"340\" x2=\"450\" y2=\"390\" stroke=\"#333333\" stroke-width=\"2\"/>\n<rect x=\"410\" y=\"90\" width=\"80\" height=\"34\" rx=\"4\" fill=\"#e8f0fb\" stroke=\"#2b5c9e\" stroke-width=\"2\"/>\n<text x=\"450\" y=\"113\" font-size=\"17\" text-anchor=\"middle\" fill=\"#12345a\">12</text>\n<rect x=\"290\" y=\"190\" width=\"80\" height=\"34\" rx=\"4\" fill=\"#f2f6fb\" stroke=\"#2b5c9e\" stroke-width=\"2\"/>\n<text x=\"330\" y=\"213\" font-size=\"17\" text-anchor=\"middle\" fill=\"#12345a\">4</text>\n<rect x=\"530\" y=\"190\" width=\"80\" height=\"34\" rx=\"4\" fill=\"#f2f6fb\" stroke=\"#2b5c9e\" stroke-width=\"2\"/>\n<text x=\"570\" y=\"213\" font-size=\"17\" text-anchor=\"middle\" fill=\"#12345a\">6</text>\n<rect x=\"190\" y=\"300\" width=\"80\" height=\"34\" rx=\"4\" fill=\"#f2f6fb\" stroke=\"#2b5c9e\" stroke-width=\"2\"/>\n<text x=\"230\" y=\"323\" font-size=\"17\" text-anchor=\"middle\" fill=\"#12345a\">2</text>\n<rect x=\"410\" y=\"300\" width=\"80\" height=\"34\" rx=\"4\" fill=\"#f2f6fb\" stroke=\"#2b5c9e\" stroke-width=\"2\"/>\n<text x=\"450\" y=\"323\" font-size=\"17\" text-anchor=\"middle\" fill=\"#12345a\">3</text>\n<rect x=\"410\" y=\"390\" width=\"80\" height=\"30\" rx=\"4\" fill=\"#fdf1e2\" stroke=\"#a86a1c\" stroke-width=\"2\"/>\n<text x=\"450\" y=\"411\" font-size=\"17\" text-anchor=\"middle\" fill=\"#5c3a08\">1</text>\n<text x=\"600\" y=\"112\" font-size=\"15\" fill=\"#333333\">greatest element</text>\n<text x=\"600\" y=\"132\" font-size=\"15\" fill=\"#333333\">join(4, 6) = lcm = 12</text>\n<text x=\"600\" y=\"213\" font-size=\"15\" fill=\"#333333\">4 and 6 are</text>\n<text x=\"600\" y=\"233\" font-size=\"15\" fill=\"#333333\">incomparable</text>\n<text x=\"60\" y=\"213\" font-size=\"15\" fill=\"#333333\">meet(4, 6)</text>\n<text x=\"60\" y=\"233\" font-size=\"15\" fill=\"#333333\">= gcd = 2</text>\n<text x=\"60\" y=\"411\" font-size=\"15\" fill=\"#333333\">least element</text>\n<text x=\"530\" y=\"323\" font-size=\"15\" fill=\"#333333\">join(2, 3) = 6</text>\n<text x=\"30\" y=\"60\" font-size=\"15\" fill=\"#555555\">A line from a up to b means a divides b. This poset is a lattice.</text>\n</svg>",
+ "definition": "A partial order on a set S is a relation that is reflexive (every element is related to itself), antisymmetric (if a is related to b and b to a, then a and b are the same element) and transitive (if a is related to b and b to c, then a is related to c). A set with a partial order is called a partially ordered set, or poset. In the divisibility poset on {1, 2, 3, 4, 6, 12}, the relation is \"divides\", so 2 is related to 4 and to 6, but 4 and 6 are unrelated because neither divides the other.\n\nA lattice is a poset in which every pair of elements has a least upper bound and a greatest lower bound inside the set. The least upper bound is written a \u2228 b and called the join; the greatest lower bound is a \u2227 b, the meet. In the divisibility lattice the join is the least common multiple and the meet is the greatest common divisor, which is why join(2, 3) = 6 and meet(4, 6) = 2 in the diagram.\n\nA group is a set with an associative binary operation, an identity element, and an inverse for every element. A monoid drops the inverse requirement, keeping only associativity and an identity: the natural numbers under addition form a monoid, not a group, because 3 has no inverse inside the set.\n\nAn equivalence relation is reflexive, symmetric and transitive; it chops the set into disjoint classes, and those classes form a partition. So an equivalence relation on n elements corresponds exactly to a partition of those n elements, which is why questions about equivalence classes are really questions about partitions.\n\nFor graphs, G = (V, E) is a set of vertices V and a set of edges E, each edge joining two vertices. A path is a walk with no repeated vertex, a cycle is a closed path, and a graph is connected when a path joins every pair of vertices. The degree of a vertex is the number of edges touching it. An Euler circuit uses every edge exactly once and returns to the start; it exists precisely when the graph is connected and every vertex has even degree. A Hamiltonian cycle visits every vertex exactly once, and no simple test for it exists, which is why examiners ask about Euler instead.",
+ "formulas": [
+  {
+   "name": "Negating a universal statement",
+   "expr": "\u00ac\u2200x P(x) \u2261 \u2203x \u00acP(x)",
+   "note": "The mirror rule: also \u00ac\u2203x P(x) \u2261 \u2200x \u00acP(x). This one rule settles most logic questions."
+  },
+  {
+   "name": "Negating an implication",
+   "expr": "\u00ac(P \u2192 Q) \u2261 P \u2227 \u00acQ",
+   "note": "The only case where an implication is false is a true premise with a false conclusion."
+  },
+  {
+   "name": "Number of functions",
+   "expr": "|B|^|A|",
+   "note": "Functions from a set A of size m to a set B of size n: n^m. Each of the m inputs picks one of n outputs freely."
+  },
+  {
+   "name": "Number of relations",
+   "expr": "2^(n\u00b2)",
+   "note": "A relation on n elements is a subset of the n\u00b2 ordered pairs, so it has 2^(n\u00b2) possible values."
+  },
+  {
+   "name": "Equivalence relation extremes",
+   "expr": "smallest: n pairs; largest: n\u00b2 pairs",
+   "note": "Smallest is the identity relation (equality), largest is S \u00d7 S (everything related to everything)."
+  },
+  {
+   "name": "Handshake lemma",
+   "expr": "\u03a3 deg(v) = 2|E|",
+   "note": "Every edge adds 2 to the degree sum. Odd-degree vertices must therefore be even in number."
+  },
+  {
+   "name": "Euler circuit test",
+   "expr": "connected AND every deg(v) even",
+   "note": "If exactly two vertices have odd degree you get an Euler path but not a circuit."
+  },
+  {
+   "name": "Planar edge bound",
+   "expr": "|E| \u2264 3|V| \u2212 6",
+   "note": "Valid for simple planar graphs with |V| \u2265 3. K5 (10 edges, 5 vertices) breaks it, and K3,3 (9 edges, 6 vertices) breaks the tighter bipartite bound 2|V| \u2212 4."
+  }
+ ],
+ "worked": "Question: how many distinct equivalence relations are there on the three-element set S = {1, 2, 3}?\n\nStep 1. Recall the link between the two ideas. An equivalence relation splits S into disjoint blocks, and those blocks form a partition of S. Every partition comes from exactly one equivalence relation (relate two elements precisely when they lie in the same block), so counting equivalence relations is the same as counting partitions.\n\nStep 2. Classify partitions by the sizes of their blocks. The number 3 can be written as a sum of positive block sizes in exactly three ways: 1 + 1 + 1, then 2 + 1, then 3.\n\nStep 3. Count the partitions of the shape 1 + 1 + 1. Every element sits alone, so there is only one such partition: {{1}, {2}, {3}}.\n\nStep 4. Count the partitions of the shape 2 + 1. Choose which two elements share a block; the third is then forced to sit alone. The number of ways to choose 2 elements from 3 is C(3, 2) = 3! / (2! \u00d7 1!) = 3. They are {{1, 2}, {3}}, {{1, 3}, {2}} and {{2, 3}, {1}}.\n\nStep 5. Count the partitions of the shape 3. All three elements in one block, which is one partition: {{1, 2, 3}}.\n\nStep 6. Add the three cases: 1 + 3 + 1 = 5.\n\nStep 7. Sanity-check by writing the relations out. The five are: equality (three singleton blocks), all-related (one block), and the three relations that pair up two elements and leave the third alone. That is indeed five, and no partition has been missed because the block-size patterns 1+1+1, 2+1 and 3 exhaust the ways to write 3.\n\nAnswer: 5 equivalence relations. The number of equivalence relations on a set of size n is the Bell number B\u2099, so here B\u2083 = 5; the tempting wrong answer is 4, obtained by forgetting either the all-singletons case or the all-in-one-block case.",
+ "procedure": [
+  "Read the sentence in English and underline the quantifier words: every, all, some, at least one, no, none. Write the formula with \u2200 for the first group and \u2203 for the second, and remember that 'all A are B' becomes \u2200x (A(x) \u2192 B(x)), never a conjunction.",
+  "If the question is about counting, decide what you are counting: functions, relations, subsets, strings, or arrangements. Fix the size of the domain and the codomain, then use the matching formula from the table rather than inventing a product.",
+  "If a sequence is given by a rule, write down the first four or five values by hand before touching algebra. Most recurrence questions are solved faster by a table than by a closed form.",
+  "For a graph question, first count the degrees. Even degrees everywhere plus connectivity means an Euler circuit; exactly two odd degrees means an Euler path and no circuit. If the word Hamiltonian appears, look for a small counterexample instead of a proof.",
+  "For planarity or edge-count questions, check the bound |E| \u2264 3|V| \u2212 6 first. If the graph already exceeds it, the graph is non-planar and you are done in one line.",
+  "For a poset question, draw the Hasse diagram: a dot for each element, a line upwards only for covering pairs, and no line for a relation that follows by transitivity. Then read joins and meets off the picture by asking for the lowest common element above, or the highest common element below.",
+  "Sanity-check the answer against the options before marking it. If your number is not among them, look for a factor of 2, a forgotten empty set, or a swapped \u2227 and \u2228."
+ ],
+ "traps": [
+  {
+   "trap": "The negation of a quantifier is taken by moving the 'not' inside without changing the connective.",
+   "how": "In the 2007 question on 'not every graph is connected', the wrong options keep the implication inside: \u2200x (Graph(x) \u2192 \u00acConnected(x)), which says no graph is connected. The correct form is \u2203x (Graph(x) \u2227 \u00acConnected(x)). The wrong option is built by a single character change, \u2192 instead of \u2227, so it reads almost identically."
+  },
+  {
+   "trap": "The smallest equivalence relation is confused with the empty relation.",
+   "how": "In the 2007 question on the largest and smallest equivalence relations on n elements, the option (n\u00b2 and 0) is offered because 'smallest' sounds like 'nothing'. But an equivalence relation must be reflexive, so the smallest one is equality, with exactly n ordered pairs. The wrong option is built by dropping reflexivity, which is the axiom students forget."
+  },
+  {
+   "trap": "A sufficient-looking condition for an Euler circuit is accepted without checking connectivity.",
+   "how": "The 2007 question offers 'any k-regular graph where k is even'. Every vertex has even degree, so the degree test passes, but a graph can be two disjoint triangles, which is 2-regular and has no Euler circuit at all. The wrong option is built by quoting half the theorem."
+  },
+  {
+   "trap": "The minimum-edge non-planar graph is answered with K5's edge count attached to the wrong vertex count.",
+   "how": "The 2007 question asks for the non-planar graph with the fewest edges, with options mixing 9 and 10 edges against 5 and 6 vertices. K5 has 10 edges on 5 vertices; K3,3 has 9 edges on 6 vertices and is the true minimum. The option '9 edges and 5 vertices' is a spliced pair that never corresponds to a real graph, and it is there for students who remember the numbers without remembering which graph they belong to."
+  },
+  {
+   "trap": "The count of non-isomorphic abelian groups of a given order is inflated by counting groups that are actually the same up to relabelling.",
+   "how": "The 2007 question asks for the number of non-isomorphic abelian groups of order 4, and offers 2, 3, 4, 5. Only two exist: the cyclic group Z4 and the Klein four group Z2 \u00d7 Z2. The option 3 is built by adding a phantom third group, usually the cyclic group written twice with the generator named differently, and 5 is built by counting the divisors of 4 and then adding one for luck."
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Let S be a set of 4 elements. How many ordered pairs are there in the largest equivalence relation on S, and how many in the smallest?",
+   "answer": "16 in the largest, 4 in the smallest.",
+   "solution": "An equivalence relation on S is a subset of S \u00d7 S, which has 4 \u00d7 4 = 16 ordered pairs. The largest equivalence relation relates every element to every other, so it contains all 16 pairs. The smallest must still be reflexive, so it contains exactly the 4 pairs (a, a); symmetry and transitivity are then satisfied trivially. Answer: 16 and 4.",
+   "band": 1
+  },
+  {
+   "q": "A simple graph has 6 vertices and 9 edges. Is it necessarily non-planar?",
+   "answer": "No, not necessarily.",
+   "solution": "For a simple planar graph with |V| \u2265 3 we need |E| \u2264 3|V| \u2212 6 = 3(6) \u2212 6 = 12. Here |E| = 9 \u2264 12, so the bound does not rule out planarity, and in fact K3,3 shows 9 edges on 6 vertices can be non-planar while other 6-vertex 9-edge graphs are planar. The bound is necessary, not sufficient. Answer: not necessarily; check the bipartite bound 2|V| \u2212 4 = 8 as well if the graph is bipartite.",
+   "band": 2
+  },
+  {
+   "q": "How many binary strings of length 8 contain no two consecutive 1s?",
+   "answer": "55",
+   "solution": "Let a\u2099 be the count for length n. A valid string of length n either ends in 0, in which case the first n \u2212 1 characters form any valid string (a\u2099\u208b\u2081 ways), or ends in 1, which forces the previous character to be 0, leaving a valid string of length n \u2212 2 (a\u2099\u208b\u2082 ways). So a\u2099 = a\u2099\u208b\u2081 + a\u2099\u208b\u2082. Base cases: a\u2081 = 2 ('0', '1'), a\u2082 = 3 ('00', '01', '10'). Then a\u2083 = 5, a\u2084 = 8, a\u2085 = 13, a\u2086 = 21, a\u2087 = 34, a\u2088 = 55. Answer: 55.",
+   "band": 3
+  },
+  {
+   "q": "In the divisibility poset on {1, 2, 3, 4, 6, 12}, what is the join of 4 and 6, and what is the meet of 4 and 6?",
+   "answer": "join = 12, meet = 2",
+   "solution": "The join is the least element that both 4 and 6 divide. Multiples of 4 inside the set are 4 and 12; multiples of 6 are 6 and 12. The only common one is 12, so join(4, 6) = 12, which is lcm(4, 6). The meet is the greatest element dividing both: divisors of 4 in the set are 1, 2, 4 and divisors of 6 are 1, 2, 3, 6; the greatest common one is 2, which is gcd(4, 6). Answer: 12 and 2.",
+   "band": 1
+  }
+ ],
+ "word_count": 2076
+}

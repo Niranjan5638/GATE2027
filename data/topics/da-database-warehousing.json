@@ -1,0 +1,112 @@
+{
+ "id": "da-database-warehousing",
+ "title": "Database Management and Warehousing",
+ "paper": "DA",
+ "subject": "Database Management and Warehousing",
+ "why": "Database Management and Warehousing carries a mean share of 11.9 per cent of the DA paper (0.1187) and a mean of 7.00 marks a year over the 2024 to 2026 papers analysed \u2014 16 questions worth 21 marks in total. That puts it at priority rank 3 of 8. The trend arrow is rising: the share went from 8.7 per cent in 2024 to 15.4 per cent in 2026, a move of +6.7 points, which is outside the one-point band that would count as a real change. No single year stands out as a spike; the marks arrive steadily. The difficulty profile is 31 per cent in band 1 (recall), with a mean band of 2.44 out of 4. Read together, that means the topic is worth about 7.0 marks a year, so it belongs in the first pass of revision.",
+ "what": "A database is a large, organised store of information that many people and programs use at the same time. A data warehouse is a second copy of that information, laid out for asking questions rather than for day-to-day record keeping. The topic has two halves and the exam keeps them apart. The first half is the classical database half: how to describe data before you store it, how to query it, how to keep it consistent, and how to store and index it efficiently on disk. The second half is the warehousing half: how to arrange data so that summary questions across many dimensions are quick, which brings in fact tables, dimension tables, cubes and concept hierarchies. Between the two sits a small set of transformations you apply to raw data before it is useful, namely rescaling, discretisation, sampling and compression. You do not need to design a real system for GATE. You need to read a schema, work out what a query returns, count the keys a relation can have, size an index, and say what a cube operation does. The questions are almost always small and precise, and the answers are exact numbers or exact sets, which means partial credit does not exist and careful working does.",
+ "analogy": "Think of a shop with two back rooms. The first room is the till area: every sale is written down as it happens, one row per sale, quickly and with no tidying. That is the operational database, and it is designed for writing. The second room is a warehouse: boxes are pre-packed and labelled by product, by month and by country, so that when the owner asks how much was sold in the north last quarter, somebody can hand over one box instead of reading a year of till slips. That is the data warehouse, and it is designed for reading. The labelling is the star schema: one big box of numbers in the middle, with smaller labelled boxes around it telling you what each number is about. Normalisation is the tidying rule for the first room, that each fact is written in exactly one place so that changing it once changes it everywhere. An index is the index at the back of a book: it does not hold the content, it tells you which page to turn to, which is why it speeds up lookups and slows down inserts. A concept hierarchy is the shelf labelling that goes Product to Category, or Month to Quarter to Year.",
+ "svg": "<svg viewBox=\"0 0 900 420\" role=\"img\" font-family=\"Arial, Helvetica, sans-serif\">\n<title>Star schema: a central fact table holding the measures, joined to three dimension tables that describe the numbers</title>\n<rect x=\"0\" y=\"0\" width=\"900\" height=\"420\" fill=\"#ffffff\"/>\n<text x=\"25\" y=\"30\" font-size=\"19\" font-weight=\"bold\" fill=\"#111111\">Star schema: one fact table, three dimension tables</text>\n\n<polyline points=\"270,92 300,92 300,200 326,200\" fill=\"none\" stroke=\"#333333\" stroke-width=\"2\"/>\n<polygon points=\"326,200 314,194 314,206\" fill=\"#333333\"/>\n<polyline points=\"270,328 300,328 300,228 326,228\" fill=\"none\" stroke=\"#333333\" stroke-width=\"2\"/>\n<polygon points=\"326,228 314,222 314,234\" fill=\"#333333\"/>\n<polyline points=\"630,200 578,200\" fill=\"none\" stroke=\"#333333\" stroke-width=\"2\"/>\n<polygon points=\"578,200 590,194 590,206\" fill=\"#333333\"/>\n\n<rect x=\"330\" y=\"150\" width=\"245\" height=\"125\" rx=\"8\" fill=\"#eef3ff\" stroke=\"#3b5bdb\" stroke-width=\"3\"/>\n<text x=\"344\" y=\"176\" font-size=\"17\" font-weight=\"bold\" fill=\"#111111\">Fact_Sales</text>\n<text x=\"344\" y=\"202\" font-size=\"15\" fill=\"#111111\">ProductKey, MonthKey,</text>\n<text x=\"344\" y=\"224\" font-size=\"15\" fill=\"#111111\">CountryKey  (foreign keys)</text>\n<text x=\"344\" y=\"250\" font-size=\"15\" fill=\"#111111\">Quantity, Amount  (measures)</text>\n\n<rect x=\"40\" y=\"50\" width=\"230\" height=\"84\" rx=\"8\" fill=\"#e8f8ee\" stroke=\"#2f9e44\" stroke-width=\"2\"/>\n<text x=\"54\" y=\"78\" font-size=\"16\" font-weight=\"bold\" fill=\"#111111\">Dim_Product</text>\n<text x=\"54\" y=\"102\" font-size=\"15\" fill=\"#111111\">ProductType, Brand</text>\n<text x=\"54\" y=\"124\" font-size=\"15\" fill=\"#111111\">ProductKey</text>\n\n<rect x=\"40\" y=\"286\" width=\"230\" height=\"84\" rx=\"8\" fill=\"#e8f8ee\" stroke=\"#2f9e44\" stroke-width=\"2\"/>\n<text x=\"54\" y=\"314\" font-size=\"16\" font-weight=\"bold\" fill=\"#111111\">Dim_Month</text>\n<text x=\"54\" y=\"338\" font-size=\"15\" fill=\"#111111\">Month, Quarter, Year</text>\n<text x=\"54\" y=\"360\" font-size=\"15\" fill=\"#111111\">MonthKey</text>\n\n<rect x=\"630\" y=\"152\" width=\"235\" height=\"96\" rx=\"8\" fill=\"#e8f8ee\" stroke=\"#2f9e44\" stroke-width=\"2\"/>\n<text x=\"644\" y=\"180\" font-size=\"16\" font-weight=\"bold\" fill=\"#111111\">Dim_Country</text>\n<text x=\"644\" y=\"204\" font-size=\"15\" fill=\"#111111\">Country, Region</text>\n<text x=\"644\" y=\"228\" font-size=\"15\" fill=\"#111111\">CountryKey</text>\n\n<text x=\"330\" y=\"300\" font-size=\"15\" fill=\"#3b5bdb\">the numbers live here, once per key combination</text>\n<text x=\"40\" y=\"150\" font-size=\"15\" fill=\"#333333\">dimension tables describe the</text>\n<text x=\"40\" y=\"172\" font-size=\"15\" fill=\"#333333\">numbers; the fact table holds them</text>\n<text x=\"25\" y=\"398\" font-size=\"15\" fill=\"#333333\">A slice fixes one dimension; a roll-up climbs a hierarchy, Month to Quarter to Year.</text>\n</svg>",
+ "definition": "The entity-relationship model describes data before it is stored: entities such as Student or Course, attributes of those entities, relationships between them, and cardinality ratios such as one to many. A multi-valued attribute needs its own table when the model is converted to relations. The relational model stores data as tables, called relations, with named columns and unordered rows. A superkey identifies a row; a candidate key is a minimal superkey; the primary key is the chosen candidate; a foreign key is a column whose values must appear as a primary key value elsewhere, which is what keeps the database consistent across tables. Relational algebra is the query language of the theory, with selection sigma for rows, projection pi for columns, Cartesian product, natural join, union, difference and division, and the division operator is the one that answers questions of the form \"for all\". Tuple calculus writes the same queries as logical formulas. SQL is the practical language, with SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY, joins and nested subqueries, and it is the part examiners test most with a table and a query to trace. Functional dependencies describe determination: A determines B if two rows agreeing on A must agree on B. The closure of a set of attributes is everything it determines, and a set is a candidate key exactly when its closure is the whole schema and no proper subset has that property. Normal forms remove redundancy in stages: first normal form demands atomic values, second removes partial dependencies on part of a key, third removes transitive dependencies, and Boyce Codd form demands that every determinant be a superkey. A good decomposition is lossless and, where possible, dependency preserving. On the storage side, a B+ tree index keeps keys in sorted order in a balanced tree whose leaves are linked, giving logarithmic lookup and range scans, with the fan-out fixed by node size divided by key plus pointer size. In warehousing, a fact table holds keys and numeric measures, dimension tables hold the descriptive attributes, a star schema joins them directly, a snowflake normalises the dimensions further, and measures are additive, semi-additive or non-additive depending on whether they can be summed across every dimension.",
+ "formulas": [
+  {
+   "name": "Closure test for a key",
+   "expr": "X is a candidate key if X\u207a = all attributes and no proper subset of X has that property",
+   "note": "Compute the closure first, test minimality second."
+  },
+  {
+   "name": "Relational algebra core",
+   "expr": "\u03c3_cond(R),  \u03c0_attrs(R),  R \u00d7 S,  R \u22c8 S,  R \u222a S,  R \u2212 S,  R \u00f7 S",
+   "note": "Division answers \"for all\" questions."
+  },
+  {
+   "name": "B+ tree internal node",
+   "expr": "p pointers hold p \u2212 1 keys:  p\u00b7P + (p\u22121)\u00b7K \u2264 block size",
+   "note": "The p \u2212 1 is where most marks are lost."
+  },
+  {
+   "name": "B+ tree leaf node",
+   "expr": "q pairs:  q\u00b7(K + R) \u2264 block size",
+   "note": "Leaves also carry the sibling link, sometimes one extra pointer."
+  },
+  {
+   "name": "Third normal form",
+   "expr": "for every non-trivial X \u2192 Y, X is a superkey or Y is prime",
+   "note": "Prime means part of some candidate key; BCNF drops the second clause."
+  },
+  {
+   "name": "Lossless join test",
+   "expr": "R1 \u2229 R2 \u2192 R1 or R1 \u2229 R2 \u2192 R2",
+   "note": "The shared attributes must determine one whole fragment."
+  },
+  {
+   "name": "Z-score normalisation",
+   "expr": "z = (x \u2212 \u03bc) / \u03c3",
+   "note": "Min-max scaling is (x \u2212 min)/(max \u2212 min) instead."
+  },
+  {
+   "name": "Additive measures",
+   "expr": "sum across every dimension only if the measure is additive",
+   "note": "Balances are semi-additive: they sum over time but not over accounts."
+  }
+ ],
+ "worked": "Take the relation R with attributes A, B, C, D, E, F, G and the functional dependencies A gives B, C, E, F; E gives D, G; and B, C together give A. Find every candidate key. This is the shape of question that appears almost every year, and the method never changes.\n\nStep 1. Write the attributes on one line: A B C D E F G, seven of them. A candidate key must determine all seven.\n\nStep 2. Compute the closure of A. Start with A. From A gives B, C, E, F we now have A, B, C, E, F. From E gives D, G we add D and G. The closure is all seven attributes, so A is a superkey.\n\nStep 3. Check minimality of A. It is a single attribute, so there is no proper non-empty subset to test. A is a candidate key.\n\nStep 4. Compute the closure of B, C. Start with B, C. The dependency B, C gives A adds A, so we have A, B, C. Then A gives B, C, E, F adds E and F. Then E gives D, G adds D and G. The closure is all seven, so B, C is a superkey.\n\nStep 5. Check minimality of B, C. The single attribute B alone gives only B, and C alone gives only C, so neither alone is a key. B, C is therefore a candidate key.\n\nStep 6. Hunt for others. Any key must contain a way to reach D and G, and the only route to them is through E, which is reachable only from A or from B, C. Every key therefore contains A or both B and C, and since those already determine everything, no larger set can be minimal. There are no other candidate keys.\n\nAnswer: A and B, C are the two candidate keys.\n\nThe lesson is in step 6: closure finds keys, but minimality decides whether you have found all of them, and the examiner always includes the superkeys you would get by adding a spare attribute as options. Write each closure out attribute by attribute as above; the marks for a band 4 question like this come from showing that B alone and C alone fail, not from the final list.",
+ "procedure": [
+  "Identify which half of the subject the question comes from. Schema questions, SQL questions and key questions have different routes, and a SQL trace answered as a theory statement earns nothing.",
+  "For a candidate key question, list the attributes and compute closures one attribute set at a time, writing each closure on its own line. Then test minimality by removing one attribute at a time, and state explicitly which subsets fail.",
+  "For an SQL question, read the query inside out: run the innermost subquery first on the given table, write down its result, then substitute that result back into the outer query. Keep a running table of values rather than reasoning about the query in the abstract.",
+  "Watch the three SQL details that decide the answer: whether the aggregate is COUNT(*) or COUNT(DISTINCT), whether the condition belongs in WHERE or HAVING, and whether a join can multiply rows before the aggregate sees them.",
+  "For an index or storage question, write down node size, key size and pointer size, then set up the inequality for the fan-out. A non-leaf node with p pointers holds p minus one keys, and a leaf node holds as many key-pointer pairs as fit, so the two capacities are different numbers.",
+  "For a normalisation question, list the functional dependencies, find the candidate keys first, then test each form in order: atomic values for first normal form, partial dependency on part of a key for second, transitive dependency for third.",
+  "For a warehouse question, name the fact table and the dimensions, then say what the operation does to the cube: a slice fixes one dimension value, a roll-up climbs a concept hierarchy, and a drill-down does the reverse. Check whether the measure is additive before agreeing that it can be summed."
+ ],
+ "traps": [
+  {
+   "trap": "Superkeys offered as candidate keys.",
+   "how": "A question gives three dependencies and offers sets such as AD, ED and CD, or A, E and CD, or AD and ED only. The wrong sets are built by taking a key and adding an attribute, or by stopping the closure early. Since every key here must contain D, the distractor that omits D entirely is the one that looks tidy and is wrong."
+  },
+  {
+   "trap": "B+ tree capacity computed with the wrong formula for non-leaf nodes.",
+   "how": "The stem gives node size, key size and pointer size and asks how many keys fit in an internal node. The planted options come from dividing node size by pointer size alone, which counts pointers rather than keys, or from applying the leaf formula to the internal node. Internal nodes hold one fewer key than they hold pointers, so the answer is always one less than the pointer count you just computed."
+  },
+  {
+   "trap": "Foreign key violations credited to the wrong direction.",
+   "how": "With R having primary key A and S having a foreign key referencing A, the question asks which operation can never violate the constraint. The option list pairs inserts and deletes on both relations, and the tempting choice is an insert into S, which can violate it whenever the referenced value is absent. Only operations that cannot create an unmatched reference, such as deleting from the referencing table, are safe."
+  },
+  {
+   "trap": "An aggregate counted over rows that a join has multiplied.",
+   "how": "A query joins two tables and then counts, and the options differ by a factor equal to the number of matching rows. The wrong option is what you get by counting distinct rows in the base table instead of counting the joined rows, or by using COUNT(*) where COUNT(DISTINCT x) was asked. Both numbers look reasonable on a five-row table, which is why the question uses a small table."
+  },
+  {
+   "trap": "Cube operations named for the wrong direction.",
+   "how": "The stem shows a three-dimensional cube and asks what happens when you move to two attributes. The distractors label the move as a drill-down or a slice. Dropping an attribute by climbing a concept hierarchy is a roll-up, and fixing a single value while keeping the others is a slice; the option list swaps the two labels because both sound like \"less detail\"."
+  }
+ ],
+ "quiz": [
+  {
+   "q": "A relation is in first normal form. What does that guarantee?",
+   "answer": "Every attribute holds a single atomic value, with no repeating groups or nested tables.",
+   "solution": "First normal form is the entry requirement for the relational model: each cell contains one value of the domain, not a set or a list. It says nothing about redundancy, so a first normal form relation can still have partial and transitive dependencies, which is what second and third normal form remove. If an entity has a multi-valued attribute, such as several phone numbers, first normal form forces it into its own relation.",
+   "band": 1
+  },
+  {
+   "q": "R(A, B, C) has functional dependencies A gives B and B gives C. Is A gives C implied, and what is the candidate key?",
+   "answer": "Yes, A gives C is implied by transitivity, and A is the only candidate key.",
+   "solution": "Closure of A: start with A, add B from A gives B, then add C from B gives C, giving A, B, C, the whole schema. So A is a superkey, and being a single attribute it is minimal. B alone gives B and C, missing A, and C alone gives only C, so neither is a key. The implication A gives C follows from Armstrong's transitivity rule, and it means any relation satisfying the two given dependencies automatically satisfies A gives C.",
+   "band": 2
+  },
+  {
+   "q": "A B+ tree index is built on a key field. The block size is 1024 bytes, each key is 10 bytes, each node pointer is 6 bytes and each record pointer is 8 bytes. What is the maximum number of keys in an internal node, and how many key-record pairs fit in a leaf?",
+   "answer": "63 keys in an internal node; 56 pairs in a leaf.",
+   "solution": "An internal node with p pointers holds p minus one keys, and it needs p pointers of 6 bytes and p minus one keys of 10 bytes: 6p + 10(p \u2212 1) at most 1024, so 16p at most 1034, giving p at most 64.6, so p = 64 pointers and 63 keys. A leaf holds q pairs of one key and one record pointer: 10q + 8q at most 1024, so 18q at most 1024, giving q at most 56.9, so 56 pairs. Note the two capacities differ and the internal answer is one less than its pointer count.",
+   "band": 3
+  },
+  {
+   "q": "R(A, B, C, D, E) has dependencies A gives B, C; C, D gives E; and E gives A. Which sets are the candidate keys?",
+   "answer": "A, D and C, D and E, D.",
+   "solution": "D appears only on the left of C, D gives E, so every key must contain D. Take A, D: A gives B and C, so we have A, B, C, D, then C, D gives E, so all five. A, D is a key, and neither A nor D alone is. Take C, D: C, D gives E, E gives A, A gives B, C, so all five; neither C nor D alone works. Take E, D: E gives A, A gives B, C, so we have A, B, C, D, E; neither E nor D alone works. No other minimal set exists, since A alone gives only A, B, C. So the candidate keys are A D, C D and E D, which is why the option offering only A, E and C, D is wrong.",
+   "band": 4
+  }
+ ],
+ "word_count": 1982
+}

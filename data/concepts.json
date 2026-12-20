@@ -1,0 +1,154 @@
+{
+ "repeated": {
+  "CS": [
+   {
+    "id": "cs-computer-organization",
+    "title": "Computer Organization and Architecture",
+    "years_present": 20,
+    "of_years": 20
+   },
+   {
+    "id": "cs-computer-networks",
+    "title": "Computer Networks",
+    "years_present": 20,
+    "of_years": 20
+   },
+   {
+    "id": "cs-programming-data-structures",
+    "title": "Programming and Data Structures",
+    "years_present": 20,
+    "of_years": 20
+   },
+   {
+    "id": "cs-theory-of-computation",
+    "title": "Theory of Computation",
+    "years_present": 20,
+    "of_years": 20
+   },
+   {
+    "id": "cs-operating-system",
+    "title": "Operating System",
+    "years_present": 20,
+    "of_years": 20
+   },
+   {
+    "id": "cs-databases",
+    "title": "Databases",
+    "years_present": 20,
+    "of_years": 20
+   },
+   {
+    "id": "cs-digital-logic",
+    "title": "Digital Logic",
+    "years_present": 20,
+    "of_years": 20
+   },
+   {
+    "id": "cs-compiler-design",
+    "title": "Compiler Design",
+    "years_present": 20,
+    "of_years": 20
+   },
+   {
+    "id": "cs-discrete-maths",
+    "title": "Discrete Mathematics",
+    "years_present": 19,
+    "of_years": 20
+   },
+   {
+    "id": "cs-algorithms",
+    "title": "Algorithms",
+    "years_present": 19,
+    "of_years": 20
+   },
+   {
+    "id": "cs-linear-algebra",
+    "title": "Linear Algebra",
+    "years_present": 19,
+    "of_years": 20
+   },
+   {
+    "id": "cs-probability-statistics",
+    "title": "Probability and Statistics",
+    "years_present": 18,
+    "of_years": 20
+   },
+   {
+    "id": "cs-calculus",
+    "title": "Calculus",
+    "years_present": 18,
+    "of_years": 20
+   }
+  ],
+  "DA": [
+   {
+    "id": "da-probability-statistics",
+    "title": "Probability and Statistics",
+    "years_present": 3,
+    "of_years": 3
+   },
+   {
+    "id": "da-programming-dsa",
+    "title": "Programming, Data Structures and Algorithms",
+    "years_present": 3,
+    "of_years": 3
+   },
+   {
+    "id": "da-database-warehousing",
+    "title": "Database Management and Warehousing",
+    "years_present": 3,
+    "of_years": 3
+   },
+   {
+    "id": "da-linear-algebra",
+    "title": "Linear Algebra",
+    "years_present": 3,
+    "of_years": 3
+   },
+   {
+    "id": "da-supervised-learning",
+    "title": "Supervised Learning",
+    "years_present": 3,
+    "of_years": 3
+   },
+   {
+    "id": "da-ai",
+    "title": "AI",
+    "years_present": 3,
+    "of_years": 3
+   },
+   {
+    "id": "da-unsupervised-learning",
+    "title": "Unsupervised Learning",
+    "years_present": 3,
+    "of_years": 3
+   },
+   {
+    "id": "da-calculus-optimization",
+    "title": "Calculus and Optimization",
+    "years_present": 2,
+    "of_years": 3
+   }
+  ]
+ },
+ "overlap": [
+  {
+   "title": "Probability and Statistics",
+   "cs_topic": "cs-probability-statistics",
+   "da_topic": "da-probability-statistics",
+   "cs_mean_marks_per_year": 5.6,
+   "da_mean_marks_per_year": 13.333,
+   "cs_mean_difficulty": 2.081,
+   "da_mean_difficulty": 1.758
+  },
+  {
+   "title": "Linear Algebra",
+   "cs_topic": "cs-linear-algebra",
+   "da_topic": "da-linear-algebra",
+   "cs_mean_marks_per_year": 3.85,
+   "da_mean_marks_per_year": 7.667,
+   "cs_mean_difficulty": 2.039,
+   "da_mean_difficulty": 1.706
+  }
+ ]
+}

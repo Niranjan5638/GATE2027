@@ -1,0 +1,118 @@
+{
+ "id": "cs-digital-logic",
+ "title": "Digital Logic",
+ "paper": "CS",
+ "subject": "Digital Logic",
+ "why": "Digital Logic carries a mean share of 6.9 per cent of the CS paper (0.0693) and a mean of 9.30 marks a year over the 2007 to 2026 papers analysed \u2014 119 questions worth 186 marks in total. That puts it at priority rank 7 of 13. The trend arrow is falling: the share went from 13.1 per cent in 2007 to 8.8 per cent in 2026, a move of -4.3 points, which is outside the one-point band that would count as a real change. The peak year is 2014 at 22 marks, and it is a one-year spike rather than a trend, so do not plan around it. The difficulty profile is 43 per cent in band 1 (recall), with a mean band of 2.06 out of 4. Read together, that means the topic is worth about 9.3 marks a year, so it belongs in the second pass, after the heavy topics are secure.",
+ "what": "Some questions here show you a small arrangement of switches and wires and ask what happens at the output when the inputs are set in a particular way. Others run the other direction: they tell you the behaviour you want and ask for the cheapest arrangement that produces it. Behind both is the idea that a digital circuit is a machine for turning one pattern of on-and-off signals into another pattern. The formal name for that machine is a Boolean function, and the building blocks are logic gates: AND (output 1 only when every input is 1), OR (output 1 when any input is 1) and NOT (output is the opposite of its input). NAND and NOR are those two with the output flipped, and because either one on its own can be wired into every other gate, GATE often asks how few of them you need. Circuits divide into two families. Combinational circuits have no memory: the output depends only on the inputs present right now, and adders, subtractors, multiplexers, decoders, encoders and comparators all live here. Sequential circuits do have memory, held in flip-flops, so their output depends on history as well as on the present input; that is why they are drawn as state diagrams, counters and registers and why the clock appears in their questions. Around both sits number representation: how a fixed width of bits stands for an integer (sign-magnitude, one's complement, two's complement), and how a 32-bit word stores a real number under the IEEE 754 floating point standard. The syllabus names three things: Boolean algebra and minimisation by algebraic technique, Karnaugh map and the tabular method; design of combinational and sequential circuits; and number representation with fixed and floating point arithmetic. Every question in the paper is a variation on one of those three.",
+ "analogy": "Imagine a row of light switches wired to a single bulb, with the wiring sealed inside the wall. You cannot see the wiring, so you build a table: for every combination of switch positions, write down whether the bulb is lit. That table is the honest, complete description of the circuit, and the exam question becomes: what is the smallest set of rules that reproduces the whole table? That is minimisation. A Karnaugh map is the table redrawn as a grid so that any two neighbouring squares differ in exactly one switch. Because a neighbouring pair differs in only one switch, that one switch cannot matter for those two rows, so you delete it. Group four neighbours and two switches vanish; group eight and three vanish. The skill is covering every 1 with as few groups as possible, each as large as possible, since a larger group deletes more variables. Flip-flops are the other half of the picture. If a combinational circuit is a room where the output depends only on who is standing in it now, a sequential circuit is the same room with a photograph on the wall: what happens next depends on what happened before, and the clock edge is the moment the photograph is taken. That single addition, memory plus a clock, turns a plain adder into a counter that remembers where it had got to. Hold both pictures in mind and most of the topic becomes bookkeeping.",
+ "svg": "<svg viewBox=\"0 0 900 420\" role=\"img\" font-family=\"Georgia, serif\">\n<title>Karnaugh map of F(w,x,y,z) as the sum of minterms 1, 3, 5, 7, 8, 10, 12 and 14, with two groups of four cells</title>\n<rect width=\"900\" height=\"420\" fill=\"#ffffff\"/>\n<text x=\"450\" y=\"30\" text-anchor=\"middle\" font-size=\"20\" fill=\"#12263a\">Karnaugh map: F(w,x,y,z) = sum of minterms 1, 3, 5, 7, 8, 10, 12, 14</text>\n<text x=\"450\" y=\"52\" text-anchor=\"middle\" font-size=\"15\" fill=\"#4a5b6a\">Rows and columns run in Gray order 00, 01, 11, 10 so that neighbours differ in one bit</text>\n<text x=\"160\" y=\"205\" text-anchor=\"middle\" font-size=\"15\" fill=\"#12263a\">yz</text>\n<text x=\"340\" y=\"82\" text-anchor=\"middle\" font-size=\"15\" fill=\"#12263a\">wx</text>\n<rect x=\"222\" y=\"172\" width=\"116\" height=\"116\" fill=\"#cfe4ff\" opacity=\"0.85\"/>\n<rect x=\"342\" y=\"112\" width=\"116\" height=\"116\" fill=\"#ffe0bd\" opacity=\"0.85\"/>\n<g stroke=\"#12263a\" stroke-width=\"2\" fill=\"none\">\n<rect x=\"220\" y=\"110\" width=\"240\" height=\"240\"/>\n<line x1=\"280\" y1=\"110\" x2=\"280\" y2=\"350\"/>\n<line x1=\"340\" y1=\"110\" x2=\"340\" y2=\"350\"/>\n<line x1=\"400\" y1=\"110\" x2=\"400\" y2=\"350\"/>\n<line x1=\"220\" y1=\"170\" x2=\"460\" y2=\"170\"/>\n<line x1=\"220\" y1=\"230\" x2=\"460\" y2=\"230\"/>\n<line x1=\"220\" y1=\"290\" x2=\"460\" y2=\"290\"/>\n</g>\n<g font-size=\"15\" fill=\"#12263a\" text-anchor=\"middle\">\n<text x=\"250\" y=\"103\">00</text>\n<text x=\"310\" y=\"103\">01</text>\n<text x=\"370\" y=\"103\">11</text>\n<text x=\"430\" y=\"103\">10</text>\n<text x=\"205\" y=\"145\">00</text>\n<text x=\"205\" y=\"205\">01</text>\n<text x=\"205\" y=\"265\">11</text>\n<text x=\"205\" y=\"325\">10</text>\n</g>\n<g font-size=\"17\" text-anchor=\"middle\">\n<text x=\"250\" y=\"146\" fill=\"#8a97a3\">0</text>\n<text x=\"310\" y=\"146\" fill=\"#8a97a3\">0</text>\n<text x=\"370\" y=\"146\" fill=\"#12263a\" font-weight=\"bold\">1</text>\n<text x=\"430\" y=\"146\" fill=\"#12263a\" font-weight=\"bold\">1</text>\n<text x=\"250\" y=\"206\" fill=\"#12263a\" font-weight=\"bold\">1</text>\n<text x=\"310\" y=\"206\" fill=\"#12263a\" font-weight=\"bold\">1</text>\n<text x=\"370\" y=\"206\" fill=\"#8a97a3\">0</text>\n<text x=\"430\" y=\"206\" fill=\"#8a97a3\">0</text>\n<text x=\"250\" y=\"266\" fill=\"#12263a\" font-weight=\"bold\">1</text>\n<text x=\"310\" y=\"266\" fill=\"#12263a\" font-weight=\"bold\">1</text>\n<text x=\"370\" y=\"266\" fill=\"#8a97a3\">0</text>\n<text x=\"430\" y=\"266\" fill=\"#8a97a3\">0</text>\n<text x=\"250\" y=\"326\" fill=\"#8a97a3\">0</text>\n<text x=\"310\" y=\"326\" fill=\"#8a97a3\">0</text>\n<text x=\"370\" y=\"326\" fill=\"#12263a\" font-weight=\"bold\">1</text>\n<text x=\"430\" y=\"326\" fill=\"#12263a\" font-weight=\"bold\">1</text>\n</g>\n<text x=\"280\" y=\"374\" text-anchor=\"middle\" font-size=\"15\" fill=\"#1f4e79\">Group A = x&#8242;z</text>\n<text x=\"400\" y=\"374\" text-anchor=\"middle\" font-size=\"15\" fill=\"#8a4b00\">Group B = xz&#8242;</text>\n<text x=\"500\" y=\"150\" font-size=\"14\" fill=\"#4a5b6a\">How to read a group:</text>\n<text x=\"500\" y=\"172\" font-size=\"14\" fill=\"#4a5b6a\">groups hold 1, 2, 4 or 8 cells</text>\n<text x=\"500\" y=\"194\" font-size=\"14\" fill=\"#4a5b6a\">a group of 4 drops 2 variables</text>\n<text x=\"500\" y=\"216\" font-size=\"14\" fill=\"#4a5b6a\">keep only the bits that never change</text>\n<text x=\"450\" y=\"404\" text-anchor=\"middle\" font-size=\"16\" fill=\"#12263a\">F = x&#8242;z + xz&#8242; = x XOR z, so F is independent of w and y</text>\n</svg>",
+ "definition": "Boolean variable: a variable with exactly two values, 0 and 1. Boolean function of n variables: a map from all 2\u207f input patterns to {0, 1}; there are 2^(2\u207f) different such functions, which is why \"maximum number of Boolean functions of n variables\" is a standard one-mark question. Minterm: a product term that is 1 for exactly one input pattern. Maxterm: its dual, a sum term that is 0 for exactly one pattern. Canonical SOP: the OR of the minterms where the function is 1, written \u03a3(m...). Canonical POS: the AND of the maxterms where it is 0, written \u03a0(M...). Prime implicant: a group of 1s that cannot be enlarged. Essential prime implicant: one that covers a 1 no other prime implicant covers, so it must appear in every minimal answer. Don't-care: an input pattern that cannot occur, written X; you may use it to enlarge a group but you are not obliged to cover it. Literal: one appearance of one variable, plain or complemented; circuit cost is usually counted in literals or in gates. Combinational circuit: output is a pure function of the present inputs. Sequential circuit: output depends on present inputs and on stored state; a flip-flop stores one bit and changes only at a clock edge. Latch: level-triggered, transparent for as long as the enable is high, which is the usual source of a wrong answer. Mod-N counter: a counter that passes through N distinct states and returns to the start, needing \u2308log\u2082N\u2309 flip-flops. Decoder: n inputs, 2\u207f outputs, exactly one output active. Multiplexer: 2\u207f data inputs, n select lines, one output. Fixed point: a bit pattern read as a number with an implied binary point. Floating point: sign, biased exponent and fraction, with the IEEE single precision value (\u22121)^S \u00d7 1.F \u00d7 2^(E\u2212127).",
+ "formulas": [
+  {
+   "name": "Number of Boolean functions of n variables",
+   "expr": "2^(2^n)",
+   "note": "n = 1 gives 4, n = 2 gives 16, n = 3 gives 256."
+  },
+  {
+   "name": "Number of minterms of n variables",
+   "expr": "2^n",
+   "note": "One minterm per input pattern; the same count as the rows of a truth table."
+  },
+  {
+   "name": "Self-dual functions of n variables",
+   "expr": "2^(2^(n-1))",
+   "note": "Complementary input pairs must give opposite outputs, so only half the patterns are free."
+  },
+  {
+   "name": "Chips to build an m-to-2^m decoder from k-to-2^k decoders",
+   "expr": "2^(m-k) + 2^(m-2k)",
+   "note": "Final stage of 2^(m-k) chips plus a selector stage for the leftover high bits."
+  },
+  {
+   "name": "Flip-flops for a mod-N counter",
+   "expr": "\u2308log2 N\u2309",
+   "note": "mod 6 needs 3, mod 258 needs 9, mod 1024 needs 10."
+  },
+  {
+   "name": "Variables removed by a K-map group of 2^k cells",
+   "expr": "k",
+   "note": "Groups are only 1, 2, 4, 8, 16 cells; a group of 4 removes 2 variables."
+  },
+  {
+   "name": "Full adder",
+   "expr": "S = A \u2295 B \u2295 Cin ; Cout = AB + Cin(A \u2295 B)",
+   "note": "Two half adders plus one OR gate."
+  },
+  {
+   "name": "IEEE 754 single precision",
+   "expr": "value = (-1)^S \u00d7 1.F \u00d7 2^(E - 127)",
+   "note": "1 sign bit, 8 exponent bits, 23 fraction bits; 0.5 is stored with E = 126 and F = 0."
+  }
+ ],
+ "worked": "The question: build a 6-to-64 line decoder using only 3-to-8 line decoders that each have an enable input. How many chips are needed?\n\nStep 1. Read the target. A 6-to-64 decoder takes 6 address inputs a5 a4 a3 a2 a1 a0 and drives exactly one of its 64 outputs active. So the last stage of the circuit must present 64 output lines between them.\n\nStep 2. Divide by the outputs each chip can supply. One 3-to-8 chip gives 8 outputs, so the final stage needs 64 \u00f7 8 = 8 chips.\n\nStep 3. Count the select bits the final stage consumes. All 8 chips in that stage receive the same three low-order inputs a2 a1 a0 on their select pins. Which of the 8 chips actually responds is decided only by its enable input.\n\nStep 4. Find the leftover bits. The decoder has 6 inputs and 3 of them are now spoken for, so 6 \u2212 3 = 3 inputs (a5 a4 a3) are still unused, and they must decide which one of the 8 chips is enabled.\n\nStep 5. Add the selector. A 3-to-8 decoder fed with a5 a4 a3 produces exactly 8 outputs, one for each of the 8 patterns, so its outputs drive the 8 enable pins one-to-one. That selector chip needs its own enable tied to logic 1 so that it is always active.\n\nStep 6. Total the chips. 8 chips in the output stage plus 1 selector chip = 9 chips.\n\nStep 7. Check both ends. Inputs: 3 to the selector plus 3 common to the output stage = 6, matching the target. Outputs: 8 chips \u00d7 8 outputs = 64, matching the target. Answer: 9.\n\nThe general rule this gives you: chips = (target outputs \u00f7 outputs per chip) + (chips needed to decode the leftover high-order bits). Try it on a second case, a 5-to-32 decoder built from 2-to-4 chips with enable. The output stage needs 32 \u00f7 4 = 8 chips. Those 8 chips must be selected by 3 bits, and decoding 3 bits with 2-to-4 chips takes 2 chips (the first decodes two bits into 4 lines, the second decodes the remaining bit and enables the right half). Total 8 + 2 = 10 chips.",
+ "procedure": [
+  "Read the target device and write down its input count and its output count: a k-to-2^k decoder has k inputs and 2^k outputs, a 2^n-to-1 multiplexer has n select lines.",
+  "Divide the target output count by the output count of the chip you are allowed to use. That gives the number of chips in the final stage; round up if it is not a whole number.",
+  "Subtract the select bits already used by the final stage from the total input count. The difference is the number of high-order bits that still need decoding.",
+  "Build a selector stage that turns those leftover bits into one active enable per final-stage chip, using the same chip type; tie the selector's own enable to logic 1.",
+  "Add the two stages and check that inputs and outputs both add up to the target.",
+  "For a minimisation question instead, fill the K-map in Gray order 00, 01, 11, 10 on both axes, place the 1s and don't-cares, then take the largest legal groups first (wrap-around included) and read each group by keeping only the variables that do not change.",
+  "Convert the final expression into the gate type the question demands (all-NAND or all-NOR) before you look at the options, never after."
+ ],
+ "traps": [
+  {
+   "trap": "\"Adjacent\" on a Karnaugh map includes wrap-around and the four corners, not just visual neighbours.",
+   "how": "The paper shows a map where the tempting group of four is a tidy rectangle spanning columns 00 and 11, which differ in two bits. The option built on it keeps a variable that should have cancelled, so a two-literal answer appears as a three-literal one. The right answer always comes from cells that differ in exactly one bit, including the top row with the bottom row and the left column with the right column."
+  },
+  {
+   "trap": "Answering a counter question with the state count, or with the next power of two, instead of the flip-flop count.",
+   "how": "The mod-258 question offers 258 and 512 beside 9. 258 is the state count copied straight from the question, and 512 is 2\u2079, the number of states a 9-bit counter can reach, not the number of flip-flops. You need \u2308log\u2082N\u2309 = 9, because 2\u2078 = 256 is too few to label 258 states."
+  },
+  {
+   "trap": "Storing the IEEE 754 exponent without the bias of 127.",
+   "how": "The question asks for the representation of 0.5, and options offer exponent field 0, exponent value \u22121, and fraction bits 100...000. The tempting path is to write 0.5 = 1.0 \u00d7 2^(\u22121) and put \u22121 in the exponent field. The field holds \u22121 + 127 = 126, and the fraction is all zeros because there is nothing after the binary point. Options that put the bias in the wrong place, or that shift the fraction, are built to catch exactly that."
+  },
+  {
+   "trap": "Treating a level-triggered latch as if it were an edge-triggered flip-flop in a timing question.",
+   "how": "The circuit is drawn with an enable input rather than a clock triangle, and one option describes the output changing only once per clock period. A latch stays transparent while the enable is high, so the output can follow the input several times inside one period. Options that quote the flip-flop answer, and options that quote a single change, both appear."
+  },
+  {
+   "trap": "Assuming every decoder or multiplexer question has one chip in the last stage.",
+   "how": "Options cluster around the correct total plus or minus one, so 7, 8, 9 and 10 all appear for a 6-to-64 build. 8 is the output-stage count with the selector forgotten, 7 is 8 minus a chip, and 10 is the answer for a different chip size. Only 9 satisfies both the input count and the output count."
+  }
+ ],
+ "quiz": [
+  {
+   "q": "What is the maximum number of different Boolean functions of 3 Boolean variables?",
+   "answer": "256",
+   "solution": "A function of n variables must assign an output to each of the 2\u207f input patterns. With n = 3 there are 2\u00b3 = 8 patterns. Each pattern can be given output 0 or output 1 independently, so the number of functions is 2 raised to the number of patterns: 2^(2\u00b3) = 2^8 = 256. Option (C) in the 2007 paper. The wrong options come from reading the exponent as n\u00b2 (giving 2\u2079) or as 2n (giving 2\u2076 = 64).",
+   "band": 1
+  },
+  {
+   "q": "What is the minimum number of D flip-flops needed to design a mod-6 counter?",
+   "answer": "3",
+   "solution": "A mod-6 counter must pass through 6 distinct states. k flip-flops can hold at most 2^k states, so you need the smallest k with 2^k \u2265 6. 2\u00b2 = 4 is too few, 2\u00b3 = 8 is enough, so k = 3. Formally \u2308log\u20826\u2309 = \u23082.585\u2309 = 3. The extra 2 states out of 8 are simply skipped or reset. Options 6 and 8 are the state count and the next power of two, not the flip-flop count.",
+   "band": 1
+  },
+  {
+   "q": "How is the decimal value 0.5 stored in IEEE 754 single precision?",
+   "answer": "Sign 0, exponent field 0111 1110 (126), fraction field all zeros.",
+   "solution": "Write 0.5 in binary: 0.5 = 0.1\u2082. Normalise to one bit before the point: 0.1\u2082 = 1.0 \u00d7 2^(\u22121). So the true exponent is \u22121 and the fraction part after the leading 1 is empty, which gives 23 zeros. The stored exponent is biased: E = \u22121 + 127 = 126, and 126 in 8 bits is 0111 1110. The sign bit is 0 because the number is positive. Full pattern: 0 01111110 00000000000000000000000. This is exact, so options claiming no exact representation, or an exponent field of 0, are wrong; a field of all zeros would mean the number is zero or denormal.",
+   "band": 2
+  },
+  {
+   "q": "How many 2-to-4 line decoders with an enable input are needed to build a 5-to-32 line decoder, using no other gates?",
+   "answer": "10",
+   "solution": "Output stage: 32 outputs \u00f7 4 outputs per chip = 8 chips. Those 8 chips all take the same two low-order bits on their select pins, so 2 of the 5 inputs are used and 5 \u2212 2 = 3 bits remain to choose which chip is enabled. Decoding 3 bits with 2-to-4 chips: one chip decodes the lower 2 of those 3 bits into 4 enable lines, and a second chip decodes the third bit and enables either that first chip or a spare, giving 8 distinct enables from 2 chips. Total = 8 + 2 = 10. Check: 2 bits into the array plus 3 bits into the selector = 5 inputs; 8 \u00d7 4 = 32 outputs. Options 8 and 9 are the array alone and the array plus one selector.",
+   "band": 3
+  },
+  {
+   "q": "A Boolean function F of n variables is self-dual if swapping AND with OR and 0 with 1 in its expression leaves F unchanged. How many self-dual functions of n variables exist?",
+   "answer": "2^(2^(n-1))",
+   "solution": "Self-duality forces F(x) = NOT F(NOT x) for every input pattern x, so the 2\u207f patterns fall into 2^(n\u22121) complementary pairs {x, x\u0304}. Inside each pair you may choose the output for x freely (0 or 1), but the output for x\u0304 is then fixed as its opposite. That is 2^(n\u22121) free choices, each binary, so the count is 2 raised to 2^(n\u22121). For n = 1 this gives 2 (identity and complement), and for n = 2 it gives 4, which matches checking the 16 functions of two variables by hand. Options 2^n and 2^(n\u22121) come from counting patterns or pairs instead of the functions on those pairs.",
+   "band": 4
+  }
+ ],
+ "word_count": 1975
+}

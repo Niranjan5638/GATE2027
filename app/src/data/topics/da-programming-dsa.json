@@ -1,0 +1,118 @@
+{
+ "id": "da-programming-dsa",
+ "title": "Programming, Data Structures and Algorithms",
+ "paper": "DA",
+ "subject": "Programming, Data Structures and Algorithms",
+ "why": "Programming, Data Structures and Algorithms carries a mean share of 22.3 per cent of the DA paper (0.2229) and a mean of 12.33 marks a year over the 2024 to 2026 papers analysed \u2014 34 questions worth 37 marks in total. That puts it at priority rank 2 of 8. The trend arrow is rising: the share went from 21.7 per cent in 2024 to 24.6 per cent in 2026, a move of +2.9 points, which is outside the one-point band that would count as a real change. No single year stands out as a spike; the marks arrive steadily. The difficulty profile is 41 per cent in band 1 (recall), with a mean band of 2.15 out of 4. Read together, that means the topic is worth about 12.3 marks a year, so it belongs in the first pass of revision.",
+ "what": "A program is a list of instructions that a computer follows in order. A data structure is a way of keeping information arranged so that the piece you want is quick to find or change. Algorithms are the recipes: given the arrangement, what steps do you take to search it, sort it or walk it. The syllabus is deliberately basic. You need Python to the level of lists, sets, dictionaries, strings, loops, recursion and the common built-in methods, because the exam quotes short Python programs and asks what they print. You need the elementary containers, meaning stacks, queues, linked lists, trees and hash tables, and you need to know which one suits which job. You need linear search and binary search, and the simple sorts, and then the divide-and-conquer sorts mergesort and quicksort, which is where recurrence relations and complexity counting enter. Finally you need the beginnings of graph theory: what a graph is, how to traverse it with breadth-first and depth-first search, and how to find a shortest path. Almost every question falls into one of three shapes. Either you are told a structure and asked a property, or you are shown pseudocode and asked the output, or you are asked to compare costs. The last two are the ones that carry the high difficulty bands.",
+ "analogy": "Picture a kitchen. A stack is the pile of plates by the sink: you take the top one and you add to the top, so the last plate put down is the first one picked up, which is why undo works with a stack. A queue is the line at a ticket counter: first come, first served, and the person who joined last waits longest, which is why a printer or a breadth-first search uses a queue. A hash table is a wall of numbered pigeonholes with a rule that sends each item to a particular hole: if two items land in the same hole you either look in the next free hole along, which is linear probing, or hang a small chain in that hole. A linked list is a treasure hunt, where each clue carries the address of the next one, so inserting is cheap but you cannot jump to the middle. A tree is a family tree, where each node has children below it and the root at the top, and a traversal is just an order in which you visit the relatives. A graph is a road map with towns and roads, breadth-first search is a ripple spreading out from your town one ring at a time, and depth-first search is following one road to its end before backing up. Choose the right picture and most structure questions answer themselves.",
+ "svg": "<svg viewBox=\"0 0 900 420\" role=\"img\" font-family=\"Arial, Helvetica, sans-serif\">\n<title>Breadth-first search from S on a small graph, with the layer distances d of each vertex and the frontier queue</title>\n<rect x=\"0\" y=\"0\" width=\"900\" height=\"420\" fill=\"#ffffff\"/>\n<text x=\"25\" y=\"30\" font-size=\"19\" font-weight=\"bold\" fill=\"#111111\">Breadth-first search from S: one ring at a time</text>\n\n<line x1=\"120\" y1=\"210\" x2=\"300\" y2=\"110\" stroke=\"#666666\" stroke-width=\"2\"/>\n<line x1=\"120\" y1=\"210\" x2=\"300\" y2=\"310\" stroke=\"#666666\" stroke-width=\"2\"/>\n<line x1=\"300\" y1=\"110\" x2=\"500\" y2=\"70\" stroke=\"#666666\" stroke-width=\"2\"/>\n<line x1=\"300\" y1=\"110\" x2=\"500\" y2=\"250\" stroke=\"#666666\" stroke-width=\"2\"/>\n<line x1=\"300\" y1=\"310\" x2=\"500\" y2=\"250\" stroke=\"#666666\" stroke-width=\"2\"/>\n\n<circle cx=\"120\" cy=\"210\" r=\"26\" fill=\"#eef3ff\" stroke=\"#3b5bdb\" stroke-width=\"3\"/>\n<circle cx=\"300\" cy=\"110\" r=\"26\" fill=\"#e8f8ee\" stroke=\"#2f9e44\" stroke-width=\"3\"/>\n<circle cx=\"300\" cy=\"310\" r=\"26\" fill=\"#e8f8ee\" stroke=\"#2f9e44\" stroke-width=\"3\"/>\n<circle cx=\"500\" cy=\"70\" r=\"26\" fill=\"#fff1e8\" stroke=\"#d9480f\" stroke-width=\"3\"/>\n<circle cx=\"500\" cy=\"250\" r=\"26\" fill=\"#fff1e8\" stroke=\"#d9480f\" stroke-width=\"3\"/>\n\n<text x=\"112\" y=\"217\" font-size=\"17\" fill=\"#111111\">S</text>\n<text x=\"293\" y=\"117\" font-size=\"17\" fill=\"#111111\">A</text>\n<text x=\"293\" y=\"317\" font-size=\"17\" fill=\"#111111\">B</text>\n<text x=\"493\" y=\"77\" font-size=\"17\" fill=\"#111111\">C</text>\n<text x=\"493\" y=\"257\" font-size=\"17\" fill=\"#111111\">D</text>\n\n<text x=\"100\" y=\"262\" font-size=\"15\" fill=\"#3b5bdb\">d = 0</text>\n<text x=\"280\" y=\"162\" font-size=\"15\" fill=\"#2f9e44\">d = 1</text>\n<text x=\"280\" y=\"362\" font-size=\"15\" fill=\"#2f9e44\">d = 1</text>\n<text x=\"480\" y=\"122\" font-size=\"15\" fill=\"#d9480f\">d = 2</text>\n<text x=\"480\" y=\"302\" font-size=\"15\" fill=\"#d9480f\">d = 2</text>\n\n<rect x=\"600\" y=\"60\" width=\"270\" height=\"120\" rx=\"8\" fill=\"#f4f4f4\" stroke=\"#555555\" stroke-width=\"2\"/>\n<text x=\"614\" y=\"86\" font-size=\"16\" font-weight=\"bold\" fill=\"#111111\">Queue, in order of arrival</text>\n<text x=\"614\" y=\"112\" font-size=\"15\" fill=\"#111111\">after S: A, B</text>\n<text x=\"614\" y=\"136\" font-size=\"15\" fill=\"#111111\">then: C, D</text>\n<text x=\"614\" y=\"162\" font-size=\"15\" fill=\"#111111\">d[v] = d[u] + 1 when found</text>\n\n<rect x=\"600\" y=\"210\" width=\"270\" height=\"150\" rx=\"8\" fill=\"#eef3ff\" stroke=\"#3b5bdb\" stroke-width=\"2\"/>\n<text x=\"614\" y=\"238\" font-size=\"16\" font-weight=\"bold\" fill=\"#111111\">Why BFS gives shortest paths</text>\n<text x=\"614\" y=\"264\" font-size=\"15\" fill=\"#111111\">Every edge costs 1, so the</text>\n<text x=\"614\" y=\"288\" font-size=\"15\" fill=\"#111111\">first time a vertex is reached</text>\n<text x=\"614\" y=\"312\" font-size=\"15\" fill=\"#111111\">it is reached in the fewest</text>\n<text x=\"614\" y=\"336\" font-size=\"15\" fill=\"#111111\">steps. DFS makes no such</text>\n<text x=\"614\" y=\"356\" font-size=\"15\" fill=\"#111111\">promise.</text>\n</svg>",
+ "definition": "Complexity describes how the work grows with the input size n, ignoring constants: O(1) constant, O(log n) logarithmic, O(n) linear, O(n log n), O(n squared) quadratic. An array stores elements in consecutive slots, so indexing is O(1) but inserting in the middle costs O(n). A linked list stores each element with a pointer to the next, so insertion and deletion at a known position are O(1) but search is O(n) because you cannot jump. A stack is last in first out, with push and pop at one end; a queue is first in first out, with enqueue at the back and dequeue at the front. A hash table maps a key to an index through a hash function, giving expected O(1) lookup, with collisions handled by chaining or by open addressing such as linear probing, where the load factor alpha = n/m controls the cost. A tree is a connected acyclic structure with a root; in a rooted binary tree each node has at most two children, the height is the number of edges on the longest downward path, and the number of leaves, internal nodes and total nodes obey fixed inequalities. Linear search scans until it finds the key, worst case O(n). Binary search needs a sorted array with random access, halves the interval each time, and takes O(log n), which is why it cannot be used on a linked list. Selection sort repeatedly picks the minimum and puts it in place; bubble sort swaps adjacent out-of-order pairs; insertion sort grows a sorted prefix and is O(n) on already sorted input. Mergesort splits, sorts and merges in O(n log n) always. Quicksort partitions around a pivot, averaging O(n log n) but degrading to O(n squared) when the pivot is consistently extreme. A graph is a set of vertices and edges, directed or undirected, weighted or not; breadth-first search explores in rings and finds shortest paths in unweighted graphs, depth-first search goes deep first and gives the basis for topological sorting, and Dijkstra's algorithm handles non-negative weights.",
+ "formulas": [
+  {
+   "name": "Binary search worst case",
+   "expr": "T(n) = T(\u230an/2\u230b) + 1  \u2192  O(log n), at most \u2308log\u2082(n+1)\u2309 comparisons",
+   "note": "Requires a sorted array with O(1) random access."
+  },
+  {
+   "name": "Mergesort",
+   "expr": "T(n) = 2T(n/2) + O(n)  \u2192  O(n log n) in all cases",
+   "note": "Stable, but needs O(n) extra space."
+  },
+  {
+   "name": "Quicksort",
+   "expr": "average O(n log n), worst O(n\u00b2) when the pivot is always extreme",
+   "note": "In place, but the worst case is what questions probe."
+  },
+  {
+   "name": "Simple sorts",
+   "expr": "selection, bubble, insertion: O(n\u00b2); insertion sort best case O(n)",
+   "note": "Insertion sort's swap count equals the number of inversions."
+  },
+  {
+   "name": "Hash load factor",
+   "expr": "\u03b1 = n/m;  unsuccessful probe bound \u2248 1/(1 \u2212 \u03b1)",
+   "note": "Linear probing cost rises sharply as \u03b1 approaches 1."
+  },
+  {
+   "name": "Master theorem",
+   "expr": "T(n) = aT(n/b) + O(n\u1d48): O(n\u1d48) if d > log_b a, O(n\u1d48 log n) if equal, O(n^(log_b a)) if less",
+   "note": "Settles mergesort, binary search and most divide-and-conquer counts."
+  },
+  {
+   "name": "Tree counting",
+   "expr": "for a binary tree: L = I + 1,  and H \u2264 I \u2264 2^H \u2212 1",
+   "note": "Leaves exceed internal nodes by exactly one in a full binary tree."
+  },
+  {
+   "name": "Binary search recurrence for trees",
+   "expr": "height h holds between h + 1 and 2^(h+1) \u2212 1 nodes",
+   "note": "The bound examiners use to test height, leaf and node statements."
+  }
+ ],
+ "worked": "A standard one-mark question gives you a hash table of size 10 with indices 0 to 9, the hash function h(x) = 3x mod 10, and linear probing for collisions. Keys 12, 22 and 32 are inserted in that order into an empty table. Where does each one land?\n\nStep 1. Work out the hash of the first key. h(12) = 3 times 12 mod 10 = 36 mod 10 = 6. Slot 6 is empty, so 12 goes in slot 6. No probing needed.\n\nStep 2. Hash the second key. h(22) = 3 times 22 mod 10 = 66 mod 10 = 6. Slot 6 already holds 12, so this is a collision. Linear probing means try the next index, 7. Slot 7 is empty, so 22 goes in slot 7.\n\nStep 3. Hash the third key. h(32) = 3 times 32 mod 10 = 96 mod 10 = 6. Slot 6 is taken, slot 7 is taken, so probe on to slot 8, which is empty. 32 goes in slot 8.\n\nStep 4. Write the table. Slot 6 holds 12, slot 7 holds 22, slot 8 holds 32, and every other slot is empty.\n\nAnswer: 12 in slot 6, 22 in slot 7, 32 in slot 8.\n\nNow look at what the question is really testing, because the same idea returns in different clothes. All three keys hash to 6, which is why the cluster grows; that is called primary clustering, and it is the weakness of linear probing. If a fourth key were inserted, say 42, it would walk to slot 9. The load factor after three insertions is 3/10 = 0.3, and the expected number of probes in an unsuccessful search is at most 1/(1 \u2212 alpha) = 1/0.7, about 1.43, which is the formula you quote when the question asks for expected cost rather than placement. Note the two traps in one: students hash 3 times 22 as 3 plus 22, and students who do remember probing sometimes probe with the raw key plus one instead of the index plus one. Write the index chain 6, 7, 8 explicitly on your rough sheet and neither can happen.",
+ "procedure": [
+  "Identify the question type first. A property question needs a definition, a trace question needs a table of variable values, and a complexity question needs a recurrence. Answering a trace question with prose is how marks disappear.",
+  "For any code or pseudocode trace, draw a table with one column per variable and one row per step, and write the values down. Do not hold them in your head. Recursion needs a stack diagram instead, one line per active call, with the returned values filled in from the bottom up.",
+  "Before evaluating a Python snippet, check three things that examiners use repeatedly: whether a default argument is mutable, whether a variable inside a function is a new local or a captured one, and whether the object being modified is shared between two names.",
+  "For a complexity question, write the recurrence from the structure. Halving one problem gives T(n) = T(n/2) + constant, two halves plus a linear merge gives T(n) = 2T(n/2) + n, and then read the answer off the master theorem rather than expanding by hand.",
+  "For a data structure question, list the operations asked about and give each one its cost in the structure named. If the question asks for the best structure for a job, name the dominant operation and match it to stack, queue, hash table, tree or list.",
+  "For a graph question, state whether the graph is directed and whether it is weighted before choosing an algorithm, then run the traversal by hand keeping a queue for breadth-first and a stack for depth-first, recording the visit order as you go.",
+  "Check the answer against the constraints in the stem: a probe sequence must stay inside the table size, a binary search must have a sorted array, and a recursion count must be an integer you can verify by expanding the two smallest cases."
+ ],
+ "traps": [
+  {
+   "trap": "A mutable default argument treated as fresh on every call.",
+   "how": "The snippet def append_to_lst(val, lst=[]) is called three times, the third time with an explicit empty list. The default list is created once when the function is defined and shared across calls, so the output is [1], [1, 2], [3]. The distractor [1], [2], [3] is built for everyone who assumes a new list each time, and it sits first in the option list."
+  },
+  {
+   "trap": "Binary search assumed to work on anything sorted or anything array-like.",
+   "how": "A question asks on which inputs binary search takes O(log n) in the worst case, and offers \"an array in any order\", \"a linked list in any order\", \"an array in increasing order\" and \"a linked list in increasing order\". Two of those are sorted, so the pair looks like a tie. Only the array qualifies, because binary search needs O(1) access to the middle element, which a linked list cannot give."
+  },
+  {
+   "trap": "Depth-first search credited with shortest paths.",
+   "how": "The stem gives an edge with d[u] less than d[v] and asks about the edge type in a DFS on an unweighted graph. The options include \"cross edge\" and \"forward edge\" built on the assumption that DFS computes distances, when d came from a breadth-first run. DFS has no notion of distance, so the answer must be a tree or back edge, and the option that looks most sophisticated is the one to distrust."
+  },
+  {
+   "trap": "Two traversals assumed sufficient to rebuild any binary tree.",
+   "how": "A multiple-select question offers the pairs preorder with inorder, inorder with postorder, and preorder with postorder. For a full binary tree some pairs do determine the tree, but in general preorder plus postorder does not, because it cannot distinguish a left child from a right child when there is only one. The option pairing the two orders that both put the root first or last is the planted one."
+  },
+  {
+   "trap": "A recursive call count guessed instead of expanded.",
+   "how": "For a two-branch recursion such as mystery(n) = mystery(n\u22121) + mystery(n\u22122), the question asks how many calls are made for n = 4. The options cluster near the number of distinct values computed, about 5, rather than the number of calls, which is 15. The wrong options are built by counting the tree's leaves or its levels, both of which are smaller and both of which feel right."
+  }
+ ],
+ "quiz": [
+  {
+   "q": "A sorted array holds 1000 distinct integers. What is the maximum number of comparisons a binary search needs?",
+   "answer": "10",
+   "solution": "Each comparison halves the remaining interval, so after k comparisons at most 1000/2 to the k candidates remain. We need 1000/2 to the k less than 1, that is 2 to the k greater than 1000. Since 2 to the 9 = 512 and 2 to the 10 = 1024, ten comparisons suffice. Equivalently the answer is the ceiling of log base 2 of 1001, which is 10.",
+   "band": 1
+  },
+  {
+   "q": "A = [1, 2, 3] and B = [4, 5, 6]. Which single statement makes A equal to [1, 2, 3, 4, 5, 6]?",
+   "answer": "A.extend(B)",
+   "solution": "extend appends each element of the iterable in turn, giving [1, 2, 3, 4, 5, 6]. append would give [1, 2, 3, [4, 5, 6]], a list of four items with a nested list as the last one, which is the planted distractor. update is a set and dictionary method, not a list method, and insert takes an index and a single item, so both raise errors.",
+   "band": 1
+  },
+  {
+   "q": "Insertion sort is applied to [1, 3, 5, 7, 9, 11, x, 15, 13] and performs exactly two swaps. Which value of x is possible?",
+   "answer": "x = 12",
+   "solution": "Insertion sort swaps once for every inversion, that is every pair that is out of order. Count them for each candidate. With x = 12: 12 is smaller than 15, one inversion; 13 is smaller than 15, one inversion; 12 is not smaller than 11, so nothing there. Total 2, which matches. With x = 10: inversions are (11,10), (10,15), (10,13) and (15,13), four in all. With x = 14: (14,15), (14,13), (15,13), three. With x = 16: (16,15), (16,13), (15,13), three. Only 12 gives exactly two.",
+   "band": 2
+  },
+  {
+   "q": "A hash table has size 10, hash function h(x) = 3x mod 10, and uses linear probing. Keys 12, 22, 32 are inserted in that order into an empty table. Which slots hold them?",
+   "answer": "12 in slot 6, 22 in slot 7, 32 in slot 8.",
+   "solution": "h(12) = 36 mod 10 = 6, so 12 goes to slot 6. h(22) = 66 mod 10 = 6, which is occupied, so probe to 7, which is free: 22 goes to slot 7. h(32) = 96 mod 10 = 6, occupied, then 7, occupied, then 8, free: 32 goes to slot 8. All three keys collide at 6, so they form a cluster of length 3, and the load factor is 3/10 = 0.3.",
+   "band": 3
+  },
+  {
+   "q": "def mystery(n): if n is at most 0, return 1, else: return mystery(n-1) + mystery(n-2). How many calls to mystery are made in total during the evaluation of mystery(4), counting the first call?",
+   "answer": "15",
+   "solution": "Let C(n) be the total calls needed for mystery(n), counting the call itself. A base case makes 1 call, so C(0) = 1 and C(negative) = 1. Otherwise C(n) = 1 + C(n\u22121) + C(n\u22122). Then C(1) = 1 + 1 + 1 = 3, C(2) = 1 + 3 + 1 = 5, C(3) = 1 + 5 + 3 = 9, C(4) = 1 + 9 + 5 = 15. The count grows like the Fibonacci numbers, which is why this naive recursion is exponential and why memoisation is needed. The distractor 5 is the number of distinct subproblems, not the number of calls.",
+   "band": 4
+  }
+ ],
+ "word_count": 1991
+}

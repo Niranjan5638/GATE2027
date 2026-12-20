@@ -1,0 +1,118 @@
+{
+ "id": "cs-programming-data-structures",
+ "title": "Programming and Data Structures",
+ "paper": "CS",
+ "subject": "Programming and Data Structures",
+ "why": "Programming and Data Structures carries a mean share of 12.6 per cent of the CS paper (0.1260) and a mean of 16.10 marks a year over the 2007 to 2026 papers analysed \u2014 205 questions worth 322 marks in total. That puts it at priority rank 3 of 13. The trend arrow is flat: the share went from 13.1 per cent in 2007 to 13.5 per cent in 2026, a move of +0.4 points, which is inside the one-point band that would count as a real change. The peak year is 2015 at 39 marks, and it is a one-year spike rather than a trend, so do not plan around it. The difficulty profile is 30 per cent in band 1 (recall), with a mean band of 2.41 out of 4. Read together, that means the topic is worth about 16.1 marks a year, so it belongs in the first pass of revision.",
+ "what": "A large part of this topic is reading a short piece of code and saying exactly what it prints, or exactly how many times one line inside it runs. The rest is about keeping a collection of items in order so that finding one, adding one or removing one stays cheap as the collection grows. The language is C, so the questions assume C rules: arrays are indexed from 0, an array name passed to a function arrives as a pointer to its first element, parameters are passed by value, and operator precedence and short-circuit behaviour are assumed known. Recursion is the second pillar. A recursive function solves a problem by calling itself on a smaller version of the same problem, and every recursion needs a base case that stops the descent; the questions ask for the returned value, the number of calls, the depth of the call stack, or the recurrence behind the running time. The data structures come in two groups. Linear ones keep items in a sequence: arrays with direct indexing, linked lists with pointers between nodes, stacks that add and remove at one end (last in, first out), and queues that add at one end and remove at the other (first in, first out). Non-linear ones branch: trees, binary search trees that keep the ordering property left < node < right, binary heaps that keep the parent-child ordering that makes a priority queue fast, and graphs with vertices and edges stored as an adjacency matrix or adjacency list. Every one of them comes with the same three questions: what does it cost to search, insert and delete, and what is the worst case. The syllabus lists C programming, recursion, arrays, stacks, queues, linked lists, trees, binary search trees, binary heaps and graphs \u2014 nothing outside that list is fair game.",
+ "analogy": "Picture a small shop with four kinds of storage. A row of numbered pigeonholes along one wall is an array: you can reach shelf 47 instantly, but if you want to slot a new shelf in the middle, everything to the right must shift along. A chain of boxes tied to each other with string is a linked list: adding a box in the middle costs one new knot, but reaching the fortieth box means walking the chain from the start. A stack of plates is a stack: you take from the top and add to the top, so the plate that went in last comes out first, which is what a function call needs, since the newest call finishes first. A queue at a ticket counter is a queue: first in, first out, which is exactly what a printer or a scheduler needs. Trees are the shop's family tree of categories, and a binary search tree adds one rule that makes it useful: everything down the left is smaller and everything down the right is larger, so each comparison throws away half the shelf you were looking in. A heap is the same tree with a weaker, cheaper rule \u2014 only parent against child \u2014 enough to keep the largest item at the root at the cost of one climb up or down. Graphs are the delivery map rather than the shelf: what matters is who connects to whom and at what cost. Once each structure is a storage arrangement with a price list, the questions stop being about definitions.",
+ "svg": "<svg viewBox=\"0 0 900 420\" role=\"img\" font-family=\"Georgia, serif\">\n<title>Binary tree rebuilt from in-order d b e a f c g and pre-order a b d e c f g, with the three traversals labelled</title>\n<rect width=\"900\" height=\"420\" fill=\"#ffffff\"/>\n<text x=\"450\" y=\"30\" text-anchor=\"middle\" font-size=\"20\" fill=\"#12263a\">Rebuilding a binary tree from its in-order and pre-order traversals</text>\n<text x=\"450\" y=\"52\" text-anchor=\"middle\" font-size=\"15\" fill=\"#4a5b6a\">the first symbol of pre-order is the root; in-order shows how many nodes fall on each side</text>\n<rect x=\"130\" y=\"142\" width=\"282\" height=\"180\" rx=\"10\" fill=\"#eef4fb\" stroke=\"#4a5b6a\" stroke-width=\"1.5\" stroke-dasharray=\"6 5\"/>\n<rect x=\"488\" y=\"142\" width=\"282\" height=\"180\" rx=\"10\" fill=\"#fdf1e3\" stroke=\"#8a4b00\" stroke-width=\"1.5\" stroke-dasharray=\"6 5\"/>\n<text x=\"271\" y=\"336\" text-anchor=\"middle\" font-size=\"14\" fill=\"#1f4e79\">left subtree: 3 nodes</text>\n<text x=\"629\" y=\"336\" text-anchor=\"middle\" font-size=\"14\" fill=\"#8a4b00\">right subtree: 3 nodes</text>\n<g stroke=\"#12263a\" stroke-width=\"2\" fill=\"none\">\n<line x1=\"450\" y1=\"106\" x2=\"270\" y2=\"156\"/>\n<line x1=\"450\" y1=\"106\" x2=\"630\" y2=\"156\"/>\n<line x1=\"270\" y1=\"206\" x2=\"170\" y2=\"266\"/>\n<line x1=\"270\" y1=\"206\" x2=\"370\" y2=\"266\"/>\n<line x1=\"630\" y1=\"206\" x2=\"530\" y2=\"266\"/>\n<line x1=\"630\" y1=\"206\" x2=\"730\" y2=\"266\"/>\n</g>\n<g font-size=\"14\" fill=\"#4a5b6a\" text-anchor=\"middle\">\n<text x=\"352\" y=\"122\">left</text>\n<text x=\"548\" y=\"122\">right</text>\n</g>\n<g fill=\"#ffffff\" stroke=\"#12263a\" stroke-width=\"2.5\">\n<circle cx=\"450\" cy=\"80\" r=\"26\"/>\n<circle cx=\"270\" cy=\"180\" r=\"26\"/>\n<circle cx=\"630\" cy=\"180\" r=\"26\"/>\n<circle cx=\"170\" cy=\"290\" r=\"26\"/>\n<circle cx=\"370\" cy=\"290\" r=\"26\"/>\n<circle cx=\"530\" cy=\"290\" r=\"26\"/>\n<circle cx=\"730\" cy=\"290\" r=\"26\"/>\n</g>\n<g font-size=\"20\" fill=\"#12263a\" text-anchor=\"middle\" font-weight=\"bold\">\n<text x=\"450\" y=\"87\">a</text>\n<text x=\"270\" y=\"187\">b</text>\n<text x=\"630\" y=\"187\">c</text>\n<text x=\"170\" y=\"297\">d</text>\n<text x=\"370\" y=\"297\">e</text>\n<text x=\"530\" y=\"297\">f</text>\n<text x=\"730\" y=\"297\">g</text>\n</g>\n<text x=\"450\" y=\"366\" text-anchor=\"middle\" font-size=\"15\" fill=\"#12263a\">in-order (left, node, right): d b e a f c g</text>\n<text x=\"450\" y=\"388\" text-anchor=\"middle\" font-size=\"15\" fill=\"#12263a\">pre-order (node, left, right): a b d e c f g</text>\n<text x=\"450\" y=\"410\" text-anchor=\"middle\" font-size=\"15\" fill=\"#12263a\">post-order (left, right, node): d e b f g c a</text>\n</svg>",
+ "definition": "Array: a contiguous block of same-type elements reached by index in constant time; inserting or deleting in the middle costs O(n) because elements shift. Linked list: nodes joined by pointers, each node holding a value and the address of the next; search is O(n) but insert and delete at a known node are O(1). A doubly linked list also stores the previous pointer. Stack: last in, first out, with push and pop at the top; used for function calls, expression evaluation and depth-first search. Queue: first in, first out, enqueue at the rear and dequeue at the front; a circular queue of capacity n holds n \u2212 1 items if one slot is kept free to tell full from empty. Tree: one root and no cycles; root, leaf, parent, child, depth (edges from the root) and height (longest path down to a leaf) are the vocabulary, and height in edges and height in nodes differ by one. Binary tree: every node has at most two children, left and right, and the two are not interchangeable. Complete binary tree: every level full except possibly the last, filled left to right, which is why a heap can live in an array. Binary search tree: for every node, all keys in the left subtree are smaller and all in the right are larger, so search, insert and delete cost O(h) for height h. Binary heap: a complete binary tree with the heap property, largest at the root for a max-heap, giving O(1) to read the extreme and O(log n) to insert or remove it. Traversal: in-order (left, node, right), pre-order (node, left, right), post-order (left, right, node), and level-order by queue. Recursion: a function that calls itself with a smaller input, plus a base case; the call stack holds one frame per unfinished call. Graph: vertices and edges, directed or undirected, stored as a V\u00d7V adjacency matrix or as adjacency lists, with BFS using a queue and DFS a stack or recursion.",
+ "formulas": [
+  {
+   "name": "Maximum nodes in a binary tree of height h",
+   "expr": "2^(h+1) - 1",
+   "note": "Height counted in edges; a single node has h = 0 and the formula gives 1."
+  },
+  {
+   "name": "Maximum nodes at level i",
+   "expr": "2^i",
+   "note": "Root is level 0, so level 3 holds at most 8 nodes."
+  },
+  {
+   "name": "Minimum nodes in an AVL tree of height h",
+   "expr": "N(h) = N(h-1) + N(h-2) + 1, with N(0) = 1, N(1) = 2",
+   "note": "Gives 1, 2, 4, 7, 12, 20, so 7 nodes can reach height 3 but height 4 needs 12."
+  },
+  {
+   "name": "Distinct binary trees with n nodes",
+   "expr": "Catalan(n) = C(2n, n) / (n + 1)",
+   "note": "n = 3 gives 5 shapes, and the same count is the number of distinct BSTs on 3 given keys."
+  },
+  {
+   "name": "Null pointers in a binary tree of n nodes",
+   "expr": "n + 1",
+   "note": "Count the 2n child slots and subtract the n - 1 edges that actually exist."
+  },
+  {
+   "name": "Heap array positions, 1-based",
+   "expr": "parent(i) = floor(i/2), left(i) = 2i, right(i) = 2i + 1",
+   "note": "In 0-based C arrays it becomes parent = (i-1)/2, left = 2i+1, right = 2i+2."
+  },
+  {
+   "name": "Height of a balanced BST with n nodes",
+   "expr": "floor(log2 n) or ceil(log2(n+1)) - 1",
+   "note": "The worst case degenerates to n - 1 when keys arrive in sorted order."
+  },
+  {
+   "name": "Comparisons to find both maximum and minimum",
+   "expr": "ceil(3n/2) - 2",
+   "note": "Pair up the elements first, then take the maximum of the winners and the minimum of the losers."
+  }
+ ],
+ "worked": "The question: a binary tree has in-order traversal d b e a f c g and pre-order traversal a b d e c f g. Draw the tree and give its post-order traversal.\n\nStep 1. Use pre-order for the root: it visits the root first, so the first symbol a is the root of the whole tree.\n\nStep 2. Use in-order to split. In-order visits the left subtree, then the root, then the right subtree. In d b e a f c g the symbol a sits in position 4, so the three symbols to its left, d b e, are the left subtree and the three to its right, f c g, are the right subtree.\n\nStep 3. Take the left subtree. It contains 3 nodes, so take the next 3 symbols of the pre-order list after a: b d e. The first of these, b, is the root of the left subtree.\n\nStep 4. Split the left subtree with in-order. Within d b e, b is in the middle, so d is its left child and e is its right child. Both are leaves because each side has one node.\n\nStep 5. Take the right subtree. It also has 3 nodes, so take the remaining pre-order symbols c f g. The first, c, is the root of the right subtree.\n\nStep 6. Split it the same way. In f c g, c is in the middle, so f is the left child of c and g is the right child. Both are leaves.\n\nStep 7. Check the rebuild. Reading the finished tree in-order gives d, b, e, a, f, c, g, which matches the given string. Reading it pre-order gives a, b, d, e, c, f, g, which also matches. The tree is consistent with both inputs.\n\nStep 8. Read off the post-order, which is left, right, node. Left subtree: post-order of b with children d and e is d, e, b. Right subtree: post-order of c with children f and g is f, g, c. Finally the root a comes last.\n\nStep 9. State the answer. Post-order is d e b f g c a. The method works because the root always comes from the front of the pre-order list, and the left subtree size is read off the in-order list. If the question had given in-order and post-order instead, the root would come from the end of the post-order list, and everything else would be identical.",
+ "procedure": [
+  "Write the two given traversals side by side and label which one identifies the root: pre-order gives the root first, post-order gives the root last, in-order gives the split point.",
+  "Find the root in the in-order string and count the symbols to its left: that count is the left subtree size, and it lets you chop the other traversal in two.",
+  "Chop the other traversal into a left block and a right block using that count, and take the root of each block from the front (pre-order) or the back (post-order).",
+  "Recurse on each block, writing down the child links as you go, until a block holds a single symbol; that symbol is a leaf.",
+  "Verify by re-reading the finished tree in both given orders; if either string does not come back, you have swapped a left and a right child somewhere.",
+  "Then produce the requested order by walking the finished tree in the third order, and recheck the number of symbols equals the number of nodes.",
+  "For a code-tracing question, make a table with one column per variable and one row per step, and run the code on paper without skipping iterations."
+ ],
+ "traps": [
+  {
+   "trap": "Counting height in nodes in one place and in edges in another, or forgetting which convention the question uses.",
+   "how": "The question gives 7 nodes and asks for the maximum possible height, and the options are 2, 3, 4 and 7. With the AVL minimum-node count N(0) = 1, N(1) = 2, N(2) = 4, N(3) = 7, height 3 is reachable with 7 nodes while height 4 needs 12, so 3 is right in edges. The option 4 is the node-count version of the same tree, and 2 is what you get by assuming the tree must be perfectly balanced. Decide the convention from the wording before you compute."
+  },
+  {
+   "trap": "Reporting the value a recursive function returns when the question asked how many calls it makes, or the reverse.",
+   "how": "Both numbers appear as options because both are easy to compute once you have the recurrence. For f(n) = f(n-1) + 2f(n-2) with f(0) = 0 and f(1) = 1, the value f(5) is 11 while the number of calls is 15, and options list 11, 15 and 10. Count the call tree nodes for calls and evaluate bottom-up for the value; never use one to answer the other."
+  },
+  {
+   "trap": "Applying 1-based heap index arithmetic to a 0-based C array.",
+   "how": "The question gives a C array and asks for the children of index 3, and options are 6 and 7 beside 7 and 8. The 1-based rule gives 2i = 6 and 2i + 1 = 7, which is wrong for a 0-based array where the children are 2i + 1 = 7 and 2i + 2 = 8. The wrong options come from the 1-based formula, so check the first index: if it is 0, the children of i are 2i+1 and 2i+2."
+  },
+  {
+   "trap": "Assuming a pointer passed to a function can be redirected for the caller.",
+   "how": "A function takes a char pointer, assigns a new string to the parameter, and prints through both the parameter and the caller's variable; the options differ over whether the caller sees the change. Parameters are passed by value, so the assignment only moves the local copy, and the caller's pointer is untouched: if the caller's variable still points at the original text, both prints show the original. Writing through the pointer would change the data, but reassigning the pointer changes nothing outside. Options are built by confusing those two different operations."
+  },
+  {
+   "trap": "Treating the number of binary tree shapes as if labelled keys or unordered trees were being counted.",
+   "how": "For 3 nodes the options are 5, 6, 12 and 14. Catalan(3) = C(6,3) \u00f7 4 = 20 \u00f7 4 = 5 counts ordered binary tree shapes, and that is also the number of distinct BSTs on 3 given keys because the shape fixes the placement. The option 6 counts unordered general trees, and 12 and 14 come from multiplying or permuting instead of using Catalan. Ask which structure the question fixes before choosing a count."
+  }
+ ],
+ "quiz": [
+  {
+   "q": "What is the maximum number of nodes in a binary tree of height 3, where height is counted in edges?",
+   "answer": "15",
+   "solution": "At most 2^i nodes can sit at level i, with the root at level 0. Levels 0, 1, 2 and 3 hold at most 1, 2, 4 and 8 nodes, and 1 + 2 + 4 + 8 = 15. The closed form is 2^(h+1) \u2212 1 = 2\u2074 \u2212 1 = 15. If height were counted in nodes instead, height 3 would mean three levels and the answer would be 7, which is the usual wrong option.",
+   "band": 1
+  },
+  {
+   "q": "How many distinct binary trees are there with 3 unlabelled nodes?",
+   "answer": "5",
+   "solution": "Use the Catalan number: Catalan(n) = C(2n, n) \u00f7 (n + 1) = C(6, 3) \u00f7 4 = 20 \u00f7 4 = 5. Listing them confirms it: one node with a left chain of two, one with a right chain of two, one balanced root with two leaves, one root with only a left child that itself has a right child, and one root with only a right child that itself has a left child. The count 5 is also the number of distinct BSTs on any 3 given keys, because the shape alone fixes where each key must go.",
+   "band": 1
+  },
+  {
+   "q": "Is the array {25, 14, 16, 13, 10, 8, 12} a max-heap?",
+   "answer": "Yes, it is a max-heap.",
+   "solution": "Using 1-based positions, check every parent against its children. Position 1 holds 25 with children at 2 and 3 holding 14 and 16: 25 \u2265 both, fine. Position 2 holds 14 with children at 4 and 5 holding 13 and 10: 14 \u2265 both, fine. Position 3 holds 16 with children at 6 and 7 holding 8 and 12: 16 \u2265 both, fine. Positions 4 to 7 are leaves and need no check. Every parent is at least as large as its children, so the heap property holds. Note that the array is not sorted and the level order is not monotone; a heap promises only the parent-child relation.",
+   "band": 2
+  },
+  {
+   "q": "A balanced binary search tree holds n\u00b72^n elements. What is the worst-case time to search for an element in it?",
+   "answer": "\u0398(n)",
+   "solution": "A search in a BST walks one path from the root to a leaf, so it costs O(h) where h is the height. In a balanced tree the height is \u0398(log N) for N elements. Here N = n\u00b72^n, so log N = log(n\u00b72^n) = log n + n\u00b7log 2 = log n + n, which is \u0398(n). Therefore the search costs \u0398(n), not \u0398(log n) and not \u0398(2^n): the exponent in the element count is linear, so the logarithm of that count is linear too. Substitute N into log N rather than comparing n with the height by eye.",
+   "band": 3
+  },
+  {
+   "q": "An array holds 8 distinct numbers. What is the minimum number of comparisons needed to find both the maximum and the minimum?",
+   "answer": "10 comparisons",
+   "solution": "The formula is \u23083n/2\u2309 \u2212 2 = \u230824/2\u2309 \u2212 2 = 12 \u2212 2 = 10. Method: pair the 8 elements into 4 pairs and compare within each pair, which takes 4 comparisons and sorts the elements into 4 winners and 4 losers. The overall maximum must be among the 4 winners, so finding it takes 3 more comparisons; the overall minimum must be among the 4 losers, so that also takes 3. Total 4 + 3 + 3 = 10. The naive method, one scan for the maximum (7 comparisons) and one for the minimum (7 more), costs 14, and that is the wrong option.",
+   "band": 4
+  }
+ ],
+ "word_count": 2138
+}

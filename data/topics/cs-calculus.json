@@ -1,0 +1,118 @@
+{
+ "id": "cs-calculus",
+ "title": "Calculus",
+ "paper": "CS",
+ "subject": "Engineering Mathematics",
+ "why": "Calculus carries a mean share of 2.4 per cent of the CS paper (0.0238) and a mean of 3.60 marks a year over the 2007 to 2026 papers analysed \u2014 54 questions worth 72 marks in total. That puts it at priority rank 13 of 13. The trend arrow is rising: the share went from 0.8 per cent in 2007 to 4.7 per cent in 2026, a move of +3.9 points, which is outside the one-point band that would count as a real change. The peak year is 2013 at 14 marks, and it is a one-year spike rather than a trend, so do not plan around it. The difficulty profile is 59 per cent in band 1 (recall), with a mean band of 1.67 out of 4. Read together, that means the topic is worth about 3.6 marks a year, so it belongs in the final sweep, once the heavy topics are done.",
+ "what": "Some quantities change smoothly rather than in steps, and questions about them ask how fast the change is happening at one instant, or what the total is once all the tiny pieces are added up. Nothing here is discrete or countable; you are always dealing with something that slides.\n\nFormally, the syllabus covers limits, continuity and differentiability, maxima and minima, the mean value theorem, and integration. Those five words describe one machine with two halves.\n\nThe first half is the derivative. The derivative of a function at a point is the slope of the curve there, computed as the limit of a slope between two nearby points as the gap shrinks to zero. A limit is the value the function is heading towards; continuity means the curve has no break or jump; differentiability means the curve also has a well-defined slope. Differentiable always implies continuous, and continuous never implies differentiable, which is exactly the distinction the |x| question in the 2007 paper tests.\n\nThe second half is the integral, which adds up infinitely many thin slices to get an area. Differentiation and integration undo each other, which is why a table of standard derivatives read backwards is a table of standard integrals.\n\nMaxima and minima are found by setting the derivative to zero and then checking what kind of point you have found, using the second derivative or a sign change. The mean value theorem says that between any two points on a smooth curve there is a place where the tangent is parallel to the chord joining them, which is the formal reason average rate equals instantaneous rate somewhere. For this exam the questions are almost always mechanical: differentiate something, find the stationary points, evaluate a limit, or integrate a standard form.",
+ "analogy": "Think of driving on a highway while a camera records your position. The derivative is the speedometer reading at one instant, not the average over the trip. If the camera records position at two times and you divide the distance by the time, you get an average speed, and the mean value theorem promises that at some moment during the trip the speedometer read exactly that average. That is the whole content of the theorem, and it is why a speed camera can never claim you were under the limit the entire way just because your average was.\n\nContinuity is whether the road is unbroken. You can drive along it without teleporting. Differentiability is whether the road has a definite direction at every point: a sharp corner, like the bottom of a V, is continuous because you can drive through it, but it has no single direction, so the speedometer has nothing to read at that instant. That is exactly what happens to |x| at zero, and it is why the answer to \"is it differentiable everywhere\" is no even though \"is it continuous everywhere\" is yes.",
+ "svg": "<svg viewBox=\"0 0 900 420\" role=\"img\" font-family=\"Helvetica, Arial, sans-serif\">\n<title>Graph of a cubic curve with a local maximum and a local minimum, marked with horizontal tangent lines where the derivative is zero</title>\n<rect x=\"0\" y=\"0\" width=\"900\" height=\"420\" fill=\"#ffffff\"/>\n<text x=\"24\" y=\"30\" font-size=\"18\" fill=\"#111111\">Stationary points: the tangent is horizontal where f prime of x equals zero</text>\n<line x1=\"70\" y1=\"360\" x2=\"830\" y2=\"360\" stroke=\"#999999\" stroke-width=\"1.5\"/>\n<polygon points=\"830,360 818,355 818,365\" fill=\"#999999\"/>\n<line x1=\"110\" y1=\"390\" x2=\"110\" y2=\"70\" stroke=\"#999999\" stroke-width=\"1.5\"/>\n<polygon points=\"110,70 105,82 115,82\" fill=\"#999999\"/>\n<text x=\"836\" y=\"365\" font-size=\"14\" fill=\"#666666\">x</text>\n<text x=\"116\" y=\"78\" font-size=\"14\" fill=\"#666666\">y</text>\n<path d=\"M 130 350 C 190 250, 220 140, 300 140 C 380 140, 400 320, 470 320 C 540 320, 640 170, 800 130\" fill=\"none\" stroke=\"#2b5c9e\" stroke-width=\"3\"/>\n<line x1=\"215\" y1=\"140\" x2=\"385\" y2=\"140\" stroke=\"#c0392b\" stroke-width=\"2.5\" stroke-dasharray=\"8 5\"/>\n<line x1=\"400\" y1=\"320\" x2=\"545\" y2=\"320\" stroke=\"#1f6f43\" stroke-width=\"2.5\" stroke-dasharray=\"8 5\"/>\n<circle cx=\"300\" cy=\"140\" r=\"6\" fill=\"#c0392b\"/>\n<circle cx=\"470\" cy=\"320\" r=\"6\" fill=\"#1f6f43\"/>\n<text x=\"200\" y=\"128\" font-size=\"15\" fill=\"#c0392b\">tangent slope 0</text>\n<text x=\"392\" y=\"345\" font-size=\"15\" fill=\"#1f6f43\">tangent slope 0</text>\n<text x=\"252\" y=\"105\" font-size=\"16\" fill=\"#c0392b\">local maximum</text>\n<text x=\"452\" y=\"300\" font-size=\"16\" fill=\"#1f6f43\">local minimum</text>\n<rect x=\"560\" y=\"200\" width=\"290\" height=\"140\" rx=\"6\" fill=\"#f2f6fb\" stroke=\"#2b5c9e\" stroke-width=\"2\"/>\n<text x=\"578\" y=\"228\" font-size=\"15\" fill=\"#12345a\">At the maximum:</text>\n<text x=\"578\" y=\"252\" font-size=\"15\" fill=\"#12345a\">f prime = 0 and f double prime &lt; 0</text>\n<text x=\"578\" y=\"282\" font-size=\"15\" fill=\"#12345a\">At the minimum:</text>\n<text x=\"578\" y=\"306\" font-size=\"15\" fill=\"#12345a\">f prime = 0 and f double prime &gt; 0</text>\n<text x=\"578\" y=\"330\" font-size=\"15\" fill=\"#12345a\">If f double prime = 0, test the sign</text>\n<text x=\"130\" y=\"392\" font-size=\"15\" fill=\"#555555\">A point where f prime is zero but the sign does not change is an inflection, not an extremum.</text>\n</svg>",
+ "definition": "The limit of f(x) as x approaches a is the value L that f(x) gets arbitrarily close to as x gets close to a, written lim x\u2192a f(x) = L. The value of f at a itself is irrelevant to the limit, and a limit exists only if the left-hand and right-hand limits agree.\n\nA function is continuous at a if lim x\u2192a f(x) = f(a). In words, the limit exists, the value exists, and they match. A function is differentiable at a if the derivative f\u2032(a) = lim h\u21920 [f(a + h) \u2212 f(a)] / h exists. Differentiability at a point implies continuity there, but not the reverse; |x| at x = 0 is the standard counterexample.\n\nA stationary point of f is a point where f\u2032(x) = 0. It is a local maximum if f\u2032 changes from positive to negative there, a local minimum if it changes from negative to positive, and a point of inflection if it does not change sign. The second derivative test says that f\u2033(x) < 0 gives a local maximum, f\u2033(x) > 0 gives a local minimum, and f\u2033(x) = 0 is inconclusive, so you must fall back on the sign of f\u2032.\n\nThe mean value theorem states that if f is continuous on [a, b] and differentiable on (a, b), then there exists at least one c in (a, b) with f\u2032(c) = [f(b) \u2212 f(a)] / (b \u2212 a). Rolle's theorem is the special case where f(a) = f(b), giving f\u2032(c) = 0.\n\nAn antiderivative of f is a function F with F\u2032 = f, and the indefinite integral \u222bf(x)dx = F(x) + C, where C is an arbitrary constant. The definite integral \u222b from a to b of f(x)dx is the signed area under the curve between a and b, and the fundamental theorem of calculus evaluates it as F(b) \u2212 F(a). Two useful standard results: \u222bx e\u02e3 dx = e\u02e3(x \u2212 1) + C, obtained by parts, and \u222b 1/x dx = ln|x| + C.",
+ "formulas": [
+  {
+   "name": "Derivative from first principles",
+   "expr": "f\u2032(x) = lim h\u21920 [f(x + h) \u2212 f(x)] / h",
+   "note": "Rarely needed in the exam, but it is the definition that settles continuity and differentiability questions."
+  },
+  {
+   "name": "L'H\u00f4pital's rule",
+   "expr": "lim f/g = lim f\u2032/g\u2032",
+   "note": "Only for 0/0 or \u221e/\u221e forms. Check the form before applying it, or the answer is nonsense."
+  },
+  {
+   "name": "Second derivative test",
+   "expr": "f\u2032(c) = 0; f\u2033(c) < 0 gives max, f\u2033(c) > 0 gives min",
+   "note": "If f\u2033(c) = 0 the test fails; examine the sign of f\u2032 on both sides of c instead."
+  },
+  {
+   "name": "Mean value theorem",
+   "expr": "f\u2032(c) = [f(b) \u2212 f(a)] / (b \u2212 a)",
+   "note": "Needs continuity on the closed interval and differentiability on the open one."
+  },
+  {
+   "name": "Integration by parts",
+   "expr": "\u222bu dv = uv \u2212 \u222bv du",
+   "note": "Choose u as the thing that simplifies when differentiated. Gives \u222bx e\u02e3 dx = e\u02e3(x \u2212 1) + C."
+  },
+  {
+   "name": "Fundamental theorem",
+   "expr": "\u222b from a to b of f(x)dx = F(b) \u2212 F(a)",
+   "note": "F is any antiderivative of f. Watch the sign when you swap the limits."
+  },
+  {
+   "name": "Trapezoidal rule error",
+   "expr": "error \u221d h\u00b2 = ((b \u2212 a)/n)\u00b2",
+   "note": "Halving the step quarters the error, so n grows like 1/\u221a(tolerance), not like 1/tolerance."
+  },
+  {
+   "name": "Standard derivatives",
+   "expr": "d/dx x\u207f = nx\u207f\u207b\u00b9, d/dx e\u02e3 = e\u02e3, d/dx ln x = 1/x",
+   "note": "Plus d/dx sin x = cos x and d/dx cos x = \u2212sin x. These cover most band-1 questions."
+  }
+ ],
+ "worked": "Question, taken from a past paper: a point on a curve is an extremum if it is a local minimum or a local maximum. How many distinct extrema does the curve f(x) = 3x\u2074 \u2212 16x\u00b3 + 24x\u00b2 + 37 have?\n\nStep 1. Differentiate term by term. f\u2032(x) = 12x\u00b3 \u2212 48x\u00b2 + 48x.\n\nStep 2. Factor the derivative. Take out 12x: f\u2032(x) = 12x(x\u00b2 \u2212 4x + 4) = 12x(x \u2212 2)\u00b2.\n\nStep 3. Set f\u2032(x) = 0. The factor 12x gives x = 0. The factor (x \u2212 2)\u00b2 gives x = 2, and because it is squared, that root is repeated.\n\nStep 4. Differentiate again for the second derivative test: f\u2033(x) = 36x\u00b2 \u2212 96x + 48.\n\nStep 5. Test x = 0. f\u2033(0) = 48, which is positive, so the curve is concave up and x = 0 is a local minimum. Its value is f(0) = 37.\n\nStep 6. Test x = 2. f\u2033(2) = 36(4) \u2212 96(2) + 48 = 144 \u2212 192 + 48 = 0. The test is inconclusive, so use the sign of f\u2032 instead.\n\nStep 7. Read the sign of f\u2032 just either side of x = 2. Because f\u2032(x) = 12x(x \u2212 2)\u00b2, and the square is never negative, the sign of f\u2032 is the sign of 12x. At x = 1.9 the derivative is positive; at x = 2.1 it is still positive. The derivative does not change sign, so the curve is still rising as it passes through x = 2, and the point is a horizontal inflection, not an extremum.\n\nStep 8. Count. Only x = 0 is an extremum, so the curve has 1 distinct extremum.\n\nAnswer: 1, which is option (B). The wrong option 3 comes from counting the three roots of f\u2032 (0, 2 and 2) as three extrema without testing the sign change.",
+ "procedure": [
+  "Classify the question first: is it a limit, a continuity or differentiability check, a maxima and minima question, a mean value theorem question, or an integral? Each has a different opening move, and mixing them wastes the two minutes you have.",
+  "For a limit, substitute the value first. If you get a finite number, you are done. If you get 0/0 or \u221e/\u221e, factor or use L'H\u00f4pital once, then substitute again. If the left and right limits differ, the limit does not exist.",
+  "For continuity and differentiability, check the three parts at the point: the limit from the left, the limit from the right, and the value of the function. For differentiability, also compare the left and right derivatives at the point; a corner fails this test even when continuity passes.",
+  "For maxima and minima, differentiate, factor fully, and list every stationary point including repeated roots. Then test each one with the second derivative, and where the second derivative is zero, test the sign of the first derivative on both sides.",
+  "For an integral, look for a standard form or a substitution before anything else. If a product of unlike functions appears, use integration by parts with the polynomial as u, since differentiating it kills it in one or two steps.",
+  "For a mean value theorem question, write the chord slope (f(b) \u2212 f(a))/(b \u2212 a), set f\u2032(c) equal to it, and solve for c. Then check that your c actually lies inside the interval; if it does not, you have made an algebra slip.",
+  "Estimate the answer roughly before you look at the options: a derivative of a quartic is a cubic with three roots at most, a definite integral of a positive function over a positive range is positive. An option that breaks the estimate is a distractor."
+ ],
+ "traps": [
+  {
+   "trap": "Continuity is assumed to imply differentiability.",
+   "how": "The 2007 question on f(x) = |x| offers the option 'P is true and Q is true', that is, continuous everywhere and differentiable everywhere. The curve has a corner at x = 0, so the left derivative is \u22121 and the right derivative is +1 and no single slope exists. The wrong option is built on the one-way implication that students memorise in the wrong direction."
+  },
+  {
+   "trap": "Every stationary point is counted as an extremum, including repeated roots of the derivative.",
+   "how": "In the 2008 question on 3x\u2074 \u2212 16x\u00b3 + 24x\u00b2 + 37, f\u2032 = 12x(x \u2212 2)\u00b2 has roots 0, 2 and 2. Counting roots gives 3 extrema; checking the sign change gives 1. The options include 0, 1, 2 and 3, so the counting mistake lands exactly on a listed option."
+  },
+  {
+   "trap": "L'H\u00f4pital's rule is applied to a form that is not indeterminate, or applied twice when one application was enough.",
+   "how": "Questions of the form 'evaluate lim (x \u2212 sin x)/x\u00b3' invite a second application that is never needed; the options are built from the value after one, two and three applications, so all of them look like members of the same family. The safe habit is to substitute after each step and stop the moment the form is determinate."
+  },
+  {
+   "trap": "The order of the error in a numerical integration rule is taken as 1/n instead of 1/n\u00b2.",
+   "how": "The 2008 question on the minimum number of equal subintervals for the trapezoidal rule offers 1000e, 1000, 100e and 100. The error falls like h\u00b2 = ((b \u2212 a)/n)\u00b2, so the subinterval count grows like 1/\u221a(tolerance); using a linear model instead gives an answer off by a factor of ten, and the factor-of-ten options are sitting right there."
+  },
+  {
+   "trap": "A definite integral over symmetric limits is assumed to be zero, or a sign is dropped when an antiderivative is evaluated.",
+   "how": "\u222b from \u2212a to a of an even function is not zero; only odd functions cancel. Options built from 0 catch the student who pattern-matches on symmetry, while options that are the negative of the correct value catch the slip of computing F(a) \u2212 F(b) instead of F(b) \u2212 F(a)."
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Is f(x) = |x| continuous at x = 0? Is it differentiable at x = 0?",
+   "answer": "Continuous yes, differentiable no.",
+   "solution": "The left limit is lim x\u21920\u207b |x| = 0 and the right limit is lim x\u21920\u207a |x| = 0, and f(0) = 0, so all three agree and the function is continuous. For differentiability, compare one-sided derivatives: for x > 0 the slope is +1, for x < 0 the slope is \u22121. Since the left and right derivatives differ, the two-sided limit of the difference quotient does not exist, so f is not differentiable at 0. Answer: continuous but not differentiable.",
+   "band": 1
+  },
+  {
+   "q": "Find the stationary points of f(x) = x\u00b3 \u2212 3x and classify each.",
+   "answer": "x = 1 is a local minimum, x = \u22121 is a local maximum.",
+   "solution": "f\u2032(x) = 3x\u00b2 \u2212 3 = 3(x \u2212 1)(x + 1), so the stationary points are x = 1 and x = \u22121. f\u2033(x) = 6x. At x = 1, f\u2033 = 6 > 0, so it is a local minimum, with value f(1) = 1 \u2212 3 = \u22122. At x = \u22121, f\u2033 = \u22126 < 0, so it is a local maximum, with value f(\u22121) = \u22121 + 3 = 2. Answer: minimum at (1, \u22122), maximum at (\u22121, 2).",
+   "band": 1
+  },
+  {
+   "q": "Evaluate lim x\u21920 (sin x)/x.",
+   "answer": "1",
+   "solution": "Substituting x = 0 gives 0/0, an indeterminate form, so L'H\u00f4pital's rule applies. Differentiate the numerator and the denominator separately: the derivative of sin x is cos x, and the derivative of x is 1. The limit becomes lim x\u21920 (cos x)/1 = cos 0 = 1. Answer: 1. Note that this is a standard limit worth memorising, since it is the reason the derivative of sin x is cos x in the first place.",
+   "band": 1
+  },
+  {
+   "q": "Evaluate \u222b from 0 to 1 of x e\u02e3 dx.",
+   "answer": "1",
+   "solution": "Use integration by parts with u = x and dv = e\u02e3 dx, so du = dx and v = e\u02e3. Then \u222bx e\u02e3 dx = x e\u02e3 \u2212 \u222be\u02e3 dx = x e\u02e3 \u2212 e\u02e3 + C = e\u02e3(x \u2212 1) + C. Evaluate between 0 and 1: at x = 1 this is e(0) = 0; at x = 0 it is e\u2070(0 \u2212 1) = \u22121. So the definite integral is 0 \u2212 (\u22121) = 1. Answer: 1.",
+   "band": 2
+  },
+  {
+   "q": "Let f(x) = x\u00b3 \u2212 3x on the interval [0, 3]. Find a value c guaranteed by the mean value theorem, and explain why the theorem applies.",
+   "answer": "c = \u221a3",
+   "solution": "f is a polynomial, so it is continuous on [0, 3] and differentiable on (0, 3): the hypotheses hold. The chord slope is (f(3) \u2212 f(0))/(3 \u2212 0) = (27 \u2212 9 \u2212 0)/3 = 18/3 = 6. Set f\u2032(c) = 3c\u00b2 \u2212 3 = 6, giving 3c\u00b2 = 9 and c\u00b2 = 3, so c = \u00b1\u221a3. Only c = \u221a3 \u2248 1.732 lies inside (0, 3), so that is the guaranteed point. Check: f\u2032(\u221a3) = 3(3) \u2212 3 = 6, matching the chord slope. Answer: c = \u221a3.",
+   "band": 4
+  }
+ ],
+ "word_count": 1943
+}

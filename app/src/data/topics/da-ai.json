@@ -1,0 +1,112 @@
+{
+ "id": "da-ai",
+ "title": "AI",
+ "paper": "DA",
+ "subject": "AI",
+ "why": "AI carries a mean share of 8.1 per cent of the DA paper (0.0811) and a mean of 3.67 marks a year over the 2024 to 2026 papers analysed \u2014 10 questions worth 11 marks in total. That puts it at priority rank 6 of 8. The trend arrow is falling: the share went from 13.0 per cent in 2024 to 6.2 per cent in 2026, a move of -6.9 points, which is outside the one-point band that would count as a real change. No single year stands out as a spike; the marks arrive steadily. The difficulty profile is 70 per cent in band 1 (recall), with a mean band of 1.40 out of 4. Read together, that means the topic is worth about 3.7 marks a year, so it belongs in the final sweep, once the heavy topics are done.",
+ "what": "Some problems are solved by trying possibilities in order until the right one turns up. Artificial intelligence is the study of how to make a machine do that without trying everything. The syllabus has four parts, and they are four different answers to the same question of how to be sensible with too many options. Search is the first answer: represent the situation as states with moves between them, then explore. Uninformed search knows nothing beyond the moves, so it spreads out blindly; informed search uses a guess about how far the goal is, which is called a heuristic, and is far quicker when the guess is any good. Adversarial search is the case where an opponent is choosing moves too, so you plan against their best replies rather than against a passive world. Logic is the second answer: write what you know as statements with precise meanings and let mechanical rules derive the consequences, first with simple true-or-false propositions and then with predicates and quantifiers that can talk about all objects or some object. Reasoning under uncertainty is the third answer: the world is rarely certain, so represent beliefs as probabilities in a network of dependencies and compute the probability you want. The exam tests the small mechanical facts of each part: what counts as admissible, which value alpha holds, which formula is equivalent to implication, which inference method is exact.",
+ "analogy": "Think of looking for your keys in a large dark house. If you have no idea where they are, you can sweep room by room in a fixed order, nearest rooms first, which is breadth-first search, or go deep into one corridor before backing out, which is depth-first search. Both will find the keys eventually; neither uses any knowledge. If you remember that you last came in through the kitchen, you can head that way first, and that memory is a heuristic. A good heuristic is honest: it never claims the keys are closer than they possibly could be, which is exactly what admissibility means, and an honest heuristic keeps A star optimal. Now imagine a chess game instead. You cannot simply walk towards a goal, because an opponent is choosing half the moves, so you reason backwards: in this position my opponent will pick the reply worst for me, so I should pick the move whose worst reply is least bad. That is minimax, and alpha-beta pruning is the trick of abandoning a branch as soon as it is provably worse than one you have already examined, which is like stopping a shopping trip once you find the same item cheaper elsewhere.",
+ "svg": "<svg viewBox=\"0 0 900 420\" role=\"img\" font-family=\"Arial, Helvetica, sans-serif\">\n<title>Minimax game tree with one level of MAX and one of MIN, showing how alpha-beta pruning cuts the last leaf</title>\n<rect x=\"0\" y=\"0\" width=\"900\" height=\"420\" fill=\"#ffffff\"/>\n<text x=\"25\" y=\"30\" font-size=\"19\" font-weight=\"bold\" fill=\"#111111\">Minimax with alpha-beta pruning: the last leaf is never examined</text>\n\n<line x1=\"450\" y1=\"90\" x2=\"250\" y2=\"180\" stroke=\"#555555\" stroke-width=\"2\"/>\n<line x1=\"450\" y1=\"90\" x2=\"650\" y2=\"180\" stroke=\"#555555\" stroke-width=\"2\"/>\n<line x1=\"250\" y1=\"200\" x2=\"150\" y2=\"280\" stroke=\"#555555\" stroke-width=\"2\"/>\n<line x1=\"250\" y1=\"200\" x2=\"350\" y2=\"280\" stroke=\"#555555\" stroke-width=\"2\"/>\n<line x1=\"650\" y1=\"200\" x2=\"550\" y2=\"280\" stroke=\"#555555\" stroke-width=\"2\"/>\n<line x1=\"650\" y1=\"200\" x2=\"750\" y2=\"280\" stroke=\"#999999\" stroke-width=\"2\" stroke-dasharray=\"6 5\"/>\n\n<rect x=\"410\" y=\"50\" width=\"80\" height=\"40\" rx=\"6\" fill=\"#eef3ff\" stroke=\"#3b5bdb\" stroke-width=\"3\"/>\n<text x=\"432\" y=\"76\" font-size=\"17\" font-weight=\"bold\" fill=\"#111111\">MAX</text>\n<rect x=\"210\" y=\"180\" width=\"80\" height=\"40\" rx=\"6\" fill=\"#fff1e8\" stroke=\"#d9480f\" stroke-width=\"3\"/>\n<text x=\"232\" y=\"206\" font-size=\"17\" font-weight=\"bold\" fill=\"#111111\">MIN</text>\n<rect x=\"610\" y=\"180\" width=\"80\" height=\"40\" rx=\"6\" fill=\"#fff1e8\" stroke=\"#d9480f\" stroke-width=\"3\"/>\n<text x=\"632\" y=\"206\" font-size=\"17\" font-weight=\"bold\" fill=\"#111111\">MIN</text>\n\n<circle cx=\"150\" cy=\"290\" r=\"22\" fill=\"#ffffff\" stroke=\"#555555\" stroke-width=\"2\"/>\n<text x=\"143\" y=\"297\" font-size=\"17\" fill=\"#111111\">3</text>\n<circle cx=\"350\" cy=\"290\" r=\"22\" fill=\"#ffffff\" stroke=\"#555555\" stroke-width=\"2\"/>\n<text x=\"343\" y=\"297\" font-size=\"17\" fill=\"#111111\">5</text>\n<circle cx=\"550\" cy=\"290\" r=\"22\" fill=\"#ffffff\" stroke=\"#555555\" stroke-width=\"2\"/>\n<text x=\"543\" y=\"297\" font-size=\"17\" fill=\"#111111\">2</text>\n<circle cx=\"750\" cy=\"290\" r=\"22\" fill=\"#f4f4f4\" stroke=\"#999999\" stroke-width=\"2\"/>\n<text x=\"743\" y=\"297\" font-size=\"17\" fill=\"#999999\">9</text>\n\n<text x=\"386\" y=\"120\" font-size=\"16\" fill=\"#3b5bdb\">MAX picks 3</text>\n<text x=\"120\" y=\"345\" font-size=\"15\" fill=\"#111111\">MIN gives 3</text>\n<text x=\"320\" y=\"345\" font-size=\"15\" fill=\"#111111\">MIN gives 2</text>\n<text x=\"690\" y=\"345\" font-size=\"15\" fill=\"#999999\">pruned: 2 &lt; 3</text>\n\n<text x=\"25\" y=\"72\" font-size=\"16\" font-weight=\"bold\" fill=\"#111111\">The two bounds</text>\n<text x=\"25\" y=\"102\" font-size=\"15\" fill=\"#111111\">alpha = best MAX can</text>\n<text x=\"25\" y=\"124\" font-size=\"15\" fill=\"#111111\">guarantee so far = 3</text>\n<text x=\"25\" y=\"154\" font-size=\"15\" fill=\"#111111\">beta = best MIN can</text>\n<text x=\"25\" y=\"176\" font-size=\"15\" fill=\"#111111\">guarantee so far = 2</text>\n\n<text x=\"25\" y=\"398\" font-size=\"15\" fill=\"#333333\">Once beta drops below alpha, the remaining children of that MIN node cannot change the answer.</text>\n</svg>",
+ "definition": "Search represents a problem as states, a start state, goal states, actions with costs, and a successor function. Uninformed search uses only that structure: breadth-first search expands the shallowest node first with a queue, is complete and optimal when every step costs the same, and needs memory exponential in depth; depth-first search expands the deepest node first with a stack, uses linear memory, and is neither complete nor optimal on infinite or cyclic graphs; uniform cost search expands the cheapest node first and is optimal for non-negative costs; depth-limited and iterative deepening versions add a bound on depth, with iterative deepening keeping the memory advantage of depth-first while gaining completeness. Informed search adds a heuristic h, an estimate of the remaining cost to the goal. Greedy best-first search expands the smallest h and ignores the cost already paid, so it is fast and not optimal. A star expands the node with the smallest g plus h, where g is the cost so far, and it is optimal when h is admissible, meaning it never overestimates the true remaining cost, and it is efficient when h is consistent, meaning h never drops by more than the cost of a step. If h1 and h2 are both admissible, then the maximum of the two is admissible and the absolute difference is admissible, while the sum is not, because summing two guesses can exceed the true cost. Adversarial search covers games: minimax computes the value of a position by having MAX choose the largest and MIN the smallest child value, and alpha-beta pruning keeps two bounds, alpha the best value MAX can already guarantee and beta the best MIN can guarantee, cutting a branch when beta falls to or below alpha. Propositional logic builds formulas from variables with not, and, or, implies and if-and-only-if, and two formulas are equivalent when they have the same truth table for every assignment; entailment means the conclusion is true in every model where the premises are. Predicate logic adds objects, predicates and the quantifiers for all and there exists, with the standard implications between them holding in one direction only. Bayesian networks represent a joint distribution as a directed acyclic graph with a conditional probability table at each node, and conditional independence follows from the graph structure. Exact inference by variable elimination sums out variables one at a time, while sampling methods such as rejection sampling, likelihood weighting and Gibbs sampling give approximate answers.",
+ "formulas": [
+  {
+   "name": "A star evaluation",
+   "expr": "f(n) = g(n) + h(n)",
+   "note": "g is the cost so far, h the estimated cost to go."
+  },
+  {
+   "name": "Admissibility",
+   "expr": "h(n) \u2264 true remaining cost for every n",
+   "note": "Never overestimate; this is what makes A star optimal."
+  },
+  {
+   "name": "Consistency",
+   "expr": "h(n) \u2264 cost(n, n') + h(n')",
+   "note": "Stronger than admissibility; gives A star a closed set with no re-expansion."
+  },
+  {
+   "name": "Combining heuristics",
+   "expr": "max(h1, h2) is admissible if both are;  h1 + h2 is not",
+   "note": "The absolute difference is also admissible."
+  },
+  {
+   "name": "Minimax",
+   "expr": "value(n) = max over children if MAX, min over children if MIN",
+   "note": "Evaluate bottom-up from the leaves."
+  },
+  {
+   "name": "Alpha-beta cut-off",
+   "expr": "prune when beta \u2264 alpha",
+   "note": "alpha is MAX's best so far, beta is MIN's best so far."
+  },
+  {
+   "name": "Implication identities",
+   "expr": "p \u2192 q \u2261 \u00acp \u2228 q \u2261 \u00acq \u2192 \u00acp",
+   "note": "The second form is the contrapositive and is equivalent."
+  },
+  {
+   "name": "Bayesian network factorisation",
+   "expr": "P(x1, \u2026, xn) = \u03a0 P(x\u1d62 | parents(x\u1d62))",
+   "note": "The graph encodes conditional independences, which shrink the table sizes."
+  }
+ ],
+ "worked": "Take the game tree in the diagram: a MAX root with two MIN children. The first MIN node has leaves 3 and 5; the second has leaves 2 and 9. Compute the minimax value of the root, and show exactly which parts alpha-beta pruning would skip. Assume the children are visited left to right.\n\nStep 1. Work from the bottom up. A leaf has the value written in it, so the four leaves are 3, 5, 2 and 9.\n\nStep 2. Evaluate the first MIN node. MIN chooses the smallest of its children, so min(3, 5) = 3. That node's value is 3.\n\nStep 3. Evaluate the second MIN node the same way. min(2, 9) = 2, so its value is 2.\n\nStep 4. Evaluate the root. MAX chooses the largest of its children, so max(3, 2) = 3. The minimax value of the root is 3.\n\nStep 5. Now replay it with the bounds. At the root, alpha starts at minus infinity and beta at plus infinity. After the first MIN node returns 3, alpha becomes 3, because MAX can now guarantee at least 3.\n\nStep 6. Descend into the second MIN node. Its first leaf is 2, so beta becomes 2, since MIN can hold MAX to at most 2 in this branch. Now beta = 2 is less than alpha = 3, which means this branch can never be chosen by MAX: whatever the remaining leaf says, MIN will still pick something at most 2, and MAX already has a certain 3 elsewhere.\n\nStep 7. So the leaf 9 is never examined. That is the prune.\n\nAnswer: the minimax value of the root is 3, and alpha-beta pruning skips the last leaf, 9.\n\nTwo things are worth holding on to. First, pruning never changes the answer; it only saves work, which is why the pruned value and the unpruned value agree here at 3. Second, the ordering of children decides how much is cut. Had the second MIN node listed 9 before 2, no pruning would have happened at all, because beta would still be 9 when the second leaf arrived. Exam questions exploit this: they ask for the range of values at one leaf for which the root's value stays the same, and the answer comes from this same comparison of alpha against beta.",
+ "procedure": [
+  "Classify the question first: search, adversarial search, logic, or probabilistic reasoning. Each has a fixed set of facts and mixing them wastes time, since a heuristic question and a minimax question look similar at a glance.",
+  "For a search question, write the algorithm's frontier policy in one line: queue for breadth-first, stack for depth-first, lowest cost so far for uniform cost, lowest estimate for greedy, lowest cost plus estimate for A star. Then answer from the policy rather than from memory.",
+  "For an admissibility or consistency question, test the definition numerically. Admissible means h never exceeds the true remaining cost; consistent means h of a node is at most the step cost plus h of the successor. Combining two admissible heuristics is safe by taking the maximum, not by adding them.",
+  "For a minimax question, draw the tree with levels labelled MAX and MIN, then evaluate from the leaves upward, taking the largest value at a MAX node and the smallest at a MIN node. Write each node's value beside it as you go.",
+  "For an alpha-beta question, carry alpha and beta down the tree explicitly in two columns, update alpha at MAX nodes and beta at MIN nodes, and stop a node's expansion the moment beta is less than or equal to alpha. Then say which leaves were never examined.",
+  "For a logic question, build a small truth table when there are two or three variables, or test a claimed equivalence by looking for one assignment that makes the sides differ. For quantified statements, try to build a counterexample with a domain of one or two objects.",
+  "For a Bayesian network question, write the factorised joint as the product of each node given its parents, then say whether the requested query needs exact variable elimination or approximate sampling. Naming the method correctly is usually the whole mark."
+ ],
+ "traps": [
+  {
+   "trap": "Two admissible heuristics added together.",
+   "how": "The stem says h1 and h2 are both admissible and offers their sum, their product, their ratio and their absolute difference. Adding two guesses can exceed the true remaining cost, so the sum is not admissible, while the absolute difference cannot exceed either and so stays admissible. The sum is the option that looks most natural and is the one most often chosen."
+  },
+  {
+   "trap": "Alpha and beta defined the wrong way round.",
+   "how": "A question asks what alpha and beta represent in alpha-beta pruning, and the options swap them, calling alpha the value MIN has chosen so far. Alpha belongs to MAX, the best value MAX can guarantee, and beta belongs to MIN. The distractor is built on the assumption that the first letter goes with the second player, and the two options are otherwise word-for-word identical."
+  },
+  {
+   "trap": "Exact and approximate inference interchanged.",
+   "how": "A statement-based question offers \"variable elimination is an approximate algorithm\" and \"Gibbs sampling is exact\". Both are backwards: variable elimination computes exact conditional probabilities by summing out variables, and Gibbs sampling is a Markov chain Monte Carlo method that only approximates. The options are plausible because both are methods for the same job, and only the words exact and approximate distinguish them."
+  },
+  {
+   "trap": "A star described as uninformed search.",
+   "how": "The stem lists breadth-first, depth-first, A star and depth-limited search and asks which is not uninformed. A star uses a heuristic, so it is informed, but it sits in a list of three uninformed algorithms and reads like part of the family. The distractor relies on the student classifying by the shape of the algorithm rather than by whether it consults a heuristic."
+  },
+  {
+   "trap": "A quantified implication reversed.",
+   "how": "A first-order logic question offers \"there exists x such that P of x implies for all x P of x\" and asks which statements are invalid. The true direction is that for-all implies there-exists, not the reverse, since the property may hold for one object only. The distractor is built by swapping the quantifier order, which reads fluently and is wrong whenever the domain has more than one element."
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Which of these is not an uninformed search algorithm: breadth-first search, depth-first search, A star search, depth-limited search?",
+   "answer": "A star search.",
+   "solution": "An uninformed algorithm uses only the successor structure, with no estimate of distance to the goal. Breadth-first uses a queue of the shallowest nodes, depth-first uses a stack, and depth-limited adds a depth bound to depth-first, so all three are uninformed. A star orders the frontier by g plus h, where h is a heuristic estimate of the remaining cost, so it is informed. The distinction is about information used, not about the data structure.",
+   "band": 1
+  },
+  {
+   "q": "Which formula is logically equivalent to p implies q?",
+   "answer": "Not p or q.",
+   "solution": "Implication is false in exactly one case: p true and q false. Now check not p or q: when p is true and q is false it evaluates to false or false, which is false; in the other three assignments it is true. The truth tables match, so the two are equivalent. The other common form is not q implies not p, the contrapositive. Not p and q is the negation of the implication, and not p or not q is its inverse.",
+   "band": 1
+  },
+  {
+   "q": "In alpha-beta pruning, what does alpha hold at a MAX node?",
+   "answer": "The best value MAX can guarantee so far along the current path.",
+   "solution": "Alpha is a lower bound on the value of the MAX node, updated whenever a child returns something larger. Beta is the matching upper bound at MIN nodes. Pruning happens when beta falls to or below alpha, because at that point MIN would never allow MAX to reach that branch, so the remaining children cannot affect the root's value. Keeping the two letters straight is most of the question.",
+   "band": 1
+  },
+  {
+   "q": "A MAX root has two MIN children. The first MIN node has leaves 3 and 5, the second has leaves 2 and 9. What is the root's minimax value, and which leaf does alpha-beta prune when children are visited left to right?",
+   "answer": "Root value 3; the leaf 9 is pruned.",
+   "solution": "The first MIN node returns min(3, 5) = 3, so alpha at the root becomes 3. The second MIN node sees 2 first, so beta becomes 2. Since beta = 2 is not greater than alpha = 3, the branch cannot be chosen by MAX whatever the remaining leaf says, so 9 is never examined. The root then takes max(3, 2) = 3. Pruning saves work but never changes the value, which is why the pruned and unpruned answers agree.",
+   "band": 2
+  }
+ ],
+ "word_count": 2029
+}

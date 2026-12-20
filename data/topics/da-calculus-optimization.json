@@ -1,0 +1,112 @@
+{
+ "id": "da-calculus-optimization",
+ "title": "Calculus and Optimization",
+ "paper": "DA",
+ "subject": "Calculus and Optimization",
+ "why": "Calculus and Optimization carries a mean share of 6.3 per cent of the DA paper (0.0632) and a mean of 3.33 marks a year over the 2024 to 2026 papers analysed \u2014 9 questions worth 10 marks in total. That puts it at priority rank 7 of 8. The trend arrow is falling: the share went from 8.7 per cent in 2024 to 0.0 per cent in 2026, a move of -8.7 points, which is outside the one-point band that would count as a real change. No single year stands out as a spike; the marks arrive steadily. The difficulty profile is 67 per cent in band 1 (recall), with a mean band of 1.44 out of 4. Read together, that means the topic is worth about 3.3 marks a year, so it belongs in the final sweep, once the heavy topics are done.",
+ "what": "A function is a rule that turns one number into another. Calculus is the study of how that output changes when you nudge the input, and optimisation is the study of which input gives the best output. That is the whole subject, and everything in the syllabus is a tool for one of those two jobs. The derivative measures the rate of change, which you can picture as the steepness of a graph at a point, or as the speed shown on a speedometer. The second derivative measures how the steepness itself is changing, which tells you whether the graph is bending upward like a cup or downward like a cap. A limit is the value a function is heading towards, which matters because some functions are undefined exactly where you most want to look. Continuity means the graph has no break; differentiability means it has no corner. Taylor series rebuild a complicated function out of its derivatives at one point, which is how examiners test whether you know the derivatives of standard functions. Optimisation then asks a simple question: where is the graph flat, and is flat a top or a bottom? GATE DA asks this in the single-variable form only, so you never need partial derivatives or Lagrange multipliers for this topic, though you will meet gradients again under machine learning.",
+ "analogy": "Think of walking a hill road in the dark with a torch that shows only the ground under your feet. The derivative is what your legs feel: going uphill the slope is positive, going downhill it is negative, and on flat ground it is zero. When your legs feel flat ground you have reached a candidate for the top or the bottom of a hill, but feeling flat tells you nothing about which. For that you need the second derivative, which is like asking whether the road bends away from you or towards you. If the ground curves upward under your feet, you are standing in a valley, so it is a minimum. If it curves downward, you are on a summit, so it is a maximum. This is why the exam question that gives you f prime equals zero and f double prime greater than zero has the answer local minimum and not global minimum: from where you stand, the ground curves up, so you are in a dip, but there may be a deeper dip over the next hill that you cannot see. That single distinction between local and global is worth a mark almost every time it is asked, and the endpoints of a closed interval are the hills at the edge of the map that your feet never test.",
+ "svg": "<svg viewBox=\"0 0 900 420\" role=\"img\" font-family=\"Arial, Helvetica, sans-serif\">\n<title>Graph of a cubic with a local maximum at x = -1 and a local minimum at x = 3, showing where the slope is zero</title>\n<rect x=\"0\" y=\"0\" width=\"900\" height=\"420\" fill=\"#ffffff\"/>\n<text x=\"25\" y=\"30\" font-size=\"19\" font-weight=\"bold\" fill=\"#111111\">Where the slope is zero: one top, one bottom</text>\n\n<line x1=\"80\" y1=\"225\" x2=\"875\" y2=\"225\" stroke=\"#888888\" stroke-width=\"2\"/>\n<line x1=\"364\" y1=\"50\" x2=\"364\" y2=\"400\" stroke=\"#888888\" stroke-width=\"2\"/>\n<text x=\"845\" y=\"218\" font-size=\"15\" fill=\"#555555\">x</text>\n<text x=\"372\" y=\"66\" font-size=\"15\" fill=\"#555555\">f(x)</text>\n\n<polyline points=\"80.0,202.1 85.9,192.0 91.8,182.3 97.7,173.0 103.6,164.2 109.5,155.8 115.5,147.9 121.4,140.4 127.3,133.3 133.2,126.7 139.1,120.4 145.0,114.5 150.9,109.1 156.8,104.0 162.7,99.3 168.6,94.9 174.5,90.9 180.5,87.3 186.4,84.1 192.3,81.1 198.2,78.6 204.1,76.3 210.0,74.4 215.9,72.7 221.8,71.4 227.7,70.4 233.6,69.7 239.5,69.3 245.5,69.2 251.4,69.3 257.3,69.7 263.2,70.4 269.1,71.3 275.0,72.5 280.9,73.9 286.8,75.5 292.7,77.4 298.6,79.5 304.5,81.8 310.5,84.3 316.4,87.0 322.3,89.9 328.2,93.0 334.1,96.2 340.0,99.7 345.9,103.3 351.8,107.0 357.7,110.9 363.6,115.0 369.5,119.2 375.5,123.5 381.4,128.0 387.3,132.5 393.2,137.2 399.1,142.0 405.0,146.9 410.9,151.8 416.8,156.9 422.7,162.0 428.6,167.2 434.5,172.4 440.5,177.7 446.4,183.1 452.3,188.5 458.2,193.9 464.1,199.4 470.0,204.8 475.9,210.3 481.8,215.8 487.7,221.3 493.6,226.8 499.5,232.3 505.5,237.8 511.4,243.2 517.3,248.6 523.2,253.9 529.1,259.2 535.0,264.5 540.9,269.7 546.8,274.8 552.7,279.9 558.6,284.8 564.5,289.7 570.5,294.5 576.4,299.1 582.3,303.7 588.2,308.2 594.1,312.5 600.0,316.7 605.9,320.7 611.8,324.6 617.7,328.4 623.6,332.0 629.5,335.4 635.5,338.7 641.4,341.8 647.3,344.7 653.2,347.4 659.1,349.9 665.0,352.2 670.9,354.3 676.8,356.2 682.7,357.8 688.6,359.2 694.5,360.4 700.5,361.3 706.4,362.0 712.3,362.4 718.2,362.5 724.1,362.4 730.0,361.9 735.9,361.2 741.8,360.2 747.7,358.9 753.6,357.3 759.5,355.4 765.5,353.1 771.4,350.5 777.3,347.6 783.2,344.3 789.1,340.7 795.0,336.7 800.9,332.4 806.8,327.7 812.7,322.6 818.6,317.1 824.5,311.3 830.5,305.0 836.4,298.3 842.3,291.3 848.2,283.7 854.1,275.8 860.0,267.5\" fill=\"none\" stroke=\"#3b5bdb\" stroke-width=\"3\"/>\n\n<line x1=\"245\" y1=\"69\" x2=\"245\" y2=\"225\" stroke=\"#2f9e44\" stroke-width=\"2\" stroke-dasharray=\"7 5\"/>\n<line x1=\"718\" y1=\"362\" x2=\"718\" y2=\"225\" stroke=\"#d9480f\" stroke-width=\"2\" stroke-dasharray=\"7 5\"/>\n<circle cx=\"245\" cy=\"69\" r=\"6\" fill=\"#2f9e44\"/>\n<circle cx=\"718\" cy=\"362\" r=\"6\" fill=\"#d9480f\"/>\n\n<line x1=\"205\" y1=\"69\" x2=\"285\" y2=\"69\" stroke=\"#2f9e44\" stroke-width=\"2\"/>\n<line x1=\"678\" y1=\"362\" x2=\"758\" y2=\"362\" stroke=\"#d9480f\" stroke-width=\"2\"/>\n\n<text x=\"100\" y=\"58\" font-size=\"16\" fill=\"#2f9e44\">local max: x = -1, f = 5.67</text>\n<text x=\"100\" y=\"82\" font-size=\"15\" fill=\"#2f9e44\">f' = 0, f'' = -4</text>\n<text x=\"600\" y=\"392\" font-size=\"16\" fill=\"#d9480f\">local min: x = 3, f = -5</text>\n<text x=\"600\" y=\"352\" font-size=\"15\" fill=\"#d9480f\">f' = 0, f'' = 4 &gt; 0</text>\n\n<text x=\"95\" y=\"270\" font-size=\"15\" fill=\"#333333\">rising</text>\n<text x=\"430\" y=\"120\" font-size=\"15\" fill=\"#333333\">falling</text>\n<text x=\"790\" y=\"180\" font-size=\"15\" fill=\"#333333\">rising</text>\n\n<rect x=\"25\" y=\"330\" width=\"250\" height=\"70\" rx=\"8\" fill=\"#f4f4f4\" stroke=\"#555555\" stroke-width=\"2\"/>\n<text x=\"38\" y=\"356\" font-size=\"15\" fill=\"#111111\">f(x) = x^3/3 - x^2 - 3x + 4</text>\n<text x=\"38\" y=\"382\" font-size=\"15\" fill=\"#111111\">f'(x) = (x - 3)(x + 1)</text>\n</svg>",
+ "definition": "The limit of f at a point a is the value f approaches as x approaches a; it can exist even when f is not defined at a, which is why limits settle questions about zero over zero. L'Hopital's rule handles the indeterminate forms zero over zero and infinity over infinity by differentiating the top and the bottom separately. Continuity at a means the limit exists, the value exists and the two agree, so the graph has no break or hole. Differentiability is stronger: the left and right slopes must agree, so a continuous function with a corner, such as the absolute value at zero or the rectified linear unit at zero, fails it. The derivative of f at a is the limit of the difference quotient, and in practice you use the rules: the power rule, the product rule, the quotient rule and the chain rule, together with the standard derivatives of exponential, logarithmic and trigonometric functions. Taylor's theorem writes f near a point as a sum of terms built from the derivatives at that point, divided by factorials and multiplied by powers of the offset, plus a remainder. For a smooth function expanded at zero, this is the Maclaurin series, and it is the quickest route to a high derivative at zero: the coefficient of x to the k is f to the k at zero over k factorial. For optimisation, a critical point is a point where the derivative is zero or does not exist. The first-derivative test looks at the sign change of the slope; the second-derivative test reads the sign of f double prime, positive giving a local minimum, negative giving a local maximum, and zero giving no information, in which case you must go back to the first-derivative test. On a closed interval you must also evaluate the function at both endpoints, because the largest value can sit at an edge where the derivative is not zero. A global maximum is the largest value on the whole interval, a local maximum only the largest in some neighbourhood.",
+ "formulas": [
+  {
+   "name": "Derivative as a limit",
+   "expr": "f'(a) = lim (h \u2192 0) [f(a + h) \u2212 f(a)] / h",
+   "note": "The definition behind every rule you use."
+  },
+  {
+   "name": "Product, quotient, chain",
+   "expr": "(uv)' = u'v + uv';  (u/v)' = (u'v \u2212 uv')/v\u00b2;  (f\u2218g)' = f'(g(x)) g'(x)",
+   "note": "The chain rule carries most of the marks in this topic."
+  },
+  {
+   "name": "Maclaurin series",
+   "expr": "f(x) = \u03a3 f\u207d\u1d4f\u207e(0) x\u1d4f / k!",
+   "note": "Read f\u207d\u1d4f\u207e(0) off the coefficient of x\u1d4f, times k!."
+  },
+  {
+   "name": "First-order condition",
+   "expr": "f'(x*) = 0, or f' undefined at x*",
+   "note": "Necessary for an interior extreme point, never sufficient."
+  },
+  {
+   "name": "Second-derivative test",
+   "expr": "f''(x*) > 0 \u2192 local min;  f''(x*) < 0 \u2192 local max",
+   "note": "f''(x*) = 0 tells you nothing; fall back on the sign change of f'."
+  },
+  {
+   "name": "Closed-interval method",
+   "expr": "compare f at every critical point and at both endpoints",
+   "note": "The endpoints are where most marks are lost."
+  },
+  {
+   "name": "L'H\u00f4pital's rule",
+   "expr": "lim f/g = lim f'/g'  for 0/0 or \u221e/\u221e",
+   "note": "Only for the two indeterminate forms; check before applying."
+  },
+  {
+   "name": "Sigmoid derivative",
+   "expr": "\u03c3(x) = 1/(1 + e\u207b\u02e3),  \u03c3'(x) = \u03c3(x)(1 \u2212 \u03c3(x))",
+   "note": "Used in 2024 and again inside logistic regression."
+  }
+ ],
+ "worked": "Let f(x) = x cubed over 3, minus x squared, minus 3x, plus 4, on the closed interval from \u22122 to 4. Find every local extreme point and the global maximum and minimum on the interval.\n\nStep 1. Differentiate. The derivative of x cubed over 3 is x squared; of minus x squared is minus 2x; of minus 3x is minus 3; the constant 4 goes to 0. So f prime = x squared minus 2x minus 3.\n\nStep 2. Factor. x squared minus 2x minus 3 = (x minus 3)(x plus 1). Setting it to zero gives critical points at x = 3 and x = \u22121. Both lie inside the interval, so both are candidates.\n\nStep 3. Classify with the second derivative. f double prime = 2x minus 2. At x = \u22121 it is \u22124, which is negative, so x = \u22121 is a local maximum. At x = 3 it is 4, which is positive, so x = 3 is a local minimum.\n\nStep 4. Evaluate at the critical points. f(\u22121) = (\u22121)/3 \u2212 1 + 3 + 4 = 5.6667. Check each term: minus one third, minus one, plus three, plus four. f(3) = 27/3 \u2212 9 \u2212 9 + 4 = 9 \u2212 9 \u2212 9 + 4 = \u22125.\n\nStep 5. Evaluate at both endpoints, which is the step students skip. f(\u22122) = \u22128/3 \u2212 4 + 6 + 4 = 3.3333. f(4) = 64/3 \u2212 16 \u2212 12 + 4 = 21.3333 \u2212 24 = \u22122.6667.\n\nStep 6. Compare all four values: 3.3333 at x = \u22122, 5.6667 at x = \u22121, \u22125 at x = 3 and \u22122.6667 at x = 4. The largest is 5.6667, at x = \u22121. The smallest is \u22125, at x = 3.\n\nAnswer: a local (and here also global) maximum of 5.67 at x = \u22121, and a local (and global) minimum of \u22125 at x = 3. Both endpoints lost.\n\nWhat to take from it: the second derivative tells you the shape, but the endpoints decide the global claim. If the interval had been from \u22122 to 0, the answer would have changed completely, because f(0) = 4 beats nothing on that shorter piece and the maximum would have moved to the edge. Always list the critical points and the endpoints in one column and compare numbers, rather than reasoning about the picture alone.",
+ "procedure": [
+  "Read what is being asked. A limit question, a differentiability question and an optimisation question look similar but want different work; naming the family first saves you from differentiating when you should be substituting.",
+  "For a limit, try substitution first. If you get a real number, stop. If you get zero over zero or infinity over infinity, expand the standard series to two terms, or apply L'Hopital's rule once, then substitute again.",
+  "For a continuity or differentiability question at a junction, compute the left limit, the right limit and the function value and set them equal for continuity; then compute the left and right derivatives and set those equal as well for differentiability. Two equations, not one.",
+  "For an optimisation question, differentiate, set the derivative to zero, factor and solve. Then classify each critical point with the second derivative, positive meaning minimum and negative meaning maximum.",
+  "Never finish an optimisation question without evaluating the function at both endpoints of a closed interval. Put the critical values and the endpoint values in a single list and pick the largest and the smallest.",
+  "For a question about a high derivative at zero, do not differentiate repeatedly. Write the Maclaurin series, read off the coefficient of x to the k and multiply by k factorial. Odd or even symmetry will often make the answer zero without any work at all.",
+  "For a statement-based question of the form \"if f prime at x star is zero and f double prime at x star is positive, then f has a what at x star\", answer local, not global. A second derivative is local information and cannot see the rest of the domain."
+ ],
+ "traps": [
+  {
+   "trap": "A local condition is reported as a global conclusion.",
+   "how": "The 2024 question gives f prime at x star equal to zero and f double prime at x star greater than zero, and offers local minimum, global minimum, local maximum and global maximum. The distractor \"global minimum\" is built to reward the student who knows the shape but forgets that the test only looks at a neighbourhood; a function can have a local dip that is not the lowest point anywhere."
+  },
+  {
+   "trap": "Continuity checked but differentiability assumed.",
+   "how": "On a piecewise function with a quadratic piece joining two straight pieces at x = \u22122 and x = 2, the options offer triples of a, b, c that make the values match at the joins. Matching values only gives continuity; the derivative must also match on both sides. The wrong options satisfy continuity alone, which is exactly why they look right, and the correct triple needs four equations, not two."
+  },
+  {
+   "trap": "A high derivative at zero computed by brute force.",
+   "how": "For f(x) = (e to the x minus e to the minus x)/2 the tenth derivative at zero is zero, because the series contains only odd powers. The options offer 1, 1 over 10 factorial and 2 over 10 factorial, which are what you get if you differentiate a power series mechanically and pick the wrong coefficient or forget the factor of two in the expansion."
+  },
+  {
+   "trap": "A corner treated as a smooth point.",
+   "how": "For the rectified linear unit, max(x, 0), the options include \"differentiable everywhere\". It is continuous everywhere but has a corner at zero, so the left slope is 0 and the right slope is 1 and the derivative does not exist there. The option is planted because the function looks harmless and is differentiable at every other point."
+  },
+  {
+   "trap": "Endpoints left out of the comparison.",
+   "how": "A cubic on a closed interval is offered with options naming only the critical points, such as \"the maximum is attained at x = \u22125\". The true maximum can sit at an endpoint, so the option list contains the critical-point answer beside the endpoint answer and only evaluating all four values separates them."
+  }
+ ],
+ "quiz": [
+  {
+   "q": "f(x) = 1 / (1 + e to the power minus x). What is f prime at the point where f(x) = 0.4?",
+   "answer": "0.24",
+   "solution": "Write f = (1 + e to the minus x) to the power minus 1. By the chain rule, f prime = (1 + e to the minus x) to the power minus 2 times e to the minus x. Now note that e to the minus x over (1 + e to the minus x) squared equals f times (1 minus f), because 1 minus f = e to the minus x over (1 + e to the minus x). So f prime = f(1 \u2212 f) = 0.4 times 0.6 = 0.24. Recognising the sigmoid identity saves the algebra; it is also the reason the sigmoid appears in logistic regression.",
+   "band": 1
+  },
+  {
+   "q": "If f prime at x star is zero and f double prime at x star is greater than zero, what does f have at x star?",
+   "answer": "A local minimum.",
+   "solution": "A zero first derivative makes x star a critical point. A positive second derivative means the slope is increasing as you pass through, so the graph bends upward, going from falling to rising: a dip. That is a local minimum. It cannot be called a global minimum because the second derivative only describes a small neighbourhood, and the function may fall lower elsewhere on its domain.",
+   "band": 1
+  },
+  {
+   "q": "Evaluate the limit as x tends to 0 of ln((x squared + 1) cos x) divided by x squared.",
+   "answer": "0.5",
+   "solution": "Use ln(ab) = ln a + ln b to split: ln(x squared + 1) + ln(cos x), all over x squared. Now expand. ln(1 + x squared) = x squared minus x to the fourth over 2, plus higher terms. And ln(cos x) = ln(1 minus x squared over 2 plus ...) = minus x squared over 2 minus higher terms. Adding the two numerators: x squared minus x squared over 2 = x squared over 2, with all higher powers negligible. Dividing by x squared gives 1/2. So the limit is 0.5.",
+   "band": 2
+  },
+  {
+   "q": "f(x) = x cubed over 3 + 7x squared over 2 + 10x + 133/2 on the closed interval from \u22128 to 0. Where is the maximum value attained?",
+   "answer": "At x = 0, with value 66.5.",
+   "solution": "f prime = x squared + 7x + 10 = (x + 5)(x + 2), so the critical points are x = \u22125 and x = \u22122, both inside the interval. f(\u22125) = \u2212125/3 + 175/2 \u2212 50 + 66.5 = \u221241.6667 + 87.5 \u2212 50 + 66.5 = 62.3333. f(\u22122) = \u22128/3 + 14 \u2212 20 + 66.5 = \u22122.6667 + 60.5 = 57.8333. Endpoints: f(\u22128) = \u2212512/3 + 224 \u2212 80 + 66.5 = 39.8333 and f(0) = 66.5. The largest of the four is 66.5 at x = 0, an endpoint. The local maximum at x = \u22125 is only the second largest, which is precisely the trap the question sets.",
+   "band": 3
+  }
+ ],
+ "word_count": 1964
+}

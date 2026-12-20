@@ -1,257 +1,231 @@
-import React, { useMemo, useState } from 'react'
+import React from 'react'
 import { Link } from 'react-router-dom'
-import { analytics, coverage, papers, overlap, topics, sectionShares, syllabus } from '../data/index.js'
+import { WEIGHT, TRENDS, CONCEPTS, fmt, trendArrow } from '../lib/data.js'
+import { StackedBars, TrendLine, DifficultyBars, CompareView } from '../components/Charts.jsx'
 
-function StackedBars({ code }) {
-  const a = analytics[code]
-  const shares = sectionShares(code)
-  const max = Math.max(1, ...a.years.map((y) => a.marksByYear[y] || 0))
-  const palette = ['var(--accent)', 'var(--cs)', 'var(--da)', 'var(--bad)', '#6d28d9', '#0891b2', '#ca8a04', '#be185d', '#15803d', '#475569']
-
-  if (!a.years.length) return <p className="small muted">No sessions inventoried for {code} yet.</p>
-
+function PaperPanel({ code }) {
+  const W = WEIGHT[code]
+  const [sel, setSel] = React.useState(W.topics[0]?.id)
+  const topic = W.topics.find((t) => t.id === sel) || W.topics[0]
+  const rising = [...W.topics].sort((a, b) => b.share_change_first_to_last - a.share_change_first_to_last)
+  const falling = [...W.topics].sort((a, b) => a.share_change_first_to_last - b.share_change_first_to_last)
+  const years = W.years
   return (
-    <div>
-      <div className="row" style={{ alignItems: 'flex-end', gap: 'var(--s2)', height: 220 }}>
-        {a.years.map((y) => {
-          const total = a.marksByYear[y] || 0
-          return (
-            <div key={y} style={{ flex: 1, minWidth: 26, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', height: '100%' }} title={`${y}: ${total} marks`}>
-              <div style={{ height: `${(total / max) * 190}px`, display: 'flex', flexDirection: 'column-reverse', borderRadius: '4px 4px 0 0', overflow: 'hidden' }}>
-                {shares.map((s, si) => {
-                  const v = s.series.find((x) => x.year === y)?.marks || 0
-                  if (!v) return null
-                  return <div key={s.id} style={{ height: `${(v / total) * 100}%`, background: palette[si % palette.length] }} title={`${s.title}: ${v}`} />
-                })}
-              </div>
-              <div className="tiny muted" style={{ textAlign: 'center', marginTop: 4 }}>
-                {String(y).slice(2)}
-              </div>
-            </div>
-          )
-        })}
-      </div>
-      <ul className="small" style={{ listStyle: 'none', padding: 0, marginTop: 'var(--s4)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(190px,1fr))', gap: 'var(--s2)' }}>
-        {shares.map((s, i) => (
-          <li key={s.id} style={{ display: 'flex', gap: 'var(--s2)', alignItems: 'center' }}>
-            <span style={{ width: 10, height: 10, borderRadius: 2, background: palette[i % palette.length], flex: 'none' }} />
-            <span>{s.title}</span>
-            <span className="tiny muted" style={{ marginLeft: 'auto' }}>{s.total}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  )
-}
-
-function TrendLine({ code }) {
-  const a = analytics[code]
-  const [id, setId] = useState(a.topicSeries.find((t) => t.total > 0)?.id || a.topicSeries[0]?.id)
-  const series = a.topicSeries.find((t) => t.id === id)
-  if (!series) return <p className="small muted">No topics to plot.</p>
-  const max = Math.max(1, ...series.series.map((s) => s.marks))
-  const X = (i) => 40 + (i / Math.max(1, series.series.length - 1)) * 420
-  const Y = (v) => 150 - (v / max) * 120
-
-  return (
-    <div>
-      <label className="field" style={{ maxWidth: 420 }}>
-        topic
-        <select value={id} onChange={(e) => setId(e.target.value)}>
-          {a.topicSeries.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.display} ({t.total} marks)
-            </option>
+    <>
+      <section>
+        <h2>
+          <span className={`pill ${code.toLowerCase()}`}>{code}</span> Marks per topic per year
+        </h2>
+        <p className="small muted">
+          Each bar is one year ({years[0]}–{years[years.length - 1]}); each slice is a topic, in the order
+          of the table below. Hover a slice for the exact figure.
+        </p>
+        <StackedBars topics={W.topics} years={years} />
+        <div className="legend" style={{ marginTop: 'var(--sp-2)' }}>
+          {W.topics.map((t, i) => (
+            <span key={t.id}>
+              <i style={{ background: ['#24408e', '#0f6b5c', '#b4530a', '#9f1239', '#6d28d9', '#0e7490', '#a16207', '#4d7c0f', '#be123c', '#1d4ed8', '#047857', '#7c2d12', '#7e22ce'][i % 13] }} />
+              {t.title}
+            </span>
           ))}
-        </select>
-      </label>
-      <svg viewBox="0 0 480 180" role="img" aria-label={`Marks per year for ${series.display}`} style={{ marginTop: 'var(--s3)' }}>
-        <line x1="40" y1="150" x2="470" y2="150" stroke="var(--line)" />
-        <line x1="40" y1="20" x2="40" y2="150" stroke="var(--line)" />
-        <polyline points={series.series.map((s, i) => `${X(i)},${Y(s.marks)}`).join(' ')} fill="none" stroke="var(--accent)" strokeWidth="2" />
-        {series.series.map((s, i) => (
-          <g key={s.year}>
-            <circle cx={X(i)} cy={Y(s.marks)} r="4" fill="var(--accent)" />
-            <text x={X(i)} y={166} textAnchor="middle" style={{ font: '9px var(--mono)', fill: 'var(--ink-3)' }}>{String(s.year).slice(2)}</text>
-            <text x={X(i)} y={Y(s.marks) - 8} textAnchor="middle" style={{ font: '9px var(--mono)', fill: 'var(--ink-2)' }}>{s.marks || ''}</text>
-          </g>
-        ))}
-      </svg>
-      <p className="small">
-        <strong>{series.display}</strong>: {series.total} marks in the uploads. {series.trend}.
-      </p>
-    </div>
+        </div>
+      </section>
+
+      <section style={{ marginTop: 'var(--sp-7)' }}>
+        <h2>One topic&rsquo;s trend line</h2>
+        <div className="row" style={{ marginBottom: 'var(--sp-3)' }}>
+          <label htmlFor={`sel-${code}`} className="small">
+            Topic
+          </label>
+          <select id={`sel-${code}`} value={sel} onChange={(e) => setSel(e.target.value)}>
+            {W.topics.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.title}
+              </option>
+            ))}
+          </select>
+          <span className="small muted">
+            mean {fmt(topic.mean_marks_per_year)} marks/yr · {fmt(topic.mean_share * 100)}% of the paper ·{' '}
+            {trendArrow(topic.share_change_first_to_last)} · variance across years {fmt(topic.share_variance, 5)}
+            {topic.single_spike ? ' · one-year spike, not a trend' : ' · consistent across years'}
+          </span>
+        </div>
+        <TrendLine topic={topic} years={years} />
+      </section>
+
+      <section style={{ marginTop: 'var(--sp-7)' }}>
+        <h2>Difficulty distribution per topic</h2>
+        <p className="small muted">
+          Share of each topic&rsquo;s questions in each declared band. A topic that is heavy <em>and</em> deep
+          is worth more preparation than a heavy, shallow one.
+        </p>
+        <DifficultyBars topics={W.topics} />
+      </section>
+
+      <section style={{ marginTop: 'var(--sp-7)' }}>
+        <h2>Full ranking</h2>
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Topic</th>
+                <th className="num">Questions</th>
+                <th className="num">Marks/yr</th>
+                <th className="num">Share</th>
+                <th className="num">Δ first→last</th>
+                <th className="num">Variance</th>
+                <th className="num">Mean band</th>
+                <th className="num">Priority</th>
+              </tr>
+            </thead>
+            <tbody>
+              {W.topics.map((t) => (
+                <tr key={t.id}>
+                  <td>{t.rank}</td>
+                  <td>
+                    <Link to={`/topic/${t.id}`}>{t.title}</Link>
+                  </td>
+                  <td className="num">{t.questions}</td>
+                  <td className="num">{fmt(t.mean_marks_per_year)}</td>
+                  <td className="num">{fmt(t.mean_share * 100)}%</td>
+                  <td className="num">{fmt(t.share_change_first_to_last * 100, 1)}</td>
+                  <td className="num">{fmt(t.share_variance, 4)}</td>
+                  <td className="num">{fmt(t.mean_difficulty, 2)}</td>
+                  <td className="num">{fmt(t.priority, 3)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="grid two" style={{ marginTop: 'var(--sp-4)' }}>
+          <div className="card">
+            <h3 style={{ marginTop: 0 }}>Rising</h3>
+            <ol className="small">
+              {rising.slice(0, 3).map((t) => (
+                <li key={t.id}>
+                  {t.title} — share moved {fmt(t.share_change_first_to_last * 100, 1)} points
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div className="card">
+            <h3 style={{ marginTop: 0 }}>Falling</h3>
+            <ol className="small">
+              {falling.slice(0, 3).map((t) => (
+                <li key={t.id}>
+                  {t.title} — share moved {fmt(t.share_change_first_to_last * 100, 1)} points
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+    </>
   )
 }
 
 export default function Dashboard() {
-  const [tab, setTab] = useState('CS')
-  const hasData = papers.length > 0 && analytics.CS.questionCount + analytics.DA.questionCount > 0
-  const top = useMemo(() => {
-    const pick = (code) =>
-      [...analytics[code].topicSeries]
-        .filter((t) => t.total > 0)
-        .sort((a, b) => b.total - a.total)
-        .slice(0, 10)
-    return { CS: pick('CS'), DA: pick('DA') }
-  }, [])
-
+  const [tab, setTab] = React.useState('CS')
+  const T = TRENDS
   return (
-    <div className="wrap" style={{ paddingTop: 'var(--s5)' }}>
-      <h1>Weightage and trend</h1>
-      <p className="muted">
-        Every figure on this page is computed at build time from <code>data/pyq.json</code>, whose rows each name a source file
-        and page. {papers.length} papers inventoried, {analytics.CS.questionCount + analytics.DA.questionCount} questions tagged.
+    <>
+      <h1>Weightage and trend dashboard</h1>
+      <p className="lede">
+        Every figure here recomputes from <code>data/pyq.json</code>. General Aptitude is excluded
+        throughout, because it belongs to neither syllabus.
       </p>
-
-      {!hasData && (
-        <div className="notice" style={{ marginBottom: 'var(--s5)' }}>
-          <strong>Empty state — no question papers have been read yet.</strong> The 27 uploaded PDFs are not in the workspace, so
-          there are no rows to sum. Rather than publish an estimated chart, the dashboard shows nothing until{' '}
-          <code>data/papers.json</code> and <code>data/pyq.json</code> are populated and the site is rebuilt. The charts below
-          are the real components, driven by the real dataset — they will fill in on the next build.
-        </div>
-      )}
-
-      <div className="row" style={{ marginBottom: 'var(--s4)' }}>
-        {['CS', 'DA', 'Compare'].map((t) => (
-          <button key={t} type="button" className={`btn small ${tab === t ? 'primary' : ''}`} onClick={() => setTab(t)} aria-pressed={tab === t}>
-            {t}
+      <div className="tabs" role="tablist" aria-label="Paper">
+        {['CS', 'DA', 'Compare'].map((k) => (
+          <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>
+            {k === 'Compare' ? 'CS vs DA' : k}
           </button>
         ))}
       </div>
 
-      {tab !== 'Compare' && (
-        <div className="grid two" style={{ alignItems: 'start' }}>
-          <section className="card">
-            <h2>{tab}: marks per section per year</h2>
-            <p className="small muted">Stacked bars; each segment is one syllabus section, heights are marks recorded in that session.</p>
-            <StackedBars code={tab} />
-          </section>
-          <section className="card">
-            <h2>{tab}: per-topic trend</h2>
-            <TrendLine code={tab} />
-          </section>
-          <section className="card" style={{ gridColumn: '1 / -1' }}>
-            <h2>{tab}: top topics by total marks</h2>
-            {top[tab].length ? (
-              <div className="scroll-x">
-                <table className="data">
-                  <thead>
-                    <tr>
-                      <th>#</th>
-                      <th>topic</th>
-                      <th>section</th>
-                      <th>marks</th>
-                      <th>share change</th>
-                      <th>trend</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {top[tab].map((t, i) => (
-                      <tr key={t.id}>
-                        <td>{i + 1}</td>
-                        <td><Link to={`/topic/${t.id}`}>{t.display}</Link></td>
-                        <td className="tiny muted">{t.sectionTitle}</td>
-                        <td>{t.total}</td>
-                        <td>{t.change === null ? '—' : `${t.change > 0 ? '+' : ''}${t.change} pp`}</td>
-                        <td className="tiny">{t.trend}</td>
-                      </tr>
+      {tab === 'Compare' ? (
+        <>
+          <h2>Where the two papers share a subject</h2>
+          <p className="small muted">
+            Only two topic names appear in both syllabi. Everything else is unique to one paper, so a CS
+            topic cannot be revised from DA material or the other way round.
+          </p>
+          <CompareView rows={CONCEPTS.overlap} />
+          <h2 style={{ marginTop: 'var(--sp-7)' }}>Repeated across years</h2>
+          <p className="small muted">
+            A topic is &ldquo;repeated&rdquo; when it carried marks in every year of the corpus. Those are the
+            ones you cannot skip; a topic that appears once is a spike.
+          </p>
+          <div className="grid two">
+            {['CS', 'DA'].map((c) => (
+              <div className="card" key={c}>
+                <h3 style={{ marginTop: 0 }}>
+                  {c} — present in all {CONCEPTS.repeated[c][0]?.of_years} years
+                </h3>
+                <ul className="small">
+                  {CONCEPTS.repeated[c]
+                    .filter((r) => r.years_present === r.of_years)
+                    .map((r) => (
+                      <li key={r.id}>{r.title}</li>
                     ))}
-                  </tbody>
-                </table>
+                </ul>
+                <h3>Appeared in only one year</h3>
+                <ul className="small">
+                  {CONCEPTS.repeated[c]
+                    .filter((r) => r.years_present === 1)
+                    .map((r) => (
+                      <li key={r.id}>{r.title}</li>
+                    ))}
+                </ul>
               </div>
-            ) : (
-              <p className="small muted">No marks recorded for {tab} yet.</p>
-            )}
-          </section>
-        </div>
-      )}
-
-      {tab === 'Compare' && (
-        <div className="grid two" style={{ alignItems: 'start' }}>
-          <section className="card">
-            <h2>Topics with identical official wording in both papers</h2>
-            <p className="small muted">
-              Matched on the verbatim syllabus string, not on a similarity guess. {overlap.length} topic(s) overlap.
-            </p>
-            {overlap.length ? (
-              <table className="data">
-                <thead>
-                  <tr><th>official wording</th><th>CS page</th><th>DA page</th></tr>
-                </thead>
-                <tbody>
-                  {overlap.map((o) => (
-                    <tr key={o.title}>
-                      <td>{o.title}</td>
-                      <td><Link to={`/topic/${o.cs}`}>CS</Link></td>
-                      <td><Link to={`/topic/${o.da}`}>DA</Link></td>
+            ))}
+          </div>
+        </>
+      ) : (
+        <>
+          <h2>Question mix, year by year</h2>
+          <div className="table-wrap">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Year</th>
+                  <th className="num">Questions read</th>
+                  <th className="num">Syllabus</th>
+                  <th className="num">GA</th>
+                  <th className="num">1-mark</th>
+                  <th className="num">2-mark</th>
+                  <th>Types</th>
+                  <th>Bands 1/2/3/4</th>
+                </tr>
+              </thead>
+              <tbody>
+                {T[tab].years.map((y) => {
+                  const m = T[tab].mix[String(y)]
+                  return (
+                    <tr key={y}>
+                      <td>{y}</td>
+                      <td className="num">{m.questions}</td>
+                      <td className="num">{m.syllabus_questions}</td>
+                      <td className="num">{m.ga_questions}</td>
+                      <td className="num">{m.by_marks['1'] || 0}</td>
+                      <td className="num">{m.by_marks['2'] || 0}</td>
+                      <td className="small">
+                        {Object.entries(m.by_type)
+                          .map(([k, v]) => `${k} ${v}`)
+                          .join(' · ')}
+                      </td>
+                      <td className="small">
+                        {[1, 2, 3, 4].map((b) => m.by_difficulty[String(b)] || 0).join(' / ')}
+                      </td>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            ) : (
-              <p className="small">No exact-title overlap between the two revised syllabi.</p>
-            )}
-          </section>
-          <section className="card">
-            <h2>Section share, CS vs DA</h2>
-            <table className="data">
-              <thead>
-                <tr><th>paper</th><th>sections</th><th>topics</th><th>pages complete</th></tr>
-              </thead>
-              <tbody>
-                {syllabus.papers.map((p) => (
-                  <tr key={p.code}>
-                    <td><span className={`chip ${p.code.toLowerCase()}`}>{p.code}</span></td>
-                    <td>{p.section_count}</td>
-                    <td>{p.topic_count}</td>
-                    <td>{coverage.byPaper[p.code]?.complete || 0}</td>
-                  </tr>
-                ))}
+                  )
+                })}
               </tbody>
             </table>
-            <p className="small muted" style={{ marginTop: 'var(--s3)' }}>
-              Marks-level comparison appears once both papers have tagged questions. The two papers share{' '}
-              {overlap.length} verbatim topic title(s) and differ in programming language (C vs Python) and in the weight given
-              to probability, linear algebra and machine learning.
-            </p>
-          </section>
-          <section className="card" style={{ gridColumn: '1 / -1' }}>
-            <h2>Totals, and how they were checked</h2>
-            <table className="data">
-              <thead>
-                <tr><th>paper</th><th>sessions</th><th>questions</th><th>marks recorded</th><th>per-year totals</th></tr>
-              </thead>
-              <tbody>
-                {['CS', 'DA'].map((c) => (
-                  <tr key={c}>
-                    <td>{c}</td>
-                    <td>{analytics[c].years.length}</td>
-                    <td>{analytics[c].questionCount}</td>
-                    <td>{analytics[c].totalMarks}</td>
-                    <td className="tiny">
-                      {Object.entries(analytics[c].marksByYear).map(([y, m]) => `${y}:${m}`).join(' · ') || '—'}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <p className="tiny muted" style={{ marginTop: 'var(--s3)' }}>
-              The build refuses to display a share whose denominator is zero; questions with no printed marks are counted in
-              “questions” but never in “marks”.
-            </p>
-          </section>
-        </div>
+          </div>
+          <PaperPanel code={tab} />
+        </>
       )}
-
-      <section className="card" style={{ marginTop: 'var(--s5)' }}>
-        <h2>Which topics are covered by notes</h2>
-        <p className="small">
-          {coverage.complete} of {coverage.total} topic pages are complete; {coverage.incomplete} are incomplete and{' '}
-          {coverage.missing} have no page. See the <Link to="/coverage">coverage report</Link> for the row-by-row view.
-        </p>
-      </section>
-    </div>
+    </>
   )
 }

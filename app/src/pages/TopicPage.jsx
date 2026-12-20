@@ -1,17 +1,14 @@
-import React, { useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import { content, topicById, STATUS_LABEL, statusChipClass, pyqForTopic, topicSeries, analytics, papers } from '../data/index.js'
-import { Rich, M } from '../components/Math.jsx'
-import Diagram from '../components/diagrams/Diagram.jsx'
-import TopicQuiz from '../components/TopicQuiz.jsx'
+import React from 'react'
+import { useParams, Link } from 'react-router-dom'
+import { byId, topicQuestions, WEIGHT, fmt, trendArrow, BAND_NAMES, BAND_RULE, DIFF_COLOUR } from '../lib/data.js'
+import { TrendLine } from '../components/Charts.jsx'
+import Quiz from '../components/Quiz.jsx'
 
-function Block({ n, title, id, children }) {
+function Block({ n, title, children }) {
   return (
-    <section className="block" id={id} aria-labelledby={`${id}-h`}>
-      <h2 id={`${id}-h`}>
-        <span className="num" aria-hidden="true">
-          {n}
-        </span>
+    <section>
+      <h2>
+        <span className="block-num">{n}</span>
         {title}
       </h2>
       {children}
@@ -19,255 +16,183 @@ function Block({ n, title, id, children }) {
   )
 }
 
-function WeightageBars({ series, code }) {
-  if (!series || !series.series?.length) return null
-  const max = Math.max(1, ...series.series.map((s) => s.marks))
-  return (
-    <div>
-      <div className="row" style={{ alignItems: 'flex-end', gap: 'var(--s2)', height: 120, marginBottom: 'var(--s2)' }}>
-        {series.series.map((s) => (
-          <div key={s.year} style={{ flex: 1, textAlign: 'center' }} title={`${s.year}: ${s.marks} marks`}>
-            <div
-              style={{
-                height: `${(s.marks / max) * 90}px`,
-                minHeight: s.marks ? 4 : 1,
-                background: s.marks ? `var(--${code.toLowerCase()})` : 'var(--line)',
-                borderRadius: '4px 4px 0 0',
-              }}
-            />
-            <div className="tiny muted" style={{ marginTop: 4 }}>
-              {String(s.year).slice(2)}
-            </div>
-          </div>
-        ))}
-      </div>
-      <p className="small muted">
-        Marks from this topic in each session present in the uploads. Total: {series.total} marks. Trend: {series.trend}.
-      </p>
-    </div>
-  )
-}
-
 export default function TopicPage() {
   const { id } = useParams()
-  const topic = topicById.get(id)
-  const doc = content[id]
-  if (!topic) return <NotFoundTopic />
-
-  const pyqs = pyqForTopic(id)
-  const series = topicSeries(topic.paperCode, id)
-  const paper = papers.find((p) => p.paper === topic.paperCode)
-
-  return (
-    <div className="wrap-narrow" style={{ paddingTop: 'var(--s4)' }}>
-      <div className="topic-head">
-        <p className="crumb">
-          <Link to="/">Home</Link> / <Link to={`/${topic.paperCode.toLowerCase()}`}>{topic.paperCode}</Link> /{' '}
-          <Link to={`/subject/${topic.section}`}>{topic.sectionTitle}</Link>
-        </p>
-        <div className="row" style={{ marginBottom: 'var(--s2)' }}>
-          <span className={`chip ${topic.paperCode.toLowerCase()}`}>{topic.paperCode}</span>
-          <span className="chip">{topic.sectionTitle}</span>
-          <span className={`chip ${statusChipClass(topic.status)}`}>{STATUS_LABEL[topic.status]}</span>
-          <span className="chip">{topic.words || 0} words</span>
-        </div>
-        <h1 style={{ marginBottom: 'var(--s2)' }}>{topic.display}</h1>
-        <p className="small muted" style={{ marginBottom: 0 }}>
-          Official syllabus wording: <em>“{topic.title}”</em>
+  const t = byId(id)
+  const [score, setScore] = React.useState({ yes: 0, no: 0 })
+  if (!t) {
+    return (
+      <div className="card">
+        <h1>No such topic</h1>
+        <p>
+          <Link to="/">Back to the syllabus</Link>
         </p>
       </div>
+    )
+  }
+  const w = t.weight
+  const qs = topicQuestions(t.id)
+  const years = WEIGHT[t.paper].years
+  const n = t.note
 
-      {topic.status !== 'complete' && (
-        <div className="notice" style={{ marginBottom: 'var(--s5)' }}>
-          <strong>This page is marked {STATUS_LABEL[topic.status].toLowerCase()}.</strong>{' '}
-          {topic.missingBlocks?.length > 0 && <>Missing blocks: {topic.missingBlocks.join(', ')}. </>}
-          {topic.words > 0 && <>Prose length is {topic.words} words; the required band is 1,500–2,500. </>}
-          It is listed in the <Link to="/coverage">coverage report</Link> and is excluded from published weightage claims.
+  const onScore = (i, ok) => setScore((s) => ({ ...s, [ok ? 'yes' : 'no']: s[ok ? 'yes' : 'no'] + 1 }))
+
+  return (
+    <article>
+      <header className="notes-head">
+        <p className="row" style={{ marginBottom: 'var(--sp-2)' }}>
+          <span className={`pill ${t.paper.toLowerCase()}`}>{t.paper}</span>
+          <span className="pill">Section {t.subjectNo}</span>
+          <span className="pill">{t.subjectTitle}</span>
+          {w && <span className="pill">priority rank {w.rank}</span>}
+        </p>
+        <h1 style={{ marginBottom: 'var(--sp-2)' }}>{t.title}</h1>
+        <p className="lede" style={{ margin: 0 }}>
+          Official syllabus wording: <em>{t.text}</em>
+        </p>
+      </header>
+
+      {!n && (
+        <div className="callout trap">
+          <strong>This topic page is incomplete.</strong> The data analysis for it is finished and shown
+          below, but the written notes for this topic did not meet the 1,500–2,500 word requirement, so the
+          page is marked incomplete in COVERAGE.md rather than published half-written. The past questions,
+          weightage chart and priority rank below are complete and correct.
         </div>
       )}
 
-      {!doc ? (
-        <div className="card">
-          <h2>Notes not written yet</h2>
-          <p>
-            The syllabus names this topic, so it has a stable id and a place in the tree. The notes page has not been written,
-            so nothing is published here rather than a placeholder that pretends to be content.
-          </p>
-          <p className="small muted">
-            See <Link to="/coverage">coverage</Link> for the status of every topic.
-          </p>
-        </div>
-      ) : (
-        <>
-          <Block n="1" title="What this topic is" id="b1">
-            {(doc.whatItIs || []).map((p, i) => (
-              <p key={i}>
-                <Rich text={p} />
-              </p>
-            ))}
-          </Block>
-
-          <Block n="2" title="An everyday analogy" id="b2">
-            <div className="analogy">
-              <h3>{doc.analogy?.title}</h3>
-              <p style={{ marginBottom: 0 }}>
-                <Rich text={doc.analogy?.text} />
-              </p>
-            </div>
-          </Block>
-
-          <Block n="3" title="Diagram" id="b3">
-            <Diagram spec={doc.diagram} />
-          </Block>
-
-          <Block n="4" title="Formal definition and formulas" id="b4">
-            <p>
-              <Rich text={doc.formal?.definition} />
-            </p>
-            {(doc.formal?.formulas || []).map((f, i) => (
-              <div className="formula-card" key={i}>
-                <div className="fname">{f.name}</div>
-                <div className="fbody">
-                  <M tex={f.latex} display />
-                </div>
-                {f.note && (
-                  <div className="fnote">
-                    <Rich text={f.note} />
-                  </div>
-                )}
+      {n && (
+        <div className="notes-body">
+          <Block n="1" title="Why this topic matters">
+            <p>{n.why}</p>
+            <div className="grid three" style={{ margin: 'var(--sp-4) 0' }}>
+              <div className="card kpi">
+                <span className="v">{fmt(w.mean_marks_per_year)}</span>
+                <span className="k">marks a year</span>
               </div>
-            ))}
-          </Block>
-
-          <Block n="5" title="Worked example" id="b5">
-            <div className="card">
-              <p>
-                <strong>Question.</strong> <Rich text={doc.worked?.prompt} />
-              </p>
-              <ol className="steps">
-                {(doc.worked?.steps || []).map((s, i) => (
-                  <li key={i}>
-                    <Rich text={s.text} />
-                    {s.math && (
-                      <div style={{ marginTop: 'var(--s2)' }}>
-                        <M tex={s.math} display />
-                      </div>
-                    )}
-                  </li>
-                ))}
-              </ol>
-              <p style={{ marginBottom: 0 }}>
-                <strong>Answer.</strong> <Rich text={doc.worked?.answer} />
-              </p>
+              <div className="card kpi">
+                <span className="v">{fmt(w.mean_share * 100)}%</span>
+                <span className="k">of the paper</span>
+              </div>
+              <div className="card kpi">
+                <span className="v">#{w.rank}</span>
+                <span className="k">priority on {t.paper}</span>
+              </div>
             </div>
           </Block>
 
-          <Block n="6" title={doc.procedure?.title || 'Step-by-step procedure'} id="b6">
+          <Block n="2" title="What this topic is">
+            <p style={{ whiteSpace: 'pre-wrap' }}>{n.what}</p>
+          </Block>
+
+          <Block n="3" title="An everyday analogy">
+            <p style={{ whiteSpace: 'pre-wrap' }}>{n.analogy}</p>
+          </Block>
+
+          <Block n="4" title="The concept, drawn">
+            <div className="diagram" dangerouslySetInnerHTML={{ __html: n.svg }} />
+          </Block>
+
+          <Block n="5" title="Formal definition and formulas">
+            <p style={{ whiteSpace: 'pre-wrap' }}>{n.definition}</p>
+            {Array.isArray(n.formulas) && n.formulas.length > 0 && (
+              <dl className="formula-card">
+                {n.formulas.map((f, i) => (
+                  <React.Fragment key={i}>
+                    <dt>{f.name}</dt>
+                    <dd>
+                      <span className="expr">{f.expr}</span>
+                      {f.note ? <div className="small muted">{f.note}</div> : null}
+                    </dd>
+                  </React.Fragment>
+                ))}
+              </dl>
+            )}
+          </Block>
+
+          <Block n="6" title="A worked example">
+            <div style={{ whiteSpace: 'pre-wrap' }}>{n.worked}</div>
+          </Block>
+
+          <Block n="7" title="The standard exam question, step by step">
             <ol className="steps">
-              {(doc.procedure?.steps || []).map((s, i) => (
-                <li key={i}>
-                  <Rich text={s} />
-                </li>
+              {(n.procedure || []).map((s, i) => (
+                <li key={i}>{s}</li>
               ))}
             </ol>
           </Block>
 
-          <Block n="7" title="The traps" id="b7">
-            {(doc.traps || []).map((t, i) => (
-              <div className="trap" key={i}>
-                <p style={{ marginBottom: 'var(--s2)' }}>
-                  <strong>{t.trap}</strong>
-                </p>
-                <p className="small" style={{ marginBottom: 'var(--s2)' }}>
-                  <span className="bad-line">How the wrong answer is engineered: </span>
-                  <Rich text={t.engineered} />
-                </p>
-                <p className="small" style={{ marginBottom: 0 }}>
-                  <span className="fix-line">Do this instead: </span>
-                  <Rich text={t.fix} />
-                </p>
+          <Block n="8" title="The traps examiners set">
+            {(n.traps || []).map((tr, i) => (
+              <div className="callout trap" key={i}>
+                <strong>{tr.trap}</strong>
+                <p style={{ margin: 'var(--sp-2) 0 0' }}>{tr.how}</p>
               </div>
             ))}
           </Block>
 
-          <Block n="8" title="Self-test" id="b8">
-            <TopicQuiz quiz={doc.quiz || []} topicTitle={topic.display} />
-          </Block>
-
-          <Block n="9" title="PYQs on this topic and its weightage" id="b9">
-            {pyqs.length === 0 ? (
-              <div className="notice">
-                <p style={{ marginBottom: 'var(--s2)' }}>
-                  <strong>No questions from this topic are recorded in the uploads yet.</strong>
-                </p>
-                <p className="small muted" style={{ marginBottom: 0 }}>
-                  {papers.length === 0
-                    ? 'No question papers have been inventoried, so no PYQ can be linked. Nothing is guessed: the list stays empty until a paper is read and a question on this topic is found.'
-                    : 'The papers inventoried so far contain no question tagged to this topic.'}
-                </p>
-              </div>
-            ) : (
-              <div className="scroll-x card" style={{ padding: 0 }}>
-                <table className="data">
-                  <thead>
-                    <tr>
-                      <th>Year</th>
-                      <th>Session</th>
-                      <th>Q. no.</th>
-                      <th>Type</th>
-                      <th>Marks</th>
-                      <th>Source</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {pyqs.map((q, i) => (
-                      <tr key={i}>
-                        <td>{q.year}</td>
-                        <td>{q.session}</td>
-                        <td>{q.qno}</td>
-                        <td>{q.qtype}</td>
-                        <td>{q.marks ?? 'not printed'}</td>
-                        <td className="tiny">
-                          {q.file}, p.{q.page}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-            <h3 style={{ marginTop: 'var(--s5)' }}>Weightage for this topic</h3>
-            {series && series.total > 0 ? (
-              <WeightageBars series={series} code={topic.paperCode} />
-            ) : (
-              <p className="small muted">
-                The weightage chart appears once questions on this topic are tagged in <code>data/pyq.json</code>. It is
-                computed from those rows only — never from an estimate.
+          <Block n="9" title="Test yourself">
+            <p className="small muted">
+              Pitched at the bands this topic actually carries:{' '}
+              {[1, 2, 3, 4]
+                .filter((b) => (w.difficulty_dist[String(b)] || 0) > 0)
+                .map((b) => `Band ${b} ${Math.round((w.difficulty_dist[String(b)] || 0) * 100)}%`)
+                .join(' · ')}
+            </p>
+            <Quiz items={n.quiz || []} onScore={onScore} />
+            {score.yes + score.no > 0 && (
+              <p className="small">
+                You scored {score.yes} of {score.yes + score.no} on this page&rsquo;s self-test.
               </p>
             )}
           </Block>
-
-          <p className="small muted" style={{ marginTop: 'var(--s6)' }}>
-            Paper context: {paper ? `${paper.paper} ${paper.year} ${paper.session}, ${paper.pages} pages` : 'no paper row for this year yet'}.
-            Original papers are at the{' '}
-            <a href="https://gate2027.iitm.ac.in/exam_papers_and_syllabus" target="_blank" rel="noreferrer">
-              official GATE portal
-            </a>
-            .
-          </p>
-        </>
+        </div>
       )}
-    </div>
-  )
-}
 
-function NotFoundTopic() {
-  return (
-    <div className="wrap-narrow" style={{ paddingTop: 'var(--s6)' }}>
-      <h1>No such topic</h1>
-      <p>
-        That topic id is not in <code>data/syllabus.json</code>. <Link to="/">Back to the syllabus tree</Link>.
-      </p>
-    </div>
+      <Block n="10" title="Past questions and weightage">
+        <p>
+          {qs.length} questions in the corpus are tagged to this topic, {years[0]}–{years[years.length - 1]}.
+          Share of the paper is {fmt(w.mean_share * 100)}% on average, and the trend from {years[0]} to{' '}
+          {years[years.length - 1]} is {trendArrow(w.share_change_first_to_last)}.
+        </p>
+        <h3>Share of the paper, year by year</h3>
+        <TrendLine topic={w} years={years} />
+
+        <h3>Every past question on this topic</h3>
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>Year</th>
+                <th>Session</th>
+                <th>Q</th>
+                <th>Marks</th>
+                <th>Band</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody>
+              {qs.map((q) => (
+                <tr key={q.id}>
+                  <td>{q.year}</td>
+                  <td>{q.session}</td>
+                  <td>{q.qno}</td>
+                  <td>{q.marks ?? '—'}</td>
+                  <td>
+                    <span className={`pill b${q.difficulty}`}>{BAND_NAMES[q.difficulty]}</span>
+                  </td>
+                  <td className="small muted">
+                    {q.file}, page {q.page}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="small muted">
+          Difficulty bands: {[1, 2, 3, 4].map((b) => `${b} = ${BAND_RULE[b]}`).join(' ')}
+        </p>
+      </Block>
+    </article>
   )
 }

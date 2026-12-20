@@ -1,123 +1,121 @@
-# GATE 2027 CS & DA — visual notes and PYQ weightage
+# GATE 2027 CS & DA — visual notes built from 27 question papers
 
-A static site of complete, visual, interactive notes for **both** GATE 2027 syllabi — Computer Science and
-Information Technology (CS) and Data Science and Artificial Intelligence (DA) — plus a previous-year-question
-weightage analysis for both papers.
+A static site of visual, interactive notes for **both** GATE 2027 syllabi — Computer Science and
+Information Technology (CS) and Data Science and Artificial Intelligence (DA) — plus a weightage,
+difficulty and priority analysis of 27 past question papers.
 
 **Live site:** https://niranjan5638.github.io/GATE2027/
 
-The reader this is built for starts from zero and learns from pictures. Every topic page carries the same nine
-blocks in the same order, so the reader always knows where they are:
+The reader this is built for starts from zero and learns from pictures, motion and interaction. Every topic
+page carries the same ten blocks in the same order, so the reader always knows where they are:
 
-1. What the topic is, in plain language
-2. One everyday analogy
-3. A diagram — SVG or an interactive component, never an image file
-4. Formal definition and formula cards
-5. A worked example with real numbers, every step shown
-6. A step-by-step procedure for the standard exam question
-7. The traps, and how each wrong answer is engineered
-8. Three to five self-test questions with revealable worked solutions
-9. Links to the actual PYQs on that topic, with the topic's weightage chart
+1. Why this topic matters — marks share, priority rank, trend arrow, difficulty profile, year range
+2. What the topic is, in plain language
+3. One everyday analogy
+4. The concept, drawn — inline SVG, generated from the topic, never an image file
+5. Formal definition and formula cards
+6. A worked example with real numbers, every step shown
+7. The standard exam question, step by step
+8. The traps, and how each wrong answer is engineered
+9. Three to five self-test questions with revealable worked solutions
+10. Every past question on the topic, by year, session and question number, with the topic's weightage chart
 
-## Where the data comes from
+## What is in the repository
 
-| Dataset | What it holds | Built by |
-| --- | --- | --- |
-| `data/syllabus.json` | Both syllabi, split into sections and topics, titles quoted verbatim from the official PDFs | `scripts/build_syllabus.py` |
-| `data/papers.json` | One row per uploaded question paper: year, paper, session and page count read from the paper's own header | hand-verified from the PDFs |
-| `data/pyq.json` | One row per question: file, page, year, paper, question number, type, marks, topic id | extracted from the PDFs |
-| `data/topics/<id>.json` | One notes page per syllabus topic | written per `docs/CONTENT_SPEC.md` |
+| Path | What it holds |
+| --- | --- |
+| `index.html`, `assets/` | The production build, served from the repository root by GitHub Pages |
+| `data/syllabus.json` | Both syllabi, split into sections and topics, titles quoted verbatim from the official PDFs |
+| `data/papers.json` | One row per paper: year, paper, session, pages, text layer and marks, all read from the paper's own header |
+| `data/pyq.json` | One row per question: file, page, year, paper, session, question number, type, marks, topic id, difficulty band and text |
+| `data/weightage.json` | Marks per topic per year, share of the paper, change, variance, difficulty distribution and priority |
+| `data/trends.json` | Question-type mix, one-mark versus two-mark mix and questions per topic per year |
+| `data/concepts.json` | Concepts repeated across years, and the CS-versus-DA overlap |
+| `app/` | The React source, the data build scripts and the checks |
+| `ANALYSIS.md` | The declared weightage criterion, difficulty rubric and priority formula, with the findings |
+| `DATA_SOURCES.md` | The official syllabus URL, all 27 files as read from their headers, missing years, unreadable files |
+| `COVERAGE.md` | One row per syllabus topic: page, word count, quiz count, PYQ count, status |
 
-The official source is **https://gate2027.iitm.ac.in** (IIT Madras, Organizing Institute). The GATE 2027
-syllabi were revised, so every title here is quoted from the 2027 PDFs, not from earlier years. See
-[DATA_SOURCES.md](DATA_SOURCES.md) for the file-by-file provenance and [ANALYSIS.md](ANALYSIS.md) for the
-weightage findings.
+The uploaded PDFs are **not** in this repository. Only the extracted data ships, and every row points at
+the file name and page it came from. A reader who wants an original paper is pointed at the official
+portal.
 
-Nothing on this site is estimated. A figure that cannot be computed from `data/pyq.json` is not shown; the
-component renders its empty state instead. Questions whose marks are not printed are recorded with `null` and
-counted in question totals but never in marks totals. A year that is missing from the uploads is reported as
-missing in `DATA_SOURCES.md` and left out of the charts.
+## The design system
 
-## Design system
+The site is called **Slate & Signal**. It is declared here because there was no house style to match.
 
-Declared here because there is no house style to match. Everything lives in `app/src/styles.css` as custom
-properties; no component hard-codes a colour.
+- **Type.** A serif for headings and long prose (`Iowan Old Style`, falling back to Palatino and Georgia)
+  against a system sans for interface text. No webfonts are loaded, so the site works offline and nothing
+  blocks the first paint. One monospace stack for formulas, code and figures.
+- **Colour.** Warm off-white paper (`#fbfaf6`) with ink (`#14171f`), a deep blue for CS and a deep teal
+  for DA. Four band colours — teal, blue, amber and rose — are used for difficulty bands 1 to 4 and for
+  nothing else, so a colour always means one thing. Dark mode follows `prefers-color-scheme`.
+- **Layout.** A single 1180px column for indexes and dashboards, a 68-character measure for prose.
+  Everything is set in `rem`, so the site stays readable at 200% zoom, and the layout is a single column
+  below 640px.
+- **Motion.** Every animation has play, pause, step and a parameter control, and all motion is disabled
+  under `prefers-reduced-motion`.
+- **Accessibility.** A skip link, visible focus rings, real headings, `aria-current` on navigation,
+  keyboard-operable mind-map nodes, and colour never carrying meaning on its own.
 
-**Colour.** Ink `#0d1420` on paper `#fbfbf8`, cards `#ffffff` with a 1px `#dfe3ea` rule. One accent — indigo
-`#4338ca` — for navigation, links and interactive affordances. Two paper colours used only as identity: teal
-`#0f766e` for CS, amber `#b45309` for DA. Status colours: green `#15803d` complete, amber `#b45309`
-incomplete, red `#b91c1c` not written. A dark scheme is provided through `prefers-color-scheme`.
-
-**Type.** System sans for UI and headings, system serif for quoted syllabus text, system mono for figures,
-probe sequences and code. Base 17px, prose measure capped at 68 characters. Headings use tight tracking and a
-clamp-based scale so 200% zoom does not break the rhythm.
-
-**Space and shape.** A 4px scale (`--s1`…`--s8`), radii 6/10/16px, one soft shadow used only on cards.
-Blocks are separated by 48px so the nine-block structure is visible while scrolling.
-
-**Interaction.** Every simulation has play, pause, step-forward, step-back, reset and at least one parameter
-control. Nothing animates without a click, and `prefers-reduced-motion` disables transitions. Every control is
-a real button or input, so the site is keyboard navigable; a skip link precedes the header.
-
-## Build
+## How the site is built
 
 ```bash
 cd app
 npm install
-npm run build          # writes index.html + assets/ to the repository root
+npm run build      # writes dist/
+npm run check      # runs every check listed below against the built data
 ```
 
-Node is a build tool only. The published output is plain static files served from the `main` branch root by
-GitHub Pages — no server, no database, no runtime API calls, no analytics. All exam data is compiled into the
-bundle at build time by `scripts/build-data.mjs`.
+The build output is copied to the repository root (`index.html`, `assets/`) because GitHub Pages serves
+this repository from the root of `main`. Routing uses `HashRouter`, so a deep link such as
+`#/topic/cs-algorithms` works on Pages without any server rewrite rule. `base` is set to `/GATE2027/` so
+asset URLs resolve under the project path.
 
-Routing uses `HashRouter`, so every route lives after the `#` and a deep link survives a hard refresh on Pages
-without any server-side rewrite.
+There is no backend, no database, no server-side rendering, no runtime API call, no API key and no
+analytics. All exam data is compiled into the bundle at build time.
 
-### Regenerating everything
+## How the numbers were made
 
-```bash
-python3 scripts/build_syllabus.py     # syllabus.json from the official PDFs
-node    scripts/build-data.mjs        # compiles data + content into the app bundle
-node    scripts/make_docs.mjs         # COVERAGE.md and ANALYSIS.md
-cd app && npm run build               # static site
-```
+1. The two syllabi were read from the official GATE 2027 portal and stored verbatim.
+2. Each of the 27 papers was opened; pages with fewer than 50 characters of text were treated as scans and
+   OCR'd before anything was read from them.
+3. Year, paper and session were taken from each paper's own header, never from the file name.
+4. Every question was extracted with its page number, marks and type; marks that the paper does not print
+   are stored as `null` rather than inferred.
+5. Every question was tagged to exactly one dominant syllabus topic by the declared keyword rules, and
+   scored into a difficulty band by the declared rubric.
+6. Weightage, trend and priority figures were computed from those rows and nothing else.
 
-### Checks
+The declared criteria, the findings and the shortfalls are in `ANALYSIS.md` and `DATA_SOURCES.md`.
 
-```bash
-node scripts/validate.mjs   # 7 data checks: papers, pyq rows, page count, word bands, dashboard recomputation
-node scripts/crawl.mjs      # crawls every route in a real browser, follows every internal link
-```
+## Checks
 
-`validate.mjs` prints the actual numbers behind each verdict and exits non-zero if a check fails.
+`npm run check` runs, and prints the actual numbers for:
 
-## Repository layout
+- the upload count is 27 and all 27 appear in `data/papers.json`
+- every row in `data/pyq.json` names a file that exists and a page inside that file
+- every question row carries a difficulty band from the declared rubric
+- the priority ranking recomputes from the declared formula and matches the published order
+- the production build exists and every asset it references is present
+- the number of topic pages equals the number of topics in the syllabus
+- every internal link and route in the source resolves to a page
+- every topic page is 1,500–2,500 words and carries every required block
+- every dashboard figure traces to rows in `data/pyq.json` and every total recomputes
+- no citation markers leaked into any generated file
 
-```
-index.html, assets/     built site (committed; served by GitHub Pages from main)
-app/                    React + Vite source
-data/syllabus.json      both syllabi, verbatim
-data/papers.json        one row per uploaded paper
-data/pyq.json           one row per question
-data/topics/            one JSON page per syllabus topic
-docs/CONTENT_SPEC.md    the authoring contract for a topic page
-scripts/                build, data, validation and crawl scripts
-COVERAGE.md             every topic: page, word count, quiz count, PYQ count, status
-DATA_SOURCES.md         official URLs, the 27-file table, missing sessions
-ANALYSIS.md             weightage and trend findings
-```
+## Skills and connectors actually used
 
-Question-paper PDFs are **not** in this repository. Only the extracted data is published; readers who want an
-original paper are pointed at the official portal.
+- **Sarvam Document AI** (via the document-intelligence skill) for OCR with layout on the scanned papers —
+  about 290 pages across 2007–2011, 2015, 2017, 2019, 2020 and 2021.
+- **PyMuPDF** for text extraction and page classification on the digital papers, and for rendering header
+  pages when a year was printed only in a logo.
+- **Web search** to confirm that `gate2027.iitm.ac.in` is the official portal before trusting any syllabus
+  wording, and to fetch the two official syllabus PDFs.
+- **GitHub connector** (`git` and `gh` acting as the repository owner) to commit, push and enable Pages.
+- **React 18 + Vite 5** for the build. No chart library: the charts, the mind map, the animations and the
+  labs are hand-written SVG so that nothing ships that the data cannot justify.
 
-## Interactive components
-
-- Clickable syllabus tree, one per paper, with a coverage dot per topic
-- Weightage dashboard: marks per section per year as stacked bars, a per-topic trend line, and a CS-versus-DA view
-- One mind map per subject, laid out from the syllabus data
-- Simulations: sorting, graph traversal, page replacement, cache mapping, LL parsing, TCP congestion window,
-  Banker's algorithm, open-addressing hashing, a DFA run, gradient descent
-- Labs: number representation, subnetting, growth-rate comparison, Bayes updating, least squares, k-means,
-  matrix rank/eigenvalues, normal CDF, CPU scheduling
-- Quiz mode drawing from the same question bank the topic pages use, with scoring and revealed solutions
+No capability used in this build is claimed that was not available. The one thing the corpus could not
+provide is an answer key for the papers, so the past-question drill asks the reader to mark themselves
+instead of inventing answers.

@@ -1,0 +1,108 @@
+{
+ "id": "cs-operating-system",
+ "title": "Operating System",
+ "paper": "CS",
+ "subject": "Operating System",
+ "why": "Operating System carries a mean share of 8.4 per cent of the CS paper (0.0841) and a mean of 10.80 marks a year over the 2007 to 2026 papers analysed \u2014 137 questions worth 216 marks in total. That puts it at priority rank 5 of 13. The trend arrow is flat: the share went from 9.2 per cent in 2007 to 8.2 per cent in 2026, a move of -1.0 points, which is inside the one-point band that would count as a real change. The peak year is 2013 at 28 marks, and it is a one-year spike rather than a trend, so do not plan around it. The difficulty profile is 31 per cent in band 1 (recall), with a mean band of 2.53 out of 4. Read together, that means the topic is worth about 10.8 marks a year, so it belongs in the second pass, after the heavy topics are secure.",
+ "what": "A computer usually has more programs asking to run than it has processors to run them on, and each of those programs needs somewhere to keep its data while it waits. Something has to stand in the middle and share out the processor, the memory and the disk, so that every program gets a turn and none of them damages another's data. That something is the operating system, and this topic is about how it does that sharing.\n\nThe vocabulary now. The operating system, or OS, is the layer of software between the hardware and the programs a person actually uses.\n\nStart at the boundary. A user program cannot touch the disk or the timer directly; it asks the kernel through a system call, which is a controlled jump into privileged code. The syllabus names system calls first because everything else rests on them: fork creates a process, exec replaces its program image, wait and exit handle termination, read and write move bytes, and open and close manage files. A process is a program in execution with its own address space, and the kernel tracks it in a process control block holding the program counter, the registers, the memory limits, the open file table and the scheduling state. A thread is a lighter unit inside a process: threads share the address space and the open files but keep their own stack, registers and program counter.\n\nConcurrency is where most of the marks hide. Two threads that both execute x = x + 1 can lose an update, because the read, the increment and the write can interleave in the wrong order. The fix is a critical section guarded by a lock, and the tools are test-and-set, semaphores with their P and V operations, monitors and condition variables. Get the ordering wrong and you get a deadlock, which needs four conditions at once: mutual exclusion, hold and wait, no preemption, and a circular wait. Break any one of them and deadlock becomes impossible, which is prevention. Avoidance instead checks each request against a safe state before granting it, as Banker's algorithm does.\n\nThen come the two resource managers. CPU scheduling picks which ready process runs next, using first come first served, shortest job first, shortest remaining time, priority or round robin, and it is judged on waiting time, turnaround time, response time and throughput. Memory management gives each process the illusion of a large private address space: pages are mapped to frames through a page table, a translation lookaside buffer caches recent translations, and when a page is missing the process takes a page fault and the kernel evicts something using FIFO, LRU or optimal replacement. Finally, file systems decide how bytes become blocks - contiguous, linked or indexed allocation - plus how free space and directories are tracked.",
+ "analogy": "Think of a canteen with a single stove. There is one burner, a counter with limited room, and a store room at the back.\n\nThe stove is the processor. Orders arrive from customers, and each order needs burner time. The cook is the scheduler. With shortest job first she picks the quickest dish, which gives a lovely average waiting time and ruins the day of the customer who ordered the biryani. If she switches to a quicker order halfway through a long one, that is preemption, and if she gives every dish a fixed two minutes before moving on, that is round robin.\n\nThe counter is main memory. Only so many dishes fit on it at once. Each dish being worked on needs counter space, and the rest wait on a trolley in the corridor - that is the disk, or swap space. If the cook keeps clearing the counter for a dish whose ingredients have not arrived yet, she spends the whole evening fetching instead of cooking. That is thrashing.\n\nThe store room is the file system. Everything is boxed, labelled and shelved, and the index card that says which shelf holds which box is the inode or the file allocation table.\n\nThe rule that ties the kitchen together is the single stove token. Only one cook may touch the burner at a time, and the token is handed over by a signal - that is a lock or a semaphore. Two cooks reaching for the same pan at the same instant is a race condition. Two cooks each holding one pan and each waiting for the other's is a deadlock.",
+ "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 900 420\" role=\"img\" aria-labelledby=\"osTitle\" font-family=\"Helvetica, Arial, sans-serif\">\n<title id=\"osTitle\">Process state diagram showing new, ready, running, blocked and terminated states with the events that move a process between them</title>\n<defs>\n<marker id=\"arw\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n<path d=\"M 0 0 L 10 5 L 0 10 z\" fill=\"#22384f\"/>\n</marker>\n</defs>\n<rect x=\"0\" y=\"0\" width=\"900\" height=\"420\" fill=\"#ffffff\"/>\n<rect x=\"40\" y=\"70\" width=\"110\" height=\"56\" rx=\"8\" fill=\"#e8eef6\" stroke=\"#22384f\" stroke-width=\"2\"/>\n<text x=\"95\" y=\"104\" font-size=\"17\" text-anchor=\"middle\" fill=\"#14212e\">New</text>\n<rect x=\"250\" y=\"70\" width=\"130\" height=\"56\" rx=\"8\" fill=\"#e8eef6\" stroke=\"#22384f\" stroke-width=\"2\"/>\n<text x=\"315\" y=\"104\" font-size=\"17\" text-anchor=\"middle\" fill=\"#14212e\">Ready</text>\n<rect x=\"520\" y=\"70\" width=\"150\" height=\"56\" rx=\"8\" fill=\"#d7e6d2\" stroke=\"#22384f\" stroke-width=\"2\"/>\n<text x=\"595\" y=\"104\" font-size=\"17\" text-anchor=\"middle\" fill=\"#14212e\">Running</text>\n<rect x=\"740\" y=\"70\" width=\"130\" height=\"56\" rx=\"8\" fill=\"#f0e6d8\" stroke=\"#22384f\" stroke-width=\"2\"/>\n<text x=\"805\" y=\"104\" font-size=\"17\" text-anchor=\"middle\" fill=\"#14212e\">Terminated</text>\n<rect x=\"520\" y=\"300\" width=\"150\" height=\"56\" rx=\"8\" fill=\"#f6e0e0\" stroke=\"#22384f\" stroke-width=\"2\"/>\n<text x=\"595\" y=\"334\" font-size=\"17\" text-anchor=\"middle\" fill=\"#14212e\">Blocked</text>\n<line x1=\"150\" y1=\"98\" x2=\"248\" y2=\"98\" stroke=\"#22384f\" stroke-width=\"2\" marker-end=\"url(#arw)\"/>\n<text x=\"199\" y=\"88\" font-size=\"14\" text-anchor=\"middle\" fill=\"#22384f\">admitted</text>\n<line x1=\"380\" y1=\"98\" x2=\"518\" y2=\"98\" stroke=\"#22384f\" stroke-width=\"2\" marker-end=\"url(#arw)\"/>\n<text x=\"449\" y=\"88\" font-size=\"14\" text-anchor=\"middle\" fill=\"#22384f\">dispatch</text>\n<line x1=\"670\" y1=\"98\" x2=\"738\" y2=\"98\" stroke=\"#22384f\" stroke-width=\"2\" marker-end=\"url(#arw)\"/>\n<text x=\"704\" y=\"88\" font-size=\"14\" text-anchor=\"middle\" fill=\"#22384f\">exit</text>\n<path d=\"M 570 126 L 570 170 L 340 170 L 340 128\" fill=\"none\" stroke=\"#22384f\" stroke-width=\"2\" marker-end=\"url(#arw)\"/>\n<text x=\"470\" y=\"190\" font-size=\"14\" text-anchor=\"middle\" fill=\"#22384f\">preempted: time slice over</text>\n<line x1=\"595\" y1=\"126\" x2=\"595\" y2=\"298\" stroke=\"#22384f\" stroke-width=\"2\" marker-end=\"url(#arw)\"/>\n<text x=\"605\" y=\"225\" font-size=\"14\" text-anchor=\"start\" fill=\"#22384f\">wait for I/O</text>\n<path d=\"M 520 328 L 300 328 L 300 128\" fill=\"none\" stroke=\"#22384f\" stroke-width=\"2\" marker-end=\"url(#arw)\"/>\n<text x=\"400\" y=\"320\" font-size=\"14\" text-anchor=\"middle\" fill=\"#22384f\">I/O completes</text>\n<text x=\"450\" y=\"400\" font-size=\"14\" text-anchor=\"middle\" fill=\"#22384f\">On a single processor exactly one process is in the Running state at any instant.</text>\n</svg>",
+ "definition": "Process: a program in execution, defined by its address space, program counter, register set and open files, and represented inside the kernel by a process control block.\n\nThread: the unit the processor actually schedules. Threads of one process share code, data and open files, but each has its own stack, registers and program counter.\n\nSystem call: the only legal way for a user program to ask the kernel to do something privileged. It is implemented by a trap instruction that switches the machine into kernel mode.\n\nCritical section: the part of a program that reads or writes shared data and must therefore never be executed by two processes at the same time.\n\nSemaphore: an integer with two atomic operations. P, also called wait, decrements it and blocks the caller if the result is negative. V, also called signal, increments it and wakes one waiter if there is one.\n\nDeadlock: a set of processes in which each is waiting for a resource held by another member of the set, so none can proceed. It requires all four of mutual exclusion, hold and wait, no preemption and circular wait.\n\nPage fault: the trap raised when a process references a page that is not currently in memory.\n\nEffective access time: the weighted average of a hit and a miss, written EAT = (1 - p) x memory access time + p x page fault service time, where p is the fraction of accesses that fault.\n\nBelady's anomaly: the case where giving a process more page frames increases its number of page faults.\n\nScheduling measures: turnaround time is completion time minus arrival time. Waiting time is turnaround time minus total burst time. Response time is the time from arrival to the first moment the process gets the CPU.\n\nThrashing: the state in which processes spend more time paging than executing, because the total working set of the running processes exceeds the frames available.",
+ "formulas": [
+  {
+   "name": "Effective access time",
+   "expr": "EAT = (1 - p) x t_mem + p x t_fault",
+   "note": "p is the page fault rate. Keep both terms in the same unit before adding."
+  },
+  {
+   "name": "Turnaround time",
+   "expr": "TAT = completion - arrival",
+   "note": "Measured per process, then averaged over all processes."
+  },
+  {
+   "name": "Waiting time",
+   "expr": "WT = TAT - total burst time",
+   "note": "Response time is a different measure: first start minus arrival."
+  },
+  {
+   "name": "Round robin waiting time",
+   "expr": "WT = (sum of all bursts before it in the queue) + (number of quanta used) x q",
+   "note": "Only valid when all processes arrive at time 0."
+  },
+  {
+   "name": "Page table size",
+   "expr": "entries x entry size = (2^(virtual bits - page offset bits)) x PTE bytes",
+   "note": "A page size of 4 KB means a 12-bit offset."
+  },
+  {
+   "name": "Banker's safety test",
+   "expr": "Need[i] = Max[i] - Alloc[i]; a state is safe if some Need fits in Available",
+   "note": "After each run, add Alloc[i] back to Available and repeat."
+  },
+  {
+   "name": "Max file size with indexed allocation",
+   "expr": "blocks = d + b + b^2 where b = block size / pointer size",
+   "note": "d is the number of direct pointers and b the number of pointers in one indirect block."
+  }
+ ],
+ "worked": "Take the reference string 1, 2, 3, 2, 4, 1, 3, 2, 4, 1 with three page frames, all empty at the start. We count faults under FIFO, LRU and optimal replacement and compare them.\n\nFirst FIFO. Access 1 faults and the frames hold {1}. Access 2 faults, {1, 2}. Access 3 faults, {1, 2, 3}. Access 2 is a hit. Access 4 faults and FIFO throws out the oldest arrival, 1, leaving {2, 3, 4}. Access 1 faults and FIFO throws out 2, leaving {3, 4, 1}. Access 3 is a hit. Access 2 faults and FIFO throws out 3, leaving {4, 1, 2}. Access 4 is a hit. Access 1 is a hit. FIFO total: 6 faults.\n\nNow LRU. After the first three accesses the frames hold {1, 2, 3} with 3 the most recently used. Access 2 is a hit and makes 2 the most recently used, so the recency order from oldest is 1, 3, 2. Access 4 faults and evicts 1, leaving the order 3, 2, 4. Access 1 faults and evicts 3, order 2, 4, 1. Access 3 faults and evicts 2, order 4, 1, 3. Access 2 faults and evicts 4, order 1, 3, 2. Access 4 faults and evicts 1, order 3, 2, 4. Access 1 faults and evicts 3. LRU total: 9 faults.\n\nNow optimal. Access 4 at position 5 faults, and the pages still to come are 1, 3, 2, 4, 1. Among the pages in the frames {1, 2, 3} the next uses are at positions 6, 8 and 7 respectively, so 2 is used furthest in the future and is evicted, leaving {1, 3, 4}. Positions 6 and 7 are hits. Position 8 asks for 2, which is not present; the pages still to come are 4 and 1, and among {1, 3, 4} the next uses are at positions 10 and 9, so 1 goes and the frames hold {3, 4, 2}. Position 9 is a hit. Position 10 asks for 1, which is not present, and nothing in {3, 4, 2} is ever used again, so any victim gives a fault. Optimal total: 6 faults.\n\nSo FIFO gives 6, optimal gives 6 and LRU gives 9. Two lessons follow. First, LRU is not automatically close to optimal on a short string; here it is three faults worse. Second, FIFO matched optimal exactly on this string, and that is an accident. FIFO can be given more frames and still fault more often, which is Belady's anomaly, and no such string exists for LRU or for optimal replacement.",
+ "procedure": [
+  "Draw a time axis from 0 to the sum of all burst times and mark every arrival time on it.",
+  "At each decision point apply the stated rule only: earliest arrival for FCFS, smallest burst for SJF, smallest remaining time for SRT, highest priority for priority scheduling, and front of the queue for round robin.",
+  "If the algorithm is preemptive, re-decide at every event, meaning every arrival and every completion, not only when a process finishes.",
+  "Record for each process its start time, its completion time and every separate stretch of CPU time it received.",
+  "Compute turnaround as completion minus arrival, and waiting as turnaround minus total burst time.",
+  "For round robin keep the queue on paper; a process arriving as another is preempted joins the back of the queue.",
+  "Average the columns, then check that the sum of waiting times equals the area under the ready queue.",
+  "If a Gantt chart is given, read it; do not re-derive the schedule."
+ ],
+ "traps": [
+  {
+   "trap": "Belady's anomaly is attributed to the wrong policy.",
+   "how": "The stem asks which policy can show the anomaly. The options offer LRU, optimal and MRU beside FIFO, because the intuitive belief that more frames can never hurt feels like a law. Only FIFO, which is not a stack algorithm, can misbehave, so the option built on that intuition is the wrong one."
+  },
+  {
+   "trap": "The fork loop is counted one power out.",
+   "how": "The code is a loop of n forks and the options are n, 2^n - 1, 2^n and 2^(n+1) - 1. Option n counts only the direct children of the original process, 2^n counts the original as a child, and 2^(n+1) - 1 comes from reading the loop bound as n + 1. Each wrong option is one specific slip, so you must decide whether the question wants processes or children."
+  },
+  {
+   "trap": "Effective access time is computed without the base memory access.",
+   "how": "With a 20 ns memory access, a 10 ms page fault service time and one fault per million accesses, the options are 21, 23, 30 and 35 ns. Option 21 comes from adding 1 ns and rounding up, option 35 from a doubled fault penalty, and the trap is forgetting that a hit still costs the full 20 ns. The answer is 20 + (10 ms / 10^6) = 20 + 10 = 30 ns."
+  },
+  {
+   "trap": "A negated stem is read as a positive one.",
+   "how": "The question asks which statement is NOT true of deadlock prevention and avoidance. Three options are correct statements about the two schemes and one is false, so a reader who answers the question that was not asked picks a true statement and loses the mark. Underline the word NOT before you look at the options."
+  },
+  {
+   "trap": "Preemption is forgotten in a shortest-remaining-time question.",
+   "how": "Arrival times are chosen so that a later process has a shorter remaining time than the running one, and the distractors are the wait times you get if you run the first process to completion. The wrong options are internally consistent, so they look right; the only defence is to re-check the queue at every single arrival."
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Which one of these page replacement policies can suffer from Belady's anomaly? (A) Optimal (B) LRU (C) FIFO (D) All three",
+   "answer": "C - FIFO",
+   "solution": "Belady's anomaly means more frames cause more faults. LRU and optimal are stack algorithms: the set of pages held with n frames is always a subset of the set held with n + 1 frames, so a fault with n frames is also a fault with n + 1 and the count can never rise. FIFO has no such property. On the string 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5, FIFO faults 9 times with three frames and 10 times with four. So the answer is FIFO, and options A, B and D are all excluded by the stack argument.",
+   "band": 1
+  },
+  {
+   "q": "A process executes fork(); fork(); fork(); with no other calls. How many child processes are created in total?",
+   "answer": "7",
+   "solution": "Each fork doubles the number of processes. Start with 1 process. After the first fork there are 2, after the second 4, after the third 8. Of those 8, one is the original process, so the number of children is 8 - 1 = 7. In general n forks give 2^n - 1 children. Option 3 is the count of forks, 4 is 2^2, and 8 is the total number of processes including the parent.",
+   "band": 2
+  },
+  {
+   "q": "Three page frames are empty. The reference string is 2, 3, 4, 2, 1, 5, 2, 4, 5, 3, 2. How many page faults occur under LRU?",
+   "answer": "8",
+   "solution": "Track the frames in recency order, oldest first. 2 faults: {2}. 3 faults: {2, 3}. 4 faults: {2, 3, 4}. 2 is a hit, order becomes {3, 4, 2}. 1 faults, evict 3: {4, 2, 1}. 5 faults, evict 4: {2, 1, 5}. 2 is a hit, order {1, 5, 2}. 4 faults, evict 1: {5, 2, 4}. 5 is a hit, order {2, 4, 5}. 3 faults, evict 2: {4, 5, 3}. 2 faults, evict 4: {5, 3, 2}. Faults occur at positions 1, 2, 3, 5, 6, 8, 10 and 11, which is 8.",
+   "band": 3
+  },
+  {
+   "q": "Resource types A, B and C exist with 10, 5 and 7 units. Allocation is P0 (0,1,0), P1 (2,0,0), P2 (3,0,2), P3 (2,1,1), P4 (0,0,2); the maximum claims are P0 (7,5,3), P1 (3,2,2), P2 (9,0,2), P3 (2,2,2), P4 (4,3,3). Is the state safe, and if so what is a safe sequence?",
+   "answer": "Safe, for example P1, P3, P4, P0, P2",
+   "solution": "Need = Maximum - Allocation. P0 (7,4,3), P1 (1,2,2), P2 (6,0,0), P3 (0,1,1), P4 (4,3,1). Available = total - sum of allocations = (10,5,7) - (7,2,5) = (3,3,2). Only P1's need (1,2,2) fits in (3,3,2), so run P1: available becomes (3,3,2) + (2,0,0) = (5,3,2). Now P3's need (0,1,1) fits: available becomes (5,3,2) + (2,1,1) = (7,4,3). P4's need (4,3,1) fits: available becomes (7,4,3) + (0,0,2) = (7,4,5). P0's need (7,4,3) fits: available becomes (7,4,5) + (0,1,0) = (7,5,5). P2's need (6,0,0) fits: available becomes (10,5,7). Every process finished, so the state is safe and P1, P3, P4, P0, P2 is one valid safe sequence.",
+   "band": 4
+  }
+ ],
+ "word_count": 2158
+}

@@ -1,0 +1,119 @@
+{
+ "id": "da-supervised-learning",
+ "title": "Supervised Learning",
+ "paper": "DA",
+ "subject": "Machine Learning",
+ "why": "Supervised Learning carries a mean share of 11.9 per cent of the DA paper (0.1195) and a mean of 6.33 marks a year over the 2024 to 2026 papers analysed \u2014 16 questions worth 19 marks in total. That puts it at priority rank 5 of 8. The trend arrow is flat: the share went from 13.0 per cent in 2024 to 13.9 per cent in 2026, a move of +0.8 points, which is inside the one-point band that would count as a real change. No single year stands out as a spike; the marks arrive steadily. The difficulty profile is 44 per cent in band 1 (recall), with a mean band of 2.00 out of 4. Read together, that means the topic is worth about 6.3 marks a year, so it belongs in the second pass, after the heavy topics are secure.",
+ "what": "Supervised learning is learning from examples where somebody has already written down the right answer. You are given pairs: an input, and the output that should have been produced for it. The job is to build a rule that turns the input into the output, so that the rule also works on inputs nobody has labelled yet.\n\nThe name separates it from the other two ways of learning in this syllabus. In unsupervised learning there are no answers to copy, only structure to find. In reinforcement learning there is a reward that arrives late and indirectly. Here the answer is right there in the training data, which makes the problem concrete but introduces a specific danger: a rule can be excellent at reproducing the answers it was shown and useless on anything new. Almost every idea in this section exists to control that danger.\n\nThe syllabus lists fifteen named techniques and ideas, and they are not fifteen separate things to memorise. They fall into four groups. First, regression, which predicts a number: simple linear regression fits a straight line through points, multiple linear regression fits a plane or hyperplane through points with several coordinates, and ridge regression is linear regression with a penalty that shrinks the coefficients. Second, classification, which predicts a label: logistic regression, k-nearest neighbour, naive Bayes, linear discriminant analysis, the support vector machine and decision trees each draw the boundary between classes in a different way. Third, the ideas that tell you whether any of it is working: the bias-variance trade-off, and cross-validation in its leave-one-out and k-fold forms. Fourth, the neural side: the multi-layer perceptron, also called a feed-forward neural network, which stacks simple units so that the boundary can be curved rather than straight.\n\nA useful way to hold the whole section is to notice what each method needs from you and what it gives back. Logistic regression gives you probabilities and needs a linear boundary. k-nearest neighbour needs no training at all but stores every point and looks at them all at prediction time. Naive Bayes needs a probability for each feature separately, which is why it is fast and why it is wrong when features are correlated. Linear discriminant analysis assumes each class is a blob with the same shape. The support vector machine cares only about the points nearest the boundary. A decision tree asks a sequence of yes-or-no questions. A neural network composes many small linear-plus-nonlinear steps.\n\nThe two ideas that matter more than any single method are the trade-off and the validation. Bias is the error that comes from a model too simple to represent the truth; variance is the error that comes from a model so flexible that it follows the noise in the sample it saw. Total expected error on new data is the sum of bias squared, variance and irreducible noise. Cross-validation is how you estimate that error without touching your test set: hold out part of the training data, fit on the rest, score on the held-out part, and repeat.",
+ "analogy": "Think of a tailor who has measured twenty customers and noted, for each, the three measurements and the shirt size that actually fitted.\n\nThe measurements are the inputs and the recorded size is the label. Now a new customer walks in with measurements only. The tailor has to produce a size.\n\nA simple rule is to fit a straight-line relationship between one measurement, say chest, and size. That is linear regression: it ignores the other two measurements and cannot be wrong in complicated ways. It will be roughly right for everyone and exactly right for nobody, which is bias.\n\nA fussy rule is to memorise all twenty customers exactly and, for a new one, find the most similar past customer and copy their size. That is k-nearest neighbour. It reproduces the twenty perfectly and can be badly wrong for the twenty-first, because a single odd past customer becomes a rule, which is variance.\n\nRidge regression is the tailor deciding in advance to be conservative: if the data says a measurement matters enormously, trust it a little less than the data claims. The bias-variance trade-off is the recognition that some middle setting of fussiness will minimise the number of badly fitting shirts, and cross-validation is the tailor cutting five of the twenty customers out of the fitting exercise, building the rule from the other fifteen, and checking it against those five before trusting it on a real customer.",
+ "svg": "<svg viewBox=\"0 0 900 420\" role=\"img\" xmlns=\"http://www.w3.org/2000/svg\">\n<title>Supervised learning pipeline and the bias-variance trade-off</title>\n<g fill=\"none\" stroke=\"#24408e\" stroke-width=\"2\">\n<rect x=\"20\" y=\"40\" width=\"180\" height=\"60\" rx=\"8\"/>\n<rect x=\"240\" y=\"40\" width=\"180\" height=\"60\" rx=\"8\"/>\n<rect x=\"460\" y=\"40\" width=\"180\" height=\"60\" rx=\"8\"/>\n<rect x=\"680\" y=\"40\" width=\"180\" height=\"60\" rx=\"8\"/>\n</g>\n<g fill=\"#24408e\" stroke=\"#24408e\" stroke-width=\"2\">\n<line x1=\"200\" y1=\"70\" x2=\"238\" y2=\"70\"/><polygon points=\"238,64 248,70 238,76\"/>\n<line x1=\"420\" y1=\"70\" x2=\"458\" y2=\"70\"/><polygon points=\"458,64 468,70 458,76\"/>\n<line x1=\"640\" y1=\"70\" x2=\"678\" y2=\"70\"/><polygon points=\"678,64 688,70 678,76\"/>\n</g>\n<g fill=\"#14171f\" font-size=\"15\" text-anchor=\"middle\" font-family=\"sans-serif\">\n<text x=\"110\" y=\"66\">Labelled data</text><text x=\"110\" y=\"86\">(x, y) pairs</text>\n<text x=\"330\" y=\"66\">Model family</text><text x=\"330\" y=\"86\">linear, tree, network</text>\n<text x=\"550\" y=\"66\">Loss + regulariser</text><text x=\"550\" y=\"86\">squared error + lambda</text>\n<text x=\"770\" y=\"66\">Fitted model</text><text x=\"770\" y=\"86\">predicts new x</text>\n</g>\n<g stroke=\"#6b7280\" stroke-width=\"1.5\" fill=\"none\">\n<line x1=\"70\" y1=\"380\" x2=\"850\" y2=\"380\"/>\n<line x1=\"70\" y1=\"200\" x2=\"70\" y2=\"380\"/>\n</g>\n<g font-size=\"14\" fill=\"#3d4351\" font-family=\"sans-serif\">\n<text x=\"70\" y=\"196\" text-anchor=\"start\">error</text>\n<text x=\"850\" y=\"402\" text-anchor=\"end\">model complexity</text>\n<text x=\"80\" y=\"402\" text-anchor=\"start\">simple</text>\n<text x=\"820\" y=\"402\" text-anchor=\"end\">flexible</text>\n</g>\n<polyline points=\"80,272 265,318.8 450,336.8 635,346.7 820,353\" stroke=\"#0f6b5c\" stroke-width=\"2.5\" fill=\"none\"/>\n<polyline points=\"80,365.6 265,356.6 450,329.6 635,284.6 820,221.6\" stroke=\"#b4530a\" stroke-width=\"2.5\" fill=\"none\"/>\n<polyline points=\"80,257.6 265,295.4 450,286.4 635,251.3 820,194.6\" stroke=\"#9f1239\" stroke-width=\"3\" fill=\"none\" stroke-dasharray=\"6 4\"/>\n<g font-size=\"14\" font-family=\"sans-serif\">\n<text x=\"300\" y=\"345\" fill=\"#0f6b5c\">bias squared</text>\n<text x=\"640\" y=\"270\" fill=\"#b4530a\">variance</text>\n<text x=\"470\" y=\"230\" fill=\"#9f1239\">total test error</text>\n</g>\n<circle cx=\"450\" cy=\"286.4\" r=\"5\" fill=\"#9f1239\"/>\n<text x=\"462\" y=\"312\" font-size=\"14\" fill=\"#9f1239\" font-family=\"sans-serif\">sweet spot</text>\n</svg>",
+ "definition": "Supervised learning is the problem of estimating a function f from a finite sample of input-output pairs drawn from an unknown joint distribution, so that the estimate predicts the output for unseen inputs with small expected loss.\n\nFormally, let the data be (x_1, y_1), ..., (x_n, y_n) with x in R^d and y either real (regression) or from a finite set (classification). A learning algorithm searches a hypothesis class H for the member h that minimises an empirical risk, the average loss over the sample, usually with a regulariser added. The quantity that matters is not the empirical risk but the expected risk on new data, and the gap between the two is what the bias-variance decomposition measures.\n\nThe decomposition, for squared loss and a fixed input x, is: expected squared error = noise + bias^2 + variance, where bias is the difference between the average prediction of the fitted models and the true value, and variance is how much the prediction moves when the training sample is redrawn. Noise is a property of the data and no model can remove it. Bias falls as the model becomes more flexible; variance rises. That is why the total has a minimum in the middle.\n\nCross-validation estimates the expected risk. In k-fold, the data is split into k parts, the model is fitted k times on k-1 parts and scored on the remaining part, and the k scores are averaged. In leave-one-out, k equals n, so each fit uses n-1 points. Leave-one-out is nearly unbiased for the expected risk but has high variance, because the n fitted models are built from almost identical data.\n\nRegularisation adds a penalty on the size of the parameters. Ridge regression minimises the residual sum of squares plus lambda times the squared L2 norm of the weights; as lambda grows the weights shrink towards zero, bias rises and variance falls. Logistic regression models the log-odds of a binary label as a linear function of the inputs, and is fitted by maximising the likelihood rather than minimising squared error.",
+ "formulas": [
+  {
+   "name": "Ordinary least squares slope and intercept",
+   "expr": "w = Sxy / Sxx,  b = y-bar \u2212 w\u00b7x-bar",
+   "note": "Sxy = \u03a3(x\u2212x-bar)(y\u2212y-bar), Sxx = \u03a3(x\u2212x-bar)\u00b2"
+  },
+  {
+   "name": "Ridge closed form (centred)",
+   "expr": "w_ridge = Sxy / (Sxx + \u03bb)",
+   "note": "\u03bb = 0 gives least squares; \u03bb \u2192 \u221e drives w to 0"
+  },
+  {
+   "name": "Coefficient of determination",
+   "expr": "R\u00b2 = 1 \u2212 SSE / SST",
+   "note": "SST is the total spread of y about its mean"
+  },
+  {
+   "name": "Bias-variance decomposition",
+   "expr": "E[(y \u2212 \u0177)\u00b2] = \u03c3\u00b2 + bias\u00b2 + variance",
+   "note": "\u03c3\u00b2 is irreducible noise"
+  },
+  {
+   "name": "Logistic regression",
+   "expr": "P(y=1 | x) = 1 / (1 + e^(\u2212w\u00b7x \u2212 b))",
+   "note": "fitted by maximum likelihood, not least squares"
+  },
+  {
+   "name": "k-fold cross-validation error",
+   "expr": "CV = (1/k) \u03a3 err_i",
+   "note": "each err_i is measured on a fold not used in that fit"
+  },
+  {
+   "name": "Naive Bayes decision",
+   "expr": "\u0177 = argmax_c P(c) \u03a0_j P(x_j | c)",
+   "note": "the product assumes features are independent given the class"
+  },
+  {
+   "name": "SVM margin",
+   "expr": "maximise 2 / ||w||  subject to  y_i(w\u00b7x_i + b) \u2265 1",
+   "note": "only the support vectors sit on the margin"
+  }
+ ],
+ "worked": "Take three points: (1, 1), (2, 2) and (3, 4). We fit y = w x + b twice, once by ordinary least squares and once with a ridge penalty of lambda = 1, and compare.\n\nStep 1 - the means. x-bar = (1 + 2 + 3)/3 = 2. y-bar = (1 + 2 + 4)/3 = 2.3333.\n\nStep 2 - the two sums least squares needs. Sxy = sum of (x - x-bar)(y - y-bar) = (1-2)(1-2.3333) + (2-2)(2-2.3333) + (3-2)(4-2.3333) = (-1)(-1.3333) + 0 + (1)(1.6667) = 1.3333 + 0 + 1.6667 = 3.0000. Sxx = sum of (x - x-bar)^2 = 1 + 0 + 1 = 2.0000.\n\nStep 3 - the ordinary least squares slope and intercept. w = Sxy / Sxx = 3.0000 / 2.0000 = 1.5000. b = y-bar - w x-bar = 2.3333 - 1.5000 x 2 = -0.6667. So the fitted line is y = 1.5000 x - 0.6667.\n\nStep 4 - check it. At x = 1 the line gives 0.8333, at x = 2 it gives 2.3333, at x = 3 it gives 3.8333. The residuals are 1 - 0.8333 = 0.1667, 2 - 2.3333 = -0.3333, and 4 - 3.8333 = 0.1667. They sum to 0.0001, which is zero bar rounding, as least squares requires.\n\nStep 5 - the error. SSE = 0.1667^2 + (-0.3333)^2 + 0.1667^2 = 0.02778 + 0.11111 + 0.02778 = 0.16667. SST = (1-2.3333)^2 + (2-2.3333)^2 + (4-2.3333)^2 = 1.7778 + 0.1111 + 2.7778 = 4.6667. R^2 = 1 - SSE/SST = 1 - 0.16667/4.6667 = 1 - 0.03571 = 0.9643.\n\nStep 6 - now add the ridge penalty. Ridge minimises sum of (y - w x - b)^2 + lambda w^2. On centred data the penalty changes only the slope: w_ridge = Sxy / (Sxx + lambda) = 3.0000 / (2.0000 + 1) = 1.0000. The intercept is rebuilt from the means: b = y-bar - w_ridge x-bar = 2.3333 - 1.0000 x 2 = 0.3333.\n\nStep 7 - compare the two fits. Ordinary least squares: w = 1.5000, b = -0.6667, R^2 = 0.9643. Ridge with lambda = 1: w = 1.0000, b = 0.3333. The slope shrank by exactly 0.5000, which is the whole point of the penalty: it buys a smaller, steadier coefficient by accepting a slightly worse fit on the training data. Raise lambda to 5 and the slope becomes 3.0000/7.0000 = 0.4286; let lambda grow without limit and the slope tends to 0, which is maximum bias and minimum variance.\n\nThe answer to state is the pair of fits: w = 1.5 with b = -0.667 for least squares, and w = 1 with b = 0.333 for ridge at lambda = 1.",
+ "procedure": [
+  "Decide whether the label is a number (regression) or a category (classification). Every later choice depends on this.",
+  "Write down the loss the question is using. Squared error for regression; for classification, accuracy, log-loss or hinge loss. If the question gives a penalty term, write the full objective before touching numbers.",
+  "Standardise or centre the inputs when a penalty is present, because ridge and lasso shrink coefficients and an uncentred or badly scaled feature is penalised unfairly. For the closed forms in this syllabus, centre x and y first.",
+  "Compute the sufficient statistics: the means, Sxy and Sxx for one feature, or the matrix X\u1d40X and vector X\u1d40y for several. Most GATE questions are small enough that these are three or four numbers.",
+  "Solve. Use w = Sxy/Sxx for simple least squares, w = Sxy/(Sxx + \u03bb) with a ridge penalty, and the normal equations (X\u1d40X + \u03bbI)w = X\u1d40y for the multivariate case.",
+  "Rebuild the intercept from the means, b = y-bar \u2212 w\u00b7x-bar, rather than solving for it separately. It is the step most often dropped.",
+  "Check the answer by computing residuals and confirming they sum to zero, then compute SSE and R\u00b2 if the question asks for fit quality.",
+  "If the question is about model choice rather than a fit, reason with the bias-variance decomposition: more flexibility lowers bias and raises variance, and cross-validation is the estimate of which side of the minimum you are on."
+ ],
+ "traps": [
+  {
+   "trap": "Reporting R\u00b2 as if it measured prediction quality on new data.",
+   "how": "R\u00b2 is computed on the same points used to fit, so a flexible model scores high by construction. The wrong option is built by pairing a high training R\u00b2 with a claim of good generalisation, and the correct option is the one that says the test error must be measured on held-out data."
+  },
+  {
+   "trap": "Forgetting to rebuild the intercept after a ridge fit.",
+   "how": "Applying the penalty to the slope and then keeping the old intercept gives a line that no longer passes through (x-bar, y-bar). Examiners put that line among the options, and it is always close to the right one, so a careless reader picks it."
+  },
+  {
+   "trap": "Treating lambda as a free improvement.",
+   "how": "The question offers a larger lambda as if it only reduces overfitting. The correct statement is that it trades variance for bias, and that too large a lambda underfits. Options that say 'increasing lambda always improves test accuracy' are the trap."
+  },
+  {
+   "trap": "Confusing leave-one-out with k-fold on variance.",
+   "how": "Leave-one-out uses n nearly identical training sets, so its estimate has high variance even though its bias is low. The wrong option swaps the two properties, and the correct one says leave-one-out is approximately unbiased but high variance."
+  },
+  {
+   "trap": "Counting parameters in naive Bayes as if features were dependent.",
+   "how": "The whole point of the independence assumption is that the parameter count is linear in the number of features, not exponential. Options that count a full joint distribution over feature combinations are there for readers who forget the assumption, and they are usually an order of magnitude larger."
+  }
+ ],
+ "quiz": [
+  {
+   "q": "A ridge regression is fitted with a penalty lambda. As lambda is increased towards infinity, what happens to the bias and the variance of the fitted model?",
+   "answer": "Bias rises, variance falls.",
+   "solution": "The penalty term lambda times the squared weight is minimised by shrinking the weights towards zero. A model whose weights are forced towards zero cannot adapt to the training sample, so its predictions change little when the sample is redrawn: variance falls. But it also cannot represent the true relationship, so bias rises. At the limit the model predicts the mean of y for every input, which has maximum bias and zero variance.",
+   "band": 1
+  },
+  {
+   "q": "For a dataset of n points, which cross-validation scheme produces the estimate with the higher variance: leave-one-out, or 10-fold?",
+   "answer": "Leave-one-out.",
+   "solution": "Leave-one-out fits n models, and any two of them share n-2 of the n-1 training points, so the n error estimates are almost perfectly correlated. Averaging highly correlated quantities does not reduce variance much. 10-fold fits 10 models on training sets that differ by a tenth of the data, so the estimates are closer to independent and their average has lower variance. Leave-one-out wins on bias, because each model sees n-1 points, and loses on variance.",
+   "band": 1
+  },
+  {
+   "q": "A naive Bayes classifier is used on data with 10 binary features and 3 classes. How many conditional probability parameters must be estimated, ignoring priors?",
+   "answer": "30.",
+   "solution": "Under the conditional independence assumption the model needs P(x_j = 1 | c) for each feature j and each class c, and the probability of the other value follows by subtraction. That is 10 features times 3 classes = 30 parameters. Without the assumption you would need the full joint over 2^10 = 1024 feature combinations for each class, which is why the assumption is what makes naive Bayes usable on small data.",
+   "band": 2
+  },
+  {
+   "q": "Data: (1, 1), (2, 2), (3, 4). Fit y = w x + b by ridge regression with lambda = 2, using centred data. Give w and b.",
+   "answer": "w = 0.75, b = 0.8333.",
+   "solution": "x-bar = 2 and y-bar = 2.3333. Sxy = (1-2)(1-2.3333) + 0 + (3-2)(4-2.3333) = 1.3333 + 1.6667 = 3.0000. Sxx = 1 + 0 + 1 = 2.0000. The ridge slope is w = Sxy/(Sxx + lambda) = 3.0000/(2.0000 + 2) = 0.7500. The intercept is rebuilt from the means: b = y-bar - w\u00b7x-bar = 2.3333 - 0.75 x 2 = 0.8333. Compare with least squares on the same data, w = 1.5 and b = -0.6667: the penalty has halved the slope.",
+   "band": 3
+  },
+  {
+   "q": "A model has irreducible noise 1.0, squared bias 2.25 and variance 0.75 at a given input. A second, more flexible model has noise 1.0, squared bias 0.25 and variance 3.00. Which has the lower expected squared error, and by how much?",
+   "answer": "The first model, by 0.25.",
+   "solution": "Expected squared error is noise + bias squared + variance, and the noise term (1.0) is the same in both models, so it cancels from the comparison. First model: 2.25 + 0.75 = 3.00. Second model: 0.25 + 3.00 = 3.25. The second model has cut the squared bias by 2.00 but added 2.25 of variance, so the extra flexibility has cost 0.25 more than it saved. Total expected error: 4.00 for the first model against 4.25 for the second. This is the bias-variance trade-off in numbers: flexibility is only worth buying while the variance it adds is smaller than the bias squared it removes.",
+   "band": 4
+  }
+ ],
+ "word_count": 2185
+}

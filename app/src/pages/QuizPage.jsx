@@ -1,163 +1,149 @@
-import React, { useMemo, useState } from 'react'
+import React from 'react'
 import { Link } from 'react-router-dom'
-import { topics, content } from '../data/index.js'
-import { Rich } from '../components/Math.jsx'
+import { NOTES, TOPICS, byId, QUIZ_BANK, BAND_NAMES } from '../lib/data.js'
+import { QuizItem } from '../components/Quiz.jsx'
 
-function buildBank(paper, sectionId) {
-  const bank = []
-  for (const t of topics) {
-    if (paper !== 'ALL' && t.paperCode !== paper) continue
-    if (sectionId !== 'ALL' && t.section !== sectionId) continue
-    const doc = content[t.id]
-    if (!doc?.quiz) continue
-    doc.quiz.forEach((q, i) => bank.push({ ...q, topicId: t.id, topicTitle: t.display, key: `${t.id}-${i}` }))
+function buildBank() {
+  const items = []
+  for (const [id, n] of Object.entries(NOTES)) {
+    if (!n || !Array.isArray(n.quiz)) continue
+    n.quiz.forEach((q, i) => {
+      items.push({ ...q, topic_id: id, topic: n.title, key: `${id}-${i}` })
+    })
   }
-  return bank
-}
-
-function shuffle(arr) {
-  const a = [...arr]
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[a[i], a[j]] = [a[j], a[i]]
-  }
-  return a
+  return items
 }
 
 export default function QuizPage() {
-  const [paper, setPaper] = useState('CS')
-  const [sectionId, setSectionId] = useState('ALL')
-  const [count, setCount] = useState(10)
-  const [run, setRun] = useState(null)
-  const [picked, setPicked] = useState({})
-  const [revealed, setRevealed] = useState({})
+  const bank = React.useMemo(buildBank, [])
+  const [topic, setTopic] = React.useState('all')
+  const [band, setBand] = React.useState('all')
+  const [mode, setMode] = React.useState('notes')
+  const [seed, setSeed] = React.useState(0)
+  const [score, setScore] = React.useState({ yes: 0, no: 0 })
 
-  const sections = useMemo(() => {
-    const set = new Map()
-    topics.filter((t) => paper === 'ALL' || t.paperCode === paper).forEach((t) => set.set(t.section, t.sectionTitle))
-    return [...set.entries()]
-  }, [paper])
+  const filtered = React.useMemo(() => {
+    let list = bank
+    if (topic !== 'all') list = list.filter((q) => q.topic_id === topic)
+    if (band !== 'all') list = list.filter((q) => String(q.band) === band)
+    // deterministic shuffle so a re-render does not reshuffle under the reader
+    const arr = [...list]
+    let s = seed + 7
+    for (let i = arr.length - 1; i > 0; i--) {
+      s = (s * 9301 + 49297) % 233280
+      const j = Math.floor((s / 233280) * (i + 1))
+      ;[arr[i], arr[j]] = [arr[j], arr[i]]
+    }
+    return arr
+  }, [bank, topic, band, seed])
 
-  const bankSize = useMemo(() => buildBank(paper, sectionId).length, [paper, sectionId])
+  const pyqList = React.useMemo(() => {
+    let list = QUIZ_BANK
+    if (topic !== 'all') list = list.filter((q) => q.topic_id === topic)
+    if (band !== 'all') list = list.filter((q) => String(q.difficulty) === band)
+    return list.slice(0, 12)
+  }, [topic, band])
 
-  const start = () => {
-    const bank = buildBank(paper, sectionId)
-    setRun(shuffle(bank).slice(0, Math.min(count, bank.length)))
-    setPicked({})
-    setRevealed({})
-  }
-
-  const score = run ? run.reduce((a, q, i) => a + (picked[i] === q.answer ? 1 : 0), 0) : 0
-  const answered = Object.keys(picked).length
-
+  const topics = TOPICS.filter((t) => t.note)
   return (
-    <div className="wrap-narrow" style={{ paddingTop: 'var(--s5)' }}>
+    <>
       <h1>Quiz mode</h1>
-      <p className="muted">
-        Draws from the self-test bank on every topic page, so the questions you get here are the same ones the notes use — no
-        separate pool to drift out of sync.
+      <p className="lede">
+        {bank.length} self-test questions written for these notes, plus a drill mode that pulls real past
+        questions straight from <code>data/pyq.json</code>. Filter by topic and difficulty band; the score
+        adds up as you go.
       </p>
 
-      <div className="card">
-        <div className="row">
-          <label className="field">
-            paper
-            <select
-              value={paper}
-              onChange={(e) => {
-                setPaper(e.target.value)
-                setSectionId('ALL')
-              }}
-            >
-              <option value="CS">CS</option>
-              <option value="DA">DA</option>
-              <option value="ALL">both</option>
-            </select>
-          </label>
-          <label className="field">
-            section
-            <select value={sectionId} onChange={(e) => setSectionId(e.target.value)}>
-              <option value="ALL">all sections</option>
-              {sections.map(([id, title]) => (
-                <option key={id} value={id}>
-                  {title}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="field">
-            questions
-            <select value={count} onChange={(e) => setCount(+e.target.value)}>
-              {[5, 10, 20, 30].map((n) => (
-                <option key={n} value={n}>{n}</option>
-              ))}
-            </select>
-          </label>
-          <button type="button" className="btn primary" onClick={start} disabled={bankSize === 0} style={{ alignSelf: 'flex-end' }}>
-            Start
-          </button>
-        </div>
-        <p className="tiny muted" style={{ marginTop: 'var(--s3)', marginBottom: 0 }}>
-          {bankSize} question{bankSize === 1 ? '' : 's'} available in this selection.
-          {bankSize === 0 && ' Write topic pages first — the bank is built from them.'}
-        </p>
+      <div className="tabs" role="tablist" aria-label="Quiz mode">
+        <button role="tab" aria-selected={mode === 'notes'} onClick={() => setMode('notes')}>
+          Topic bank ({bank.length})
+        </button>
+        <button role="tab" aria-selected={mode === 'pyq'} onClick={() => setMode('pyq')}>
+          Past-question drill ({QUIZ_BANK.length})
+        </button>
       </div>
 
-      {run && (
-        <div style={{ marginTop: 'var(--s5)' }}>
-          <div className="spread">
-            <h2 style={{ marginBottom: 0 }}>
-              Score {score}/{run.length}
-            </h2>
-            <button type="button" className="btn small" onClick={start}>
-              New set
-            </button>
-          </div>
-          <p className="small muted">{answered} of {run.length} answered.</p>
-
-          {run.map((q, i) => {
-            const choice = picked[i]
-            const done = choice !== undefined
-            return (
-              <div className="quiz-q" key={q.key}>
-                <p style={{ marginBottom: 'var(--s2)' }}>
-                  <strong>Q{i + 1}.</strong> <Rich text={q.q} />
-                </p>
-                <p className="tiny muted" style={{ marginBottom: 'var(--s2)' }}>
-                  from <Link to={`/topic/${q.topicId}`}>{q.topicTitle}</Link>
-                </p>
-                <ul className="opts">
-                  {q.options.map((o, j) => (
-                    <li key={j}>
-                      <button
-                        type="button"
-                        className={!done ? '' : j === q.answer ? 'correct' : j === choice ? 'wrong' : ''}
-                        onClick={() => setPicked((p) => ({ ...p, [i]: j }))}
-                      >
-                        {String.fromCharCode(65 + j)}. <Rich text={o} />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-                <div className="row" style={{ marginTop: 'var(--s3)' }}>
-                  <button type="button" className="btn small" onClick={() => setRevealed((r) => ({ ...r, [i]: !r[i] }))} aria-expanded={!!revealed[i]}>
-                    {revealed[i] ? 'Hide solution' : 'Reveal solution'}
-                  </button>
-                  {done && <span className="tiny muted">{choice === q.answer ? 'Correct' : `Answer is ${String.fromCharCode(65 + q.answer)}`}</span>}
-                </div>
-                {revealed[i] && (
-                  <div className="solution">
-                    <Rich text={q.solution} />
-                  </div>
-                )}
-              </div>
-            )
-          })}
-          <p className="small">
-            Final score: <strong>{score}/{run.length}</strong>. Wrong answers point at the traps section of the linked topic —
-            that is where the distractor was designed.
-          </p>
+      <div className="card" style={{ marginBottom: 'var(--sp-5)' }}>
+        <div className="row">
+          <label htmlFor="qt">Topic</label>
+          <select id="qt" value={topic} onChange={(e) => setTopic(e.target.value)}>
+            <option value="all">All topics</option>
+            {topics.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.paper} · {t.title}
+              </option>
+            ))}
+          </select>
+          <label htmlFor="qb">Band</label>
+          <select id="qb" value={band} onChange={(e) => setBand(e.target.value)}>
+            <option value="all">All bands</option>
+            {[1, 2, 3, 4].map((b) => (
+              <option key={b} value={String(b)}>
+                {BAND_NAMES[b]}
+              </option>
+            ))}
+          </select>
+          <button className="btn" onClick={() => { setSeed((s) => s + 1); setScore({ yes: 0, no: 0 }) }}>
+            Reshuffle
+          </button>
+          <span className="small muted">{filtered.length} questions match</span>
         </div>
+      </div>
+
+      {mode === 'notes' ? (
+        filtered.length === 0 ? (
+          <p className="callout">No self-test questions match that filter yet.</p>
+        ) : (
+          filtered.map((q, i) => (
+            <div key={q.key}>
+              <p className="small muted" style={{ marginBottom: 4 }}>
+                <Link to={`/topic/${q.topic_id}`}>{q.topic}</Link>
+              </p>
+              <QuizItem q={q} i={i} onScore={(_, ok) => setScore((s) => ({ ...s, [ok ? 'yes' : 'no']: s[ok ? 'yes' : 'no'] + 1 }))} />
+            </div>
+          ))
+        )
+      ) : (
+        <>
+          <p className="small muted">
+            These are real questions from the corpus, reproduced from the page named under each one. The
+            corpus does not carry answer keys, so mark yourself honestly.
+          </p>
+          {pyqList.map((q) => (
+            <PyqDrill key={q.id} q={q} />
+          ))}
+        </>
+      )}
+
+      <div className="scorebar" role="status" aria-live="polite">
+        Score: <strong>{score.yes}</strong> correct, <strong>{score.no}</strong> not yet ·{' '}
+        {score.yes + score.no === 0
+          ? 'nothing attempted'
+          : `${Math.round((score.yes / (score.yes + score.no)) * 100)}% of attempted`}
+      </div>
+    </>
+  )
+}
+
+function PyqDrill({ q }) {
+  const [open, setOpen] = React.useState(false)
+  const t = byId(q.topic_id)
+  return (
+    <div className="quiz-item">
+      <p className="small muted" style={{ marginTop: 0 }}>
+        {q.year} · {q.session} · Q{q.qno} · {q.marks} mark{q.marks === 1 ? '' : 's'} ·{' '}
+        <span className={`pill b${q.difficulty}`}>{BAND_NAMES[q.difficulty]}</span>{' '}
+        {t && <Link to={`/topic/${t.id}`}>{t.title}</Link>}
+      </p>
+      <p style={{ whiteSpace: 'pre-wrap' }}>{q.text}</p>
+      <button className="btn" onClick={() => setOpen((o) => !o)}>
+        {open ? 'Hide source' : 'Show source page'}
+      </button>
+      {open && (
+        <p className="small muted">
+          Source: {q.file}, page {q.page}. The original paper is published by the organising institute; see
+          the official portal linked in the footer.
+        </p>
       )}
     </div>
   )

@@ -1,18 +1,14 @@
 {
-  "name": "gate2027-visual-notes",
+  "name": "gate2027-notes",
   "private": true,
   "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "prebuild": "node ../scripts/build-data.mjs",
     "build": "vite build",
-    "preview": "vite preview --port 4173",
-    "check": "node ../scripts/validate.mjs",
-    "crawl": "node ../scripts/crawl.mjs"
+    "preview": "vite preview"
   },
   "dependencies": {
-    "katex": "^0.16.11",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.26.2"

@@ -1,0 +1,118 @@
+{
+ "id": "da-probability-statistics",
+ "title": "Probability and Statistics",
+ "paper": "DA",
+ "subject": "Probability and Statistics",
+ "why": "Probability and Statistics carries a mean share of 23.6 per cent of the DA paper (0.2357) and a mean of 13.33 marks a year over the 2024 to 2026 papers analysed \u2014 33 questions worth 40 marks in total. That puts it at priority rank 1 of 8. The trend arrow is rising: the share went from 21.7 per cent in 2024 to 24.6 per cent in 2026, a move of +2.9 points, which is outside the one-point band that would count as a real change. No single year stands out as a spike; the marks arrive steadily. The difficulty profile is 55 per cent in band 1 (recall), with a mean band of 1.76 out of 4. Read together, that means the topic is worth about 13.3 marks a year, so it belongs in the first pass of revision.",
+ "what": "Some things in life are uncertain: a coin may land heads, a message may arrive late, a medical test may come back wrong. Probability and statistics is the subject that puts numbers on that uncertainty so you can argue about it sensibly instead of guessing. Half of the subject looks forward, asking what you will see if you know how something behaves; the other half looks backward, asking what made the data you have. The forward half gives you random variables, distributions and expectation. The backward half gives you estimation, confidence intervals and hypothesis tests, and it is the reason the syllabus ends with the z-test, the t-test and the chi-squared test. For GATE DA the questions are short and self-contained: a paragraph of setup, then one number to find. The setup nearly always hands you the distribution, the independence, or the conditional structure, and your job is to turn that sentence into something you can evaluate. Very little needs a long derivation; almost everything needs you to read the words \"independent\", \"given that\", \"at least\" and \"exactly\" correctly. The syllabus also carries counting, means and spread, correlation and covariance, and the central limit theorem, so a question can be as small as a z-score or as large as a Bayes network. Practise both sizes.",
+ "analogy": "Picture the sample space as a plot of land, one square metre per equally likely outcome. An event is a field marked out inside that plot, and its probability is the fraction of the whole plot it covers. A probability of 0.25 means the field takes a quarter of the land. Now conditional probability becomes a zoom: when the question says \"given that B happened\", you walk into field B and re-measure everything against B's area instead of the whole plot. The fraction of B that is also A is P(A and B) divided by P(B), which is exactly the conditional probability formula, seen rather than memorised. Bayes' theorem is the same zoom run backwards: you know what share of each field produced a signal, and you want to know which field you are standing in. Independence has a picture too. Two fields are independent when the share of A inside B is the same as the share of A in the whole plot, which is why independence means P(A and B) = P(A)P(B). Mutually exclusive fields simply do not overlap at all, so the area in common is zero. Keep this plot in your head and most one-mark questions stop being formula recall and become area arithmetic. Continuous variables are the same picture with the fields smoothed into a curve, where probability is the area under the curve between two points and a single point has no width, hence no area, hence probability zero.",
+ "svg": "<svg viewBox=\"0 0 900 420\" role=\"img\" font-family=\"Arial, Helvetica, sans-serif\">\n<title>Bayes theorem shown as two branches: prior times likelihood on each branch, then the branch share of the total gives the posterior</title>\n<rect x=\"0\" y=\"0\" width=\"900\" height=\"420\" fill=\"#ffffff\"/>\n<text x=\"25\" y=\"32\" font-size=\"19\" font-weight=\"bold\" fill=\"#111111\">Bayes' theorem: two branches both produce S</text>\n<text x=\"25\" y=\"58\" font-size=\"15\" fill=\"#444444\">prior x likelihood on each branch, then divide by the total</text>\n\n<rect x=\"25\" y=\"78\" width=\"195\" height=\"62\" rx=\"8\" fill=\"#eef3ff\" stroke=\"#3b5bdb\" stroke-width=\"2\"/>\n<text x=\"40\" y=\"104\" font-size=\"16\" fill=\"#111111\">T: disease present</text>\n<text x=\"40\" y=\"128\" font-size=\"16\" fill=\"#111111\">P(T) = 0.40</text>\n\n<rect x=\"25\" y=\"200\" width=\"195\" height=\"62\" rx=\"8\" fill=\"#fff1e8\" stroke=\"#d9480f\" stroke-width=\"2\"/>\n<text x=\"40\" y=\"226\" font-size=\"16\" fill=\"#111111\">T bar: no disease</text>\n<text x=\"40\" y=\"250\" font-size=\"16\" fill=\"#111111\">P(T bar) = 0.60</text>\n\n<rect x=\"255\" y=\"78\" width=\"175\" height=\"62\" rx=\"8\" fill=\"#f4f4f4\" stroke=\"#555555\" stroke-width=\"2\"/>\n<text x=\"268\" y=\"104\" font-size=\"16\" fill=\"#111111\">test says S</text>\n<text x=\"268\" y=\"128\" font-size=\"16\" fill=\"#111111\">P(S|T) = 0.30</text>\n\n<rect x=\"255\" y=\"200\" width=\"175\" height=\"62\" rx=\"8\" fill=\"#f4f4f4\" stroke=\"#555555\" stroke-width=\"2\"/>\n<text x=\"268\" y=\"226\" font-size=\"16\" fill=\"#111111\">test says S</text>\n<text x=\"268\" y=\"250\" font-size=\"16\" fill=\"#111111\">P(S|T bar) = 0.60</text>\n\n<rect x=\"465\" y=\"78\" width=\"195\" height=\"62\" rx=\"8\" fill=\"#eef3ff\" stroke=\"#3b5bdb\" stroke-width=\"2\"/>\n<text x=\"478\" y=\"104\" font-size=\"16\" fill=\"#111111\">0.40 x 0.30</text>\n<text x=\"478\" y=\"128\" font-size=\"16\" fill=\"#111111\">= 0.12</text>\n\n<rect x=\"465\" y=\"200\" width=\"195\" height=\"62\" rx=\"8\" fill=\"#fff1e8\" stroke=\"#d9480f\" stroke-width=\"2\"/>\n<text x=\"478\" y=\"226\" font-size=\"16\" fill=\"#111111\">0.60 x 0.60</text>\n<text x=\"478\" y=\"250\" font-size=\"16\" fill=\"#111111\">= 0.36</text>\n\n<line x1=\"220\" y1=\"109\" x2=\"249\" y2=\"109\" stroke=\"#333333\" stroke-width=\"2\"/>\n<line x1=\"220\" y1=\"231\" x2=\"249\" y2=\"231\" stroke=\"#333333\" stroke-width=\"2\"/>\n<line x1=\"430\" y1=\"109\" x2=\"459\" y2=\"109\" stroke=\"#333333\" stroke-width=\"2\"/>\n<line x1=\"430\" y1=\"231\" x2=\"459\" y2=\"231\" stroke=\"#333333\" stroke-width=\"2\"/>\n<line x1=\"660\" y1=\"109\" x2=\"696\" y2=\"130\" stroke=\"#333333\" stroke-width=\"2\"/>\n<line x1=\"660\" y1=\"231\" x2=\"696\" y2=\"205\" stroke=\"#333333\" stroke-width=\"2\"/>\n<polygon points=\"696,130 686,128 689,136\" fill=\"#333333\"/>\n<polygon points=\"696,205 686,199 688,208\" fill=\"#333333\"/>\n\n<rect x=\"700\" y=\"90\" width=\"180\" height=\"150\" rx=\"8\" fill=\"#f0fff4\" stroke=\"#2f9e44\" stroke-width=\"2\"/>\n<text x=\"714\" y=\"120\" font-size=\"16\" fill=\"#111111\">P(S) = 0.12 + 0.36</text>\n<text x=\"714\" y=\"144\" font-size=\"16\" fill=\"#111111\">= 0.48</text>\n<text x=\"714\" y=\"180\" font-size=\"16\" fill=\"#111111\">P(T|S) = 0.12/0.48</text>\n<text x=\"714\" y=\"212\" font-size=\"18\" font-weight=\"bold\" fill=\"#2f9e44\">= 0.25</text>\n\n<line x1=\"25\" y1=\"300\" x2=\"880\" y2=\"300\" stroke=\"#bbbbbb\" stroke-width=\"1\"/>\n<text x=\"25\" y=\"330\" font-size=\"16\" fill=\"#111111\">Posterior = the share of S that came down the T branch: 0.12 out of 0.48.</text>\n<text x=\"25\" y=\"362\" font-size=\"16\" fill=\"#111111\">The total on the bottom, 0.48, is the denominator in every Bayes question.</text>\n<text x=\"25\" y=\"394\" font-size=\"16\" fill=\"#111111\">Check: the prior was 0.40 and the posterior is 0.25, so S pushed T down, as expected.</text>\n</svg>",
+ "definition": "Here are the objects you must be able to name and use without stopping to think. The sample space S is the set of all outcomes of an experiment; an event is a subset of S. The probability axioms say P(S) = 1, P(A) is never negative, and for a collection of pairwise disjoint events the probabilities add. Two events are mutually exclusive when they cannot both happen, so P(A and B) = 0. They are independent when P(A and B) = P(A)P(B). Independence is about multiplication and exclusivity is about emptiness, and no two events with non-zero probability can be both. Joint probability P(A and B) is the chance that both happen; marginal probability P(A) is the chance of A with B ignored, obtained by summing the joint over every value of B; conditional probability P(A|B) = P(A and B)/P(B) is the chance of A after B is known. Bayes' theorem reverses the direction: P(A|B) = P(B|A)P(A)/P(B). A random variable turns an outcome into a number. A discrete random variable has a probability mass function p(x) = P(X = x), and the masses sum to one. A continuous random variable has a density f(x), where probability is the area under the curve and any single point has probability zero. The cumulative distribution function F(x) = P(X at most x) serves both kinds, is non-decreasing, runs from 0 to 1, and for a continuous variable is the integral of the density. Expectation E[X] is the probability-weighted average, variance Var(X) = E[X squared] minus the square of E[X] measures spread, covariance measures how two variables move together, and correlation rescales covariance to lie between minus one and one. Conditional expectation E[X|Y] is itself a random variable, a function of Y, and the tower rule E[E[X|Y]] = E[X] always holds. Learn the named distributions cold: uniform, Bernoulli, binomial, Poisson, exponential, normal, standard normal, t and chi-squared, each with its mean and variance. The central limit theorem says averages of many independent variables are approximately normal, which is why the z-test, t-test and chi-squared test work, and why a confidence interval is an estimate plus or minus a multiple of a standard error.",
+ "formulas": [
+  {
+   "name": "Conditional probability",
+   "expr": "P(A | B) = P(A \u2229 B) / P(B),  P(B) > 0",
+   "note": "The definition that everything else in the topic is built from."
+  },
+  {
+   "name": "Bayes' theorem",
+   "expr": "P(A | B) = P(B | A) P(A) / P(B)",
+   "note": "Reverses the conditioning; the denominator is the total probability of B."
+  },
+  {
+   "name": "Total probability",
+   "expr": "P(B) = P(B|A)P(A) + P(B|A\u1d9c)P(A\u1d9c)",
+   "note": "Split into disjoint cases, add the products."
+  },
+  {
+   "name": "Expectation and variance",
+   "expr": "E[X] = \u03a3 x p(x);  Var(X) = E[X\u00b2] \u2212 (E[X])\u00b2",
+   "note": "For a density replace the sum with an integral over the support."
+  },
+  {
+   "name": "Linear transformation",
+   "expr": "E[aX + b] = aE[X] + b;  Var(aX + b) = a\u00b2 Var(X)",
+   "note": "The constant shifts the mean but never changes the spread."
+  },
+  {
+   "name": "Binomial",
+   "expr": "P(X = k) = C(n,k) p\u1d4f (1\u2212p)\u207f\u207b\u1d4f;  mean np, variance np(1\u2212p)",
+   "note": "A sum of n independent Bernoulli trials."
+  },
+  {
+   "name": "Exponential memorylessness",
+   "expr": "P(X > s + t | X > s) = P(X > t) = e^(\u2212\u03bbt)",
+   "note": "The past is irrelevant; this is the 2026 conditional-probability question."
+  },
+  {
+   "name": "Confidence interval",
+   "expr": "estimate \u00b1 z (\u03c3 / \u221an)",
+   "note": "z for known \u03c3 or large n, t for small n with unknown \u03c3."
+  }
+ ],
+ "worked": "The standard shape of a hard-looking probability question is this: you are told probabilities in one direction and asked for the other. Here is one from the 2024 paper. Events T and S satisfy P(T bar) = 0.6, P(S|T) = 0.3 and P(S|T bar) = 0.6. Find P(T|S).\n\nStep 1. Turn the complement into what you need. P(T) = 1 minus P(T bar) = 1 minus 0.6 = 0.4. Write 0.4 on your rough sheet before anything else; using 0.6 in its place is the most common slip in this question.\n\nStep 2. Split S into the only two ways it can happen. T and T bar are disjoint and cover everything, so S = (S and T) together with (S and T bar). Therefore P(S) = P(S and T) + P(S and T bar).\n\nStep 3. Use the definition of conditional probability backwards on each piece. P(S and T) = P(S|T) times P(T) = 0.3 times 0.4 = 0.12. And P(S and T bar) = P(S|T bar) times P(T bar) = 0.6 times 0.6 = 0.36.\n\nStep 4. Add. P(S) = 0.12 + 0.36 = 0.48. This is the total probability of S and it is the denominator of every Bayes question you will meet.\n\nStep 5. Apply Bayes. P(T|S) = P(S|T)P(T)/P(S) = 0.12 divided by 0.48 = 0.25.\n\nAnswer: 0.25, or one quarter.\n\nNow check it, because checks catch almost every error in this topic. Before the test, T had probability 0.4. The signal S is more likely when T is absent (0.6) than when T is present (0.3), so learning that S happened should push T down. The answer 0.25 is below 0.4, which agrees. Had you written 0.36/0.48 = 0.75 you would have inverted the ratio and pushed T up, which the logic of the question forbids. The deeper lesson is that the two products 0.12 and 0.36 are the entire problem: the posterior is simply the share of S that arrived down the T branch. If you can draw the two-branch tree and fill in the products, the division is automatic. That tree is the diagram above, and it is worth drawing by hand for every Bayes question until it is automatic, including the medical-test and box-of-balls variants that have both appeared.",
+ "procedure": [
+  "Write down the sample space and give every event in the question a letter, including its complement. Half the lost marks in this topic come from computing the probability of an event nobody asked about.",
+  "Underline the connective words and translate them into symbols before doing arithmetic: \"and\" is an intersection, \"or\" is a union, \"given\" is a conditional, \"at least one\" is one minus \"none\", and \"exactly\" forbids any extra successes.",
+  "Decide whether you may multiply. If the question says the tosses, draws or variables are independent you may write P(A and B) = P(A)P(B); if it says mutually exclusive then P(A and B) = 0 and you must add the parts instead of multiplying them.",
+  "If the question runs one way and asks for the other, for example giving P(S|T) and wanting P(T|S), draw the two-branch tree, fill in prior times likelihood on each branch, add the two products to get the denominator, then divide the branch you want by that total.",
+  "For a random variable, write its mean and variance from the named distribution if you recognise it, and from the definition if you do not. For a linear transformation use E[aX + b] = aE[X] + b and Var(aX + b) = a squared times Var(X), and remember that variances add only when the variables are independent.",
+  "For a continuous variable, either integrate the density to get the CDF or differentiate the CDF to get the density, then express every requested probability as F(b) minus F(a). Keep the support limits in the integral and never integrate beyond them.",
+  "Check the final number against two things: a probability must lie between 0 and 1, and a conditional probability must move in the direction the evidence supports relative to the prior. If either check fails, look for an inverted ratio before you look for an arithmetic error."
+ ],
+ "traps": [
+  {
+   "trap": "Independence confused with mutual exclusivity.",
+   "how": "The stem gives two events with P(A) = 0.4, P(B) = 0.5 and P(A and B) = 0, then asks whether they are independent. The options include \"yes, because the intersection is empty\" and \"yes, since 0.4 times 0.5 equals 0.2\", with 0.2 planted as a candidate value for P(A and B). You have to notice that 0 is not 0.2, so the two events are dependent, and two events with non-zero probabilities cannot be both exclusive and independent."
+  },
+  {
+   "trap": "The complement of the prior is silently dropped in Bayes questions.",
+   "how": "The stem says P(T bar) = 0.6 and expects you to compute P(T) = 0.4 yourself. The wrong option is built by using 0.6 where 0.4 belongs, giving 0.36 divided by 0.48 = 0.75, which sits in the option list right next to the correct 0.25. Both numbers are plausible-looking, so only the direction check separates them."
+  },
+  {
+   "trap": "\"At least one\" is treated as a single named outcome.",
+   "how": "With three fair coins, P(at least one head) is 7/8 = 1 minus (1/2) cubed. The distractors are 1/8, the chance of one specified toss being a head, and 3/8, the chance of exactly one head. Each of these is a real probability of a different event, which is exactly why they feel right under time pressure."
+  },
+  {
+   "trap": "A density value is used as if it were a probability.",
+   "how": "For a continuous variable the options include f(x) evaluated at a point, or the density integrated over the wrong limits. On a piecewise CDF question the trap is to differentiate one piece and forget that the result must integrate to one over the stated support, or to answer P(X = 3) as the density at 3 instead of zero. Always ask whether the object you computed is an area."
+  },
+  {
+   "trap": "Variances added for variables that are not independent.",
+   "how": "For Var(2X minus 1)Y with X Bernoulli and Y normal, the correct route uses independence to write the variance of the product in terms of the moments, while the planted option simply adds the two variances. Variances add only under independence and only for sums, so the option built by adding is always available and always wrong here."
+  }
+ ],
+ "quiz": [
+  {
+   "q": "A Poisson random variable has parameter lambda. State its mean and variance, and say whether they are equal.",
+   "answer": "Both are lambda, so they are equal.",
+   "solution": "The mass function is p(k) = e to the power minus lambda, times lambda to the k, over k factorial, for k = 0, 1, 2 and so on. Summing k p(k) over all k gives E[X] = lambda. Summing k squared p(k) gives E[X squared] = lambda squared + lambda. Then Var(X) = E[X squared] minus the square of E[X] = (lambda squared + lambda) minus lambda squared = lambda. So the mean and the variance are the same number, which is the statement tested in the 2024 paper alongside the standard normal having mean 0 and variance 1.",
+   "band": 1
+  },
+  {
+   "q": "Three fair coins are tossed independently. T is the event that two or more tosses are heads, and S is the event that two or more tosses are tails. What is P(T and S)?",
+   "answer": "0",
+   "solution": "There are 8 equally likely outcomes. T contains HHT, HTH, THH and HHH. S contains TTH, THT, HTT and TTT. No outcome appears in both lists, because you cannot have two or more heads and two or more tails in three tosses. The intersection is empty, so P(T and S) = 0 divided by 8 = 0. Note that P(T) = P(S) = 4/8 = 0.5, and 0.5 times 0.5 = 0.25 is not the answer, which shows the two events are mutually exclusive but not independent.",
+   "band": 1
+  },
+  {
+   "q": "Incomes of data scientists have mean 96000, standard deviation 21000, minimum 46000 and maximum 170000. What is the z-score of an income of 106000?",
+   "answer": "0.48",
+   "solution": "The z-score is (x minus mean) divided by standard deviation = (106000 minus 96000) divided by 21000 = 10000 divided by 21000 = 0.47619, which rounds to 0.48. The minimum and maximum are given as distractors, since min-max normalisation is a different transformation: that would give (106000 minus 46000) divided by (170000 minus 46000) = 60000/124000 = 0.484. Both land near 0.48 here, so read which normalisation the question names.",
+   "band": 1
+  },
+  {
+   "q": "X is exponential with rate lambda and 5E[X] = Var(X). Find lambda.",
+   "answer": "lambda = 0.2",
+   "solution": "For an exponential variable E[X] = 1/lambda and Var(X) = 1/lambda squared. Substituting: 5 times (1/lambda) = 1/lambda squared. Multiply both sides by lambda squared: 5 lambda = 1, so lambda = 1/5 = 0.2. A quick check: with lambda = 0.2 the mean is 5 and the variance is 25, and 5 times 5 = 25. If you had inverted the mean and variance formulas you would land on lambda = 5, which is the planted distractor.",
+   "band": 2
+  },
+  {
+   "q": "The joint density of X and Y is f(x, y) = 2xy for 0 < x < 2 and 0 < y < x, and zero elsewhere. Find E[Y given X = 1.5].",
+   "answer": "1",
+   "solution": "First find the marginal of X by integrating out y: f_X(x) = integral from 0 to x of 2xy dy = 2x times x squared over 2 = x cubed, for 0 < x < 2. Then the conditional density is f(y|x) = f(x,y)/f_X(x) = 2xy divided by x cubed = 2y/x squared, for 0 < y < x. Its mean is the integral from 0 to x of y times 2y/x squared dy = (2/x squared) times (x cubed/3) = 2x/3. Put x = 1.5: E[Y|X = 1.5] = 2 times 1.5 divided by 3 = 1.0. The neat linear answer, 2x/3, is a good sign you are right, since a linear conditional mean is what the uniform-slice structure of this density produces.",
+   "band": 3
+  }
+ ],
+ "word_count": 2011
+}

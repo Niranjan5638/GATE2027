@@ -1,0 +1,102 @@
+{
+ "id": "cs-databases",
+ "title": "Databases",
+ "paper": "CS",
+ "subject": "Databases",
+ "why": "Databases carries a mean share of 8.0 per cent of the CS paper (0.0795) and a mean of 10.35 marks a year over the 2007 to 2026 papers analysed \u2014 123 questions worth 207 marks in total. That puts it at priority rank 6 of 13. The trend arrow is flat: the share went from 7.7 per cent in 2007 to 7.1 per cent in 2026, a move of -0.6 points, which is inside the one-point band that would count as a real change. The peak year is 2013 at 26 marks, and it is a one-year spike rather than a trend, so do not plan around it. The difficulty profile is spread evenly across the four bands, with a mean band of 2.58 out of 4. Read together, that means the topic is worth about 10.3 marks a year, so it belongs in the second pass, after the heavy topics are secure.",
+ "what": "A database is a place where a large amount of related information is kept so that many people can look at it and change it at the same time without getting in each other's way. The difficult part is not storing the information but keeping it correct when two people try to change the same thing at the same moment.\n\nThe vocabulary now. A relational database stores information in tables called relations, where each row is one record and each column is one attribute with a fixed type. The description of the tables, columns and types is the schema; the rows are the instance.\n\nThree ideas carry most of the marks.\n\nThe first is keys and dependencies. A superkey is any set of attributes whose values are unique across the table. A candidate key is a minimal superkey, a primary key is the one you nominate, and a foreign key must match a key in another table. A functional dependency, written X to Y, says that whenever two rows agree on X they must agree on Y. From a set of such dependencies you compute closures to find every candidate key, and you then test the table against the normal forms. First normal form forbids repeating groups inside a cell. Second normal form forbids a non-prime attribute depending on only part of a candidate key. Third normal form forbids a non-prime attribute depending on a non-key. Boyce-Codd normal form is stricter still and allows no exception at all: every dependency must start from a superkey. Normalisation is the process of splitting a table until the required form holds, and every split must be lossless.\n\nThe second is querying. Relational algebra gives you selection, projection, rename, union, set difference, Cartesian product and the joins,. Natural join matches on every common attribute name. SQL then adds grouping with GROUP BY, filtering of groups with HAVING, NULL handling with three-valued logic, and nested queries with IN, EXISTS and the comparison operators.\n\nThe third is storage and concurrency. An index is a separate structure that lets the engine find rows without scanning the table; a B+ tree is the standard one because every path is the same length and the leaves are chained, so range queries are cheap. Above that sits the transaction, which must be atomic, consistent, isolated and durable. Isolation is enforced by a concurrency control protocol, either two-phase locking, where a transaction takes all its locks before releasing any, or timestamp ordering, where conflicting operations are ordered by timestamp and one transaction is rolled back. A schedule is conflict serializable if its precedence graph has no cycle, and that graph is the single most examined object in this topic.",
+ "analogy": "Think of a school office that keeps student records in a set of hardbound registers.\n\nEach register is a table. It has fixed columns printed on the page - roll number, name, class, guardian - and each student is one written line. That is a row in a relation. The printed headings are the schema, and the lines are the data.\n\nThe roll number is the key: two students can share a name but not a roll number, and no column can be dropped from it.\n\nNow the problem that normalisation solves. Suppose the class teacher's name is written in the guardian column of every row. Change the teacher and you must edit sixty lines, and if you miss one the register now contradicts itself. The fix is to keep a second register of classes and teachers and write only the class code in the first. That is a decomposition, and it is lossless because the class code still links the two registers.\n\nThe index is the alphabetical name list pinned inside the front cover: it does not hold the records, only where each record sits, which is why looking a student up by name is fast and why every insert has to update the list as well as the page.\n\nThe transaction rule is the counter rule. A clerk who is correcting a line must finish the whole correction before anyone else may read that page, and if she is called away the correction is undone rather than left half written. Two clerks each holding one register and each waiting for the other's is a deadlock.",
+ "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 900 420\" role=\"img\" aria-labelledby=\"dbTitle\" font-family=\"Helvetica, Arial, sans-serif\">\n<title id=\"dbTitle\">An order-4 B+ tree with root key 50, internal nodes 30 and 70, four leaf nodes, and the leaf chain used for range queries</title>\n<defs>\n<marker id=\"dbArw\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n<path d=\"M 0 0 L 10 5 L 0 10 z\" fill=\"#22384f\"/>\n</marker>\n</defs>\n<rect x=\"0\" y=\"0\" width=\"900\" height=\"420\" fill=\"#ffffff\"/>\n<text x=\"450\" y=\"30\" font-size=\"15\" text-anchor=\"middle\" fill=\"#22384f\">root: 1 key, 2 children</text>\n<rect x=\"400\" y=\"40\" width=\"100\" height=\"48\" rx=\"6\" fill=\"#d7e6d2\" stroke=\"#22384f\" stroke-width=\"2\"/>\n<text x=\"450\" y=\"71\" font-size=\"17\" text-anchor=\"middle\" fill=\"#14212e\">50</text>\n<rect x=\"180\" y=\"150\" width=\"100\" height=\"48\" rx=\"6\" fill=\"#e8eef6\" stroke=\"#22384f\" stroke-width=\"2\"/>\n<text x=\"230\" y=\"181\" font-size=\"17\" text-anchor=\"middle\" fill=\"#14212e\">30</text>\n<rect x=\"630\" y=\"150\" width=\"100\" height=\"48\" rx=\"6\" fill=\"#e8eef6\" stroke=\"#22384f\" stroke-width=\"2\"/>\n<text x=\"680\" y=\"181\" font-size=\"17\" text-anchor=\"middle\" fill=\"#14212e\">70</text>\n<text x=\"40\" y=\"176\" font-size=\"14\" text-anchor=\"start\" fill=\"#22384f\">internal: keys only</text>\n<text x=\"750\" y=\"176\" font-size=\"14\" text-anchor=\"start\" fill=\"#22384f\">internal: keys only</text>\n<rect x=\"60\" y=\"290\" width=\"130\" height=\"48\" rx=\"6\" fill=\"#f6efdf\" stroke=\"#22384f\" stroke-width=\"2\"/>\n<text x=\"125\" y=\"321\" font-size=\"16\" text-anchor=\"middle\" fill=\"#14212e\">10, 20</text>\n<rect x=\"250\" y=\"290\" width=\"130\" height=\"48\" rx=\"6\" fill=\"#f6efdf\" stroke=\"#22384f\" stroke-width=\"2\"/>\n<text x=\"315\" y=\"321\" font-size=\"16\" text-anchor=\"middle\" fill=\"#14212e\">30, 40</text>\n<rect x=\"520\" y=\"290\" width=\"130\" height=\"48\" rx=\"6\" fill=\"#f6efdf\" stroke=\"#22384f\" stroke-width=\"2\"/>\n<text x=\"585\" y=\"321\" font-size=\"16\" text-anchor=\"middle\" fill=\"#14212e\">50, 60</text>\n<rect x=\"710\" y=\"290\" width=\"130\" height=\"48\" rx=\"6\" fill=\"#f6efdf\" stroke=\"#22384f\" stroke-width=\"2\"/>\n<text x=\"775\" y=\"321\" font-size=\"16\" text-anchor=\"middle\" fill=\"#14212e\">70, 80</text>\n<line x1=\"440\" y1=\"88\" x2=\"232\" y2=\"148\" stroke=\"#22384f\" stroke-width=\"2\" marker-end=\"url(#dbArw)\"/>\n<line x1=\"460\" y1=\"88\" x2=\"678\" y2=\"148\" stroke=\"#22384f\" stroke-width=\"2\" marker-end=\"url(#dbArw)\"/>\n<line x1=\"215\" y1=\"198\" x2=\"127\" y2=\"288\" stroke=\"#22384f\" stroke-width=\"2\" marker-end=\"url(#dbArw)\"/>\n<line x1=\"245\" y1=\"198\" x2=\"313\" y2=\"288\" stroke=\"#22384f\" stroke-width=\"2\" marker-end=\"url(#dbArw)\"/>\n<line x1=\"665\" y1=\"198\" x2=\"587\" y2=\"288\" stroke=\"#22384f\" stroke-width=\"2\" marker-end=\"url(#dbArw)\"/>\n<line x1=\"695\" y1=\"198\" x2=\"773\" y2=\"288\" stroke=\"#22384f\" stroke-width=\"2\" marker-end=\"url(#dbArw)\"/>\n<line x1=\"190\" y1=\"314\" x2=\"248\" y2=\"314\" stroke=\"#b0522a\" stroke-width=\"2\" marker-end=\"url(#dbArw)\"/>\n<line x1=\"380\" y1=\"314\" x2=\"518\" y2=\"314\" stroke=\"#b0522a\" stroke-width=\"2\" marker-end=\"url(#dbArw)\"/>\n<line x1=\"650\" y1=\"314\" x2=\"708\" y2=\"314\" stroke=\"#b0522a\" stroke-width=\"2\" marker-end=\"url(#dbArw)\"/>\n<text x=\"450\" y=\"368\" font-size=\"14\" text-anchor=\"middle\" fill=\"#b0522a\">leaf chain: every key is reachable in sorted order, so a range scan never returns to the root</text>\n<text x=\"450\" y=\"398\" font-size=\"14\" text-anchor=\"middle\" fill=\"#22384f\">Order 4: at most 3 keys and 4 children per node, all leaves at the same depth, at least 2 keys per leaf.</text>\n</svg>",
+ "definition": "Relation: a table with a fixed set of named, typed columns and a set of rows, in which no two rows are identical.\n\nSuperkey: a set of attributes such that no two rows of the relation agree on all of them. Candidate key: a superkey with no proper subset that is also a superkey. Primary key: the candidate key chosen to identify rows.\n\nFunctional dependency: X determines Y, written X -> Y, if every pair of rows that agrees on X also agrees on Y. The closure X+ is the set of all attributes determined by X, computed by applying the dependencies until nothing new is added.\n\nPartial dependency: a dependency of a non-prime attribute on a proper subset of a candidate key. It is what second normal form forbids.\n\nTransitive dependency: a non-prime attribute determined by another non-prime attribute. It is what third normal form forbids.\n\nLossless decomposition: a split of R into R1 and R2 such that the natural join of R1 and R2 gives back exactly R. It holds when the common attributes form a superkey of at least one of the two parts.\n\nConflict: two operations from different transactions on the same data item, at least one of which is a write. Two reads never conflict.\n\nConflict serializability: a schedule is conflict serializable if it can be turned into a serial schedule by swapping non-conflicting operations, which is true exactly when its precedence graph is acyclic.\n\nTwo-phase locking: a protocol in which a transaction acquires every lock it needs before releasing any, in a growing phase and then a shrinking phase. It guarantees conflict serializability, but it can deadlock.\n\nB+ tree of order p: every node holds at most p - 1 keys and p child pointers, every internal node except the root holds at least ceil(p/2) - 1 keys, and all leaves are at the same depth and linked in key order.\n\nClustered index: an index whose order matches the physical order of the rows on disk, so at most one can exist per table.\n\nStrict two-phase locking holds every exclusive lock until commit, which also prevents cascading rollback.",
+ "formulas": [
+  {
+   "name": "Attribute closure",
+   "expr": "X+ = X, then repeat: if Y -> Z and Y is inside X+, add Z to X+",
+   "note": "Stop when nothing new is added. X is a superkey when X+ is every attribute."
+  },
+  {
+   "name": "Lossless join test",
+   "expr": "R1 \u2229 R2 -> R1 or R1 \u2229 R2 -> R2",
+   "note": "The common attributes must be a superkey of at least one of the two parts."
+  },
+  {
+   "name": "B+ tree node capacity (order p)",
+   "expr": "max keys = p - 1, max children = p, min keys = ceil(p/2) - 1",
+   "note": "Leaf nodes hold between ceil((p-1)/2) and p - 1 keys."
+  },
+  {
+   "name": "B+ tree height",
+   "expr": "height = ceil(log_base_p(number of leaves)) + 1",
+   "note": "Every leaf is at the same depth, so the cost of any search is the same."
+  },
+  {
+   "name": "Block accesses for an index search",
+   "expr": "cost = height of the tree + 1 record fetch",
+   "note": "Add one more block if the index is not clustered."
+  },
+  {
+   "name": "Number of superkeys from a single key",
+   "expr": "2^(n - k) where n is the attributes and k the key size",
+   "note": "Every superset of a candidate key is a superkey."
+  }
+ ],
+ "worked": "Take R(A, B, C, D, E), five attributes, with four functional dependencies: A -> BC, CD -> E, B -> D and E -> A. We find every candidate key, then test the normal forms in order.\n\nStep 1, closures. Start with A. A gives B and C, so A+ is {A, B, C}. B gives D, so add D: {A, B, C, D}. C and D together give E, so add E: {A, B, C, D, E}. That is all five attributes, so A is a candidate key. Start with E. E gives A, A gives B and C, and B gives D, so E+ is {A, B, C, D, E} and E is a candidate key. Start with B: B+ is {B, D}, so B is not a key. C+ is {C} and D+ is {D}, so neither is a key. Start with CD. C and D give E, E gives A, A gives B and C, so (CD)+ is {A, B, C, D, E} and CD is a candidate key. No pair or triple contained in a key already found can add anything new, so the candidate keys are A, E and CD. There are three.\n\nStep 2, prime attributes. An attribute is prime if it appears in some candidate key. A is in key A, E is in key E, and C and D are in key CD. Primeness is membership in the attribute set of a candidate key: B is not in A, not in E and not in CD. So the prime attributes are A, C, D and E, and B is the only non-prime attribute.\n\nStep 3, second normal form. 2NF forbids a non-prime attribute depending on part of a candidate key. The only non-prime attribute is B. Does B depend on part of CD? B is not on the right of any dependency whose left side is C, D or CD, so no. R is therefore in 2NF.\n\nStep 4, third normal form. Every dependency must start from a superkey or end in a prime attribute. A -> BC starts from a key. CD -> E starts from a key. B -> D does not, but D is prime. E -> A starts from a key. So R is in 3NF.\n\nStep 5, Boyce-Codd normal form. Now every left side must be a superkey, with no exception for prime attributes. B -> D fails, because B+ is {B, D}. So R is not in BCNF.\n\nAnswer: R is in 3NF and not in BCNF, and exactly one dependency, B -> D, breaks BCNF. To reach BCNF you would split on that dependency into R1(B, D) and R2(A, B, C, E). The split is lossless because B is a key of R1, but it is not dependency preserving, because CD -> E cannot be checked inside either part.",
+ "procedure": [
+  "Write the schedule as one left-to-right list, tagging every operation with its transaction and its data item.",
+  "Ignore every pair of operations that belong to the same transaction; a transaction never conflicts with itself.",
+  "For each pair of operations on the same data item from different transactions, decide whether they conflict: read then write, write then read, or write then write. Two reads do not conflict.",
+  "Draw an edge from the earlier transaction to the later one for every conflicting pair.",
+  "Look for a cycle. No cycle means the schedule is conflict serializable, and any topological order of the graph is an equivalent serial schedule.",
+  "If a cycle exists, check for blind writes before declaring the schedule unserializable, because a cycle rules out conflict serializability but not view serializability.",
+  "If the question asks for the serial order, give the topological sort and say so if more than one order is possible."
+ ],
+ "traps": [
+  {
+   "trap": "The maximum size of a natural join is taken as the product of the row counts.",
+   "how": "R has 200 rows and S has 100, and the options include 20000, which is 200 x 100, built by assuming every row of R can match every row of S. The join is on a column that is a key of one side, so each row of S matches at most one row of R and the answer is 100."
+  },
+  {
+   "trap": "A schedule with a cycle in its precedence graph is called serializable.",
+   "how": "The distractors say such a schedule is conflict serializable, or that it is serializable because the final values look right. Conflict serializability is decided only by the graph, and a cycle means no serial order can be reached by swapping non-conflicting operations. Only a blind-write case can still be view serializable."
+  },
+  {
+   "trap": "Two-phase locking is described as deadlock free, or timestamp ordering as recoverable.",
+   "how": "The stem offers two statements and asks which are true. 2PL guaranteeing conflict serializability is true, 2PL being free of deadlock is false, and timestamp ordering being free of deadlock is true. The option that pairs both deadlock claims is built for readers who learn one property per protocol and stop there."
+  },
+  {
+   "trap": "HAVING is said to need a GROUP BY clause.",
+   "how": "The distractor says a query using HAVING without GROUP BY is invalid. In standard SQL, HAVING without GROUP BY treats the whole table as one group, so a query that selects an aggregate with a HAVING condition is legal. The wrong option is built from a half-remembered rule that sounds tidier than the standard."
+  },
+  {
+   "trap": "A clustered index is assumed to be the index on the primary key.",
+   "how": "The definition question offers 'an index on the primary key', 'an index on a foreign key' and 'a dense index'. A clustered index is one whose order matches the physical row order, so at most one exists per table and it need not be on the primary key. The primary-key option is the natural-sounding wrong answer."
+  }
+ ],
+ "quiz": [
+  {
+   "q": "A clustered index on a table is best described as (A) an index on the primary key (B) an index whose order matches the physical order of the rows (C) a dense index on every column (D) an index on a foreign key",
+   "answer": "B",
+   "solution": "Clustering is about physical placement, not about which column is chosen. Because the rows on disk can be in only one physical order, a table can have at most one clustered index, and it is perfectly legal to cluster on a non-key column such as date of birth. Option A confuses the primary key with the clustering key; option C describes a multi-column or covering index, which is a different idea; option D confuses clustering with referential integrity.",
+   "band": 1
+  },
+  {
+   "q": "R(A, B, C) has 200 rows with B -> A and A -> C. S(B, D, E) has 100 rows. What is the maximum possible number of rows in the natural join of R and S?",
+   "answer": "100",
+   "solution": "The only common attribute is B, so the join is on B. From B -> A and A -> C, B determines all of A, B and C, so B is a key of R and no value of B can appear twice in R. Each row of S therefore matches at most one row of R, so the join has at most 100 rows. It has exactly 100 when every B value in S also appears in R. The option 20000 comes from multiplying the row counts, which is the upper bound only when the join attribute is not a key on either side.",
+   "band": 2
+  },
+  {
+   "q": "R(A, B, C, D) has functional dependencies AB -> C, C -> D and D -> A. How many candidate keys does R have?",
+   "answer": "3",
+   "solution": "Compute closures. (AB)+ = {A, B, C, D} by AB -> C then C -> D, so AB is a key. (BC)+ = {B, C, D, A} by C -> D then D -> A, so BC is a key. (BD)+ = {B, D, A, C} by D -> A then AB -> C, so BD is a key. (CD)+ = {C, D, A}, short of B, so CD is not a key. (AC)+ = {A, C, D}, short of B. Single attributes are all short. So the keys are AB, BC and BD, three in total.",
+   "band": 3
+  },
+  {
+   "q": "R(A, B, C, D) has functional dependencies A -> B, B -> C and C -> D. Decompose R into Boyce-Codd normal form and state whether the decomposition is lossless and dependency preserving.",
+   "answer": "(A, B), (B, C), (C, D); lossless and dependency preserving",
+   "solution": "A+ = {A, B, C, D}, so A is the only candidate key and A is the only prime attribute. Test B -> C: B+ = {B, C, D}, not a superkey, so BCNF fails. Test C -> D: C+ = {C, D}, not a superkey, so BCNF fails there too. Decompose on B -> C into R1(B, C, D) and R2(A, B). B is a key of R1, so the split is lossless. R2 is in BCNF because A is its key. In R1 the key is B, and C -> D violates BCNF, so decompose on C -> D into (C, D) and (B, C), both in BCNF. The final set is (A, B), (B, C) and (C, D). Every dependency sits inside one part, so the decomposition is dependency preserving, and every step shared a key, so it is lossless.",
+   "band": 4
+  }
+ ],
+ "word_count": 2184
+}

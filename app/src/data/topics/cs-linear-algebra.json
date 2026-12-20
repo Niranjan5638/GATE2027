@@ -1,0 +1,119 @@
+{
+ "id": "cs-linear-algebra",
+ "title": "Linear Algebra",
+ "paper": "CS",
+ "subject": "Engineering Mathematics",
+ "why": "Linear Algebra carries a mean share of 3.3 per cent of the CS paper (0.0328) and a mean of 3.85 marks a year over the 2007 to 2026 papers analysed \u2014 51 questions worth 77 marks in total. That puts it at priority rank 12 of 13. The trend arrow is flat: the share went from 3.1 per cent in 2007 to 3.5 per cent in 2026, a move of +0.4 points, which is inside the one-point band that would count as a real change. The peak year is 2022 at 9 marks, and it is a one-year spike rather than a trend, so do not plan around it. The difficulty profile is 45 per cent in band 1 (recall), with a mean band of 2.04 out of 4. Read together, that means the topic is worth about 3.9 marks a year, so it belongs in the final sweep, once the heavy topics are done.",
+ "what": "Think of a rectangular table of numbers, the kind you might fill in on a spreadsheet, and imagine feeding a list of numbers into it and getting a different list back out. This topic is about describing that change without drawing it. Formally the object is called a matrix, and the exam asks three things about it: how much stretching happens, which directions survive unchanged, and when the mixing can be undone.\n\nThe syllabus covers matrices, determinants, systems of linear equations, eigenvalues and eigenvectors, and LU decomposition. Four of those five are really one idea seen from four angles.\n\nStart with a system of equations. Two equations in two unknowns, or n equations in n unknowns, can be written compactly as Ax = b, where A holds the coefficients, x the unknowns and b the right-hand side. The system has exactly one solution when the determinant of A is non-zero, no solution or infinitely many when it is zero, and the number of free choices in the solution is n minus the rank of A. Every \"for which value of k does the system have no solution\" question is this single fact.\n\nThe determinant is a number attached to a square matrix. Geometrically it is the factor by which the matrix scales area (in two dimensions) or volume (in three), and a determinant of zero means the matrix flattens space onto a lower dimension and cannot be inverted.\n\nEigenvalues and eigenvectors describe directions that the matrix does not rotate. An eigenvector v is a non-zero vector whose image Av points along the same line, and the eigenvalue \u03bb is the factor by which its length changes: Av = \u03bbv. A symmetric matrix has real eigenvalues and perpendicular eigenvectors, which is why so many questions use symmetric matrices.\n\nLU decomposition writes A as the product of a lower triangular matrix L and an upper triangular matrix U, the bookkeeping record of Gaussian elimination. It is asked less often than eigenvalues but appears as a one-mark numerical answer.",
+ "analogy": "Imagine a rubber sheet with a grid of dots printed on it, and someone pulls and squeezes the sheet while you watch. Most of the printed arrows swing round to a new angle. But two special arrows, if you drew them in the right directions, only change length: one gets stretched, the other squashed, and neither turns. Those two arrows are the eigenvectors, and the stretch factors are the eigenvalues.\n\nNow think about what the sheet does to a drawn square. The square becomes a parallelogram, and its area is multiplied by exactly the determinant. If the sheet is squeezed until the square collapses into a line, the area becomes zero, the determinant is zero, and you can no longer tell where any point came from, which is precisely what \"not invertible\" means. Solving Ax = b is asking: which point on the original sheet landed on this spot? If nothing collapsed, there is exactly one answer. If everything collapsed onto a line, either the target sits on that line (infinitely many answers) or it does not (none at all).",
+ "svg": "<svg viewBox=\"0 0 900 420\" role=\"img\" font-family=\"Helvetica, Arial, sans-serif\">\n<title>Two eigenvectors of the matrix A equal to row 4 1 over row 2 3: vector v equals (1,1) maps to (5,5) and vector w equals (1,minus 2) maps to (2,minus 4), both staying on their own lines</title>\n<rect x=\"0\" y=\"0\" width=\"900\" height=\"420\" fill=\"#ffffff\"/>\n<text x=\"24\" y=\"30\" font-size=\"18\" fill=\"#111111\">Eigenvectors keep their direction; eigenvalues scale their length</text>\n<line x1=\"120\" y1=\"240\" x2=\"470\" y2=\"240\" stroke=\"#999999\" stroke-width=\"1.5\"/>\n<polygon points=\"470,240 458,235 458,245\" fill=\"#999999\"/>\n<line x1=\"200\" y1=\"60\" x2=\"200\" y2=\"395\" stroke=\"#999999\" stroke-width=\"1.5\"/>\n<polygon points=\"200,60 195,72 205,72\" fill=\"#999999\"/>\n<text x=\"474\" y=\"245\" font-size=\"14\" fill=\"#666666\">x</text>\n<text x=\"206\" y=\"66\" font-size=\"14\" fill=\"#666666\">y</text>\n<line x1=\"200\" y1=\"240\" x2=\"362\" y2=\"78\" stroke=\"#c0392b\" stroke-width=\"2\"/>\n<line x1=\"200\" y1=\"240\" x2=\"266\" y2=\"306\" stroke=\"#1f6f43\" stroke-width=\"2\"/>\n<line x1=\"200\" y1=\"240\" x2=\"230\" y2=\"210\" stroke=\"#c0392b\" stroke-width=\"4\"/>\n<polygon points=\"230,210 216,212 221,225\" fill=\"#c0392b\"/>\n<line x1=\"200\" y1=\"240\" x2=\"350\" y2=\"90\" stroke=\"#c0392b\" stroke-width=\"4\"/>\n<polygon points=\"350,90 334,94 341,105\" fill=\"#c0392b\"/>\n<line x1=\"200\" y1=\"240\" x2=\"230\" y2=\"300\" stroke=\"#1f6f43\" stroke-width=\"4\"/>\n<polygon points=\"230,300 216,293 228,288\" fill=\"#1f6f43\"/>\n<line x1=\"200\" y1=\"240\" x2=\"260\" y2=\"360\" stroke=\"#1f6f43\" stroke-width=\"4\"/>\n<polygon points=\"260,360 245,353 256,347\" fill=\"#1f6f43\"/>\n<circle cx=\"200\" cy=\"240\" r=\"4\" fill=\"#333333\"/>\n<text x=\"236\" y=\"204\" font-size=\"15\" fill=\"#c0392b\">v = (1, 1)</text>\n<text x=\"356\" y=\"86\" font-size=\"15\" fill=\"#c0392b\">Av = (5, 5)</text>\n<text x=\"236\" y=\"316\" font-size=\"15\" fill=\"#1f6f43\">w = (1, -2)</text>\n<text x=\"272\" y=\"374\" font-size=\"15\" fill=\"#1f6f43\">Aw = (2, -4)</text>\n<text x=\"60\" y=\"130\" font-size=\"15\" fill=\"#c0392b\">red: length times 5</text>\n<text x=\"60\" y=\"152\" font-size=\"15\" fill=\"#c0392b\">eigenvalue 5</text>\n<text x=\"60\" y=\"330\" font-size=\"15\" fill=\"#1f6f43\">green: length times 2</text>\n<text x=\"60\" y=\"352\" font-size=\"15\" fill=\"#1f6f43\">eigenvalue 2</text>\n<rect x=\"560\" y=\"80\" width=\"300\" height=\"130\" rx=\"6\" fill=\"#f2f6fb\" stroke=\"#2b5c9e\" stroke-width=\"2\"/>\n<text x=\"580\" y=\"112\" font-size=\"17\" fill=\"#12345a\">A = [ 4  1 ; 2  3 ]</text>\n<text x=\"580\" y=\"142\" font-size=\"15\" fill=\"#333333\">trace = 4 + 3 = 7 = 5 + 2</text>\n<text x=\"580\" y=\"168\" font-size=\"15\" fill=\"#333333\">det = 12 - 2 = 10 = 5 x 2</text>\n<text x=\"580\" y=\"194\" font-size=\"15\" fill=\"#333333\">eigenvalues: 5 and 2</text>\n<rect x=\"560\" y=\"240\" width=\"300\" height=\"120\" rx=\"6\" fill=\"#fdf1e2\" stroke=\"#a86a1c\" stroke-width=\"2\"/>\n<text x=\"580\" y=\"270\" font-size=\"15\" fill=\"#5c3a08\">Av is parallel to v, so v is an</text>\n<text x=\"580\" y=\"294\" font-size=\"15\" fill=\"#5c3a08\">eigenvector. The two eigenvectors</text>\n<text x=\"580\" y=\"318\" font-size=\"15\" fill=\"#5c3a08\">here are not perpendicular because</text>\n<text x=\"580\" y=\"342\" font-size=\"15\" fill=\"#5c3a08\">A is not symmetric.</text>\n</svg>",
+ "definition": "A matrix of order m \u00d7 n is an array of mn numbers with m rows and n columns. A square matrix has m = n. The identity matrix I has 1s on the diagonal and 0s elsewhere, and IA = AI = A for every A of the right size.\n\nThe determinant of a square matrix is a single number, written det(A) or |A|. For a 2 \u00d7 2 matrix with entries a, b in the first row and c, d in the second, det(A) = ad \u2212 bc. For larger matrices you expand along a row or column using cofactors, and the determinant obeys det(AB) = det(A) det(B), det(A\u1d40) = det(A), and det(A) = 0 exactly when A is singular, meaning A has no inverse.\n\nThe rank of a matrix is the number of linearly independent rows, which equals the number of linearly independent columns. It is the dimension of the space the matrix actually reaches. The nullity is the dimension of the set of vectors that the matrix sends to zero. For an n \u00d7 n matrix, rank plus nullity equals n, and this rank-nullity relation answers most questions about the number of solutions.\n\nAn eigenvalue of a square matrix A is a scalar \u03bb for which there exists a non-zero vector v with Av = \u03bbv. That vector v is an eigenvector for \u03bb. Equivalently, \u03bb is a root of the characteristic polynomial det(A \u2212 \u03bbI) = 0. The eigenvalues of a triangular or diagonal matrix are simply its diagonal entries.\n\nTwo identities save enormous time: the sum of the eigenvalues equals the trace of A (the sum of its diagonal entries), and the product of the eigenvalues equals det(A). A matrix is diagonalisable when it has n linearly independent eigenvectors; a symmetric matrix always does, with real eigenvalues and mutually perpendicular eigenvectors. If A has eigenvalues \u03bb, then A\u1d4f has eigenvalues \u03bb\u1d4f with the same eigenvectors, and A\u207b\u00b9 has eigenvalues 1/\u03bb.",
+ "formulas": [
+  {
+   "name": "Characteristic equation",
+   "expr": "det(A \u2212 \u03bbI) = 0",
+   "note": "Solve this polynomial to get the eigenvalues. For 2 \u00d7 2 it reduces to \u03bb\u00b2 \u2212 (trace)\u03bb + det = 0."
+  },
+  {
+   "name": "Trace and determinant",
+   "expr": "\u03a3\u03bb\u1d62 = trace(A),  \u03a0\u03bb\u1d62 = det(A)",
+   "note": "Two free checks on any eigenvalue answer, and often the fastest route to the answer."
+  },
+  {
+   "name": "Eigenvalues of a power",
+   "expr": "eigenvalues of A\u1d4f are \u03bb\u1d4f",
+   "note": "Eigenvectors stay the same. Same rule for A\u207b\u00b9 (1/\u03bb) and for p(A) for any polynomial p."
+  },
+  {
+   "name": "Rank-nullity",
+   "expr": "rank(A) + nullity(A) = n",
+   "note": "For an n \u00d7 n matrix. If Ax = 0 has a k-dimensional solution set, the rank is n \u2212 k."
+  },
+  {
+   "name": "Determinant of a product",
+   "expr": "det(AB) = det(A) det(B)",
+   "note": "Also det(A\u1d40) = det(A), and det(cA) = c\u207f det(A) for an n \u00d7 n matrix."
+  },
+  {
+   "name": "Inverse of a matrix",
+   "expr": "A\u207b\u00b9 = adj(A) / det(A)",
+   "note": "Exists only when det(A) \u2260 0. adj(A) is the transpose of the cofactor matrix."
+  },
+  {
+   "name": "Unique solution test",
+   "expr": "Ax = b has one solution \u21d4 det(A) \u2260 0",
+   "note": "If det(A) = 0, the system has no solution or infinitely many; check consistency by comparing ranks."
+  },
+  {
+   "name": "Symmetric matrix",
+   "expr": "A = A\u1d40 \u21d2 real \u03bb, orthogonal eigenvectors",
+   "note": "Eigenvectors for distinct eigenvalues of a symmetric matrix have dot product zero."
+  }
+ ],
+ "worked": "Question: find the eigenvalues and one eigenvector for each, for the matrix A = [4 1; 2 3], where the first row is 4 and 1 and the second row is 2 and 3.\n\nStep 1. Write down the trace and the determinant. The trace is the sum of the diagonal entries, 4 + 3 = 7. The determinant of a 2 \u00d7 2 matrix is ad \u2212 bc = (4)(3) \u2212 (1)(2) = 12 \u2212 2 = 10.\n\nStep 2. Write the characteristic equation using \u03bb\u00b2 \u2212 (trace)\u03bb + det = 0. That gives \u03bb\u00b2 \u2212 7\u03bb + 10 = 0.\n\nStep 3. Factor it. Two numbers that multiply to 10 and add to 7 are 5 and 2, so (\u03bb \u2212 5)(\u03bb \u2212 2) = 0 and the eigenvalues are \u03bb = 5 and \u03bb = 2. Check: 5 + 2 = 7 = trace, and 5 \u00d7 2 = 10 = determinant. Both checks pass.\n\nStep 4. Find an eigenvector for \u03bb = 5 by solving (A \u2212 5I)v = 0. The matrix A \u2212 5I is [4 \u2212 5, 1; 2, 3 \u2212 5] = [\u22121, 1; 2, \u22122]. The first row gives \u2212x + y = 0, so y = x. Taking x = 1 gives the eigenvector (1, 1). Verify directly: A(1, 1) = (4 + 1, 2 + 3) = (5, 5) = 5(1, 1). Correct.\n\nStep 5. Find an eigenvector for \u03bb = 2 by solving (A \u2212 2I)v = 0. Here A \u2212 2I = [2, 1; 2, 1]. The first row gives 2x + y = 0, so y = \u22122x. Taking x = 1 gives the eigenvector (1, \u22122). Verify: A(1, \u22122) = (4 \u2212 2, 2 \u2212 6) = (2, \u22124) = 2(1, \u22122). Correct.\n\nStep 6. Note what the two rows of A \u2212 2I being identical tells you: the rank is 1, the nullity is 1, and the eigenspace is one-dimensional. That is normal for a 2 \u00d7 2 matrix with distinct eigenvalues, and it is the quick check that you have not lost a second, independent eigenvector.\n\nAnswer: eigenvalues 5 and 2, with eigenvectors (1, 1) and (1, \u22122) respectively, or any non-zero scalar multiples of them. Because the eigenvectors are not perpendicular, A is not symmetric, which matches the fact that A \u2260 A\u1d40.",
+ "procedure": [
+  "Write the matrix and immediately note its order and whether it is square. For any square matrix, compute the trace and the determinant first; they cost ten seconds and give you two checks on every later answer.",
+  "For eigenvalues, form the characteristic equation det(A \u2212 \u03bbI) = 0 and solve. For 2 \u00d7 2 use \u03bb\u00b2 \u2212 (trace)\u03bb + det = 0. For 3 \u00d7 3, try \u03bb = 1, \u22121, 2, 0 first: exam matrices are almost always built with small integer eigenvalues, so one root usually shows up by inspection and you can divide out the factor.",
+  "For each eigenvalue, substitute back into A \u2212 \u03bbI, reduce to a single equation, and read off the eigenvector. Then verify by multiplying A into your vector once; this catches sign errors in seconds.",
+  "If the question asks for eigenvalues of A\u1d4f, A\u207b\u00b9, or a polynomial in A, do not multiply matrices. Raise each eigenvalue to the power instead, and reuse the same eigenvectors.",
+  "For a system Ax = b, compute det(A) to decide whether the solution is unique. If det(A) = 0, write out the equations with the parameter value substituted and check whether they contradict each other: contradiction means no solution, a redundant equation means infinitely many.",
+  "For a rank question, count the independent rows by row reduction, or use rank + nullity = n when the size of the solution set is given instead.",
+  "For an LU question, follow the elimination you would do by hand, recording each multiplier in L, and read the diagonal of U from the final pivots. The product LU must reproduce A, so check one entry.",
+  "If the question is about a symmetric matrix, expect real eigenvalues and orthogonal eigenvectors, and use the dot product being zero as a shortcut instead of computing eigenvectors."
+ ],
+ "traps": [
+  {
+   "trap": "The eigenvalue of A\u1d4f is computed by raising the wrong number, losing a square root.",
+   "how": "In the 2012 question with A = [1 1; 1 \u22121], the eigenvalues are +\u221a2 and \u2212\u221a2, so A\u00b9\u2079 has eigenvalues \u00b1(\u221a2)\u00b9\u2079 = \u00b1512\u221a2. The wrong options are built by computing 2\u00b9\u2070 = 1024 or 2\u00b9\u2079, which is what you get if you square the eigenvalues first and then forget to take the root back. The option 1024 looks plausible because it is a clean power of two, and that is exactly the bait."
+  },
+  {
+   "trap": "The product of the eigenvalues is taken to be the trace, or a determinant is computed with a sign slip on a singular matrix.",
+   "how": "The 2024 question asks for the product of all eigenvalues of the 3 \u00d7 3 matrix with rows 1 2 3, 4 5 6, 7 8 9. The product of the eigenvalues equals the determinant, and the determinant is 0 because the third row is twice the second minus the first, so the rows are dependent. The options include \u22121, 1 and 2, all reachable by expanding the determinant carelessly, and 1 is the favourite for students who know the answer should be a small number."
+  },
+  {
+   "trap": "The dimension of the null space is reported as the rank.",
+   "how": "The 2021 question gives a 4 \u00d7 5 matrix P whose null space is spanned by the single vector (2, 5, 4, 3, 1), and asks for the rank. The answer is 5 \u2212 1 = 4. The number 1 is offered as the answer for students who stop at the nullity, and 5 is offered for students who confuse the number of columns with the rank. Both are one step short of the rank-nullity relation."
+  },
+  {
+   "trap": "An outer product of two non-zero vectors is assumed to have rank 2 and a non-zero determinant.",
+   "how": "In the 2014 question, A is built as u times the transpose of v with u = (1, 2) and v = (1, 1). Every column of A is a multiple of u, so the rank is 1 and the 2 \u00d7 2 determinant is 0; the largest eigenvalue is u\u1d40v = 1 + 2 = 3. The trap is to treat a matrix full of non-zero entries as automatically invertible."
+  },
+  {
+   "trap": "Eigenvectors of a symmetric positive definite matrix are assumed to be normalised rather than orthogonal.",
+   "how": "The 2014 fill-in question asks for the dot product of eigenvectors belonging to two different eigenvalues of a symmetric positive definite matrix. The answer is 0. The trap option is 1, which is what you get if you confuse 'orthogonal' with 'orthonormal', and that mistake is common because both words start the same way."
+  }
+ ],
+ "quiz": [
+  {
+   "q": "A is a 3 \u00d7 3 matrix with trace 6 and determinant 6. Two of its eigenvalues are 1 and 2. What is the third eigenvalue?",
+   "answer": "3",
+   "solution": "The sum of the eigenvalues equals the trace: 1 + 2 + \u03bb\u2083 = 6, so \u03bb\u2083 = 3. Check with the product: 1 \u00d7 2 \u00d7 3 = 6, which matches det(A) = 6. Both identities agree, so the answer is 3.",
+   "band": 1
+  },
+  {
+   "q": "For the matrix A = [2 3; x y], the eigenvalues are 4 and 8. Find x and y.",
+   "answer": "x = 4, y = 10",
+   "solution": "Use the two identities. The trace is the sum of the diagonal entries, 2 + y, and it must equal the sum of the eigenvalues, 4 + 8 = 12. So 2 + y = 12 and y = 10. The determinant of a 2 \u00d7 2 matrix is (2)(y) \u2212 (3)(x) = 2y \u2212 3x, and it must equal the product of the eigenvalues, 4 \u00d7 8 = 32. Substituting y = 10 gives 20 \u2212 3x = 32, so \u22123x = 12 and x = \u22124. Check: with x = \u22124 and y = 10 the matrix is [2 3; \u22124 10], trace 12, determinant 20 + 12 = 32, both correct. Answer: x = \u22124, y = 10.",
+   "band": 2
+  },
+  {
+   "q": "Let P be a 4 \u00d7 5 matrix such that every solution of Px = 0 is a scalar multiple of one fixed non-zero vector. What is the rank of P?",
+   "answer": "4",
+   "solution": "The solutions of Px = 0 form the null space of P. Every solution being a scalar multiple of one vector means the null space has dimension 1, so nullity(P) = 1. The rank-nullity relation for a 4 \u00d7 5 matrix uses the number of columns: rank(P) + nullity(P) = 5. Hence rank(P) = 5 \u2212 1 = 4. Note the number of rows, 4, happens to equal the answer here, which is a coincidence of this question, not a rule.",
+   "band": 1
+  },
+  {
+   "q": "Let A = [1 1; 1 \u22121]. What are the eigenvalues of A\u00b9\u2079?",
+   "answer": "512\u221a2 and \u2212512\u221a2",
+   "solution": "First find the eigenvalues of A. The trace is 1 + (\u22121) = 0 and the determinant is (1)(\u22121) \u2212 (1)(1) = \u22122. The characteristic equation is \u03bb\u00b2 \u2212 0\u03bb \u2212 2 = 0, so \u03bb\u00b2 = 2 and \u03bb = \u00b1\u221a2. For a power, eigenvalues are raised to that power and eigenvectors stay the same, so A\u00b9\u2079 has eigenvalues (\u221a2)\u00b9\u2079 and (\u2212\u221a2)\u00b9\u2079. Since (\u221a2)\u00b9\u2079 = 2^(19/2) = 2\u2079 \u00d7 2^(1/2) = 512\u221a2, the pair is 512\u221a2 and \u2212512\u221a2.",
+   "band": 3
+  },
+  {
+   "q": "A is a 2 \u00d7 2 symmetric positive definite matrix with eigenvalues 3 and 7, and u, v are eigenvectors for 3 and 7 respectively. What is u\u1d40v, and what is det(A)?",
+   "answer": "u\u1d40v = 0 and det(A) = 21",
+   "solution": "A symmetric matrix has orthogonal eigenvectors for distinct eigenvalues, so u\u1d40v = 0. This is also visible from A being diagonalisable by an orthogonal change of basis. The determinant equals the product of the eigenvalues, 3 \u00d7 7 = 21, which is positive, consistent with positive definiteness. Answer: 0 and 21.",
+   "band": 4
+  }
+ ],
+ "word_count": 2131
+}

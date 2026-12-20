@@ -1,32 +1,33 @@
-import React, { useEffect } from 'react'
+import React from 'react'
 import { Routes, Route, NavLink, Link, useLocation } from 'react-router-dom'
 import Home from './pages/Home.jsx'
-import PaperPage from './pages/PaperPage.jsx'
-import SubjectPage from './pages/SubjectPage.jsx'
 import TopicPage from './pages/TopicPage.jsx'
 import Dashboard from './pages/Dashboard.jsx'
+import MindMaps from './pages/MindMaps.jsx'
+import Animations from './pages/Animations.jsx'
+import Labs from './pages/Labs.jsx'
 import QuizPage from './pages/QuizPage.jsx'
-import CoveragePage from './pages/CoveragePage.jsx'
-import SourcesPage from './pages/SourcesPage.jsx'
+import About from './pages/About.jsx'
 import NotFound from './pages/NotFound.jsx'
-
-function ScrollToTop() {
-  const { pathname } = useLocation()
-  useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [pathname])
-  return null
-}
+import { SITE_STATS, META } from './lib/data.js'
 
 const NAV = [
   ['/', 'Home'],
-  ['/cs', 'CS'],
-  ['/da', 'DA'],
-  ['/dashboard', 'Weightage'],
+  ['/dashboard', 'Dashboard'],
+  ['/mindmap', 'Mind maps'],
+  ['/animations', 'Animations'],
+  ['/lab', 'Labs'],
   ['/quiz', 'Quiz'],
-  ['/coverage', 'Coverage'],
-  ['/sources', 'Sources'],
+  ['/about', 'Method'],
 ]
+
+function ScrollTop() {
+  const { pathname } = useLocation()
+  React.useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' })
+  }, [pathname])
+  return null
+}
 
 export default function App() {
   return (
@@ -34,14 +35,12 @@ export default function App() {
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <ScrollToTop />
-      <header className="site">
-        <div className="wrap bar">
+      <header className="site-header">
+        <div className="bar">
           <Link className="brand" to="/">
-            <span className="dot" aria-hidden="true" />
-            GATE 2027 <span className="muted small">visual notes</span>
+            GATE 2027 <span>Notes</span>
           </Link>
-          <nav className="main" aria-label="Main">
+          <nav className="nav" aria-label="Main">
             {NAV.map(([to, label]) => (
               <NavLink key={to} to={to} end={to === '/'}>
                 {label}
@@ -50,34 +49,30 @@ export default function App() {
           </nav>
         </div>
       </header>
-
-      <main id="main" tabIndex={-1}>
+      <ScrollTop />
+      <main id="main">
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/:paper" element={<PaperPage />} />
-          <Route path="/subject/:sid" element={<SubjectPage />} />
           <Route path="/topic/:id" element={<TopicPage />} />
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/mindmap" element={<MindMaps />} />
+          <Route path="/animations" element={<Animations />} />
+          <Route path="/lab" element={<Labs />} />
           <Route path="/quiz" element={<QuizPage />} />
-          <Route path="/coverage" element={<CoveragePage />} />
-          <Route path="/sources" element={<SourcesPage />} />
+          <Route path="/about" element={<About />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
-
-      <footer className="site">
-        <div className="wrap">
-          <p className="small">
-            Syllabus quoted from the official GATE 2027 portal,{' '}
-            <a href="https://gate2027.iitm.ac.in/exam_papers_and_syllabus" target="_blank" rel="noreferrer">
-              gate2027.iitm.ac.in
-            </a>
-            , organised by IIT Madras. Question papers are not redistributed here — use the official portal for originals.
-          </p>
-          <p className="small muted">
-            Notes written for the GATE 2027 CS and DA syllabi. Every weightage figure traces to a named file and page in{' '}
-            <code>data/pyq.json</code>.
-          </p>
+      <footer className="site-footer">
+        <div className="inner">
+          <span>
+            {SITE_STATS.topics} syllabus topics · {SITE_STATS.papers} question papers ·{' '}
+            {SITE_STATS.questions.toLocaleString('en-IN')} questions read from the papers
+          </span>
+          <span>
+            Syllabus: <a href={META.index}>official GATE 2027 portal</a> · retrieved {META.retrieved}
+          </span>
+          <span>Built by Sarvam AI. No trackers, no cookies, no server.</span>
         </div>
       </footer>
     </>

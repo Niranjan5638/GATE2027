@@ -1,0 +1,111 @@
+{
+ "id": "da-linear-algebra",
+ "title": "Linear Algebra",
+ "paper": "DA",
+ "subject": "Linear Algebra",
+ "why": "Linear Algebra carries a mean share of 12.5 per cent of the DA paper (0.1247) and a mean of 7.67 marks a year over the 2024 to 2026 papers analysed \u2014 17 questions worth 23 marks in total. That puts it at priority rank 4 of 8. The trend arrow is rising: the share went from 8.7 per cent in 2024 to 10.8 per cent in 2026, a move of +2.1 points, which is outside the one-point band that would count as a real change. The peak year is 2025 at 14 marks, and it is a one-year spike rather than a trend, so do not plan around it. The difficulty profile is 53 per cent in band 1 (recall), with a mean band of 1.71 out of 4. Read together, that means the topic is worth about 7.7 marks a year, so it belongs in the second pass, after the heavy topics are secure.",
+ "what": "A matrix is a rectangular table of numbers. A vector is a list of numbers, and linear algebra is the study of what those tables and lists do to each other. The subject begins with solving several equations at once and grows into a way of describing shapes, directions and rotations with symbols. For the exam you need three viewpoints that are really one. The algebraic viewpoint: a matrix is a compact way of writing a system of linear equations, and Gaussian elimination solves it by cleaning the table row by row. The geometric viewpoint: a matrix is a machine that takes a point and moves it somewhere else, and questions about rank, column space and projection are questions about where the machine sends things and what it flattens. The spectral viewpoint: most matrices have a few special directions that the machine only stretches or shrinks without turning, and the stretch factors are the eigenvalues. Nearly every GATE question is one of these three in disguise. \"Is this matrix invertible\" asks whether the machine flattens anything to zero. \"What is the rank\" asks how many dimensions survive. \"Find the eigenvalues\" asks which directions are special. Once you can move between the three views you rarely need to compute much: a property you can see geometrically is usually a one-line answer.",
+ "analogy": "Imagine a picture printed on a rubber sheet, and someone stretches, shears or rotates that sheet in a fixed way. Every dot on the picture moves, but the sheet itself is the same sheet, and the rule for the movement is the matrix. Most directions get bent as they move. A few do not: there are directions along which the dot simply slides outward or inward, staying on the same line through the origin, and those are the eigenvectors. The factor by which it slides is the eigenvalue, which is why an eigenvalue of 2 doubles a length, an eigenvalue of 0.5 halves it, and an eigenvalue of zero crushes that direction flat onto the origin. A zero eigenvalue is exactly what makes a matrix non-invertible, because once a direction is crushed you cannot tell where it came from. Rank counts the directions that survive the crushing. A projection is a machine that flattens everything onto a lower-dimensional sheet and then leaves it alone, which is why applying it twice changes nothing. An orthogonal matrix is a rigid rotation or reflection that never changes any length. Keep this image and questions such as \"is a projection invertible\" answer themselves: a machine that loses information cannot be run backwards.",
+ "svg": "<svg viewBox=\"0 0 900 420\" role=\"img\" font-family=\"Arial, Helvetica, sans-serif\">\n<title>Eigenvectors of a 2 by 2 matrix: two directions are only stretched or kept, while a general vector is turned</title>\n<rect x=\"0\" y=\"0\" width=\"900\" height=\"420\" fill=\"#ffffff\"/>\n<text x=\"25\" y=\"30\" font-size=\"19\" font-weight=\"bold\" fill=\"#111111\">Eigenvectors: the directions the matrix does not turn</text>\n\n<rect x=\"25\" y=\"46\" width=\"250\" height=\"66\" rx=\"8\" fill=\"#f4f4f4\" stroke=\"#555555\" stroke-width=\"2\"/>\n<text x=\"38\" y=\"72\" font-size=\"16\" fill=\"#111111\">A = [[2, 1], [1, 2]]</text>\n<text x=\"38\" y=\"98\" font-size=\"16\" fill=\"#111111\">eigenvalues 3 and 1</text>\n\n<line x1=\"60\" y1=\"255\" x2=\"870\" y2=\"255\" stroke=\"#888888\" stroke-width=\"2\"/>\n<line x1=\"330\" y1=\"45\" x2=\"330\" y2=\"400\" stroke=\"#888888\" stroke-width=\"2\"/>\n<text x=\"845\" y=\"248\" font-size=\"15\" fill=\"#555555\">x1</text>\n<text x=\"338\" y=\"62\" font-size=\"15\" fill=\"#555555\">x2</text>\n\n<line x1=\"270\" y1=\"315\" x2=\"540\" y2=\"45\" stroke=\"#3b5bdb\" stroke-width=\"2\" stroke-dasharray=\"8 6\"/>\n<text x=\"558\" y=\"42\" font-size=\"15\" fill=\"#3b5bdb\">eigen-line, lambda = 3</text>\n\n<line x1=\"330\" y1=\"255\" x2=\"388\" y2=\"197\" stroke=\"#2f9e44\" stroke-width=\"3\"/>\n<polygon points=\"388,197 375,199 383,207\" fill=\"#2f9e44\"/>\n<text x=\"395\" y=\"192\" font-size=\"16\" fill=\"#2f9e44\">v = (2, 2)</text>\n\n<line x1=\"330\" y1=\"255\" x2=\"506\" y2=\"79\" stroke=\"#2f9e44\" stroke-width=\"3\"/>\n<polygon points=\"506,79 492,81 500,90\" fill=\"#2f9e44\"/>\n<text x=\"512\" y=\"74\" font-size=\"16\" fill=\"#2f9e44\">Av = (6, 6) = 3v</text>\n\n<line x1=\"330\" y1=\"255\" x2=\"420\" y2=\"345\" stroke=\"#d9480f\" stroke-width=\"3\"/>\n<polygon points=\"420,345 407,343 414,335\" fill=\"#d9480f\"/>\n<text x=\"430\" y=\"352\" font-size=\"16\" fill=\"#d9480f\">w = (3, -3)</text>\n<text x=\"430\" y=\"376\" font-size=\"16\" fill=\"#d9480f\">Aw = w, so lambda = 1</text>\n\n<line x1=\"330\" y1=\"255\" x2=\"450\" y2=\"285\" stroke=\"#7048e8\" stroke-width=\"2\"/>\n<polygon points=\"450,285 438,281 440,290\" fill=\"#7048e8\"/>\n<text x=\"455\" y=\"292\" font-size=\"15\" fill=\"#7048e8\">u = (4, -1)</text>\n\n<line x1=\"330\" y1=\"255\" x2=\"540\" y2=\"165\" stroke=\"#7048e8\" stroke-width=\"2\" stroke-dasharray=\"6 5\"/>\n<polygon points=\"540,165 528,163 532,172\" fill=\"#7048e8\"/>\n<text x=\"548\" y=\"162\" font-size=\"15\" fill=\"#7048e8\">Au = (7, 3): turned</text>\n\n<text x=\"25\" y=\"395\" font-size=\"15\" fill=\"#333333\">Green and orange arrows lie on their own lines, so they are eigenvectors. Purple is not: A turns it.</text>\n</svg>",
+ "definition": "A vector space is a set of objects you can add and scale by real numbers, with the results staying inside the set; R to the n is the standard example. A subspace is a subset that is itself a vector space, which in practice means it contains the zero vector and is closed under addition and scaling. Vectors are linearly independent when no one of them can be written as a combination of the others, and a basis is an independent set that spans the whole space; the number of vectors in a basis is the dimension. A matrix is a table of numbers acting on vectors. Its rank is the dimension of its column space, the number of independent directions it can produce, and the rank-nullity theorem says rank plus nullity equals the number of columns. The null space is the set of vectors the matrix sends to zero, so a matrix is invertible exactly when the null space is only the zero vector, which happens exactly when the determinant is non-zero. The determinant is the signed volume scale factor: zero means a direction was crushed, negative means orientation flipped. Gaussian elimination reduces a system to row echelon form by adding multiples of rows to each other, and LU decomposition records that process as a lower triangular times an upper triangular matrix. An eigenvalue lambda and eigenvector v satisfy Av = lambda v. For a symmetric matrix the eigenvalues are real and eigenvectors for different eigenvalues are orthogonal. Special matrices you must recognise: a projection matrix P satisfies P squared = P and is symmetric when the projection is orthogonal; an idempotent matrix satisfies A squared = A; an orthogonal matrix satisfies Q transpose Q = I and preserves lengths; a partition matrix splits a system into independent blocks. Quadratic forms are expressions x transpose A x, whose behaviour is governed by the signs of the eigenvalues. The singular value decomposition writes any matrix as U Sigma V transpose, with non-negative singular values on the diagonal equal to the square roots of the eigenvalues of A transpose A.",
+ "formulas": [
+  {
+   "name": "Eigenvalue equation",
+   "expr": "A v = \u03bb v,  det(A \u2212 \u03bbI) = 0",
+   "note": "The characteristic equation gives the eigenvalues."
+  },
+  {
+   "name": "Rank-nullity",
+   "expr": "rank(A) + nullity(A) = number of columns",
+   "note": "The fastest way to a null-space dimension question."
+  },
+  {
+   "name": "Trace and determinant",
+   "expr": "\u03a3 \u03bb\u1d62 = trace(A),  \u03a0 \u03bb\u1d62 = det(A)",
+   "note": "Two free checks on any eigenvalue calculation."
+  },
+  {
+   "name": "Projection matrix",
+   "expr": "P = u u\u1d40 / (u\u1d40u),  P\u00b2 = P,  P\u1d40 = P",
+   "note": "Eigenvalues are only 0 and 1, so a non-trivial projection is never invertible."
+  },
+  {
+   "name": "Orthogonal matrix",
+   "expr": "Q\u1d40Q = I,  ||Qx|| = ||x||",
+   "note": "Rigid motion: lengths and angles are preserved."
+  },
+  {
+   "name": "Singular value decomposition",
+   "expr": "A = U \u03a3 V\u1d40,  \u03c3\u1d62 = \u221a(\u03bb\u1d62 of A\u1d40A)",
+   "note": "Singular values are non-negative even when eigenvalues are not."
+  },
+  {
+   "name": "Rayleigh quotient bound",
+   "expr": "\u03bb_min \u2264 x\u1d40Ax / x\u1d40x \u2264 \u03bb_max",
+   "note": "For symmetric A, the max on the unit sphere is the largest eigenvalue."
+  },
+  {
+   "name": "Rank of a product",
+   "expr": "rank(AB) \u2264 min(rank A, rank B)",
+   "note": "Multiplication can only lose rank, never create it."
+  }
+ ],
+ "worked": "Take the centring matrix M = I minus (1/n) times 1 1 transpose, where 1 is the column of n ones. This is the matrix that subtracts the mean from a vector, it appears in PCA and in regression, and a 2026 question asked for the largest value of x transpose M x over unit vectors x. Work it with n = 3 so the numbers are visible: M = I minus one third of the 3 by 3 matrix of ones.\n\nStep 1. Write M out. Its diagonal entries are 1 minus 1/3 = 2/3 and its off-diagonal entries are minus 1/3. So M has 2/3 down the diagonal and \u22121/3 everywhere else. M is symmetric, since M transpose = M.\n\nStep 2. Test the all-ones vector. Multiply M by 1: the first row gives 2/3 \u2212 1/3 \u2212 1/3 = 0, and every row gives 0. So M times 1 = 0 times 1. That is an eigenvalue of 0 with eigenvector 1, and it says something real: the mean of a constant vector is that constant, so centring sends it to zero.\n\nStep 3. Test a vector that sums to zero, for instance v = (1, \u22121, 0). Its first row: 2/3 times 1 plus \u22121/3 times \u22121 plus \u22121/3 times 0 = 2/3 + 1/3 = 1. Second row: \u22121/3 \u2212 2/3... compute carefully: \u22121/3 times 1 plus 2/3 times \u22121 plus \u22121/3 times 0 = \u22121/3 \u2212 2/3 = \u22121. Third row: \u22121/3 times 1 plus \u22121/3 times \u22121 plus 2/3 times 0 = \u22121/3 + 1/3 = 0. So M v = (1, \u22121, 0) = 1 times v. An eigenvalue of 1.\n\nStep 4. Count multiplicities. The eigenvectors with eigenvalue 1 fill the plane of vectors summing to zero, which has dimension 2, so the spectrum is 1, 1 and 0.\n\nStep 5. Check with the trace. The trace of M is 2/3 + 2/3 + 2/3 = 2, and the sum of the eigenvalues is 1 + 1 + 0 = 2. They agree, so the spectrum is right.\n\nStep 6. Answer the question asked. For a symmetric matrix the maximum of x transpose M x subject to x transpose x = 1 is the largest eigenvalue, here 1. The answer is 1.\n\nTwo extra facts fall out and both have been asked in some form: M squared = M, so M is a projection (it projects onto the plane orthogonal to 1), and M is not invertible because of the zero eigenvalue, so the answer to \"is M invertible\" is always no for this family.",
+ "procedure": [
+  "Classify the question before computing. Ask whether it is about rank and invertibility, about eigenvalues, about a projection or orthogonal matrix, or about solving a system. Each family has its own short route and mixing them wastes time.",
+  "For rank and invertibility questions, row-reduce. Count the non-zero rows to get the rank, use rank plus nullity equals the number of columns for the null space, and remember that a square matrix is invertible if and only if the determinant is non-zero, which is the same as having no zero eigenvalue.",
+  "For eigenvalue questions, use the trace and determinant as free checks: the eigenvalues sum to the trace and multiply to the determinant. If a matrix is triangular or block triangular, read the eigenvalues straight off the diagonal and do not expand any characteristic polynomial.",
+  "For questions that name a special matrix, quote its defining property instead of computing. A projection satisfies P squared = P and has eigenvalues only 0 and 1; an orthogonal matrix satisfies Q transpose Q = I and has eigenvalues of modulus one; a rank-one matrix of the form u u transpose has one non-zero singular value, namely u transpose u.",
+  "For a symmetric matrix asked about a maximum or minimum of x transpose A x on the unit sphere, do not optimise: the answer is the largest eigenvalue for a maximum and the smallest for a minimum, because the Rayleigh quotient always lies between them.",
+  "For a system of equations, form the augmented matrix, eliminate to echelon form and count pivots against unknowns: more unknowns than pivots means infinitely many solutions, an inconsistent row means none. Finish by substituting your answer into the original equations."
+ ],
+ "traps": [
+  {
+   "trap": "Determinant treated as additive.",
+   "how": "A question asks for the determinant of M squared plus 12M given a 3 by 3 M. The option list contains det(M) squared plus 12 det(M), which is the number you get by pushing the determinant through the addition. The correct route factors: M squared + 12M = M(M + 12I), so the determinant is det(M) times det(M + 12I), and if det(M) is zero the whole answer is zero."
+  },
+  {
+   "trap": "A polynomial matrix equation assumed to force invertibility.",
+   "how": "The stem says A cubed = A and offers \"A is invertible\" first. Cubing does not prevent a zero eigenvalue, since 0 cubed = 0, so singular examples exist and the statement fails. The distractors are built to reward the reflex \"a power of A equals A, therefore A behaves like the identity\"; the true statement is the quieter one that A and A squared have the same rank."
+  },
+  {
+   "trap": "The dimension of a null space confused with the dimension of the subspace projected onto.",
+   "how": "For a projection onto a one-dimensional subspace of R three, the trap option says the null space is one-dimensional. It is two-dimensional, because everything orthogonal to the line is crushed. The wrong option is available because the number one appears in the stem, and students copy it into the answer."
+  },
+  {
+   "trap": "All singular values summed when only one can be non-zero.",
+   "how": "For M = u u transpose with u in R five, the options include the sum of all entries of u and the sum of the squares. Since M has rank one, exactly one singular value is non-zero and it equals u transpose u, the sum of the squared entries. The planted options reward summing the singular values as if all five were non-zero."
+  },
+  {
+   "trap": "Orthonormal basis assumed unique.",
+   "how": "A multiple-select question offers \"R to the n has a unique set of orthonormal basis vectors\". Rotating any orthonormal basis by an orthogonal matrix gives another, so uniqueness is false, while the correct statement is that orthonormal vectors are always linearly independent. The distractor survives because students meet the standard basis so often that it feels canonical."
+  }
+ ],
+ "quiz": [
+  {
+   "q": "A is a 3 by 5 matrix of rank 3. What is the dimension of its null space?",
+   "answer": "2",
+   "solution": "The rank-nullity theorem says rank(A) plus nullity(A) equals the number of columns. Here the number of columns is 5 and the rank is 3, so nullity = 5 \u2212 3 = 2. Note that the number of rows, 3, is irrelevant to this count; the null space lives inside R five because the matrix takes 5-vectors as input.",
+   "band": 1
+  },
+  {
+   "q": "A 3 by 3 matrix has eigenvalues 1, 2 and 3. What is its determinant, and is it invertible?",
+   "answer": "Determinant 6, and it is invertible.",
+   "solution": "The determinant equals the product of the eigenvalues: 1 times 2 times 3 = 6. Since 6 is not zero, no direction is crushed, so the matrix is invertible. The trace would be 1 + 2 + 3 = 6 as well, which is a coincidence worth noticing but not a rule.",
+   "band": 1
+  },
+  {
+   "q": "Let A = I + x x transpose with x transpose x = 1. What are the eigenvalues of A, and what is its rank?",
+   "answer": "Eigenvalues 2 once and 1 repeated n \u2212 1 times; rank n, so A is invertible.",
+   "solution": "For any vector y orthogonal to x, A y = y + x (x transpose y) = y + 0 = y, so eigenvalue 1 with multiplicity n \u2212 1. For y = x itself, A x = x + x (x transpose x) = x + x = 2x, so eigenvalue 2. There are no zero eigenvalues, so A is invertible and its rank is n. The planted wrong options are \"0 is an eigenvalue\" and \"A inverse has a negative eigenvalue\", both impossible when every eigenvalue is 1 or 2.",
+   "band": 2
+  },
+  {
+   "q": "M is the 2 by 2 rotation matrix with angle theta = 2 pi / 5. What is M to the power 2026?",
+   "answer": "M",
+   "solution": "A rotation by theta has order 5 here, since five steps of 2 pi / 5 is a full turn: M to the power 5 = I. Divide 2026 by 5: 5 times 405 = 2025, remainder 1. So M to the power 2026 = (M to the power 5) to the power 405 times M = I times M = M. The distractors are M squared, M inverse and I, each of which you get by taking the wrong remainder or forgetting the leftover step.",
+   "band": 3
+  }
+ ],
+ "word_count": 1998
+}
