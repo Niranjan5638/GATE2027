@@ -4,6 +4,16 @@ import { byId, topicQuestions, WEIGHT, fmt, trendArrow, BAND_NAMES, BAND_RULE, D
 import { TrendLine } from '../components/Charts.jsx'
 import Quiz from '../components/Quiz.jsx'
 
+/* The site routes on the URL hash, so an in-page anchor that points at a bare fragment id would
+   be read as a route and land on "page not found". Every jump scrolls and moves focus instead. */
+function jump(id) {
+  const el = document.getElementById(id)
+  if (!el) return
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  el.setAttribute('tabindex', '-1')
+  el.focus({ preventScroll: true })
+}
+
 function Block({ n, title, children, id }) {
   return (
     <section id={id || undefined}>
@@ -76,8 +86,10 @@ export default function TopicPage() {
           ['#traps', 'Traps'],
           ['#quiz', 'Self-test'],
           ['#pyq', 'Past questions'],
-        ].filter(Boolean).map(([href, label]) => (
-          <a key={href} href={href}>{label}</a>
+        ].filter(Boolean).map(([target, label]) => (
+          <button key={target} type="button" className="toc-link" onClick={() => jump(target.slice(1))}>
+            {label}
+          </button>
         ))}
       </nav>
 

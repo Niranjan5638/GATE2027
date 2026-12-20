@@ -32,9 +32,20 @@ function ScrollTop() {
 export default function App() {
   return (
     <>
-      <a className="skip" href="#main">
+      <button
+        className="skip"
+        type="button"
+        onClick={() => {
+          const m = document.getElementById('main')
+          if (m) {
+            m.setAttribute('tabindex', '-1')
+            m.focus()
+            m.scrollIntoView({ block: 'start' })
+          }
+        }}
+      >
         Skip to content
-      </a>
+      </button>
       <header className="site-header">
         <div className="bar">
           <Link className="brand" to="/">

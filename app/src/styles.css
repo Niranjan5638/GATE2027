@@ -266,11 +266,12 @@ label { font-size: 0.85rem; color: var(--ink-2); }
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
   position: sticky; top: 3.2rem; z-index: 5;
 }
-.toc a {
-  font-size: 0.8rem; text-decoration: none; padding: 0.15em 0.6em;
+.toc-link {
+  font: inherit; font-size: 0.8rem; cursor: pointer;
+  padding: 0.15em 0.6em; border: none;
   border-radius: 999px; background: var(--line-2); color: var(--ink-2);
 }
-.toc a:hover { background: var(--ink); color: var(--paper); }
+.toc-link:hover { background: var(--ink); color: var(--paper); }
 
 .subtopic {
   border-top: 1px solid var(--line);

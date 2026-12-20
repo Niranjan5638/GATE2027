@@ -203,7 +203,19 @@ check(
     `${new Set(withAnswer.map((q) => q.file)).size} papers covered`
 )
 
-/* 12. no citation markers or emoji leaked into generated files ----------- */
+/* 12. no in-page hash anchors that would collide with the router ------ */
+const badAnchors = []
+for (const f of srcFiles) {
+  const s = fs.readFileSync(f, 'utf8')
+  for (const m of s.matchAll(/href=["']#(?![\/])[^"']*/g)) badAnchors.push(`${path.basename(f)}: ${m[0]}`)
+}
+check(
+  'No in-page hash anchor can hijack the router',
+  badAnchors.length === 0,
+  `scanned ${srcFiles.length} source files; anchors like href="#why" that would be read as a route: ${badAnchors.length}`
+)
+
+/* 13. no citation markers or emoji leaked into generated files ----------- */
 const files = []
 const walkAll = (d) => {
   for (const f of fs.readdirSync(d)) {
